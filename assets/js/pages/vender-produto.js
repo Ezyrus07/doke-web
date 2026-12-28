@@ -124,7 +124,10 @@
     };
     // Aluguel: começa só com retirada no local.
     if (renting()) return { ...shared, offers_pickup: true, offers_delivery: false, discount_percent: 0, delivery_fee_cents: 0,
-      rental_day_cents: cents(value('rental_day')), rental_deposit_cents: cents(value('rental_deposit')) };
+      rental_day_cents: cents(value('rental_day')),
+      rental_week_cents: value('rental_week') ? cents(value('rental_week')) : null,
+      rental_month_cents: value('rental_month') ? cents(value('rental_month')) : null,
+      rental_deposit_cents: cents(value('rental_deposit')) };
     const delivery = form.elements.namedItem('offers_delivery').checked;
     return {
       ...shared,
@@ -189,6 +192,12 @@
     if (renting()) {
       list = [];
       if (!(data.rental_day_cents >= 100 && data.rental_day_cents <= 10000000)) return [2, 'O preço por dia precisa ser de pelo menos R$ 1,00.', field('rental_day')];
+      const day = data.rental_day_cents;
+      const week = data.rental_week_cents;
+      if (week !== null && !(week >= day && week <= day * 7)) return [2, 'A semana precisa ficar entre 1 e 7 diárias.', field('rental_week')];
+      if (data.rental_month_cents !== null && !(data.rental_month_cents >= (week || day) && data.rental_month_cents <= day * 30)) {
+        return [2, 'O mês não pode ser menor que a semana nem passar de 30 diárias.', field('rental_month')];
+      }
       if (!(data.rental_deposit_cents >= 0 && data.rental_deposit_cents <= 10000000)) return [2, 'Informe a caução. Pode ser 0.', field('rental_deposit')];
     }
     const cheap = list.findIndex((v) => !(v.price_cents >= 100));
@@ -305,6 +314,8 @@
       form.elements.namedItem('mode').value = row.mode || 'sale';
       const asText = (value) => (Number.isInteger(value) ? (value / 100).toFixed(2).replace('.', ',') : '');
       form.elements.namedItem('rental_day').value = asText(row.rental_day_cents);
+      form.elements.namedItem('rental_week').value = asText(row.rental_week_cents);
+      form.elements.namedItem('rental_month').value = asText(row.rental_month_cents);
       form.elements.namedItem('rental_deposit').value = asText(row.rental_deposit_cents);
       ['name', 'description', 'category_id', 'city', 'state', 'district'].forEach((name) => {
         form.elements.namedItem(name).value = row[name] || '';

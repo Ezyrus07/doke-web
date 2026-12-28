@@ -203,9 +203,14 @@ function fake({ viewer, rows = [], failUpload = false, seller = true, penalties 
     await next(page);
     assert.match(await page.locator('[data-step-error="2"]').textContent(), /caução/);
     await page.getByLabel('Caução (R$)').fill('150');
+    // Semana e mês são opcionais, mas não podem sair mais caros que as diárias.
+    await page.getByLabel('Por semana (R$, opcional)').fill('300');
+    await next(page);
+    assert.match(await page.locator('[data-step-error="2"]').textContent(), /7 diárias/);
+    await page.getByLabel('Por semana (R$, opcional)').fill('180');
     await next(page);
     await pickPhoto(page);
-    assert.match(await page.locator('[data-preview-ad]').textContent(), /35,00.*por dia.*Caução de.*150,00/s);
+    assert.match(await page.locator('[data-preview-ad]').textContent(), /35,00.*por dia.*180,00 por semana.*Caução de.*150,00/s);
     assert.doesNotMatch(await page.locator('[data-preview-ad]').textContent(), /Esgotado|disponíveis/);
     if (shots) await page.screenshot({ path: shots + '/aluguel-previa.png', fullPage: true });
     await page.evaluate(() => { window.DokeFormAutosave = { clear: () => { window.sentLog = window.log; } }; });
@@ -214,6 +219,7 @@ function fake({ viewer, rows = [], failUpload = false, seller = true, penalties 
     const rented = await page.evaluate(() => window.sentLog);
     assert.deepStrictEqual(rented.map((e) => e[0] === 'insert' ? 'insert ' + e[1] : e[0]), ['insert products', 'upload', 'insert product_media']);
     const item = rented[0][2][0];
+    assert.deepStrictEqual([item.rental_week_cents, item.rental_month_cents], [18000, null]);
     assert.deepStrictEqual([item.mode, item.rental_day_cents, item.rental_deposit_cents, item.offers_pickup, item.offers_delivery], ['rent', 3500, 15000, true, false]);
     assert.strictEqual(await page.locator('[data-submit-state] a').textContent(), 'Ver anúncio');
     await page.close();

@@ -109,8 +109,10 @@
     // Aluguel: preço por dia e caução no lugar de opções e estoque.
     if (row.mode === 'rent') {
       price.textContent = Number.isInteger(row.rental_day_cents) ? money(row.rental_day_cents) + ' por dia' : '';
+      const periods = [row.rental_week_cents && money(row.rental_week_cents) + ' por semana',
+        row.rental_month_cents && money(row.rental_month_cents) + ' por mês'].filter(Boolean).join(' · ');
       stock.textContent = Number.isInteger(row.rental_deposit_cents)
-        ? 'Caução de ' + money(row.rental_deposit_cents) + ', devolvida com o item inteiro.' : '';
+        ? (periods ? periods + '. ' : '') + 'Caução de ' + money(row.rental_deposit_cents) + ', devolvida com o item inteiro.' : '';
     }
     info.append(node('h1', '', row.name), price, stock, group, ...actions, sellerRow(row.seller_id, person, row.mode), waysBox(row));
 

@@ -5,7 +5,7 @@
 
   const bucket = 'product-media';
   const formPage = 'vender-produto.html';
-  const columns = 'id,seller_id,category_id,name,description,city,state,district,offers_pickup,offers_delivery,delivery_fee_cents,paused,review_status,updated_at,discount_percent,review_reason,mode,rental_day_cents,rental_deposit_cents,product_variants(id,label,price_cents,stock,sort_order),product_media(id,sort_order)';
+  const columns = 'id,seller_id,category_id,name,description,city,state,district,offers_pickup,offers_delivery,delivery_fee_cents,paused,review_status,updated_at,discount_percent,review_reason,mode,rental_day_cents,rental_week_cents,rental_month_cents,rental_deposit_cents,product_variants(id,label,price_cents,stock,sort_order),product_media(id,sort_order)';
   const mounted = new WeakMap();
   const pathOf = (sellerId, mediaId) => sellerId + '/' + mediaId;
   const money = (cents) => (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -33,6 +33,12 @@
   }
 
   const productPage = (id) => 'produto.html?id=' + id;
+
+  // Total do aluguel, igual à conta do banco (private.rental_price): semanas mais os dias que sobram, com o mês de teto.
+  function rentalPrice(days, day, week, month) {
+    const byWeek = week ? Math.floor(days / 7) * week + Math.min((days % 7) * day, week) : days * day;
+    return month ? Math.min(byWeek, month) : byWeek;
+  }
 
   // Preço com desconto, em centavos.
   const withDiscount = (cents, percent) => Math.round(cents * (100 - (percent || 0)) / 100);
@@ -295,5 +301,5 @@
     }));
   }
 
-  root.KontratProfileProducts = Object.freeze({ standing, priceParts, withDiscount, mount, cents, money, bySort, pathOf, must, destroy, summary, coverOf, stockOf, waysOf, signedUrls, productPage, bucket, columns, setStock });
+  root.KontratProfileProducts = Object.freeze({ rentalPrice, standing, priceParts, withDiscount, mount, cents, money, bySort, pathOf, must, destroy, summary, coverOf, stockOf, waysOf, signedUrls, productPage, bucket, columns, setStock });
 })(window);

@@ -14,10 +14,10 @@ const SCRIPTS = ['components/profile-products.js', 'components/store-card.js', '
 
 const isoDay = (ahead) => new Date(Date.now() + ahead * 86400000).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
 
-function fake({ viewer, requests = [], busy = [], error = null }) {
+function fake({ viewer, requests = [], busy = [], error = null, week = null }) {
   const db = {
     products: [{ id: 'Furadeira', seller_id: 'dono', category_id: 'ferramentas', name: 'Furadeira', description: 'Com maleta.', city: 'Salvador',
-      state: 'BA', offers_pickup: true, mode: 'rent', rental_day_cents: 3500, rental_deposit_cents: 15000, review_status: 'approved',
+      state: 'BA', offers_pickup: true, mode: 'rent', rental_day_cents: 3500, rental_deposit_cents: 15000, rental_week_cents: week, review_status: 'approved',
       paused: false, product_media: [], product_variants: [] }],
     user_profiles: [{ user_id: 'dono', username: 'maria' }, { user_id: 'ana', username: 'ana' }],
     rental_requests: requests
@@ -40,7 +40,7 @@ function fake({ viewer, requests = [], busy = [], error = null }) {
       window.log.push([name, args]);
       if (error) return { data: null, error: { message: error } };
       if (name === 'request_rental') requests.push({ id: 'r1', product_id: args.p_product_id, renter_id: viewer, owner_id: 'dono',
-        starts_on: args.p_starts_on, ends_on: args.p_ends_on, day_cents: 3500, deposit_cents: 15000, status: 'requested' });
+        starts_on: args.p_starts_on, ends_on: args.p_ends_on, day_cents: 3500, rent_cents: 7000, deposit_cents: 15000, status: 'requested' });
       if (name === 'decide_rental') requests.find((r) => r.id === args.p_id).status = args.p_accept ? 'accepted' : 'declined';
       if (name === 'cancel_rental') requests.find((r) => r.id === args.p_id).status = 'cancelled';
       return { data: null, error: null };
@@ -101,6 +101,15 @@ function fake({ viewer, requests = [], busy = [], error = null }) {
     assert.strictEqual(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await tab.close();
 
+    // Com preço de semana, o total usa a combinação mais barata, igual ao banco.
+    tab = await open({ viewer: 'ana', week: 18000 });
+    box = tab.locator('#aluguel');
+    await dates(box, 5, 14);
+    assert.match(await box.textContent(), /9 diárias.*250,00.*400,00/s);
+    assert.deepStrictEqual(await tab.evaluate(() => [1, 5, 6, 9, 14, 20, 30].map((days) => window.KontratProfileProducts.rentalPrice(days, 3500, 18000, 50000))),
+      [3500, 17500, 18000, 25000, 36000, 50000, 50000]);
+    await tab.close();
+
     // Erro do banco vira frase e o botão volta.
     tab = await open({ viewer: 'ana', error: 'DOKE_RENTAL_LIMIT' });
     box = tab.locator('#aluguel');
@@ -119,9 +128,10 @@ function fake({ viewer, requests = [], busy = [], error = null }) {
 
     // Dono: vê quem pediu, aceita e pode cancelar antes da retirada.
     tab = await open({ viewer: 'dono', requests: [{ id: 'r9', product_id: 'Furadeira', renter_id: 'ana', owner_id: 'dono', starts_on: isoDay(5),
-      ends_on: isoDay(7), day_cents: 3500, deposit_cents: 15000, status: 'requested' }] }, 1280);
+      ends_on: isoDay(7), day_cents: 3500, rent_cents: 6000, deposit_cents: 15000, status: 'requested' }] }, 1280);
     box = tab.locator('#aluguel');
-    assert.match(await box.textContent(), /@ana.*2 diárias/s);
+    // O valor do pedido é o que o banco gravou.
+    assert.match(await box.textContent(), /@ana.*2 diárias.*60,00/s);
     assert.strictEqual(await box.getByRole('button', { name: 'Pedir para alugar' }).count(), 0);
     if (process.env.SHOTS) await tab.screenshot({ path: process.env.SHOTS + '/dono.png', fullPage: true });
     await box.getByRole('button', { name: 'Aceitar' }).click();

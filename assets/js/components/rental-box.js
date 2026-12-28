@@ -4,7 +4,7 @@
 
   const products = root.KontratProfileProducts;
   if (!products || root.KontratRentalBox) return;
-  const { money } = products;
+  const { money, rentalPrice } = products;
   const DAY = 86400000;
 
   const MESSAGES = {
@@ -70,7 +70,7 @@
       const person = owner ? '@' + (names.get(request.renter_id) || 'usuário') + ' · ' : '';
       item.append(state,
         node('strong', '', person + short(request.starts_on) + ' a ' + short(request.ends_on)),
-        node('small', '', count(days) + ' · ' + money(days * request.day_cents) + ' · caução ' + money(request.deposit_cents)));
+        node('small', '', count(days) + ' · ' + money(request.rent_cents) + ' · caução ' + money(request.deposit_cents)));
       const actions = node('div', 'rental-box__actions');
       const cancel = (label, question) => {
         const control = button('tonal doke-btn--sm', label, async () => {
@@ -123,9 +123,10 @@
         const days = chosen();
         total.hidden = days < 1;
         if (total.hidden) return;
-        line(count(days), money(days * row.rental_day_cents));
+        const rent = rentalPrice(days, row.rental_day_cents, row.rental_week_cents, row.rental_month_cents);
+        line(count(days), money(rent));
         line('Caução (volta para você)', money(row.rental_deposit_cents));
-        line('Total', money(days * row.rental_day_cents + row.rental_deposit_cents));
+        line('Total', money(rent + row.rental_deposit_cents));
       };
       from.addEventListener('change', update);
       to.addEventListener('change', update);
@@ -146,7 +147,7 @@
       const reserved = await api.rpc('rental_busy_dates', { p_product_id: row.id });
       busy = reserved.data || [];
       if (viewer) {
-        const found = await api.from('rental_requests').select('id,renter_id,starts_on,ends_on,day_cents,deposit_cents,status,created_at')
+        const found = await api.from('rental_requests').select('id,renter_id,starts_on,ends_on,rent_cents,deposit_cents,status,created_at')
           .eq('product_id', row.id).in('status', ['requested', 'accepted']).order('starts_on', { ascending: true });
         if (found.error) throw found.error;
         // Aluguel que já terminou sai da lista.
