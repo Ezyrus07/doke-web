@@ -2420,24 +2420,34 @@
     };
 
     let productConversationIds = new Set();
+    // Produto e aluguel mostram o mesmo cartão e ficam no mesmo filtro.
+    const itemSources = () => [window.KontratProductOrders, window.KontratRentalBox].filter(Boolean);
     const syncProductConversations = () => {
       const api = window.DokeSupabase?.getClient();
       if (!api || !window.KontratProductOrders) return;
-      window.KontratProductOrders.conversationIds(api).then((ids) => {
+      Promise.all(itemSources().map((source) => source.conversationIds(api))).then((found) => {
+        const ids = found.flat();
         if (ids.length === productConversationIds.size && ids.every((id) => productConversationIds.has(id))) return;
         productConversationIds = new Set(ids);
         syncVisibility();
       }).catch((error) => console.warn("[DokeMessages:productConversations]", error));
     };
 
-    // Conversa de um pedido de produto: o cartão mostra o produto. null = carregando ou não é de produto.
+    // Conversa de um pedido de produto ou de aluguel: o cartão mostra o item. null = carregando ou não é de item.
     const productOrders = new Map();
     const getProductOrder = (id) => {
       if (productOrders.has(id)) return productOrders.get(id);
       const api = window.DokeSupabase?.getClient();
       if (!api || !window.KontratProductOrders) return null;
       productOrders.set(id, null);
-      window.KontratProductOrders.forConversation(api, id).then((found) => {
+      const find = async () => {
+        for (const source of itemSources()) {
+          const found = await source.forConversation(api, id);
+          if (found) return found;
+        }
+        return null;
+      };
+      find().then((found) => {
         productOrders.set(id, found);
         if (found && activeId === id) renderThread(id, { scrollTo: "preserve" });
       }).catch((error) => { productOrders.delete(id); console.warn("[DokeMessages:productOrder]", error); });
@@ -2445,7 +2455,7 @@
     };
 
     const renderProductOrderContext = (product) => `
-      <section class="messages-order-card messages-order-card--inline doke-card doke-order-card" data-domain-card="order" data-messages-product-context aria-label="Produto desta conversa">
+      <section class="messages-order-card messages-order-card--inline doke-card doke-order-card" data-domain-card="order" data-messages-product-context aria-label="Item desta conversa">
         <details class="messages-order-card__details" data-messages-order-details open>
           <summary class="messages-order-card__head doke-order-card__meta">
             <span class="messages-order-card__summary">
@@ -2457,9 +2467,7 @@
           <div class="messages-order-card__body doke-order-card__body">
             ${product.cover ? `<div class="messages-order-card__media"><img src="${escapeHtml(product.cover)}" alt="" loading="lazy" decoding="async"></div>` : ``}
             <dl class="messages-order-card__facts">
-              <div><dt>Total</dt><dd>${escapeHtml(product.total)}</dd></div>
-              <div><dt>Quantidade</dt><dd>${product.quantity}</dd></div>
-              <div class="messages-order-card__fact-wide"><dt>Problema</dt><dd>${escapeHtml(product.problem)}</dd></div>
+              ${product.facts.map(([label, value, wide]) => `<div${wide ? ' class="messages-order-card__fact-wide"' : ''}><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(String(value))}</dd></div>`).join('')}
             </dl>
             <div class="messages-order-card__actions doke-order-card__actions" data-messages-product-actions></div>
             <div class="messages-order-card__actions doke-order-card__actions">

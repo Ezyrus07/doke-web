@@ -40,6 +40,7 @@ function fake({ viewer, requests = [], busy = [], error = null, week = null }) {
       if (name === 'rental_busy_dates') return { data: busy, error: null };
       window.log.push([name, args]);
       if (error) return { data: null, error: { message: error } };
+      if (name === 'open_rental_conversation') return { data: null, error: { message: 'fora do ar' } };
       if (name === 'request_rental') requests.push({ id: 'r1', product_id: args.p_product_id, renter_id: viewer, owner_id: 'dono',
         starts_on: args.p_starts_on, ends_on: args.p_ends_on, day_cents: 3500, rent_cents: 7000, deposit_cents: 15000, status: 'requested' });
       if (name === 'decide_rental') requests.find((r) => r.id === args.p_id).status = args.p_accept ? 'accepted' : 'declined';
@@ -170,6 +171,9 @@ function fake({ viewer, requests = [], busy = [], error = null, week = null }) {
     assert.strictEqual(await box.getByRole('button', { name: 'Pedir para alugar' }).count(), 0);
     await box.getByRole('button', { name: 'Aceitar' }).click();
     await box.getByText('Aceito', { exact: true }).waitFor();
+    // Aceito, os dois combinam a retirada por mensagem.
+    await box.getByRole('button', { name: 'Conversar' }).click();
+    await box.getByText('Não foi possível abrir a conversa.').waitFor();
     // O dono fecha os dias em que não pode; o dia alugado não muda.
     await box.getByRole('button', { name: 'Marcar dias que não posso' }).click();
     assert.strictEqual(await (await day(box, 6)).isDisabled(), true);
@@ -179,11 +183,11 @@ function fake({ viewer, requests = [], busy = [], error = null, week = null }) {
     if (process.env.SHOTS) await tab.screenshot({ path: process.env.SHOTS + '/dono.png', fullPage: true });
     await box.locator('[data-day="' + isoDay(10) + '"]').click();
     await box.locator('[data-day="' + isoDay(10) + '"]:not(.is-blocked)').waitFor();
-    assert.deepStrictEqual((await log(tab)).slice(1).map((e) => [e[0], e[1].p_day, e[1].p_blocked]),
+    assert.deepStrictEqual((await log(tab)).slice(2).map((e) => [e[0], e[1].p_day, e[1].p_blocked]),
       [['set_rental_blocked', isoDay(10), true], ['set_rental_blocked', isoDay(10), false]]);
     await box.getByRole('button', { name: 'Cancelar aluguel' }).click();
     await box.getByText('Nenhum pedido ainda.').waitFor();
-    assert.deepStrictEqual((await log(tab)).map((e) => e[0]), ['decide_rental', 'set_rental_blocked', 'set_rental_blocked', 'cancel_rental']);
+    assert.deepStrictEqual((await log(tab)).map((e) => e[0]), ['decide_rental', 'open_rental_conversation', 'set_rental_blocked', 'set_rental_blocked', 'cancel_rental']);
     await tab.close();
     console.log('Rental request: PASS');
   } finally {

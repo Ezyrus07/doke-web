@@ -420,9 +420,10 @@
       // Os mesmos botões do pedido (reembolsar, recusar, pedir ajuda), dentro da conversa.
       actions: (box, changed) => { if (order.status === 'paid') refund(api, { ...order, bought }, box, changed, true); },
       name: items.map((item) => item.name).join(', '),
-      quantity: items.reduce((total, item) => total + item.quantity, 0),
-      total: money(order.items_cents + (order.shipping_cents || 0)),
-      problem: order.refund_reason || '', status: order.status === 'paid' ? 'Problema informado' : 'Pedido encerrado',
+      // [rótulo, valor, linha inteira]
+      facts: [['Total', money(order.items_cents + (order.shipping_cents || 0))],
+        ['Quantidade', items.reduce((total, item) => total + item.quantity, 0)], ['Problema', order.refund_reason || '', true]],
+      status: order.status === 'paid' ? 'Problema informado' : 'Pedido encerrado',
       cover: covers.get(items[0]?.product_id) || '',
       href: bought ? 'produtos.html?ver=pedidos' : 'pedidos.html?aba=vendas&tipo=produtos'
     };

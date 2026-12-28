@@ -40,8 +40,24 @@
   const count = (days) => days + (days === 1 ? ' diária' : ' diárias');
 
   // Os botões que cabem a quem está vendo, iguais na página do item e na lista.
-  function requestActions(request, { owner, run }) {
+  function requestActions(request, { api, owner, run }) {
     const actions = node('div', 'rental-box__actions');
+    // Aceito, os dois combinam a retirada por mensagem.
+    if (request.status === 'accepted') {
+      const talk = button('tonal doke-btn--sm', 'Conversar', async () => {
+        talk.disabled = true;
+        const { data, error } = await api.rpc('open_rental_conversation', { p_id: request.id });
+        if (error) {
+          console.warn('[KontratRental:chat]', error);
+          talk.disabled = false;
+          actions.append(node('p', 'rental-box__note', 'Não foi possível abrir a conversa.'));
+          return;
+        }
+        // Carregamento completo: a lista de Mensagens precisa vir já com a conversa nova.
+        root.location.assign('mensagens.html?conversation=' + encodeURIComponent(data));
+      });
+      actions.append(talk);
+    }
     const cancel = (label, question) => {
       const control = button('tonal doke-btn--sm', label, async () => {
         if (await root.DokeDialog.confirm(question, { title: label + '?', confirmText: label, danger: true })) run('cancel_rental', { p_id: request.id }, control);
@@ -105,6 +121,33 @@
     return box;
   }
 
+  // Quais conversas são de aluguel, para o filtro de Mensagens. O banco só entrega as de quem participa.
+  async function conversationIds(api) {
+    const { data, error } = await api.from('rental_requests').select('conversation_id').not('conversation_id', 'is', null);
+    if (error) throw error;
+    return (data || []).map((request) => request.conversation_id);
+  }
+
+  // O aluguel de uma conversa de Mensagens, no formato do cartão que Mensagens mostra.
+  async function forConversation(api, conversationId) {
+    const { data, error } = await api.from('rental_requests')
+      .select('id,product_id,item_name,owner_id,starts_on,ends_on,rent_cents,deposit_cents,status').eq('conversation_id', conversationId).limit(1);
+    if (error) throw error;
+    const request = data?.[0];
+    if (!request) return null;
+    const covers = await root.KontratProductOrders.photos(api, [request]);
+    const viewer = (await api.auth.getSession()).data?.session?.user?.id;
+    return {
+      // Os botões do aluguel ficam no pedido; a conversa mostra o que foi combinado.
+      actions: () => {},
+      name: request.item_name,
+      status: STATUS[request.status][0],
+      facts: [['Datas', period(request)], ['Diárias', money(request.rent_cents)], ['Caução', money(request.deposit_cents)]],
+      cover: covers.get(request.product_id) || '',
+      href: request.owner_id === viewer ? 'pedidos.html?aba=vendas&tipo=alugueis' : 'pedidos.html?tipo=alugueis'
+    };
+  }
+
   // Tudo o que a pessoa pediu e o que pediram para os itens dela.
   // sides: o que pedi ('asked') e o que pediram para os meus itens ('received').
   async function renderList(body, api, viewer, { sides = ['received', 'asked'], changed = () => {} } = {}) {
@@ -142,7 +185,7 @@
         if (!requests.length) return [];
         const cards = node('ul', 'orders-product__list');
         cards.append(...requests.map((request) =>
-          listCard(request, { owner, name: names.get(request.renter_id), photo: photos.get(request.product_id), run })));
+          listCard(request, { api, owner, name: names.get(request.renter_id), photo: photos.get(request.product_id), run })));
         // Com um lado só, a aba já diz o que é.
         return sides.length > 1 ? [node('h2', 'orders-product__history', title), cards] : [cards];
       };
@@ -226,6 +269,7 @@
     }
 
     const card = (request) => requestCard(request, {
+      api,
       owner,
       name: names.get(request.renter_id),
       run
@@ -330,5 +374,5 @@
     return { box, load };
   }
 
-  root.KontratRentalBox = Object.freeze({ create, renderList });
+  root.KontratRentalBox = Object.freeze({ create, renderList, conversationIds, forConversation });
 })(window);

@@ -37,8 +37,8 @@ const PHASES = {
   aprovado: { status: 'completed', messages: [hello, proposal, thanks, done], payments: [pay('released')], completions: [completion('approved')] }
 };
 
-// Conversas sem pedido de serviço: a de um pedido de produto mostra o produto; a comum, nenhum cartão.
-const DIRECT = { produto: { product: true, messages: [hello] }, direta: { product: false, messages: [hello] } };
+// Conversas sem pedido de serviço: a de produto ou de aluguel mostra o item; a comum, nenhum cartão.
+const DIRECT = { produto: { product: true, messages: [hello] }, aluguel: { rental: true, messages: [hello] }, direta: { product: false, messages: [hello] } };
 
 const fake = ({ me, tables }) => {
   localStorage.setItem('doke.auth.session.v1', JSON.stringify({ user: { id: me.id, name: me.name, role: me.role }, token: 'x', expiresAt: Date.now() + 9e9 }));
@@ -96,6 +96,8 @@ const fake = ({ me, tables }) => {
       tables.conversations = [{ id: CONV, client_id: CLIENT, professional_id: PRO, order_id: null, status: 'active', metadata: {}, created_at: at(0), last_message_at: at(40) }];
       tables.product_orders = data.product ? [{ id: ORDER, conversation_id: CONV, buyer_id: CLIENT, seller_id: PRO, status: 'paid', refund_requested_at: at(20), items_cents: 1800, shipping_cents: 500, refund_reason: 'Chegou quebrado ou estragado.' }] : [];
       tables.product_order_items = [{ order_id: ORDER, product_id: null, name: 'Bolo de pote', quantity: 2, line: 1 }];
+      tables.rental_requests = data.rental ? [{ id: ORDER, conversation_id: CONV, renter_id: CLIENT, owner_id: PRO, product_id: null, item_name: 'Furadeira',
+        status: 'accepted', starts_on: '2099-01-05', ends_on: '2099-01-07', rent_cents: 7000, deposit_cents: 15000 }] : [];
     }
     const context = await browser.newContext({ viewport: { width: Number(process.env.WIDTH) || 390, height: 844 }, hasTouch: true, isMobile: !process.env.WIDTH, timezoneId: 'America/Sao_Paulo', locale: 'pt-BR' });
     await context.route('**/*', (route) => route.request().url().startsWith(base) ? route.continue() : route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
@@ -129,7 +131,7 @@ const fake = ({ me, tables }) => {
     if (phase === 'respondido') results[`${phase}/${role}`].dialog = await look('[data-messages-open-order-detail]', '[data-messages-order-detail-layer]');
     if (phase === 'devolvido' && client) results[`${phase}/${role}`].dialog = await look('[data-message-receipt]', '[data-message-receipt-modal]');
     // Filtros da lista: a conversa aparece só no tipo dela.
-    if (['pago', 'produto', 'direta'].includes(phase)) {
+    if (['pago', 'produto', 'aluguel', 'direta'].includes(phase)) {
       results[`${phase}/${role}`].filters = await page.evaluate(async (conversation) => {
         const shown = [];
         for (const key of ['orders', 'products', 'contacts']) {
@@ -192,7 +194,13 @@ const fake = ({ me, tables }) => {
     assert.deepEqual(results['devolvido/client'].lines.map((line) => line.replace(/, \d\d:\d\d$/, '').replace(/\s/g, ' ')), [
       'Proposta de R$ 260,00 paga', 'O profissional terminou o serviço', 'Você relatou um problema', 'O profissional respondeu', 'A Kontrat decidiu: cliente reembolsado'
     ]);
-    for (const [phase, role] of [['produto', 'client'], ['produto', 'professional'], ['direta', 'client']]) await open(phase, role);
+    for (const [phase, role] of [['produto', 'client'], ['produto', 'professional'], ['aluguel', 'client'], ['aluguel', 'professional'], ['direta', 'client']]) await open(phase, role);
+    for (const name of ['aluguel/client', 'aluguel/professional']) {
+      assert.equal(results[name].product.length, 1, `${name}: cartão do aluguel`);
+      assert.match(results[name].product[0].replace(/\s+/g, ' '), /Furadeira.*Aceito.*05\/01 a 07\/01.*R\$ 70,00.*R\$ 150,00/);
+      assert.equal(results[name].serviceCard, 0, `${name}: sem cartão de serviço`);
+      assert.deepEqual(results[name].buttons, []);
+    }
     for (const name of ['produto/client', 'produto/professional']) {
       assert.equal(results[name].product.length, 1, `${name}: cartão do produto`);
       assert.match(results[name].product[0].replace(/\s+/g, ' '), /Bolo de pote.*Problema informado.*R\$ 23,00.*Chegou quebrado/);
@@ -202,12 +210,12 @@ const fake = ({ me, tables }) => {
     assert.deepEqual(results['produto/client'].buttons, ['Pedir ajuda da equipe'], 'sem resposta há mais de 3 dias');
     assert.deepEqual(results['direta/client'].product, [], 'sem pedido visível, sem cartão');
     assert.equal(results['direta/client'].serviceCard, 0);
-    for (const name of ['produto/client', 'produto/professional', 'direta/client']) {
+    for (const name of ['produto/client', 'produto/professional', 'aluguel/client', 'aluguel/professional', 'direta/client']) {
       assert.equal(results[name].canWrite, true, `${name}: dá para escrever`);
       assert.equal(results[name].overflow, false, `${name}: nada passa da largura`);
       assert.deepEqual(results[name].errors, [], `${name}: sem erro na página`);
     }
-    for (const [name, kind] of [['pago/client', 'orders'], ['pago/professional', 'orders'], ['produto/client', 'products'], ['produto/professional', 'products'], ['direta/client', 'contacts']]) {
+    for (const [name, kind] of [['pago/client', 'orders'], ['pago/professional', 'orders'], ['produto/client', 'products'], ['produto/professional', 'products'], ['aluguel/client', 'products'], ['aluguel/professional', 'products'], ['direta/client', 'contacts']]) {
       assert.deepEqual(results[name].filters, { shown: [kind], afterFailure: true }, `${name}: filtros da lista`);
     }
     console.log('PASS um cartão por pedido em', Object.keys(results).length, 'situações');
