@@ -116,6 +116,7 @@
     });
     document.querySelector('[data-admin-disputes]').hidden = picked !== 'services';
     document.querySelector('[data-admin-product-cases]').hidden = picked !== 'products';
+    document.querySelector('[data-admin-sellers]').hidden = picked !== 'sellers';
   });
 
   // Problema de produto sem acordo: aparece em Contestações, só para administrador.
@@ -138,6 +139,50 @@
     } catch {
       empty(list, 'Não foi possível carregar os problemas de produtos.');
     }
+  }
+
+  // Quem tem aviso ou está pausado. Só a equipe libera.
+  async function renderSellers() {
+    const list = document.querySelector('[data-admin-sellers]');
+    if (!list) return;
+    try {
+      const client = await supabase();
+      const { data, error } = await client.rpc('list_seller_penalties');
+      if (error?.code === '42501') return list.replaceChildren();
+      if (error) throw error;
+      list.replaceChildren(...data.map((item) => sellerCard(client, item)));
+      if (!data.length) empty(list, 'Nenhum vendedor com aviso.');
+      count('sellers', data.filter((item) => item.suspended_at).length);
+    } catch {
+      empty(list, 'Não foi possível carregar os vendedores.');
+    }
+  }
+
+  function sellerCard(client, item) {
+    const card = node('article', 'admin-list-item');
+    card.append(
+      node('h3', 'admin-list-item__title', '@' + item.username),
+      node('p', 'admin-list-item__copy', item.suspended_at
+        ? 'Pausado em ' + new Date(item.suspended_at).toLocaleDateString('pt-BR') + ' · ' + item.warnings + ' decisões a favor do cliente'
+        : 'Aviso ' + item.warnings + ' de 3')
+    );
+    if (!item.suspended_at) return card;
+    const actions = node('div', 'admin-list-item__actions');
+    const lift = node('button', 'doke-btn doke-btn--sm doke-btn--primary', 'Liberar');
+    lift.type = 'button';
+    lift.addEventListener('click', async () => {
+      if (!await root.DokeDialog.confirm('Produtos e anúncios voltam ao ar e a contagem recomeça.', { title: 'Liberar @' + item.username + '?', confirmText: 'Liberar' })) return;
+      lift.disabled = true;
+      const { error } = await client.rpc('lift_seller_suspension', { p_user_id: item.user_id });
+      if (error) {
+        lift.disabled = false;
+        return root.DokeDialog.alert('Não foi possível liberar. Atualize e confira.', { title: 'Vendedor pausado' });
+      }
+      await renderSellers();
+    });
+    actions.append(lift);
+    card.append(actions);
+    return card;
   }
 
   function productCaseCard(client, item) {
@@ -286,7 +331,7 @@
     render();
   }
 
-  const renderAll = () => { render(); renderProductCases(); };
+  const renderAll = () => { render(); renderProductCases(); renderSellers(); };
   root.KontratAdminPublicationReports = Object.freeze({ render: renderAll });
   document.addEventListener('doke:route-ready', renderAll);
   renderAll();

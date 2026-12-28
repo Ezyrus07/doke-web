@@ -20,9 +20,9 @@ const FORM = () => fs.readFileSync(path.join(root, 'vender-produto.html'), 'utf8
 const PHOTO = { name: 'a.png', mimeType: 'image/png', buffer: fs.readFileSync(path.join(root, 'assets/img/kontrat-favicon.png')) };
 
 // Banco de mentira, só o que a tela usa.
-function fake({ viewer, rows = [], failUpload = false, seller = true }) {
+function fake({ viewer, rows = [], failUpload = false, seller = true, penalties = [], pauses = [] }) {
   const log = window.log = [];
-  const db = { products: rows, product_categories: [{ id: 'comidas', name: 'Comidas e doces' }], product_variants: [], product_media: [] };
+  const db = { products: rows, product_categories: [{ id: 'comidas', name: 'Comidas e doces' }], product_variants: [], product_media: [], seller_penalties: penalties, seller_suspensions: pauses };
   function query(table) {
     const q = { op: 'select', filters: [], value: null,
       select() { return q; }, order() { return q; },
@@ -240,6 +240,21 @@ function fake({ viewer, rows = [], failUpload = false, seller = true }) {
     assert.strictEqual(await page.locator('[data-product-add]').isDisabled(), true);
     assert.deepStrictEqual(await page.locator('.profile-products__item strong').allTextContents(), ['aprovado']);
     assert.strictEqual(await page.locator('.profile-products__actions').count(), 0);
+    await page.close();
+
+    // Aviso e pausa aparecem só para quem vende; aviso antigo ou já liberado não conta.
+    const day = (ago) => new Date(Date.now() - ago * 86400000).toISOString();
+    for (const [viewer, pauses, expected] of [['dono', [], /Aviso 1 de 3/], ['dono', [{ user_id: 'dono', lifted_at: null }], /estão pausados/], ['outro', [{ user_id: 'dono', lifted_at: null }], null]]) {
+      page = await open('/lista.html', { viewer, rows: [row('aprovado', 'approved', false)], pauses,
+        penalties: [{ user_id: 'dono', created_at: day(1) }, { user_id: 'dono', created_at: day(120) }, { user_id: 'dono', created_at: day(2), lifted_at: day(1) }] }, ['components/profile-products.js']);
+      await page.evaluate(() => window.KontratProfileProducts.mount('dono'));
+      const text = await page.locator('[data-profile-products]').textContent();
+      if (expected) assert.match(text, expected);
+      else assert.doesNotMatch(text, /pausad|Aviso/);
+      await page.close();
+    }
+    page = await openForm({ viewer: 'dono', seller: false, pauses: [{ user_id: 'dono', lifted_at: null }] });
+    await page.getByText('Seus produtos estão pausados.').waitFor();
     await page.close();
 
     // Dono: linha com selo, estoque e o menu de pausar e apagar.

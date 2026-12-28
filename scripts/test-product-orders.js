@@ -251,7 +251,7 @@ function fake({ viewer, fail = false, empty = false }) {
       const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
       await page.goto(origin + '/');
       await page.evaluate((isAdmin) => {
-        document.body.innerHTML = '<strong data-admin-stat="disputes">2</strong><div data-admin-kind hidden><button data-admin-kind-tab="services">Serviços<strong data-admin-stat="dispute-services">2</strong></button><button data-admin-kind-tab="products">Produtos<strong data-admin-stat="product-cases" hidden></strong></button></div><div data-admin-disputes>serviço</div><div data-admin-product-cases hidden></div>';
+        document.body.innerHTML = '<strong data-admin-stat="disputes">2</strong><div data-admin-kind hidden><button data-admin-kind-tab="services">Serviços<strong data-admin-stat="dispute-services">2</strong></button><button data-admin-kind-tab="products">Produtos<strong data-admin-stat="product-cases" hidden></strong></button><button data-admin-kind-tab="sellers">Vendedores<strong data-admin-stat="sellers" hidden></strong></button></div><div data-admin-disputes>serviço</div><div data-admin-product-cases hidden></div><div data-admin-sellers hidden></div>';
         window.log = [];
         let open = true;
         window.DokeDialog = { confirm: async () => true, alert: () => window.log.push('alerta') };
@@ -259,6 +259,9 @@ function fake({ viewer, fail = false, empty = false }) {
         window.DokeSupabase = { getClient: () => ({ rpc: async (name, args) => {
           if (name === 'list_product_refund_cases') return !isAdmin ? { data: null, error: { code: '42501' } } : { data: open ? [{ order_id: 'o1', buyer_username: 'ana', seller_username: 'bia', items: '1 × Bolo', total_cents: 1600, reason: 'Chegou quebrado', declined_reason: 'Saiu inteiro', received: false }] : [], error: null };
           if (name === 'decide_product_refund_case' && !args.p_accept && !args.p_reason) return { data: null, error: new Error('DOKE_REASON_REQUIRED') };
+          if (name === 'list_seller_penalties') return !isAdmin ? { data: null, error: { code: '42501' } } : { data: [
+            { user_id: 'u1', username: 'bia', warnings: 3, suspended_at: window.lifted ? null : '2026-12-27T12:00:00Z' }, { user_id: 'u2', username: 'caio', warnings: 1, suspended_at: null }], error: null };
+          if (name === 'lift_seller_suspension') window.lifted = true;
           window.log.push([name, args]);
           if (name === 'decide_product_refund_case') open = false;
           return { data: 't1', error: null };
@@ -269,6 +272,7 @@ function fake({ viewer, fail = false, empty = false }) {
       if (!allowed) {
         await page.waitForTimeout(300);
         assert.strictEqual(await box.innerHTML(), '');
+        assert.strictEqual(await page.locator('[data-admin-sellers]').innerHTML(), '');
         assert.strictEqual(await page.locator('[data-admin-kind]').isHidden(), true);
       } else {
         // Um tipo por vez, cada um com o seu número; a aba soma os dois.
@@ -287,6 +291,14 @@ function fake({ viewer, fail = false, empty = false }) {
         assert.deepStrictEqual(await page.evaluate(() => window.log.filter((entry) => entry[0] !== 'decide_product_refund_case' || entry[1].p_reason)), [
           ['open_product_support_ticket', { p_order_id: 'o1', p_party: 'seller' }], ['ticket', 't1'],
           ['decide_product_refund_case', { p_order_id: 'o1', p_accept: false, p_reason: 'Foto mostra inteiro' }]]);
+        // Vendedores: aviso sem botão; pausado pode ser liberado.
+        await page.locator('[data-admin-kind-tab="sellers"]').click();
+        const sellers = page.locator('[data-admin-sellers]');
+        assert.match(await sellers.textContent(), /@bia.*Pausado em.*@caio.*Aviso 1 de 3/);
+        assert.strictEqual(await sellers.getByRole('button', { name: 'Liberar' }).count(), 1);
+        await sellers.getByRole('button', { name: 'Liberar' }).click();
+        await page.waitForFunction(() => !document.querySelector('[data-admin-sellers] button'));
+        assert.deepStrictEqual(await page.evaluate(() => window.log.filter((entry) => entry[0] === 'lift_seller_suspension')), [['lift_seller_suspension', { p_user_id: 'u1' }]]);
       }
       await page.close();
     }

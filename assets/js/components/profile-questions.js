@@ -12,12 +12,12 @@
   // O que muda entre perguntar ao profissional e perguntar sobre um produto.
   const PROFILE = {
     list: 'list_profile_questions', ask: 'ask_profile_question', answer: 'answer_profile_question', remove: 'remove_profile_question',
-    target: 'p_professional_id', placeholder: 'Faça uma pergunta a este profissional', removeText: 'Essa pergunta sai do perfil.',
+    target: 'p_professional_id', placeholder: 'Escreva sua pergunta', removeText: 'Essa pergunta sai do perfil.',
     empty: 'As perguntas respondidas por este profissional aparecem aqui.'
   };
   const PRODUCT = {
     list: 'list_product_questions', ask: 'ask_product_question', answer: 'answer_product_question', remove: 'remove_product_question',
-    target: 'p_product_id', placeholder: 'Pergunte sobre este produto', removeText: 'Essa pergunta sai do produto.',
+    target: 'p_product_id', placeholder: 'Escreva sua pergunta', removeText: 'Essa pergunta sai do produto.',
     empty: 'As perguntas respondidas por quem vende aparecem aqui.'
   };
 
@@ -103,7 +103,7 @@
     function card(row, photos) {
       const item = node('article', 'profile-surface-card profile-questions__item');
       const body = node('div', 'profile-questions__body');
-      const head = node('div', 'profile-questions__head');
+      const head = node('div');
       head.append(node('small', '', (row.mine ? 'Você' : row.asker ? '@' + row.asker : 'Usuário') + ' · '
         + new Date(row.created_at).toLocaleDateString('pt-BR')
         + (!row.answer && !owner ? ' · Aguardando resposta' : '')));
@@ -115,11 +115,11 @@
         (text) => call(kind.answer, { p_id: row.id, p_answer: text }));
       if (owner && !row.answer) body.append(answerForm());
       if (owner && row.answer) {
-        const edit = textButton('Editar', () => { edit.remove(); body.append(answerForm()); });
+        const edit = textButton('Editar', () => { edit.remove(); actions.before(answerForm()); });
         actions.append(edit);
       }
       if (owner || (row.mine && !row.answer)) actions.append(textButton('Apagar', () => remove(row)));
-      if (actions.childElementCount) head.append(actions);
+      if (actions.childElementCount) body.append(actions);
       item.append(root.DokeCommentPanel.avatar({ name: row.asker || 'Usuário', avatar: photos.get(row.asker) }), body);
       return item;
     }

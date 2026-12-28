@@ -134,6 +134,19 @@
     return wrap;
   }
 
+  // Avisos e pausa de quem vende. O banco é quem pausa; aqui só se explica.
+  async function standing(api, userId) {
+    const [pause, warned] = await Promise.all([
+      api.from('seller_suspensions').select('lifted_at').eq('user_id', userId),
+      api.from('seller_penalties').select('created_at,lifted_at').eq('user_id', userId)
+    ]);
+    const since = Date.now() - 90 * 86400000;
+    return {
+      suspended: (pause.data || []).some((row) => !row.lifted_at),
+      warnings: (warned.data || []).filter((row) => !row.lifted_at && Date.parse(row.created_at) > since).length
+    };
+  }
+
   async function mount(ownerId) {
     const section = document.getElementById('profile-products');
     const box = section?.querySelector('[data-profile-products]');
@@ -270,7 +283,13 @@
       add.onclick = () => root.location.assign(formPage);
     }
     await load();
+    if (owner) {
+      const { suspended, warnings } = await standing(api, ownerId);
+      if (suspended || warnings) list.before(node('p', 'profile-products__note', suspended
+        ? 'Seus produtos e anúncios estão pausados. Eles voltam depois da análise da equipe.'
+        : 'Aviso ' + warnings + ' de 3: a equipe decidiu a favor do cliente. No 3º em 90 dias, produtos e anúncios são pausados.'));
+    }
   }
 
-  root.KontratProfileProducts = Object.freeze({ priceParts, withDiscount, mount, cents, money, bySort, pathOf, must, destroy, summary, coverOf, stockOf, waysOf, signedUrls, productPage, bucket, columns });
+  root.KontratProfileProducts = Object.freeze({ standing, priceParts, withDiscount, mount, cents, money, bySort, pathOf, must, destroy, summary, coverOf, stockOf, waysOf, signedUrls, productPage, bucket, columns });
 })(window);

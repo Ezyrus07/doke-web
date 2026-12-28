@@ -857,7 +857,8 @@ body:is(
     [data-page="perfil"],
     [data-page="resultados"]
   ).has-global-header > .app-shell > .page > .page__content {
-    padding-inline: 0;
+    /* A margem fica aqui: no casco do celular o bloco interno ocupa 100% da área. */
+    padding-inline: max(0px, calc((100% - var(--doke-page-rail)) / 2));
   }
 
   body:is(

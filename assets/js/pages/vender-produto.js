@@ -249,7 +249,10 @@
     if (!ownerId) return block('Entre na sua conta para vender um produto.');
     const allowed = await api.rpc('can_sell_products', { p_user_id: ownerId });
     if (allowed.error) return block('Não foi possível conferir sua conta. Atualize a página.');
-    if (!allowed.data) return block('Para vender, seu perfil profissional precisa estar ativo.');
+    if (!allowed.data) {
+      const { suspended } = await root.KontratProfileProducts.standing(api, ownerId);
+      return block(suspended ? 'Seus produtos estão pausados. A equipe vai analisar.' : 'Para vender, seu perfil profissional precisa estar ativo.');
+    }
 
     const categories = await api.from('product_categories').select('id,name').order('sort_order');
     if (categories.error) return block('Não foi possível carregar as categorias. Atualize a página.');

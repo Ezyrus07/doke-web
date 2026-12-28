@@ -768,6 +768,13 @@
     });
   }
 
+  async function suspendedSeller() {
+    var api = window.DokeSupabase && window.DokeSupabase.getClient();
+    if (!api || !window.KontratProfileProducts) return false;
+    var userId = (await api.auth.getSession()).data?.session?.user?.id;
+    return Boolean(userId) && (await window.KontratProfileProducts.standing(api, userId)).suspended;
+  }
+
   function closeOwnerMenus(root, exceptWrapper) {
     (root || document).querySelectorAll('[data-profile-service-menu]').forEach(function (wrapper) {
       if (wrapper === exceptWrapper) return;
@@ -987,7 +994,11 @@
         window.dispatchEvent(new CustomEvent('doke:service-updated', { detail: { service: updated } }));
         if (typeof options.onChanged === 'function') options.onChanged(updated);
       }).catch(function (error) {
-        window.DokeDialog.alert(error && error.message ? error.message : (archiving ? 'Não foi possível arquivar o anúncio.' : (reactivate ? 'Não foi possível reativar o anúncio.' : 'Não foi possível desativar o anúncio.')));
+        var message = error && error.message ? error.message : (archiving ? 'Não foi possível arquivar o anúncio.' : (reactivate ? 'Não foi possível reativar o anúncio.' : 'Não foi possível desativar o anúncio.'));
+        // Quem está pausado não reativa: a função do servidor só devolve um erro genérico.
+        (reactivate ? suspendedSeller() : Promise.resolve(false)).then(function (suspended) {
+          window.DokeDialog.alert(suspended ? 'Seus anúncios estão pausados. Eles voltam depois da análise da equipe.' : message);
+        });
         button.disabled = false;
         button.textContent = archiving ? 'Arquivar anúncio' : (reactivate ? 'Reativar anúncio' : 'Desativar anúncio');
       });
