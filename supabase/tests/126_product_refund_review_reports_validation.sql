@@ -27,7 +27,8 @@ begin
   insert into public.delivery_addresses (recipient, postal_code, street, number, district, city, state)
   values ('Pessoa Teste', '41810000', 'Rua das Flores', '10', 'Pituba', 'Salvador', 'BA')
   on conflict (user_id) do update set city = excluded.city, state = excluded.state;
-  perform public.create_product_orders(3300);
+  perform public.create_product_orders(jsonb_build_object('items', jsonb_build_array(jsonb_build_array(v_variant, 2, 900)),
+      'shipping', jsonb_build_object(v_seller::text, jsonb_build_array('delivery', 1500))));
   select id into v_order from public.product_orders where buyer_id = v_buyer and items_cents = 1800 and status = 'awaiting_payment' order by created_at desc limit 1;
 
   begin
@@ -71,7 +72,8 @@ begin
   set local role authenticated;
   perform set_config('request.jwt.claims', json_build_object('sub', v_buyer, 'role', 'authenticated')::text, true);
   insert into public.cart_items (variant_id, quantity) values (v_variant, 1);
-  perform public.create_product_orders(2400);
+  perform public.create_product_orders(jsonb_build_object('items', jsonb_build_array(jsonb_build_array(v_variant, 1, 900)),
+      'shipping', jsonb_build_object(v_seller::text, jsonb_build_array('delivery', 1500))));
   select id into v_order from public.product_orders where buyer_id = v_buyer and items_cents = 900 and status = 'awaiting_payment' order by created_at desc limit 1;
   perform public.pay_product_order_test(v_order, 2400, 'pix');
   perform public.confirm_product_received(v_order);

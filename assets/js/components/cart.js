@@ -246,7 +246,8 @@
   }
 
   const FAILURES = {
-    DOKE_CART_CHANGED: 'Os preços mudaram. Confira o total e peça de novo.',
+    DOKE_CART_CHANGED: 'O carrinho mudou. Confira os itens e o total antes de pedir de novo.',
+    DOKE_ORDER_TOTAL_LIMIT: 'O total excede o limite de um pedido. Ajuste as quantidades.',
     DOKE_CART_UNAVAILABLE: 'Um item saiu da loja ou acabou. Confira o carrinho.',
     DOKE_DELIVERY_OUT_OF_AREA: 'A entrega é só na cidade de quem vende. Escolha retirar ou use outro endereço.',
     DOKE_ADDRESS_REQUIRED: 'Salve o endereço de entrega primeiro.',
@@ -362,7 +363,14 @@
         const sending = root.KontratSubmitDialog?.create(container,
           { href: orders, action: 'Ver meu pedido', onAction: () => go(orders), onClose: () => go(orders) });
         sending?.pending('Enviando o pedido…', 'Não feche a página.');
-        const { error } = await api.rpc('create_product_orders', { p_expected_cents: total + shipping(), p_pickup_sellers: [...pickup] });
+        const checkout = {
+          items: found.map(({ variant, quantity, row }) => [
+            variant.id, quantity, withDiscount(variant.price_cents, row.discount_percent)
+          ]).sort(([left], [right]) => left.localeCompare(right)),
+          shipping: Object.fromEntries(sellers.map((id) => [id, pickup.has(id)
+            ? ['pickup', 0] : ['delivery', feeOf(soldBy(id))]]))
+        };
+        const { error } = await api.rpc('create_product_orders', { p_checkout: checkout });
         if (!error) {
           changedCart();
           if (!sending) { go(orders); return; }

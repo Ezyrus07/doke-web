@@ -55,7 +55,8 @@ begin
   get diagnostics n = row_count; if n <> 0 then raise exception 'perfil parado mudou o preço'; end if;
   perform set_config('request.jwt.claims', json_build_object('sub', v_buyer, 'role', 'authenticated')::text, true);
   begin
-    perform public.create_product_orders(3500, array[v_seller]);
+    perform public.create_product_orders(jsonb_build_object('items', jsonb_build_array(jsonb_build_array(v_variant, 1, 3500)),
+      'shipping', jsonb_build_object(v_seller::text, jsonb_build_array('pickup', 0))));
     raise exception 'pediu de quem está parado';
   exception when raise_exception then if sqlerrm <> 'DOKE_CART_UNAVAILABLE' then raise; end if; end;
 

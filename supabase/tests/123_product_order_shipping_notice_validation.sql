@@ -20,18 +20,21 @@ begin
   set local role authenticated;
   perform set_config('request.jwt.claims', json_build_object('sub', v_buyer, 'role', 'authenticated')::text, true);
   begin
-    perform public.create_product_orders(v_total);
+    perform public.create_product_orders(jsonb_build_object('items', jsonb_build_array(jsonb_build_array(v_variant, 2, 900)),
+      'shipping', jsonb_build_object(v_seller::text, jsonb_build_array('delivery', 0))));
     raise exception 'pediu com carrinho vazio';
   exception when raise_exception then if sqlerrm <> 'DOKE_CART_EMPTY' then raise; end if; end;
   insert into public.cart_items (variant_id, quantity) values (v_variant, 2);
   begin
-    perform public.create_product_orders(v_total - 1);
+    perform public.create_product_orders(jsonb_build_object('items', jsonb_build_array(jsonb_build_array(v_variant, 2, 899)),
+      'shipping', jsonb_build_object(v_seller::text, jsonb_build_array('delivery', 0))));
     raise exception 'aceitou total diferente';
   exception when raise_exception then if sqlerrm <> 'DOKE_CART_CHANGED' then raise; end if; end;
   insert into public.delivery_addresses (recipient, postal_code, street, number, district, city, state)
   values ('Pessoa Teste', '41810000', 'Rua das Flores', '10', 'Pituba', 'Salvador', 'BA')
   on conflict (user_id) do update set number = excluded.number;
-  if public.create_product_orders(v_total) <> 1 then raise exception 'esperava um pedido'; end if;
+  if public.create_product_orders(jsonb_build_object('items', jsonb_build_array(jsonb_build_array(v_variant, 2, 900)),
+      'shipping', jsonb_build_object(v_seller::text, jsonb_build_array('delivery', 0)))) <> 1 then raise exception 'esperava um pedido'; end if;
   select id into v_order from public.product_orders where buyer_id = v_buyer and items_cents = v_total;
   if v_order is null then raise exception 'comprador não vê o pedido'; end if;
   -- Pedido antigo: nasceu sem o valor da entrega.

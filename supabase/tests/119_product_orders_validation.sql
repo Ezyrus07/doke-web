@@ -1,7 +1,7 @@
 -- Pedido de produto: total conferido no banco, um por vendedor, frete só de quem vende, aviso a quem vende. Termina em rollback.
 begin;
 do $$
-declare v_seller uuid; v_buyer uuid; v_other uuid; v_variant uuid; v_total int; v_order uuid; n int;
+declare v_seller uuid; v_buyer uuid; v_other uuid; v_variant uuid; v_order uuid; n int;
 begin
   -- Cria o próprio produto, de quem tem perfil profissional ativo.
   select u.id into v_seller from public.users u join public.professional_profiles pp on pp.user_id = u.id
@@ -11,7 +11,7 @@ begin
   values (v_seller, 'comidas', 'Bolo de pedido', 'Produto usado só neste teste.', 'Salvador', 'BA', true) returning id into v_order;
   insert into public.product_variants (product_id, price_cents, stock) values (v_order, 900, 5) returning id into v_variant;
   update public.products set review_status = 'approved', delivery_fee_cents = 1500 where id = v_order;
-  v_total := 3300; v_order := null;
+  v_order := null;
   select u.id into v_buyer from public.users u where u.id <> v_seller and u.status = 'active'
     and not exists (select 1 from public.cart_items c where c.user_id = u.id)
     and not exists (select 1 from public.product_orders o where o.buyer_id = u.id) limit 1;
@@ -20,12 +20,14 @@ begin
   set local role authenticated;
   perform set_config('request.jwt.claims', json_build_object('sub', v_buyer, 'role', 'authenticated')::text, true);
   begin
-    perform public.create_product_orders(v_total);
+    perform public.create_product_orders(jsonb_build_object('items', jsonb_build_array(jsonb_build_array(v_variant, 2, 900)),
+      'shipping', jsonb_build_object(v_seller::text, jsonb_build_array('delivery', 1500))));
     raise exception 'pediu com carrinho vazio';
   exception when raise_exception then if sqlerrm <> 'DOKE_CART_EMPTY' then raise; end if; end;
   insert into public.cart_items (variant_id, quantity) values (v_variant, 2);
   begin
-    perform public.create_product_orders(1800);
+    perform public.create_product_orders(jsonb_build_object('items', jsonb_build_array(jsonb_build_array(v_variant, 2, 900)),
+      'shipping', jsonb_build_object(v_seller::text, jsonb_build_array('delivery', 0))));
     raise exception 'aceitou total diferente';
   exception when raise_exception then if sqlerrm <> 'DOKE_CART_CHANGED' then raise; end if; end;
   insert into public.delivery_addresses (recipient, postal_code, street, number, district, city, state)
@@ -33,12 +35,14 @@ begin
   on conflict (user_id) do update set number = excluded.number;
   update public.delivery_addresses set city = 'Feira de Santana' where user_id = v_buyer;
   begin
-    perform public.create_product_orders(v_total);
+    perform public.create_product_orders(jsonb_build_object('items', jsonb_build_array(jsonb_build_array(v_variant, 2, 900)),
+      'shipping', jsonb_build_object(v_seller::text, jsonb_build_array('delivery', 1500))));
     raise exception 'aceitou entrega fora da cidade';
   exception when raise_exception then if sqlerrm <> 'DOKE_DELIVERY_OUT_OF_AREA' then raise; end if; end;
   -- Maiúsculas e espaços não mudam a cidade.
   update public.delivery_addresses set city = ' salvador ' where user_id = v_buyer;
-  if public.create_product_orders(v_total) <> 1 then raise exception 'esperava um pedido'; end if;
+  if public.create_product_orders(jsonb_build_object('items', jsonb_build_array(jsonb_build_array(v_variant, 2, 900)),
+      'shipping', jsonb_build_object(v_seller::text, jsonb_build_array('delivery', 1500)))) <> 1 then raise exception 'esperava um pedido'; end if;
   select id into v_order from public.product_orders where status = 'awaiting_payment' and items_cents = 1800 and shipping_cents = 1500;
   if v_order is null then raise exception 'comprador não vê o pedido'; end if;
   select count(*) into n from public.cart_items; if n <> 0 then raise exception 'carrinho não esvaziou'; end if;
@@ -79,7 +83,7 @@ begin
 
   set local role anon;
   begin
-    perform public.create_product_orders(1);
+    perform public.create_product_orders('{}'::jsonb);
     raise exception 'visitante fez pedido';
   exception when insufficient_privilege then null; end;
   reset role;
