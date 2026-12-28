@@ -31,7 +31,7 @@
     "activeHtmlPages": 34,
     "repositories": 31,
     "backendModules": 15,
-    "migrations": 341,
+    "migrations": 342,
     "packageScripts": 1022,
     "staging": {
       "publicTotal": 45,
@@ -253,7 +253,7 @@
       "signals": {
         "localStorage": 374,
         "sessionStorage": 91,
-        "mock": 615,
+        "mock": 614,
         "network": 297,
         "directSupabase": 225,
         "todo": 46
@@ -1775,10 +1775,6 @@
           {
             "file": "scripts/validate-private-beta-user-entry-plan.js",
             "count": 1
-          },
-          {
-            "file": "scripts/zz-res.js",
-            "count": 1
           }
         ],
         "network": [
@@ -3144,7 +3140,7 @@
       "id": "SEC-001",
       "name": "Segurança, RLS, grants e autoridade dos dados",
       "maturity": 4,
-      "filesMatched": 489,
+      "filesMatched": 491,
       "sampleFiles": [
         "backend/shared/auth/supabase-actor-resolver.js",
         "backend/shared/security/audit-event-contract.js",
@@ -3874,7 +3870,7 @@
       "id": "SEARCH-001",
       "name": "Busca, descoberta, favoritos e ranking",
       "maturity": 4,
-      "filesMatched": 494,
+      "filesMatched": 496,
       "sampleFiles": [
         "assets/js/components/service-favorites-controller.js",
         "assets/js/pages/resultados-data-controller.js",
@@ -4282,7 +4278,7 @@
       "id": "SCHED-001",
       "name": "Agenda, disponibilidade e execução do serviço",
       "maturity": 3,
-      "filesMatched": 1517,
+      "filesMatched": 1518,
       "sampleFiles": [
         "assets/js/pages/anunciar-servico.js",
         "assets/js/pages/pedidos/orders-action-panels.js",
@@ -4314,7 +4310,7 @@
       "signals": {
         "localStorage": 301,
         "sessionStorage": 81,
-        "mock": 341,
+        "mock": 340,
         "network": 298,
         "directSupabase": 233,
         "todo": 25
@@ -5459,10 +5455,6 @@
           },
           {
             "file": "scripts/validate-private-beta-user-entry-plan.js",
-            "count": 1
-          },
-          {
-            "file": "scripts/zz-res.js",
             "count": 1
           }
         ],
@@ -8661,8 +8653,8 @@
         "localStorage": 278,
         "sessionStorage": 101,
         "mock": 238,
-        "network": 509,
-        "directSupabase": 481,
+        "network": 511,
+        "directSupabase": 483,
         "todo": 8
       },
       "signalFiles": {
@@ -9375,7 +9367,7 @@
           },
           {
             "file": "assets/js/components/review-dialog.js",
-            "count": 12
+            "count": 14
           },
           {
             "file": "assets/js/components/service-favorites-controller.js",
@@ -9921,7 +9913,7 @@
           },
           {
             "file": "assets/js/components/review-dialog.js",
-            "count": 12
+            "count": 14
           },
           {
             "file": "assets/js/components/service-favorites-controller.js",
@@ -10409,7 +10401,7 @@
       "id": "APP-001",
       "name": "Aplicativos Android e iOS",
       "maturity": 0,
-      "filesMatched": 3407,
+      "filesMatched": 3350,
       "sampleFiles": [
         ".agents/skills/animation-vocabulary/SKILL.md",
         ".agents/skills/apple-design/SKILL.md",
@@ -10426,40 +10418,28 @@
         ".agents/skills/review-animations/SKILL.md",
         ".agents/skills/review-animations/STANDARDS.md",
         ".agents/skills/web-design-guidelines/SKILL.md",
-        ".claude/skills/impeccable/SKILL.md",
-        ".claude/skills/impeccable/reference/adapt.md",
-        ".claude/skills/impeccable/reference/adapt.native.md",
-        ".claude/skills/impeccable/reference/android.md",
-        ".claude/skills/impeccable/reference/animate.md",
-        ".claude/skills/impeccable/reference/audit.md",
-        ".claude/skills/impeccable/reference/audit.native.md",
-        ".claude/skills/impeccable/reference/bolder.md",
-        ".claude/skills/impeccable/reference/clarify.md",
-        ".claude/skills/impeccable/reference/colorize.md"
+        ".claude/skills/motion-design/SKILL.md",
+        ".claude/skills/motion-design/director/choreography.md",
+        ".claude/skills/motion-design/director/context-adaptation.md",
+        ".claude/skills/motion-design/director/core-philosophy.md",
+        ".claude/skills/motion-design/director/decision-framework.md",
+        ".claude/skills/motion-design/director/disney-principles.md",
+        ".claude/skills/motion-design/director/emotion-mapping.md",
+        ".claude/skills/motion-design/director/motion-personality.md",
+        ".claude/skills/motion-design/director/narrative-structure.md",
+        ".claude/skills/motion-design/patterns/ambient-continuous.md"
       ],
       "missingRequiredPaths": [],
       "signals": {
-        "localStorage": 716,
-        "sessionStorage": 210,
-        "mock": 939,
-        "network": 1042,
-        "directSupabase": 913,
-        "todo": 99
+        "localStorage": 693,
+        "sessionStorage": 194,
+        "mock": 936,
+        "network": 1006,
+        "directSupabase": 900,
+        "todo": 98
       },
       "signalFiles": {
         "localStorage": [
-          {
-            "file": ".claude/skills/impeccable/reference/onboard.md",
-            "count": 2
-          },
-          {
-            "file": ".claude/skills/impeccable/scripts/live-browser-session.js",
-            "count": 2
-          },
-          {
-            "file": ".claude/skills/impeccable/scripts/live-browser.js",
-            "count": 19
-          },
           {
             "file": "assets/data/README.md",
             "count": 1
@@ -11451,10 +11431,6 @@
         ],
         "sessionStorage": [
           {
-            "file": ".claude/skills/impeccable/scripts/live-browser.js",
-            "count": 16
-          },
-          {
             "file": "assets/js/components/operational-event-toast.js",
             "count": 2
           },
@@ -11756,10 +11732,6 @@
           }
         ],
         "mock": [
-          {
-            "file": ".claude/skills/impeccable/reference/degraded/asset-producer.md",
-            "count": 2
-          },
           {
             "file": "admin-anuncio-revisao.html",
             "count": 1
@@ -12773,10 +12745,6 @@
             "count": 1
           },
           {
-            "file": "scripts/zz-res.js",
-            "count": 1
-          },
-          {
             "file": "supabase/seed/002_mvp_controlled_seed.sql",
             "count": 2
           },
@@ -12842,22 +12810,6 @@
           }
         ],
         "network": [
-          {
-            "file": ".claude/skills/impeccable/scripts/live-browser-dom.js",
-            "count": 1
-          },
-          {
-            "file": ".claude/skills/impeccable/scripts/live-browser-session.js",
-            "count": 1
-          },
-          {
-            "file": ".claude/skills/impeccable/scripts/live-browser.js",
-            "count": 29
-          },
-          {
-            "file": ".claude/skills/impeccable/scripts/modern-screenshot.umd.js",
-            "count": 7
-          },
           {
             "file": ".claude/skills/reanimate/scripts/gl.ts",
             "count": 2
@@ -12932,7 +12884,7 @@
           },
           {
             "file": "assets/js/components/review-dialog.js",
-            "count": 12
+            "count": 14
           },
           {
             "file": "assets/js/components/service-favorites-controller.js",
@@ -14289,22 +14241,6 @@
         ],
         "directSupabase": [
           {
-            "file": ".claude/skills/impeccable/scripts/live-browser-dom.js",
-            "count": 1
-          },
-          {
-            "file": ".claude/skills/impeccable/scripts/live-browser-session.js",
-            "count": 1
-          },
-          {
-            "file": ".claude/skills/impeccable/scripts/live-browser.js",
-            "count": 7
-          },
-          {
-            "file": ".claude/skills/impeccable/scripts/modern-screenshot.umd.js",
-            "count": 6
-          },
-          {
             "file": ".claude/skills/reanimate/scripts/gl.ts",
             "count": 2
           },
@@ -14378,7 +14314,7 @@
           },
           {
             "file": "assets/js/components/review-dialog.js",
-            "count": 12
+            "count": 14
           },
           {
             "file": "assets/js/components/service-favorites-controller.js",
@@ -15472,10 +15408,6 @@
         "todo": [
           {
             "file": ".agents/skills/improve-animations/PLAN-TEMPLATE.md",
-            "count": 1
-          },
-          {
-            "file": ".claude/skills/impeccable/scripts/live-browser.js",
             "count": 1
           },
           {
