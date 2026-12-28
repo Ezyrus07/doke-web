@@ -28,6 +28,8 @@ function fake({ viewer, admin = false, more = false, queue = 0, rentals = [] }) 
   };
   db.products.push(row('Furadeira', 'approved', false, { category_id: 'ferramentas', mode: 'rent', rental_day_cents: 3500, rental_deposit_cents: 15000, product_variants: [] }));
   db.rental_requests = rentals;
+  db.product_orders = [];
+  db.product_order_items = [];
   if (more) db.products.push(row('Torta', 'approved', false));
   for (let index = 0; index < queue; index += 1) db.products.push(row('Fila ' + index, 'pending', false));
   window.log = [];
@@ -128,10 +130,13 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
       ends_on: '2099-01-07', rent_cents: 7000, deposit_cents: 15000, status: 'requested' };
     for (const [viewer, heading, button] of [['outro', 'Aluguéis que pedi', 'Cancelar pedido'], ['dono', 'Pedidos para os meus itens', 'Aceitar']]) {
       const mine = await open('/produtos.html?ver=pedidos', { viewer, rentals: [request] },
-        ['components/profile-products.js', 'components/store-card.js', 'components/rental-box.js', 'pages/produtos.js'], 390);
+        ['components/profile-products.js', 'components/store-card.js', 'components/product-orders.js', 'components/rental-box.js', 'pages/produtos.js'], 390);
       await mine.getByRole('heading', { name: heading }).waitFor();
-      const card = mine.locator('.rental-box__request');
-      assert.match(await card.textContent(), /Furadeira.*05\/01 a 07\/01.*70,00/s);
+      // O mesmo cartão dos pedidos de produto: situação, foto, nome, datas e total.
+      const card = mine.locator('.rental-list .orders-product__card');
+      assert.match(await card.textContent(), /Esperando resposta.*Furadeira.*05\/01 a 07\/01.*Caução de R\$\s*150,00.*70,00/s);
+      assert.strictEqual(await card.locator('.orders-product__photo').count(), 1);
+      assert.strictEqual(await card.locator('.orders-product__chip--requested').count(), 1);
       assert.strictEqual(await card.getByRole('link', { name: 'Furadeira' }).getAttribute('href'), 'produto.html?id=Furadeira#aluguel');
       await card.getByRole('button', { name: button }).waitFor();
       assert.strictEqual(await mine.locator('.rental-list').count(), 1);

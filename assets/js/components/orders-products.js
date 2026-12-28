@@ -1,4 +1,4 @@
-// "Pedidos" (o que contratei) e "Vendas" usam o mesmo arquivo; nos dois, produto tem aba própria.
+// "Pedidos" (o que contratei) e "Vendas" usam o mesmo arquivo; nos dois, produto e aluguel têm aba própria.
 (function (root) {
   'use strict';
   if (root.KontratOrdersProducts) return;
@@ -19,11 +19,13 @@
     if (name) name.textContent = title;
     const heading = page.querySelector('[data-orders-title]');
     if (heading) heading.textContent = title;
-    // Serviços e produtos ficam em abas separadas, nunca na mesma lista.
+    // Serviços, produtos e aluguéis ficam em abas separadas, nunca na mesma lista.
+    const rentals = page.querySelector('[data-orders-rentals]');
     const bar = page.querySelector('[data-orders-kind]');
     const show = (kind) => {
       page.dataset.kind = kind;
       section.hidden = kind !== 'products';
+      rentals.hidden = kind !== 'rentals';
       bar.querySelectorAll('button').forEach((button) => {
         const active = button.dataset.kind === kind;
         button.classList.toggle('is-active', active);
@@ -31,7 +33,8 @@
       });
     };
     bar.onclick = (event) => { const button = event.target.closest('[data-kind]'); if (button) show(button.dataset.kind); };
-    show(new URLSearchParams(root.location.search).get('tipo') === 'produtos' ? 'products' : 'services');
+    const asked = new URLSearchParams(root.location.search).get('tipo');
+    show({ produtos: 'products', alugueis: 'rentals' }[asked] || 'services');
     // Os filtros da página valem também para os produtos.
     const state = root.DokeOrders?.state;
     if (state && !watching) {
@@ -45,6 +48,7 @@
 
     const api = root.DokeSupabase?.getClient();
     if (!api || !root.KontratProductOrders) return;
+    renderRentals(api, rentals, bar, sales);
     const list = section.querySelector('[data-orders-products-list]');
     const empty = section.querySelector('[data-orders-products-empty]');
     empty.textContent = sales ? 'Você ainda não vendeu produtos.' : 'Você ainda não comprou produtos.';
@@ -62,6 +66,31 @@
       const message = document.createElement('p');
       message.className = 'doke-error-state';
       message.textContent = 'Não foi possível carregar os pedidos de produtos. Atualize a página.';
+      list.replaceChildren(message);
+    }
+  }
+
+  async function renderRentals(api, section, bar, sales) {
+    if (!root.KontratRentalBox) return;
+    const list = section.querySelector('[data-orders-rentals-list]');
+    const empty = section.querySelector('[data-orders-rentals-empty]');
+    empty.textContent = sales ? 'Ninguém pediu seus itens para alugar ainda.' : 'Você ainda não pediu nenhum aluguel.';
+    const changed = (total) => {
+      empty.hidden = total > 0;
+      const waiting = list.querySelectorAll('.orders-product__card--action').length;
+      const count = bar.querySelector('[data-orders-kind-rentals]');
+      count.textContent = String(waiting);
+      count.hidden = !waiting;
+    };
+    try {
+      const viewer = (await api.auth.getSession()).data?.session?.user?.id;
+      if (!viewer) { list.replaceChildren(); changed(0); return; }
+      await root.KontratRentalBox.renderList(list, api, viewer, { sides: [sales ? 'received' : 'asked'], changed });
+    } catch (error) {
+      console.warn('[KontratOrdersProducts:rentals]', error);
+      const message = document.createElement('p');
+      message.className = 'doke-error-state';
+      message.textContent = 'Não foi possível carregar os aluguéis. Atualize a página.';
       list.replaceChildren(message);
     }
   }

@@ -21,6 +21,9 @@ function fake({ viewer, fail = false, empty = false }) {
     product_order_items: [{ order_id: 'o1', line: 1, name: 'Bolo', variant_label: 'Único', quantity: 2 }, { order_id: 'o2', line: 1, name: 'Torta', variant_label: 'Grande', quantity: 1 }],
     user_profiles: [{ user_id: 'ana', username: 'ana' }, { user_id: 'bia', username: 'bia' }],
     product_reviews: [],
+    products: [],
+    rental_requests: empty ? [] : [{ id: 'r1', product_id: 'p1', item_name: 'Furadeira', renter_id: 'ana', owner_id: 'bia',
+      starts_on: '2099-01-05', ends_on: '2099-01-07', rent_cents: 7000, deposit_cents: 15000, status: 'requested' }],
     product_order_addresses: [{ order_id: 'o1', recipient: 'Ana Souza', street: 'Rua das Flores', number: '10', complement: null, postal_code: '41810000' }] };
   if (window.stage) Object.assign(db.product_orders[0], { status: window.stage, shipping_cents: 700 });
   if (window.declined) Object.assign(db.product_orders[0], { refund_declined_at: '2026-12-27T11:00:00Z', refund_declined_reason: 'Saiu inteiro' });
@@ -371,7 +374,7 @@ function fake({ viewer, fail = false, empty = false }) {
         await page.goto(origin + '/pedidos.html' + query);
         await page.evaluate(fake, { viewer, empty });
         await page.evaluate(() => { window.DokeSupabase = { getClient: () => window.api }; });
-        for (const script of ['core/navigation-registry', 'components/profile-products', 'components/product-orders', 'components/orders-products']) await page.addScriptTag({ url: origin + '/assets/js/' + script + '.js' });
+        for (const script of ['core/navigation-registry', 'components/profile-products', 'components/product-orders', 'components/rental-box', 'components/orders-products']) await page.addScriptTag({ url: origin + '/assets/js/' + script + '.js' });
         const tabs = page.locator('[data-orders-kind]');
         const products = page.locator('[data-orders-products]');
         // Produto nunca aparece misturado com serviço: tem aba própria nos dois lados.
@@ -383,6 +386,20 @@ function fake({ viewer, fail = false, empty = false }) {
         else await page.locator('.orders-product__card').first().waitFor();
         if (query && !empty) await page.getByText('Informe o frete').waitFor();
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sem sobra lateral em ' + width);
+        // Aluguel tem aba própria: em Pedidos o que pedi, em Vendas o que pediram a mim.
+        await tabs.getByRole('button', { name: /^Aluguéis/ }).click();
+        const rentals = page.locator('[data-orders-rentals]');
+        assert.strictEqual(await products.isHidden(), true);
+        if (empty) await rentals.getByText(query ? 'Ninguém pediu seus itens para alugar ainda.' : 'Você ainda não pediu nenhum aluguel.').waitFor();
+        else {
+          const card = rentals.locator('.orders-product__card');
+          assert.match(await card.textContent(), /Esperando resposta.*Furadeira.*05\/01 a 07\/01.*70,00/s);
+          assert.deepStrictEqual(await card.locator('button').allTextContents(), query ? ['Aceitar', 'Recusar'] : ['Cancelar pedido']);
+          assert.strictEqual(await card.evaluate((element) => element.classList.contains('orders-product__card--action')), Boolean(query));
+          assert.strictEqual(await tabs.locator('[data-orders-kind-rentals]').isVisible(), Boolean(query));
+          if (process.env.SHOTS && !query && width === 390) await page.screenshot({ path: process.env.SHOTS + '/pedidos-alugueis.png' });
+        }
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'aluguel sem sobra lateral em ' + width);
         await page.close();
       }
     }

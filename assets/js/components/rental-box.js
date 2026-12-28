@@ -39,22 +39,8 @@
   const short = (value) => value.slice(8, 10) + '/' + value.slice(5, 7);
   const count = (days) => days + (days === 1 ? ' diária' : ' diárias');
 
-  function requestCard(request, { owner, name, title, run }) {
-    const item = node('article', 'rental-box__request');
-    const state = node('small', 'profile-products__state', STATUS[request.status][0]);
-    state.dataset.tone = STATUS[request.status][1];
-    item.append(state);
-    // Na lista geral o nome do item leva à página dele.
-    if (title) {
-      const link = node('a', 'rental-box__item', title);
-      link.href = 'produto.html?id=' + request.product_id + '#aluguel';
-      item.append(link);
-    }
-    const days = daysBetween(request.starts_on, request.ends_on);
-    const person = owner ? '@' + (name || 'usuário') + ' · ' : '';
-    item.append(
-      node('strong', '', person + short(request.starts_on) + ' a ' + short(request.ends_on)),
-      node('small', '', count(days) + ' · ' + money(request.rent_cents) + ' · caução ' + money(request.deposit_cents)));
+  // Os botões que cabem a quem está vendo, iguais na página do item e na lista.
+  function requestActions(request, { owner, run }) {
     const actions = node('div', 'rental-box__actions');
     const cancel = (label, question) => {
       const control = button('tonal doke-btn--sm', label, async () => {
@@ -73,12 +59,55 @@
     } else if (request.starts_on > today()) {
       cancel('Cancelar aluguel', 'A outra pessoa é avisada e as datas ficam livres.');
     }
-    if (actions.children.length) item.append(actions);
+    return actions.children.length ? [actions] : [];
+  }
+
+  const period = (request) => short(request.starts_on) + ' a ' + short(request.ends_on);
+  const days = (request) => count(daysBetween(request.starts_on, request.ends_on));
+
+  // Na página do item, o nome e a foto já estão na tela.
+  function requestCard(request, options) {
+    const item = node('article', 'rental-box__request');
+    const state = node('small', 'profile-products__state', STATUS[request.status][0]);
+    state.dataset.tone = STATUS[request.status][1];
+    const person = options.owner ? '@' + (options.name || 'usuário') + ' · ' : '';
+    item.append(state, node('strong', '', person + period(request)),
+      node('small', '', days(request) + ' · ' + money(request.rent_cents) + ' · caução ' + money(request.deposit_cents)),
+      ...requestActions(request, options));
     return item;
   }
 
+  // Na lista geral, o mesmo cartão dos pedidos de produto.
+  function listCard(request, options) {
+    const orders = root.KontratProductOrders;
+    // As mesmas marcas dos pedidos de produto: os filtros de Pedidos e Vendas valem aqui.
+    const open = request.ends_on >= today();
+    const mark = ['cancelled', 'declined'].includes(request.status) ? ' orders-product__card--cancelled'
+      : request.status === 'requested' && options.owner && open ? ' orders-product__card--action'
+        : request.status === 'accepted' && !open ? ' orders-product__card--done' : '';
+    const box = node('li', 'orders-product__card' + mark);
+    const head = node('div', 'orders-product__head');
+    head.append(node('span', 'orders-product__chip orders-product__chip--' + request.status, STATUS[request.status][0]),
+      node('small', 'orders-product__muted', options.owner ? '@' + (options.name || 'usuário') : 'Aluguel'));
+    const line = node('li');
+    const copy = node('span');
+    const link = node('a', 'rental-box__item', request.item_name);
+    link.href = 'produto.html?id=' + request.product_id + '#aluguel';
+    copy.append(link, node('small', 'orders-product__muted', period(request) + ' · ' + days(request)));
+    line.append(orders.photo(options.photo), copy);
+    const items = node('ul', 'orders-product__items');
+    items.append(line);
+    const total = node('p', 'orders-product__total');
+    const label = node('span', '', 'Diárias');
+    label.append(node('small', 'orders-product__muted', 'Caução de ' + money(request.deposit_cents) + ' à parte'));
+    total.append(label, node('strong', '', money(request.rent_cents)));
+    box.append(head, items, total, ...requestActions(request, options));
+    return box;
+  }
+
   // Tudo o que a pessoa pediu e o que pediram para os itens dela.
-  async function renderList(body, api, viewer) {
+  // sides: o que pedi ('asked') e o que pediram para os meus itens ('received').
+  async function renderList(body, api, viewer, { sides = ['received', 'asked'], changed = () => {} } = {}) {
     const list = node('div', 'rental-box rental-list');
     const status = node('p', 'rental-box__note');
     status.setAttribute('role', 'status');
@@ -88,7 +117,7 @@
       try {
         const { error } = await api.rpc(name, args);
         if (error) throw error;
-        await load();
+        changed(await load());
       } catch (error) {
         console.warn('[KontratRental:list]', error);
         status.textContent = MESSAGES[error?.message] || 'Não foi possível concluir. Tente novamente.';
@@ -97,20 +126,33 @@
     }
     async function load() {
       const fields = 'id,product_id,item_name,renter_id,owner_id,starts_on,ends_on,rent_cents,deposit_cents,status,created_at';
-      const sides = await Promise.all(['renter_id', 'owner_id'].map((column) => api.from('rental_requests').select(fields)
-        .eq(column, viewer).order('created_at', { ascending: false }).limit(30)));
-      const failed = sides.find((side) => side.error);
-      if (failed) throw failed.error;
-      const [asked, received] = sides.map((side) => side.data || []);
+      const read = async (side) => {
+        if (!sides.includes(side)) return [];
+        const { data, error } = await api.from('rental_requests').select(fields)
+          .eq(side === 'asked' ? 'renter_id' : 'owner_id', viewer).order('created_at', { ascending: false }).limit(30);
+        if (error) throw error;
+        return data || [];
+      };
+      const [asked, received] = await Promise.all([read('asked'), read('received')]);
       const people = received.length
         ? await api.from('user_profiles').select('user_id,username').in('user_id', received.map((r) => r.renter_id)) : { data: [] };
       const names = new Map((people.data || []).map((p) => [p.user_id, p.username]));
-      const section = (title, requests, owner) => requests.length ? [node('h2', '', title), ...requests.map((request) =>
-        requestCard(request, { owner, name: names.get(request.renter_id), title: request.item_name, run }))] : [];
+      const photos = await root.KontratProductOrders.photos(api, [...asked, ...received]);
+      const section = (title, requests, owner) => {
+        if (!requests.length) return [];
+        const cards = node('ul', 'orders-product__list');
+        cards.append(...requests.map((request) =>
+          listCard(request, { owner, name: names.get(request.renter_id), photo: photos.get(request.product_id), run })));
+        // Com um lado só, a aba já diz o que é.
+        return sides.length > 1 ? [node('h2', 'orders-product__history', title), cards] : [cards];
+      };
       list.replaceChildren(...section('Pedidos para os meus itens', received, true), ...section('Aluguéis que pedi', asked, false), status);
+      return asked.length + received.length;
     }
-    await load();
-    body.append(list);
+    // Quem chama conta os cartões: avisa só depois de eles estarem na tela.
+    const total = await load();
+    body.replaceChildren(list);
+    changed(total);
   }
 
   function create(api, row, viewer) {

@@ -134,7 +134,7 @@
         if (viewer) await root.KontratRentalBox?.renderList(rentals, api, viewer);
         await root.KontratProductOrders?.render(bought, api, {
           changed: (total) => {
-            if (!total) bought.replaceChildren(...(rentals.querySelector('.rental-box__request') ? [] : [node('p', 'store__status', 'Você ainda não comprou nem alugou nada.')]));
+            if (!total) bought.replaceChildren(...(rentals.querySelector('.orders-product__card') ? [] : [node('p', 'store__status', 'Você ainda não comprou nem alugou nada.')]));
           }
         });
       } };

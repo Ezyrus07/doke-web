@@ -428,5 +428,5 @@
     };
   }
 
-  root.KontratProductOrders = Object.freeze({ render, latest, skeleton, forConversation, conversationIds });
+  root.KontratProductOrders = Object.freeze({ render, latest, skeleton, forConversation, conversationIds, photos, photo });
 })(window);
