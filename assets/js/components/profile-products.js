@@ -60,7 +60,7 @@
     const price = node('span');
     if (lowest === null) price.textContent = 'Sem preço';
     else price.append(prices.some((value) => value !== lowest) ? 'A partir de ' : '', ...priceParts(lowest, row.discount_percent));
-    link.append(node('strong', '', row.name), price);
+    link.append(price, node('strong', '', row.name));
     return link;
   }
 

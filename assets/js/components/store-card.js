@@ -22,8 +22,7 @@
     if (image) media.append(image);
     const stock = products.stockOf(row);
     if (stock <= 1) media.append(node('small', 'store-card__tag', stock ? 'Última unidade' : 'Esgotado'));
-    const price = link.querySelector('span');
-    link.prepend(media, price);
+    link.prepend(media);
     link.append(node('small', '', [products.waysOf(row, ' ou '), row.city].filter(Boolean).join(' · ')));
     item.append(link);
     return item;
