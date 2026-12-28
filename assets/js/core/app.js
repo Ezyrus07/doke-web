@@ -671,6 +671,8 @@ const syncSidebarOperationalBadges = () => {
 
 // Carrinho no topo: só aparece quando há item. O último total fica guardado para aparecer sem piscar.
 const HEADER_CART_KEY = 'doke.cart.header.v1';
+let headerCartRequest = null;
+let headerCartRevision = 0;
 
 const paintHeaderCart = () => {
   const userId = String(getCurrentSessionUser()?.id || '');
@@ -704,12 +706,26 @@ const countHeaderCart = async () => {
   const api = window.DokeSupabase?.getClient();
   if (!api) { paintHeaderCart(); return; }
   try {
+    const revision = headerCartRevision;
     const userId = (await api.auth.getSession()).data?.session?.user?.id;
+    if (revision !== headerCartRevision) return;
     if (userId) {
-      const { count, error } = await api.from('cart_items').select('variant_id', { count: 'exact', head: true });
-      if (error) throw error;
-      window.localStorage.setItem(HEADER_CART_KEY, JSON.stringify({ user: userId, count }));
-    }
+      if (headerCartRequest?.api !== api || headerCartRequest.userId !== userId) {
+        const current = { api, userId };
+        headerCartRequest = current;
+        current.result = (async () => {
+          try {
+            const { count, error } = await api.from('cart_items').select('variant_id', { count: 'exact', head: true });
+            if (error) throw error;
+            if (headerCartRequest === current) window.localStorage.setItem(HEADER_CART_KEY, JSON.stringify({ user: userId, count }));
+          } catch (error) {
+            if (headerCartRequest === current) headerCartRequest = null;
+            throw error;
+          }
+        })();
+      }
+      await headerCartRequest.result;
+    } else headerCartRequest = null;
   } catch (error) {
     console.warn('[Kontrat:header-cart]', error);
   }
@@ -2471,7 +2487,15 @@ document.addEventListener("keydown", (event) => {
 initializeCurrentView();
 
 countHeaderCart();
-['doke:cart-changed', 'doke:auth-session-change', 'doke:supabase-client-ready', 'doke:supabase-sdk-ready'].forEach((eventName) => {
+document.addEventListener('doke:cart-changed', () => {
+  headerCartRevision += 1;
+  headerCartRequest = null;
+  countHeaderCart();
+});
+window.addEventListener('storage', (event) => {
+  if (event.key === HEADER_CART_KEY) paintHeaderCart();
+});
+['doke:auth-session-change', 'doke:supabase-client-ready', 'doke:supabase-sdk-ready'].forEach((eventName) => {
   document.addEventListener(eventName, () => { countHeaderCart(); });
 });
 
