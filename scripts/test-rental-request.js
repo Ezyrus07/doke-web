@@ -1,0 +1,138 @@
+// Pedido de aluguel na página do item: pedir, erros, visitante, dono responde e cancelamento.
+const assert = require('node:assert');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const root = path.resolve(__dirname, '..');
+const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png' };
+const html = fs.readFileSync(path.join(root, 'produto.html'), 'utf8').replace(/<script[\s\S]*?<\/script>/g, '')
+  .replace(/<section class="doke-document-preloader"[\s\S]*?<\/section>/, '');
+const SCRIPTS = ['components/profile-products.js', 'components/store-card.js', 'components/product-view.js',
+  'components/rental-box.js', 'pages/produto.js'];
+
+const isoDay = (ahead) => new Date(Date.now() + ahead * 86400000).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+
+function fake({ viewer, requests = [], busy = [], error = null }) {
+  const db = {
+    products: [{ id: 'Furadeira', seller_id: 'dono', category_id: 'ferramentas', name: 'Furadeira', description: 'Com maleta.', city: 'Salvador',
+      state: 'BA', offers_pickup: true, mode: 'rent', rental_day_cents: 3500, rental_deposit_cents: 15000, review_status: 'approved',
+      paused: false, product_media: [], product_variants: [] }],
+    user_profiles: [{ user_id: 'dono', username: 'maria' }, { user_id: 'ana', username: 'ana' }],
+    rental_requests: requests
+  };
+  window.log = [];
+  const query = (table) => {
+    const tests = [];
+    const q = { select: () => q, order: () => q, limit: () => q,
+      eq: (k, v) => { tests.push((r) => r[k] === v); return q; },
+      in: (k, v) => { tests.push((r) => v.includes(r[k])); return q; },
+      then: (resolve) => resolve({ data: (db[table] || []).filter((r) => tests.every((t) => t(r))).map((r) => ({ ...r })), error: null }) };
+    return q;
+  };
+  window.DokeSupabase = { getClient: () => ({
+    auth: { getSession: async () => ({ data: { session: viewer ? { user: { id: viewer } } : null } }) },
+    from: query,
+    storage: { from: () => ({ createSignedUrls: async () => ({ data: [] }) }) },
+    rpc: async (name, args) => {
+      if (name === 'rental_busy_dates') return { data: busy, error: null };
+      window.log.push([name, args]);
+      if (error) return { data: null, error: { message: error } };
+      if (name === 'request_rental') requests.push({ id: 'r1', product_id: args.p_product_id, renter_id: viewer, owner_id: 'dono',
+        starts_on: args.p_starts_on, ends_on: args.p_ends_on, day_cents: 3500, deposit_cents: 15000, status: 'requested' });
+      if (name === 'decide_rental') requests.find((r) => r.id === args.p_id).status = args.p_accept ? 'accepted' : 'declined';
+      if (name === 'cancel_rental') requests.find((r) => r.id === args.p_id).status = 'cancelled';
+      return { data: null, error: null };
+    }
+  }) };
+  window.DokeDialog = { confirm: async () => true };
+}
+
+(async () => {
+  const server = http.createServer((request, response) => {
+    const url = decodeURIComponent(request.url.split('?')[0]);
+    if (url === '/produto.html') { response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return response.end(html); }
+    if (url === '/auth/login.html') { response.writeHead(200, { 'content-type': 'text/html' }); return response.end('entrar'); }
+    const file = path.join(root, url);
+    if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { response.writeHead(404); return response.end(); }
+    response.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
+    fs.createReadStream(file).pipe(response);
+  });
+  await new Promise((done) => server.listen(0, done));
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  const browser = await chromium.launch();
+  const open = async (options, width = 390) => {
+    const tab = await browser.newPage({ viewport: { width, height: 900 } });
+    await tab.route((u) => !u.href.startsWith(origin), (route) => route.abort());
+    await tab.goto(origin + '/produto.html?id=Furadeira');
+    await tab.evaluate(fake, options);
+    for (const script of SCRIPTS) await tab.addScriptTag({ url: origin + '/assets/js/' + script });
+    await tab.locator('#aluguel').waitFor();
+    return tab;
+  };
+  const log = (tab) => tab.evaluate(() => window.log);
+  const dates = async (box, from, to) => {
+    await box.getByLabel('Retirar').fill(isoDay(from));
+    await box.getByLabel('Devolver').fill(isoDay(to));
+  };
+  try {
+    // Pedir: o total acompanha as datas e nada de valor vai ao servidor.
+    let tab = await open({ viewer: 'ana', busy: [{ starts_on: isoDay(20), ends_on: isoDay(22) }] });
+    let box = tab.locator('#aluguel');
+    const ask = box.getByRole('button', { name: 'Pedir para alugar' });
+    assert.match(await box.textContent(), /Já reservado/);
+    assert.strictEqual(await tab.locator('#avaliacoes').count(), 0);
+    await ask.click();
+    assert.match(await box.getByRole('status').textContent(), /dia de retirar e o de devolver/);
+    await dates(box, 21, 23);
+    await ask.click();
+    assert.match(await box.getByRole('status').textContent(), /já estão reservadas/);
+    assert.strictEqual((await log(tab)).length, 0);
+    await dates(box, 5, 7);
+    assert.match(await box.textContent(), /2 diárias.*70,00.*Caução.*150,00.*220,00/s);
+    if (process.env.SHOTS) await tab.screenshot({ path: process.env.SHOTS + '/pedido.png', fullPage: true });
+    await ask.click();
+    await box.getByText('Esperando resposta').waitFor();
+    assert.deepStrictEqual(await log(tab), [['request_rental', { p_product_id: 'Furadeira', p_starts_on: isoDay(5), p_ends_on: isoDay(7) }]]);
+    assert.strictEqual(await box.getByRole('button', { name: 'Pedir para alugar' }).count(), 0);
+    await box.getByRole('button', { name: 'Cancelar pedido' }).click();
+    await box.getByRole('button', { name: 'Pedir para alugar' }).waitFor();
+    assert.strictEqual(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await tab.close();
+
+    // Erro do banco vira frase e o botão volta.
+    tab = await open({ viewer: 'ana', error: 'DOKE_RENTAL_LIMIT' });
+    box = tab.locator('#aluguel');
+    await dates(box, 5, 6);
+    await box.getByRole('button', { name: 'Pedir para alugar' }).click();
+    await box.getByText(/muitos pedidos/).waitFor();
+    assert.strictEqual(await box.getByRole('button', { name: 'Pedir para alugar' }).isEnabled(), true);
+    await tab.close();
+
+    // Visitante: é levado a entrar, sem chamar o banco.
+    tab = await open({ viewer: null });
+    await dates(tab.locator('#aluguel'), 5, 6);
+    await tab.getByRole('button', { name: 'Pedir para alugar' }).click();
+    await tab.waitForURL('**/auth/login.html?next=*');
+    await tab.close();
+
+    // Dono: vê quem pediu, aceita e pode cancelar antes da retirada.
+    tab = await open({ viewer: 'dono', requests: [{ id: 'r9', product_id: 'Furadeira', renter_id: 'ana', owner_id: 'dono', starts_on: isoDay(5),
+      ends_on: isoDay(7), day_cents: 3500, deposit_cents: 15000, status: 'requested' }] }, 1280);
+    box = tab.locator('#aluguel');
+    assert.match(await box.textContent(), /@ana.*2 diárias/s);
+    assert.strictEqual(await box.getByRole('button', { name: 'Pedir para alugar' }).count(), 0);
+    if (process.env.SHOTS) await tab.screenshot({ path: process.env.SHOTS + '/dono.png', fullPage: true });
+    await box.getByRole('button', { name: 'Aceitar' }).click();
+    await box.getByText('Aceito', { exact: true }).waitFor();
+    await box.getByRole('button', { name: 'Cancelar aluguel' }).click();
+    await box.getByText('Nenhum pedido ainda.').waitFor();
+    assert.deepStrictEqual((await log(tab)).map((e) => e[0]), ['decide_rental', 'cancel_rental']);
+    await tab.close();
+    console.log('Rental request: PASS');
+  } finally {
+    await browser.close();
+    server.close();
+  }
+})().catch((error) => { console.error(error); process.exit(1); });

@@ -171,7 +171,7 @@
       status.textContent = '';
       try { await task(); await load(); } catch (error) {
         console.warn('[KontratProducts:action]', error);
-        status.textContent = failure;
+        status.textContent = error?.message === 'DOKE_RENTAL_IN_PROGRESS' ? 'Há um aluguel aceito. Cancele-o antes de apagar.' : failure;
       }
     }
 

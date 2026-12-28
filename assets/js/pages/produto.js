@@ -224,8 +224,11 @@
       const questions = node('div');
       questions.dataset.profileQuestions = '';
       section('perguntas', 'Perguntas e respostas', questions);
-      const rated = section('avaliacoes', 'Avaliações', node('p', '', 'Ainda sem avaliações. Só quem comprou e recebeu pode avaliar.'));
-      reviews(api, row, rated).catch((error) => console.warn('[KontratProduct:reviews]', error));
+      // Avaliação é de compra recebida; item de aluguel ainda não tem.
+      if (row.mode !== 'rent') {
+        const rated = section('avaliacoes', 'Avaliações', node('p', '', 'Ainda sem avaliações. Só quem comprou e recebeu pode avaliar.'));
+        reviews(api, row, rated).catch((error) => console.warn('[KontratProduct:reviews]', error));
+      }
       root.KontratProfileQuestions?.mount(row.seller_id, row.id);
     }
 
@@ -244,7 +247,7 @@
       const actions = [];
       let ad = null;
       if (viewer === row.seller_id) {
-        const edit = node('a', 'doke-btn doke-btn--tonal', 'Editar produto');
+        const edit = node('a', 'doke-btn doke-btn--tonal', row.mode === 'rent' ? 'Editar anúncio' : 'Editar produto');
         edit.href = 'vender-produto.html?produto=' + row.id;
         const buttons = node('div', 'product-view__owner');
         if (row.review_status !== 'removed' && row.mode !== 'rent') {
@@ -261,13 +264,14 @@
         actions.push(buttons);
         if (row.review_status !== 'approved') actions.push(node('p', '', 'Só você e a equipe veem este produto até ele ser aprovado.'));
         if (row.review_reason && row.review_status !== 'pending') actions.push(node('p', '', 'Motivo: ' + row.review_reason));
-      } else if (row.mode === 'rent') {
-        const ask = node('button', 'doke-btn doke-btn--primary', 'Pedir para alugar');
-        ask.type = 'button';
-        ask.disabled = true;
-        actions.push(ask, node('p', 'product-view__cart-note', 'O pedido de aluguel ainda não abriu. Por enquanto, tire dúvidas nas perguntas.'));
-      } else {
+      } else if (row.mode !== 'rent') {
         actions.push(...cartActions(api, viewer, () => ad.selected()));
+      }
+      // Aluguel: quem não é o dono pede com datas; o dono responde no mesmo lugar.
+      if (row.mode === 'rent') {
+        const rental = root.KontratRentalBox.create(api, row, viewer);
+        await rental.load();
+        actions.push(rental.box);
       }
       ad = root.KontratProductView.build(row, { urls, person: people.data?.[0], actions });
       const { layout, about } = ad;
@@ -281,7 +285,7 @@
       document.title = 'Kontrat | ' + row.name;
       talk(api, row);
       // Quem veio pelo aviso cai direto na conversa.
-      if (root.location.hash === '#perguntas') view.querySelector('#perguntas').scrollIntoView();
+      if (['#perguntas', '#aluguel'].includes(root.location.hash)) view.querySelector(root.location.hash)?.scrollIntoView();
       related(api, row).catch((error) => console.warn('[KontratProduct:related]', error));
     }
 
