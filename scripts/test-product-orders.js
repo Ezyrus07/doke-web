@@ -26,6 +26,7 @@ function fake({ viewer, fail = false, empty = false }) {
   if (window.declined) Object.assign(db.product_orders[0], { refund_declined_at: '2026-12-27T11:00:00Z', refund_declined_reason: 'Saiu inteiro' });
   if (window.asked) Object.assign(db.product_orders[0], { refund_requested_at: '2026-12-27T10:00:00Z', refund_reason: 'Comprei por engano' });
   window.log = [];
+  window.reviewReads = [];
   window.DokeDialog = { confirm: async () => true };
   const query = (table) => {
     const tests = [];
@@ -40,6 +41,11 @@ function fake({ viewer, fail = false, empty = false }) {
   const thenable = (promise) => ({ then: (ok, fail) => promise.then(ok, fail) });
   window.api = { auth: { getSession: async () => ({ data: { session: viewer ? { user: { id: viewer } } : null } }) }, from: query,
     rpc: (name, args) => thenable((async () => {
+      if (name === 'list_my_product_order_reviews') {
+        window.reviewReads.push(args.p_order_ids);
+        const owned = db.product_orders.filter((row) => row.buyer_id === viewer && args.p_order_ids.includes(row.id));
+        return { data: db.product_reviews.filter((review) => owned.some((order) => order.id === review.order_id)), error: null };
+      }
       window.log.push([name, args]);
       if (fail) return { error: { message: 'fora do ar' } };
       const found = db.product_orders.find((r) => r.id === args.p_order_id);
@@ -154,6 +160,7 @@ function fake({ viewer, fail = false, empty = false }) {
       await tab.getByText('Sua avaliação: ★★★★☆').waitFor();
       const log = await tab.evaluate(() => window.log);
       assert.deepStrictEqual(log.map((entry) => entry[0]), ['confirm_product_received', 'rate_product']);
+      assert.deepStrictEqual(await tab.evaluate(() => window.reviewReads), [['o1'], ['o1']]);
       assert.strictEqual(log[1][1].p_rating, 4);
       assert.strictEqual(log[1][1].p_photos.length, 1);
       assert.match((await tab.evaluate(() => window.sent))[0], /^ana\//);

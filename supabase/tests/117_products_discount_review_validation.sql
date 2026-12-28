@@ -1,4 +1,4 @@
--- Rodar depois da migration 20261229100000. Tudo dentro de uma transação desfeita no fim.
+-- Rodar depois da migration 20261230040000. Tudo dentro de uma transação desfeita no fim.
 begin;
 do $$
 declare
@@ -55,6 +55,7 @@ begin
   end;
 
   -- Desconto: quem vende define; acima de 90% é recusado.
+  perform set_config('request.jwt.claims', json_build_object('sub', v_seller, 'role', 'authenticated')::text, true);
   update public.products set discount_percent = 10 where id = v_product;
   begin
     update public.products set discount_percent = 95 where id = v_product;
@@ -74,7 +75,8 @@ begin
     raise exception 'ajuste sem motivo foi aceito';
   exception when invalid_parameter_value then null;
   end;
-  perform public.review_product(v_product, 'changes_requested', 'Troque a primeira foto por uma real.');
+  perform public.review_product(v_product, 'changes_requested', 'Troque a primeira foto por uma real.',
+    (select updated_at from public.products where id = v_product));
 
   -- Sem permissão: outra pessoa não reenvia nem vê o motivo.
   perform set_config('request.jwt.claims', json_build_object('sub', v_other, 'role', 'authenticated')::text, true);

@@ -24,9 +24,10 @@
   };
   const states = { pending: 'Em análise', approved: 'Na loja', changes_requested: 'Aguardando ajustes', rejected: 'Recusado', removed: 'Retirado' };
 
-  // O banco recusa aprovar o que mudou desde que foi aberto, ou o que está sem foto ou opção.
+  // O banco confere a versão e a etapa antes de registrar a decisão.
   const REFUSED = {
     DOKE_PRODUCT_CHANGED: 'O anúncio mudou enquanto você olhava. Abra de novo para conferir.',
+    DOKE_PRODUCT_REVIEW_STATE: 'A situação do anúncio mudou. Confira a fila atualizada.',
     DOKE_PRODUCT_INCOMPLETE: 'O anúncio está sem foto ou sem opção de preço. Peça ajustes.'
   };
 

@@ -157,7 +157,9 @@ function fake({ viewer, items = [], address = null, fail = false }) {
     await tab.getByLabel(/Entrega na cidade/).check();
     await tab.getByRole('button', { name: 'Fazer pedido' }).click();
     await tab.getByRole('heading', { name: 'Pedido enviado! 🎉' }).waitFor();
-    assert.strictEqual(await tab.evaluate(() => window.log.at(-1)[2].p_expected_cents), 2500);
+    assert.deepStrictEqual(await tab.evaluate(() => window.log.at(-1)[2].p_checkout), {
+      items: [['Bolo-v', 2, 900]], shipping: { dono: ['delivery', 700] }
+    });
     await tab.close();
     tab = await cart({ viewer: 'outro', address, items: [['Bolo-v', 1]], fail: true });
     await tab.getByRole('button', { name: 'Alterar', exact: true }).click();
@@ -180,11 +182,13 @@ function fake({ viewer, items = [], address = null, fail = false }) {
     if (shots) await tab.screenshot({ path: shots + '/pedido-enviado.png' });
     await tab.getByRole('link', { name: 'Ver meu pedido' }).click();
     await tab.waitForFunction(() => window.went.length === 1);
-    assert.deepStrictEqual(await tab.evaluate(() => [window.log, window.went]), [[['rpc', 'create_product_orders', { p_expected_cents: 1800, p_pickup_sellers: ['dono'] }]], ['produtos.html?ver=pedidos']]);
+    assert.deepStrictEqual(await tab.evaluate(() => [window.log, window.went]), [[['rpc', 'create_product_orders', {
+      p_checkout: { items: [['Bolo-v', 2, 900]], shipping: { dono: ['pickup', 0] } }
+    }]], ['produtos.html?ver=pedidos']]);
     await tab.close();
     tab = await cart({ viewer: 'outro', address, items: [['Bolo-v', 1]], fail: true });
     await tab.getByRole('button', { name: 'Fazer pedido' }).click();
-    await tab.getByText('Os preços mudaram.').waitFor();
+    await tab.getByText('O carrinho mudou.').waitFor();
     assert.strictEqual(await tab.locator('dialog[open]').count(), 0, 'falha fecha a janela');
     assert.deepStrictEqual(await tab.evaluate(() => window.went), []);
     await tab.close();

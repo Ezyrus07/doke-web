@@ -191,20 +191,17 @@
           steps.forEach((other) => { other.disabled = true; });
           status.textContent = '';
           try {
-            // Só muda se o estoque ainda for o da tela: uma venda no meio não é desfeita.
-            const result = must(await api.from('product_variants').update({ stock }).eq('id', variant.id).eq('stock', variant.stock).select('id'));
-            if (result.data?.length) variant.stock = stock;
-            else {
-              const now = must(await api.from('product_variants').select('stock').eq('id', variant.id)).data?.[0];
-              if (!now || now.stock === variant.stock) throw new Error('sem permissão');
-              variant.stock = now.stock;
-              status.textContent = 'Uma venda mudou a quantidade. Confira.';
-            }
-            value.textContent = String(variant.stock);
+            await setStock(api, variant, stock);
+            variant.stock = stock;
+            value.textContent = String(stock);
             redraw();
           } catch (error) {
             console.warn('[KontratProducts:stock]', error);
-            status.textContent = 'Não foi possível mudar o estoque. Tente novamente.';
+            if (error?.message === 'DOKE_STOCK_CHANGED') {
+              const now = (await api.from('product_variants').select('stock').eq('id', variant.id)).data?.[0];
+              if (now) { variant.stock = now.stock; value.textContent = String(now.stock); redraw(); }
+              status.textContent = 'Uma venda mudou a quantidade. Confira.';
+            } else status.textContent = 'Não foi possível mudar o estoque. Tente novamente.';
           }
           limit();
         });
@@ -291,5 +288,11 @@
     }
   }
 
-  root.KontratProfileProducts = Object.freeze({ standing, priceParts, withDiscount, mount, cents, money, bySort, pathOf, must, destroy, summary, coverOf, stockOf, waysOf, signedUrls, productPage, bucket, columns });
+  async function setStock(api, variant, stock) {
+    must(await api.rpc('set_product_variant_stock', {
+      p_variant_id: variant.id, p_expected_stock: variant.stock, p_stock: stock
+    }));
+  }
+
+  root.KontratProfileProducts = Object.freeze({ standing, priceParts, withDiscount, mount, cents, money, bySort, pathOf, must, destroy, summary, coverOf, stockOf, waysOf, signedUrls, productPage, bucket, columns, setStock });
 })(window);

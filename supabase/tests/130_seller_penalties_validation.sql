@@ -38,7 +38,8 @@ begin
   on conflict (user_id) do update set city = excluded.city, state = excluded.state;
   for i in 1..2 loop
     insert into public.cart_items (variant_id, quantity) values (v_variant, 1);
-    perform public.create_product_orders(2400);
+    perform public.create_product_orders(jsonb_build_object('items', jsonb_build_array(jsonb_build_array(v_variant, 1, 900)),
+    'shipping', jsonb_build_object(v_seller::text, jsonb_build_array('delivery', 1500))));
     select o.id into v_order from public.product_orders o where o.buyer_id = v_buyer and o.status = 'awaiting_payment'
       and exists (select 1 from public.product_order_items it where it.order_id = o.id and it.variant_id = v_variant);
     perform public.pay_product_order_test(v_order, 2400, 'pix');

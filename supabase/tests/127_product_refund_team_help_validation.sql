@@ -25,7 +25,8 @@ begin
   insert into public.delivery_addresses (recipient, postal_code, street, number, district, city, state)
   values ('Pessoa Teste', '41810000', 'Rua das Flores', '10', 'Pituba', 'Salvador', 'BA')
   on conflict (user_id) do update set city = excluded.city, state = excluded.state;
-  perform public.create_product_orders(3300);
+  perform public.create_product_orders(jsonb_build_object('items', jsonb_build_array(jsonb_build_array(v_variant, 2, 900)),
+    'shipping', jsonb_build_object(v_seller::text, jsonb_build_array('delivery', 1500))));
   select id into v_order from public.product_orders where buyer_id = v_buyer and items_cents = 1800 and status = 'awaiting_payment' order by created_at desc limit 1;
 
   perform public.pay_product_order_test(v_order, 3300, 'pix');

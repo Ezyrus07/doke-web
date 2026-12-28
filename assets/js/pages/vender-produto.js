@@ -6,7 +6,7 @@
   const products = root.KontratProfileProducts;
   if (!form || !products) return;
 
-  const { bucket, columns, cents, bySort, pathOf, must, destroy } = products;
+  const { bucket, columns, cents, bySort, pathOf, must, destroy, setStock } = products;
   const back = 'perfil-profissional.html#profile-products';
   const find = (selector) => document.querySelector(selector);
   const variants = find('[data-product-variants]');
@@ -224,13 +224,14 @@
       const before = row.product_variants.find((old) => old.id === id);
       if (!before) must(await api.from('product_variants').insert({ ...v, product_id: row.id }));
       else {
-        // Só o que mudou: o nome igual mandaria para a revisão, e a quantidade antiga desfaria uma venda.
-        const patch = Object.fromEntries(['label', 'price_cents', 'stock', 'sort_order']
-          .filter((key) => before[key] !== v[key]).map((key) => [key, v[key]]));
-        if (!Object.keys(patch).length) continue;
-        let change = api.from('product_variants').update(patch).eq('id', id);
-        if ('stock' in patch) change = change.eq('stock', before.stock);
-        if (!must(await change.select('id')).data.length) throw new Error(STOCK_CHANGED);
+        if (v.stock !== before.stock) await setStock(api, before, v.stock);
+        // A edição de preço nunca reenvia uma quantidade que pode ter mudado.
+        const fields = ['label', 'price_cents', 'sort_order'].filter((key) => before[key] !== v[key]);
+        if (fields.length) {
+          const patch = Object.fromEntries(fields.map((key) => [key, v[key]]));
+          const result = must(await api.from('product_variants').update(patch).eq('id', id).select('id'));
+          if (!result.data?.length) throw new Error('sem permissão para editar a opção');
+        }
       }
     }
     for (const mediaId of dropped) {

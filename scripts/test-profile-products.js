@@ -50,11 +50,19 @@ function fake({ viewer, rows = [], failUpload = false, seller = true, penalties 
   }
   window.db = db;
   window.DokePortfolioComposer = { shrink: async (file) => file };
+  window.adjustStockInDatabase = (stock) => { db.products[0].product_variants[0].stock = stock; };
   window.DokeSupabase = { getClient: () => ({
     auth: { getSession: async () => ({ data: { session: { user: { id: viewer } } } }) },
     from: query,
     rpc: async (name, args) => {
       if (name !== 'can_sell_products') log.push([name, args]);
+      if (name === 'set_product_variant_stock') {
+        const product = db.products.find((p) => p.product_variants?.some((v) => v.id === args.p_variant_id));
+        if (!product || product.seller_id !== viewer) return { error: new Error('DOKE_PRODUCT_NOT_ALLOWED') };
+        const variant = product.product_variants.find((v) => v.id === args.p_variant_id);
+        if (variant.stock !== args.p_expected_stock) return { error: new Error('DOKE_STOCK_CHANGED') };
+        variant.stock = args.p_stock;
+      }
       return { data: seller, error: null };
     },
     storage: { from: () => ({
@@ -220,9 +228,11 @@ function fake({ viewer, rows = [], failUpload = false, seller = true, penalties 
     await next(page);
     assert.match(await page.locator('[data-step-error="2"]').textContent(), /0 a 90%/);
     await page.locator('[name=discount]').fill('10');
+    await page.locator('[name=price]').fill('6,00');
     await next(page);
     await next(page);
-    assert.match(await page.locator('[data-preview-ad] .product-view__price').textContent(), /4,50.*5,00-10%/);
+    assert.match(await page.locator('[data-preview-ad] .product-view__price').textContent(), /5,40.*6,00-10%/);
+    await page.evaluate(() => window.adjustStockInDatabase(0));
     await page.evaluate(() => { window.DokeFormAutosave = { clear: () => sessionStorage.setItem('log', JSON.stringify(window.log)) }; });
     await page.getByRole('button', { name: 'Salvar e reenviar' }).click();
     await page.locator('[data-submit-state] .doke-success-check').waitFor();
@@ -230,6 +240,8 @@ function fake({ viewer, rows = [], failUpload = false, seller = true, penalties 
     await page.waitForURL('**/perfil-profissional.html#profile-products');
     const resent = JSON.parse(await page.evaluate(() => sessionStorage.getItem('log')));
     assert.strictEqual(resent.find((e) => e[0] === 'update' && e[1] === 'products')[2].discount_percent, 10);
+    assert.deepStrictEqual(resent.find((e) => e[0] === 'update' && e[1] === 'product_variants')[2], { price_cents: 600 });
+    assert.strictEqual(resent.some((e) => e[0] === 'set_product_variant_stock'), false);
     assert.deepStrictEqual(resent.at(-1), ['resubmit_product', { p_id: 'ajustar' }]);
     await page.close();
 

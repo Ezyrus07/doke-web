@@ -70,7 +70,7 @@
     const toDeliver = orders.filter((order) => order.seller_id === viewer && order.status === 'paid' && order.method === 'delivery').map((order) => order.id);
     const addresses = toDeliver.length ? rows(await api.from('product_order_addresses').select('*').in('order_id', toDeliver)) : [];
     const received = orders.filter((order) => order.buyer_id === viewer && order.received_at).map((order) => order.id);
-    const reviews = received.length ? rows(await api.from('product_reviews').select('order_id,product_id,rating').in('order_id', received)) : [];
+    const reviews = received.length ? rows(await api.rpc('list_my_product_order_reviews', { p_order_ids: received })) : [];
     for (const order of orders.filter((row) => row.problem_photo)) {
       const signed = await api.storage.from(PROBLEM_BUCKET).createSignedUrl(order.buyer_id + '/' + order.problem_photo, 3600);
       order.photoUrl = signed.data?.signedUrl;
