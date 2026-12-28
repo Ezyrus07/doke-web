@@ -71,7 +71,7 @@ body.has-public-footer .doke-public-footer__cta {
 body.has-public-footer .doke-public-footer__title {
   margin: 0 0 12px;
   color: rgba(195, 211, 229, 0.74);
-  font-size: 0.82rem;
+  font-size: var(--k-text-small);
   font-weight: 850;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -159,10 +159,6 @@ body.has-public-footer .doke-public-footer__bottom-links {
   body.has-public-footer .doke-public-footer__cta {
     padding-inline: 15px;
     font-size: 0.9rem;
-  }
-
-  body.has-public-footer .doke-public-footer__title {
-    font-size: 0.76rem;
   }
 
   body.has-public-footer .doke-public-footer__list {
