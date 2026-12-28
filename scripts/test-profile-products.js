@@ -272,7 +272,7 @@ function fake({ viewer, rows = [], failUpload = false, seller = true, penalties 
     // Dono: linha com selo, estoque e o menu de pausar e apagar.
     page = await open('/lista.html', { viewer: 'dono', rows: [row('analise', 'pending', false)] }, ['components/profile-products.js']);
     await page.evaluate(() => window.KontratProfileProducts.mount('dono'));
-    assert.match(await page.locator('.profile-products__item').textContent(), /Em análise · só você vê.*analise.*5,00.*Estoque.*Editar/);
+    assert.match(await page.locator('.profile-products__item').textContent(), /Em análise · só você vê.*5,00.*analise.*Estoque.*Editar/);
     // Estoque muda no cartão e para em zero.
     await page.getByRole('button', { name: 'Tirar uma unidade' }).click();
     await page.waitForFunction(() => document.querySelector('.profile-products__stock strong').textContent === '0');
