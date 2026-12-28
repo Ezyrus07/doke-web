@@ -6,9 +6,9 @@
   inline-size: 100%;
   max-inline-size: 100%;
   min-block-size: var(--doke-form-control-min-height, var(--input-height-lg));
-  border: var(--border-interactive);
+  border: var(--border-width) solid transparent;
   border-radius: var(--doke-form-control-radius, var(--input-radius));
-  background-color: var(--doke-form-control-bg, var(--input-bg));
+  background-color: var(--doke-form-control-bg, var(--color-bg));
   box-shadow: var(--doke-form-control-shadow, none);
   color: var(--doke-form-control-color, var(--doke-text-primary, var(--color-text, #14213d)));
   font: inherit;
@@ -29,31 +29,17 @@
 }
 
 :where(.doke-input, .doke-select, .doke-textarea)::placeholder {
-  color: var(--input-placeholder);
+  color: var(--color-text-muted);
+  opacity: 1;
 }
 
 :where(.doke-input, .doke-select, .doke-textarea):where(:not(:disabled, [aria-disabled="true"])):hover {
-  background-color: var(--doke-form-control-hover-bg, var(--input-bg-focus));
-  border-color: var(--border-color-selected);
-}
-
-/* Campo de texto em foco não ganha borda nem contorno azul (o navegador o mostraria a cada clique): fica o cursor e o fundo.
-   A lista de escolha é um botão e mantém o aviso de foco para o teclado. */
-:where(.doke-select):where(:focus, :focus-visible) {
-  border-color: var(--border-color-focus);
+  background-color: var(--doke-form-control-hover-bg, var(--doke-form-control-bg, var(--color-bg)));
 }
 
 :where(.doke-input, .doke-select, .doke-textarea):where(:focus, :focus-visible) {
-  background-color: var(--doke-form-control-focus-bg, var(--input-bg-focus));
-}
-
-:is(.doke-input, .doke-textarea):focus-visible {
-  outline: 0;
-}
-
-:is(.doke-select):focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
+  background-color: var(--doke-form-control-focus-bg, var(--doke-form-control-bg, var(--color-bg)));
+  border-color: #888;
 }
 
 :where(.doke-input, .doke-select, .doke-textarea):disabled,
@@ -97,9 +83,9 @@
   justify-content: space-between;
   gap: 12px;
   padding: 0 14px;
-  border: var(--border-interactive);
+  border: var(--border-width) solid transparent;
   border-radius: var(--doke-control-radius, var(--input-radius));
-  background: var(--doke-control-bg, var(--input-bg));
+  background: var(--doke-control-bg, var(--color-bg));
   box-shadow: none;
   color: var(--doke-control-text, #123454);
   font: inherit;
@@ -111,16 +97,12 @@
 }
 
 .doke-select__trigger:where(:not(:disabled, [aria-disabled="true"])):hover {
-  border-color: var(--border-color-selected);
-  background: var(--input-bg-focus);
+  background: var(--doke-control-bg, var(--color-bg));
 }
 
-.doke-select__trigger:focus-visible,
-[data-doke-select-root].is-open .doke-select__trigger {
-  border-color: var(--border-color-focus);
-  background: var(--input-bg-focus);
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
+.doke-select__trigger:focus {
+  outline: 1px solid #888;
+  outline-offset: -1px;
 }
 
 /* Tonal selection controls on contrasting surfaces. Standard form fields keep their own outline. */
@@ -138,8 +120,8 @@
 
 [data-doke-select-root].doke-select--tonal > .doke-select__trigger:focus-visible,
 [data-doke-select-root].doke-select--tonal.is-open > .doke-select__trigger {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
+  outline: 1px solid #888;
+  outline-offset: -1px;
 }
 
 .doke-select__value {
@@ -457,9 +439,9 @@
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  border: var(--border-interactive);
+  border: var(--border-width) solid transparent;
   border-radius: var(--doke-form-control-radius, var(--radius-sm));
-  background-color: var(--doke-form-control-bg, var(--doke-white-control-bg));
+  background-color: var(--doke-form-control-bg, var(--color-bg));
   color: var(--doke-form-control-color, #0b3c7c);
   box-shadow: var(--doke-form-control-shadow, none);
   font: inherit;
@@ -477,15 +459,15 @@
 .doke-field .ui-select__trigger,
 .doke-modal-field .ui-select__trigger {
   min-height: var(--doke-form-control-min-height, 48px);
-  border: var(--border-interactive);
+  border: var(--border-width) solid transparent;
   border-radius: var(--doke-form-control-radius, var(--radius-sm));
-  background-color: var(--doke-form-control-bg, var(--doke-white-control-bg));
+  background-color: var(--doke-form-control-bg, var(--color-bg));
   box-shadow: none;
 }
 
-.doke-field .ui-select__trigger:is(:focus-visible),
-.doke-field .ui-select.is-open .ui-select__trigger {
-  border-color: var(--border-color-focus);
+.doke-field .ui-select__trigger:focus,
+.doke-modal-field .ui-select__trigger:focus {
+  border-color: #888;
 }
 
 .doke-field > .doke-textarea,
@@ -510,20 +492,14 @@
 
 .doke-field > :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), .doke-textarea):is(:focus, :focus-visible),
 .doke-modal-field > :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), .doke-textarea):is(:focus, :focus-visible) {
-  background-color: var(--doke-form-control-focus-bg, var(--doke-white-control-bg));
+  background-color: var(--doke-form-control-focus-bg, var(--doke-form-control-bg, var(--color-bg)));
+  border-color: #888;
   box-shadow: var(--doke-form-control-focus-ring, none);
 }
 
 .doke-field > :is(.doke-input, .doke-textarea):focus-visible,
 .doke-modal-field > :is(.doke-input, .doke-textarea):focus-visible {
   outline: 0;
-}
-
-.doke-field > .doke-select:not(:where([data-doke-select-root])):focus-visible,
-.doke-modal-field > .doke-select:not(:where([data-doke-select-root])):focus-visible {
-  border-color: var(--border-color-focus);
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
 }
 
 .doke-field > :is(.doke-checkbox, .doke-radio),
@@ -535,7 +511,7 @@
 /* Field state markers reflect the caller's validation result. */
 :is(.doke-input, .doke-select, .doke-textarea)[aria-invalid="true"],
 [data-doke-select-root]:has(> .doke-select__native[aria-invalid="true"]) > .doke-select__trigger {
-  border-color: var(--doke-state-danger-border-strong);
+  background-color: var(--color-danger-soft);
 }
 
 :is(.doke-input, .doke-select, .doke-textarea)[data-field-state="success"]:not([aria-invalid="true"]),
