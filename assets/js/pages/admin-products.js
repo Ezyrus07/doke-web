@@ -64,13 +64,12 @@
     box.append(node('h3', '', 'Análise do anúncio'), node('p', '', [states[row.review_status], category].filter(Boolean).join(' · ')));
     if (row.review_reason) box.append(node('p', '', 'Último motivo enviado: ' + row.review_reason));
 
-    const decide = async (decision, title) => {
+    const decide = async (decision, title, label) => {
       let reason = null;
       if (decision !== 'approved') {
         reason = await root.DokeDialog.prompt('Quem vende recebe este texto.', '',
-          { title, label: 'Motivo', required: true, maxLength: 500, confirmText: 'Enviar', danger: decision !== 'changes_requested' });
+          { title, label: 'Motivo', required: true, minLength: 10, maxLength: 500, confirmText: label, danger: decision !== 'changes_requested' });
         if (reason === null) return;
-        if (reason.trim().length < 10) { await root.DokeDialog.alert('Escreva o motivo com pelo menos 10 letras.'); return; }
       }
       const { error } = await api.rpc('review_product', { p_id: row.id, p_decision: decision, p_reason: reason, p_seen: row.updated_at });
       if (error) {
@@ -84,7 +83,7 @@
     const choices = row.review_status === 'approved' ? [['Retirar da loja', 'tonal', 'removed', 'Por que retirar da loja?']]
       : [['Aprovar', 'primary', 'approved'], ['Pedir ajustes', 'tonal', 'changes_requested', 'O que precisa ajustar?'],
         ['Recusar', 'ghost', 'rejected', 'Por que recusar?']];
-    actions.append(...choices.map(([label, style, decision, title]) => button(style, label, () => decide(decision, title))));
+    actions.append(...choices.map(([label, style, decision, title]) => button(style, label, () => decide(decision, title, label))));
     box.append(actions);
 
     const { layout, about } = root.KontratProductView.build(row, { urls, person });

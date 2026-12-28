@@ -14,7 +14,7 @@
       '<div class="doke-system-dialog__backdrop doke-overlay__backdrop" data-doke-dialog-cancel aria-hidden="true"></div>',
       '<section class="doke-system-dialog__surface" role="dialog" aria-modal="true" aria-labelledby="doke-system-dialog-title" aria-describedby="doke-system-dialog-message" tabindex="-1">',
       '<header class="doke-system-dialog__header"><h2 class="doke-system-dialog__title" id="doke-system-dialog-title" data-doke-dialog-title></h2><button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-doke-dialog-cancel aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg></button></header>',
-      '<p class="doke-system-dialog__message" id="doke-system-dialog-message" data-doke-dialog-message></p><div class="doke-system-dialog__options" role="group" aria-labelledby="doke-system-dialog-title" data-doke-dialog-options hidden></div><label class="doke-system-dialog__field" data-doke-dialog-field hidden><span data-doke-dialog-label>Resposta</span><textarea class="doke-system-dialog__input" data-doke-dialog-input rows="3"></textarea></label>',
+      '<p class="doke-system-dialog__message" id="doke-system-dialog-message" data-doke-dialog-message></p><div class="doke-system-dialog__options" role="group" aria-labelledby="doke-system-dialog-title" data-doke-dialog-options hidden></div><div class="doke-system-dialog__field" data-doke-dialog-field hidden><label for="doke-system-dialog-input" data-doke-dialog-label>Resposta</label><textarea id="doke-system-dialog-input" class="doke-system-dialog__input" data-doke-dialog-input rows="3"></textarea><p id="doke-system-dialog-input-error" data-doke-dialog-error data-state="error" aria-live="polite" hidden></p></div>',
       '<footer class="doke-system-dialog__actions"><button class="doke-btn doke-btn--tonal" type="button" data-doke-dialog-cancel data-doke-dialog-dismiss>Cancelar</button><button class="doke-btn doke-btn--primary" type="button" data-doke-dialog-confirm>Confirmar</button></footer>',
       '</section>'
     ].join('');
@@ -36,6 +36,7 @@
       var label = root.querySelector('[data-doke-dialog-label]');
       var optionList = root.querySelector('[data-doke-dialog-options]');
       var input = root.querySelector('[data-doke-dialog-input]');
+      var fieldError = root.querySelector('[data-doke-dialog-error]');
       var dismiss = root.querySelector('[data-doke-dialog-dismiss]');
       var confirm = root.querySelector('[data-doke-dialog-confirm]');
       var cancelButtons = Array.prototype.slice.call(root.querySelectorAll('[data-doke-dialog-cancel]'));
@@ -44,6 +45,7 @@
       var settled = false;
       var choices = type === 'prompt' && Array.isArray(options.choices) ? options.choices : [];
       var chosen = '';
+      var minLength = Number(options.minLength) > 0 ? Number(options.minLength) : 0;
 
       title.textContent = options.title || (type === 'confirm' ? 'Confirmar ação' : type === 'prompt' ? 'Preencha a informação' : 'Aviso');
       message.textContent = String(options.message || '');
@@ -68,6 +70,7 @@
       input.value = options.defaultValue == null ? '' : String(options.defaultValue);
       input.placeholder = options.placeholder || '';
       input.maxLength = Number(options.maxLength || 1000);
+      clearFieldError();
       confirm.textContent = options.confirmText || (type === 'alert' ? 'Entendi' : 'Confirmar');
       confirm.classList.toggle('doke-btn--danger', Boolean(options.danger));
       confirm.classList.toggle('doke-btn--primary', !options.danger);
@@ -76,6 +79,16 @@
       // Campo obrigatório: o botão só libera com algo escrito.
       function syncConfirm() { confirm.disabled = type === 'prompt' && Boolean(options.required) && !answer().trim(); }
       function answer() { return chosen || (field.hidden ? '' : input.value); }
+      function clearFieldError() {
+        fieldError.hidden = true;
+        fieldError.textContent = '';
+        input.removeAttribute('aria-invalid');
+        input.removeAttribute('aria-describedby');
+      }
+      function onInput() {
+        syncConfirm();
+        if (answer().trim().length >= minLength) clearFieldError();
+      }
       syncConfirm();
 
       function finish(value) {
@@ -85,13 +98,23 @@
         document.body.classList.remove('doke-system-dialog-open');
         document.removeEventListener('keydown', onKeydown, true);
         confirm.removeEventListener('click', onConfirm);
-        input.removeEventListener('input', syncConfirm);
+        input.removeEventListener('input', onInput);
         cancelButtons.forEach(function (button) { button.removeEventListener('click', onCancel); });
         active = null;
         if (previousFocus && previousFocus.focus) previousFocus.focus({ preventScroll: true });
         resolve(value);
       }
-      function onConfirm() { finish(type === 'prompt' ? answer() : true); }
+      function onConfirm() {
+        if (type === 'prompt' && !field.hidden && minLength && answer().trim().length < minLength) {
+          fieldError.textContent = 'Escreva pelo menos ' + minLength + ' caracteres.';
+          fieldError.hidden = false;
+          input.setAttribute('aria-invalid', 'true');
+          input.setAttribute('aria-describedby', fieldError.id);
+          input.focus();
+          return;
+        }
+        finish(type === 'prompt' ? answer() : true);
+      }
       function onCancel(event) {
         if (type === 'alert' && event?.currentTarget === backdrop) return;
         finish(type === 'prompt' ? null : false);
@@ -115,7 +138,7 @@
       }
 
       confirm.addEventListener('click', onConfirm);
-      input.addEventListener('input', syncConfirm);
+      input.addEventListener('input', onInput);
       cancelButtons.forEach(function (button) { button.addEventListener('click', onCancel); });
       document.addEventListener('keydown', onKeydown, true);
       root.hidden = false;
