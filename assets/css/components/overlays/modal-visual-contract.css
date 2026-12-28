@@ -1220,18 +1220,3 @@
 ) :where(.doke-close-button, .doke-icon-btn, .doke-btn--ghost, .doke-btn--secondary):not(:disabled) {
   box-shadow: none;
 }
-
-/* Outlined controls are an explicit surface choice. */
-.doke-modal-surface[data-modal-control-style="outline"] .doke-modal-field :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), .doke-textarea, .ui-select__trigger, .doke-select__trigger) {
-  border: var(--border-interactive);
-  box-shadow: none;
-}
-
-.doke-modal-surface[data-modal-control-style="outline"] .doke-modal-field :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), .doke-textarea, .ui-select__trigger, .doke-select__trigger):not(:disabled):is(:hover, :focus-visible) {
-  border-color: var(--border-color-focus);
-}
-
-.doke-modal-surface[data-modal-control-style="outline"] .doke-modal-field :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), .doke-textarea, .ui-select__trigger, .doke-select__trigger):focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}

@@ -300,8 +300,6 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
     }
     renderScheduleChoices(getSchedule(serviceItem));
 
-    const exitLink = pageRoot.querySelector("a[data-step-exit]");
-    if (exitLink) exitLink.href = `detalhe-anuncio.html?id=${encodeURIComponent(serviceItem.id || serviceId)}`;
   };
 
   const normalizeQuoteQuestionType = (value) => {
@@ -671,7 +669,6 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
 
   if (form) {
     const detailsInput = form.querySelector("[data-details-input]");
-    const detailsCount = form.querySelector("[data-details-count]");
     const filesInput = form.querySelector('input[type="file"]');
     const filesList = form.querySelector("[data-files-list]");
     const choiceGroups = [...form.querySelectorAll("[data-choice-group]")];
@@ -682,19 +679,10 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
 
 
     const panels = [...form.querySelectorAll("[data-step-panel]")];
-    const indicators = [...pageRoot.querySelectorAll("[data-step-target]")];
-    const progressLabel = pageRoot.querySelector("[data-budget-progress-label]");
-    const progressName = pageRoot.querySelector("[data-budget-progress-name]");
-    const progressTrack = pageRoot.querySelector("[data-budget-progress-track]");
-    const progressFill = pageRoot.querySelector("[data-budget-progress-fill]");
-    const progressNames = ["Detalhes", "Data e local", "Revis\u00e3o"];
     const prevButton = form.querySelector("[data-step-prev]");
     const nextButton = form.querySelector("[data-step-next]");
     const submitButton = form.querySelector("[data-step-submit]");
-    const exitButton = form.querySelector("[data-step-exit]");
-    const actions = form.querySelector(".become-pro-actions");
     let currentStep = 0;
-    const addressStepIndex = panels.findIndex((panel) => panel.contains(addressRequiredInput));
     let savedLocation = null;
 
     const catégoryInput = form.querySelector('[data-budget-service-category]');
@@ -739,6 +727,8 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
       return [address.bairro, address.cidade, address.uf].filter(Boolean).join(" · ");
     };
 
+    const shortAddress = (address) => [address?.bairro, address?.cidade].filter(Boolean).join(", ");
+
     // A UF o banco exige: vem do endereço salvo ou da região do anúncio ("Cidade, UF"). Só é perguntada se faltar.
     const serviceState = () => /[,\/-]\s*([A-Z]{2})\s*$/.exec(String(selectedService?.location || selectedService?.serviceRegion || ""))?.[1] || "";
 
@@ -749,15 +739,36 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
       if (addressRequiredInput) addressRequiredInput.value = summarizeAddress(savedLocation);
     };
 
+    // Endereço salvo e completo aparece pronto; os campos só abrem a pedido ou quando falta algo.
+    const savedCard = form.querySelector("[data-budget-saved-address]");
+    const otherAddressButton = form.querySelector("[data-budget-other-address]");
+    let fromSaved = false;
+    let editingAddress = false;
+    const syncAddressView = () => {
+      const remote = isRemoteService();
+      const ready = !remote && fromSaved && !editingAddress && Boolean(savedLocation?.bairro && savedLocation?.cidade && savedLocation?.uf);
+      if (savedCard) {
+        savedCard.hidden = !ready;
+        savedCard.querySelector("strong").textContent = ready ? shortAddress(savedLocation) : "";
+      }
+      if (otherAddressButton) otherAddressButton.hidden = !ready;
+      if (locationBox) locationBox.hidden = remote || ready;
+    };
+    const editAddress = () => { editingAddress = true; syncAddressView(); };
+    otherAddressButton?.addEventListener("click", () => {
+      editAddress();
+      locationInputs[0]?.focus({ preventScroll: true });
+    });
     const syncAddressRequirement = () => {
-      if (locationBox) locationBox.hidden = isRemoteService();
       applySavedLocation(savedLocation);
+      syncAddressView();
     };
     pageRoot.addEventListener("doke:budget-service-context", syncAddressRequirement);
     syncAddressRequirement();
 
     locationInputs.forEach((input) => input.addEventListener("input", () => {
       input.setCustomValidity("");
+      editingAddress = true;
       savedLocation = { ...savedLocation, [input.dataset.budgetLocationInput]: input.value };
       if (addressRequiredInput) addressRequiredInput.value = summarizeAddress(savedLocation);
     }));
@@ -770,17 +781,14 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
         prefilled = address;
         const typed = Object.fromEntries(locationInputs.filter((input) => input.value.trim()).map((input) => [input.dataset.budgetLocationInput, input.value]));
         applySavedLocation({ ...address, ...typed });
+        fromSaved = true;
+        syncAddressView();
       },
       readStored: readStoredLocation
     });
 
     const missingLocationInput = () => locationInputs.find((input) => input.dataset.budgetLocationInput === "uf"
       ? !/^[A-Z]{2}$/i.test(input.value.trim()) : !input.value.trim());
-
-    const syncCount = () => {
-      if (!detailsInput || !detailsCount) return;
-      detailsCount.textContent = String(detailsInput.value.length);
-    };
 
     const syncFiles = () => {
       if (!filesInput || !filesList) return;
@@ -815,11 +823,22 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
     };
     desiredDateInput?.addEventListener("input", validateDesiredDateFormat);
 
+    // Serviço online não pergunta onde.
+    const steps = () => panels.filter((panel) => panel.dataset.stepPanel !== "local" || !isRemoteService());
+    const detailsError = form.querySelector("[data-details-error]");
+    const detailsTooShort = () => Boolean(detailsInput) && detailsInput.value.trim().length < 20;
+
     const validatéStep = (index) => {
-      const panel = panels[index];
+      const panel = steps()[index];
       if (!panel) return true;
-      const missing = index === addressStepIndex && !isRemoteService() ? missingLocationInput() : null;
+      if (panel.contains(detailsInput) && detailsTooShort()) {
+        if (detailsError) detailsError.hidden = false;
+        detailsInput.focus({ preventScroll: true });
+        return false;
+      }
+      const missing = panel.dataset.stepPanel === "local" ? missingLocationInput() : null;
       if (missing) {
+        editAddress();
         const label = { bairro: "Informe o bairro.", cidade: "Informe a cidade.", uf: "Informe a UF com duas letras." };
         missing.closest("[hidden]")?.removeAttribute("hidden");
         missing.setCustomValidity(label[missing.dataset.budgetLocationInput]);
@@ -854,56 +873,64 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
       return true;
     };
 
+    const dateBox = form.querySelector("[data-budget-date]");
+    const dateToggle = form.querySelector("[data-budget-date-toggle]");
+    const showDate = () => {
+      if (dateBox) dateBox.hidden = false;
+      if (dateToggle) dateToggle.hidden = true;
+    };
+    dateToggle?.addEventListener("click", () => {
+      showDate();
+      desiredDateInput?.focus({ preventScroll: true });
+    });
+
+    const fillReview = () => {
+      renderCustomAnswersReview();
+      const data = new FormData(form);
+      const show = (key, value) => {
+        const node = pageRoot.querySelector("[data-budget-review-" + key + "]");
+        if (node) node.textContent = value;
+        const row = pageRoot.querySelector('[data-budget-row="' + key + '"]');
+        if (row) row.hidden = !value;
+      };
+      const date = String(data.get("data") || "");
+      show("description", String(data.get("detalhes") || "").trim());
+      show("files", getSelectedAttachmentFiles().map(file => file.name).join(", "));
+      show("date", [String(data.get("urgencia") || "Sem pressa"), date ? date.split("-").reverse().join("/") : ""].filter(Boolean).join(" \u00b7 "));
+      show("address", isRemoteService() ? "" : shortAddress(savedLocation));
+    };
+
     const goToStep = (index) => {
-      currentStep = Math.max(0, Math.min(index, panels.length - 1));
+      const visible = steps();
+      currentStep = Math.max(0, Math.min(index, visible.length - 1));
+      const last = currentStep === visible.length - 1;
       showSubmissionStatus("", "idle");
-      if (submitButton) submitButton.textContent = "Enviar solicitação";
-      panels.forEach((panel, panelIndex) => {
-        const active = panelIndex === currentStep;
+      if (submitButton) submitButton.textContent = "Enviar pedido";
+      panels.forEach((panel) => {
+        const active = panel === visible[currentStep];
         panel.hidden = !active;
         panel.classList.toggle("is-active", active);
       });
-      indicators.forEach((indicator, indicatorIndex) => {
-        const isComplete = indicatorIndex < currentStep;
-        const isActive = indicatorIndex === currentStep;
-        indicator.classList.toggle("is-active", isActive);
-        indicator.classList.toggle("is-complete", isComplete);
-        indicator.disabled = indicatorIndex > currentStep;
-        if (isActive) indicator.setAttribute("aria-current", "step");
-        else indicator.removeAttribute("aria-current");
-      });
-      window.DokeGuidedProgress?.update(pageRoot, currentStep + 1, panels.length);
-      if (progressLabel) progressLabel.textContent = `Etapa ${currentStep + 1} de ${panels.length}`;
-      if (progressName) progressName.textContent = progressNames[currentStep] || "";
-      if (progressTrack) {
-        progressTrack.setAttribute("aria-valuemax", String(panels.length));
-        progressTrack.setAttribute("aria-valuenow", String(currentStep + 1));
-      }
-      if (progressFill) progressFill.dataset.stepProgressValue = String(Math.round((currentStep + 1) / panels.length * 100));
+      if (desiredDateInput?.value) showDate();
+      window.DokeGuidedProgress?.update(pageRoot, currentStep + 1, visible.length);
       if (prevButton) prevButton.hidden = currentStep === 0;
-      if (exitButton) exitButton.hidden = currentStep !== 0;
-      actions?.classList.toggle("has-back-action", currentStep > 0);
-      if (nextButton) nextButton.hidden = currentStep === panels.length - 1;
-      if (submitButton) submitButton.hidden = currentStep !== panels.length - 1;
+      if (nextButton) nextButton.hidden = last;
+      if (submitButton) submitButton.hidden = !last;
       if (currentStep > 0) recordQuoteProgress(currentStep);
-      if (currentStep === panels.length - 1) {
-        renderCustomAnswersReview();
-        const data = new FormData(form);
-        const show = (key, value) => { const node = pageRoot.querySelector("[data-budget-review-" + key + "]"); if (node) node.textContent = value; };
-        show("description", String(data.get("detalhes") || "").trim());
-        const date = String(data.get("data") || "");
-        show("date", [String(data.get("urgencia") || "Sem pressa"), date ? date.split("-").reverse().join("/") : "Data a combinar"].join(" \u00b7 "));
-        show("address", summarizeAddress(savedLocation));
-        show("files", getSelectedAttachmentFiles().map(file => file.name).join(", ") || "Nenhum anexo");
+      if (last) {
+        fillReview();
         recordQuoteCompleted(currentStep);
       }
       const scrollTarget = pageRoot.querySelector("#budget-request-dialog .doke-modal-body");
       if (scrollTarget) scrollTarget.scrollTop = 0;
     };
 
-    syncCount();
+    pageRoot.querySelectorAll("[data-budget-edit]").forEach((button) => {
+      button.addEventListener("click", () => goToStep(steps().findIndex((panel) => panel.dataset.stepPanel === button.dataset.budgetEdit)));
+    });
+
     detailsInput?.addEventListener("input", () => {
-      syncCount();
+      if (detailsError && !detailsTooShort()) detailsError.hidden = true;
       recordQuoteStarted(currentStep);
       scheduleQuoteProgress(currentStep);
     });
@@ -937,12 +964,6 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
       });
     });
 
-    indicators.forEach((indicator, index) => {
-      indicator.addEventListener("click", () => {
-        if (index <= currentStep) goToStep(index);
-      });
-    });
-
     nextButton?.addEventListener("click", () => {
       recordQuoteStarted(currentStep);
       if (!validatéStep(currentStep)) return;
@@ -952,7 +973,7 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
     prevButton?.addEventListener("click", () => goToStep(currentStep - 1));
     submitButton?.addEventListener("click", (event) => {
       event.preventDefault();
-      if (currentStep !== panels.length - 1) return;
+      if (currentStep !== steps().length - 1) return;
       if (typeof form.requestSubmit === "function") {
         form.requestSubmit();
       } else {
@@ -965,18 +986,18 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
     let submissionIntent = null;
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
-      if (currentStep !== panels.length - 1) {
+      if (currentStep !== steps().length - 1) {
         if (validatéStep(currentStep)) goToStep(currentStep + 1);
         return;
       }
       if (!validatéStep(currentStep)) return;
-      for (let i = 0; i < panels.length; i++) {
+      for (let i = 0; i < steps().length; i++) {
         if (!validatéStep(i)) { goToStep(i); return; }
       }
       if (form.dataset.submitState === "loading" || form.dataset.submitState === "submitted") return;
       form.dataset.submitState = "loading";
       const body = form.querySelector(".doke-modal-body");
-      const restoreSubmitButton = (label = "Enviar solicitação") => {
+      const restoreSubmitButton = (label = "Enviar pedido") => {
         form.dataset.submitState = "idle";
         if (body) body.inert = false;
         if (prevButton) prevButton.disabled = false;

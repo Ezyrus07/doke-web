@@ -22,6 +22,8 @@ const markup = JSON.parse(read('assets/js/patterns/budget-modal.js').match(/host
       host.querySelector('[data-step-next]').disabled = false;
       host.querySelector('[data-details-input]').value = 'Pintar a sala e dois quartos com manchas.';
     }, [markup, service]);
+    // Descrição e "Para quando?" vêm antes; a terceira tela é a do local (online pula direto).
+    await page.click('[data-step-next]');
     await page.click('[data-step-next]');
     return page;
   };
@@ -36,14 +38,14 @@ const markup = JSON.parse(read('assets/js/patterns/budget-modal.js').match(/host
   await page.fill('[data-budget-location-input="cidade"]', 'Salvador');
   await page.click('[data-step-next]');
   assert.equal(await onReview(page), true);
-  assert.equal(await page.textContent('[data-budget-review-address]'), 'Pituba · Salvador · BA');
+  assert.equal(await page.textContent('[data-budget-review-address]'), 'Pituba, Salvador');
+  assert.equal(await page.inputValue('[data-address-required]'), 'Pituba · Salvador · BA', 'a UF do anúncio segue no pedido');
 
   page = await open({ id: 's1', status: 'active', title: 'Pintura' });
   assert.equal(await page.isVisible('[data-budget-state]'), true, 'sem UF conhecida, pergunta');
 
   page = await open({ id: 's1', status: 'active', title: 'Aula', serviceMode: 'online' });
   assert.equal(await page.isVisible('[data-budget-location]'), false);
-  await page.click('[data-step-next]');
   assert.equal(await onReview(page), true, 'online não pede local');
 
   await browser.close();

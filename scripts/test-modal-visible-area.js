@@ -59,10 +59,10 @@ const read = () => {
   return {
     width: innerWidth,
     surface: box(dialog.querySelector('.budget-wizard-surface')),
-    title: box(dialog.querySelector('.doke-modal-title')),
+    title: box(dialog.querySelector('.doke-modal-header')),
+    progress: box(dialog.querySelector('.doke-modal-header [data-guided-progress]')),
     next: box(dialog.querySelector('[data-step-next]')),
     outline: getComputedStyle(dialog).outlineStyle,
-    steps: [...dialog.querySelectorAll('.doke-stepper__control')].map(box),
     body: getComputedStyle(dialog.querySelector('.doke-guided-modal-body')).gridTemplateColumns.split(' ').length
   };
 };
@@ -96,7 +96,7 @@ const read = () => {
       check(size, () => assert.ok(Math.abs(open.surface.left - (open.width - open.surface.right)) <= 1, `fora do centro: ${open.surface.left} à esquerda, ${open.width - open.surface.right} à direita`));
       check(size, () => assert.equal(open.outline, 'none', 'contorno em volta da janela'));
       check(size, () => assert.equal(open.body, 1, 'etapas na lateral'));
-      check(size, () => assert.ok(open.steps.every((step) => Math.abs(step.top - open.steps[0].top) <= 1), 'etapas uma embaixo da outra'));
+      check(size, () => assert.ok(open.progress.width > 150, `barra de progresso sumiu (${open.progress.width})`));
 
       // Os campos continuam mostrando onde está o foco.
       await page.keyboard.press('Tab');
@@ -133,7 +133,7 @@ const read = () => {
       await context.close();
     }
     assert.deepEqual(failures, []);
-    console.log('PASS janelas no meio da área visível, sem contorno, com etapas no topo');
+    console.log('PASS janelas no meio da área visível, sem contorno, com o progresso no topo');
   } finally {
     await browser.close();
     server.close();

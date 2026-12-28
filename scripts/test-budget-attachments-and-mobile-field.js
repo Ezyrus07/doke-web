@@ -8,7 +8,7 @@ const line = read('assets/js/patterns/budget-modal.js').split('\n').find(l => l.
 const modal = JSON.parse(line.slice(line.indexOf('"'), line.lastIndexOf('"') + 1));
 for (const html of [modal, read('orcamento.html')]) {
   const file = html.indexOf('type="file"');
-  assert(file > html.indexOf('data-details-count'), 'anexo depois da descrição');
+  assert(file > html.indexOf('data-details-input'), 'anexo depois da descrição');
   assert(file < html.indexOf('data-step-panel="prazo"'), 'anexo ainda no primeiro passo');
 }
 for (const script of ['assets/js/patterns/budget-flow.js', 'assets/js/pages/orcamento.js']) {
