@@ -66,6 +66,9 @@
     setText('[data-professional-avatar]', clean(userProfile.initials || sessionUser.initials) || initialsFromName(name));
     setText('[data-professional-bio]', clean(fields.shortBio || userProfile.bio) || 'Complete sua apresentação profissional para contar aos clientes o que você faz.');
     setText('[data-professional-about-title]', 'Sobre ' + name);
+    setText('[data-professional-followers]', payload.followCounts?.followers ?? '—');
+    setText('[data-professional-following]', payload.followCounts?.following ?? '—');
+    setText('[data-professional-jobs]', professionalProfile.stats?.completedOrders ?? '—');
     setText('[data-professional-category]', clean(fields.mainCategory || fields.otherCategory) || 'Não informada');
     setText('[data-professional-specialties]', clean(fields.specialties) || 'Não informadas');
     setText('[data-professional-experience]', clean(fields.experienceYears) || 'Não informada');
@@ -132,8 +135,15 @@
       ? Promise.resolve(servicesApi.listByProfessional(profileId, { status: ['active', 'inactive', 'draft', 'archived'], sort: 'updated_desc' }))
       : Promise.resolve([]);
 
-    return Promise.all([profilePromise, professionalPromise, servicesPromise]).then(function (results) {
-      var payload = { profile: results[0] || null, professionalProfile: results[1] || null, services: results[2] || [], user: user || null };
+    var follows = window.DokeFollowsRepository;
+    var followCountsPromise = follows && user && String(user.id) === String(profileId)
+      ? follows.counts(profileId).catch(function (error) {
+          console.warn('[Doke][perfil-profissional] Contadores sociais indisponíveis', error);
+          return null;
+        })
+      : Promise.resolve(null);
+    return Promise.all([profilePromise, professionalPromise, servicesPromise, followCountsPromise]).then(function (results) {
+      var payload = { profile: results[0] || null, professionalProfile: results[1] || null, services: results[2] || [], user: user || null, followCounts: results[3] };
       if (prepared) preparedProfessionalMedia.set(payload, prepared);
       return payload;
     });
