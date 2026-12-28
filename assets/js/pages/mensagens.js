@@ -2449,6 +2449,7 @@
               <div><dt>Quantidade</dt><dd>${product.quantity}</dd></div>
               <div class="messages-order-card__fact-wide"><dt>Problema</dt><dd>${escapeHtml(product.problem)}</dd></div>
             </dl>
+            <div class="messages-order-card__actions doke-order-card__actions" data-messages-product-actions></div>
             <div class="messages-order-card__actions doke-order-card__actions">
               <a class="messages-order-card__button doke-btn doke-btn--ghost" href="${escapeHtml(product.href)}">Abrir pedido</a>
             </div>
@@ -3903,6 +3904,10 @@
       const tocandoAudio = window.DokeChatAudio.captureState(threadBody);
       // Lido pelos avisos da tela: não se avisa sobre a conversa que já está aberta.
       threadBody.dataset.openConversation = String(id || '');
+      const attachProductActions = () => productOrder?.actions(threadBody.querySelector('[data-messages-product-actions]'), () => {
+        productOrders.delete(id);
+        if (activeId === id) renderThread(id, { scrollTo: "preserve" });
+      });
       threadBody.dataset.openOrder = String(conversation.order?.id || conversation.orderId || '');
       threadBody.innerHTML = (hasOrderContext ? renderLinkedOrderContext(conversation, Boolean(currentMessage)) : productOrder ? renderProductOrderContext(productOrder) : "") + (lockMessage && !currentMessage ? `
         <section class="messages-thread-lock${isOrderDeclined(conversation) ? " messages-thread-lock--declined" : ""}" data-messages-thread-lock aria-live="polite">
@@ -3938,6 +3943,7 @@
       `;
       }).join("") + disputeCard;
       window.DokeChatAudio.restoreState(threadBody, tocandoAudio, audioPlayerOptions);
+      attachProductActions();
       renderPinnedBanner(conversation);
       const bubble = currentMessage && threadBody.querySelector(`.message-bubble[data-message-index="${currentIndex}"]`);
       if (bubble) {

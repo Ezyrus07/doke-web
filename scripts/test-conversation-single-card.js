@@ -94,7 +94,7 @@ const fake = ({ me, tables }) => {
       tables.orders = [];
       tables.budgets = [];
       tables.conversations = [{ id: CONV, client_id: CLIENT, professional_id: PRO, order_id: null, status: 'active', metadata: {}, created_at: at(0), last_message_at: at(40) }];
-      tables.product_orders = data.product ? [{ id: ORDER, conversation_id: CONV, buyer_id: CLIENT, seller_id: PRO, status: 'paid', items_cents: 1800, shipping_cents: 500, refund_reason: 'Chegou quebrado ou estragado.' }] : [];
+      tables.product_orders = data.product ? [{ id: ORDER, conversation_id: CONV, buyer_id: CLIENT, seller_id: PRO, status: 'paid', refund_requested_at: at(20), items_cents: 1800, shipping_cents: 500, refund_reason: 'Chegou quebrado ou estragado.' }] : [];
       tables.product_order_items = [{ order_id: ORDER, product_id: null, name: 'Bolo de pote', quantity: 2, line: 1 }];
     }
     const context = await browser.newContext({ viewport: { width: Number(process.env.WIDTH) || 390, height: 844 }, hasTouch: true, isMobile: !process.env.WIDTH, timezoneId: 'America/Sao_Paulo', locale: 'pt-BR' });
@@ -132,6 +132,7 @@ const fake = ({ me, tables }) => {
     if (DIRECT[phase]) Object.assign(results[`${phase}/${role}`], {
       product: await page.locator('[data-messages-product-context]').allInnerTexts(),
       serviceCard: await page.locator('[data-messages-order-context]').count(),
+      buttons: await page.locator('[data-messages-product-actions] button').allInnerTexts(),
       canWrite: await page.locator('[data-messages-composer] textarea, [data-messages-composer] input[type="text"], .messages-composer textarea, .messages-composer input[type="text"]').first().isEnabled()
     });
     await context.close();
@@ -179,6 +180,8 @@ const fake = ({ me, tables }) => {
       assert.match(results[name].product[0].replace(/\s+/g, ' '), /Bolo de pote.*Problema informado.*R\$ 23,00.*Chegou quebrado/);
       assert.equal(results[name].serviceCard, 0, `${name}: sem cartão de serviço`);
     }
+    assert.deepEqual(results['produto/professional'].buttons, ['Recusar reembolso', 'Reembolsar']);
+    assert.deepEqual(results['produto/client'].buttons, ['Pedir ajuda da equipe'], 'sem resposta há mais de 3 dias');
     assert.deepEqual(results['direta/client'].product, [], 'sem pedido visível, sem cartão');
     assert.equal(results['direta/client'].serviceCard, 0);
     for (const name of ['produto/client', 'produto/professional', 'direta/client']) {

@@ -36,8 +36,10 @@ function fake({ viewer, fail = false, empty = false }) {
         && (table !== 'product_orders' || [r.buyer_id, r.seller_id].includes(viewer))), error: null }) };
     return q;
   };
+  // Como o Supabase de verdade: a chamada só tem then, não tem catch.
+  const thenable = (promise) => ({ then: (ok, fail) => promise.then(ok, fail) });
   window.api = { auth: { getSession: async () => ({ data: { session: viewer ? { user: { id: viewer } } : null } }) }, from: query,
-    rpc: async (name, args) => {
+    rpc: (name, args) => thenable((async () => {
       window.log.push([name, args]);
       if (fail) return { error: { message: 'fora do ar' } };
       const found = db.product_orders.find((r) => r.id === args.p_order_id);
@@ -49,7 +51,7 @@ function fake({ viewer, fail = false, empty = false }) {
       else if (name === 'rate_product') db.product_reviews.push({ order_id: args.p_order_id, product_id: args.p_product_id, rating: args.p_rating });
       else Object.assign(found, { shipping_cents: args.p_cents, status: 'awaiting_payment' });
       return { error: null };
-    } };
+    })()) };
 }
 
 (async () => {
@@ -201,6 +203,14 @@ function fake({ viewer, fail = false, empty = false }) {
       await leaving;
       await show('bia');
       assert.match(await tab.locator('#box').textContent(), /Informou um problema: Comprei por engano/);
+      // Recusar envia o motivo e a janela de envio termina.
+      await tab.getByRole('button', { name: 'Recusar reembolso' }).click();
+      await tab.getByLabel('Motivo').fill('Saiu daqui inteiro');
+      await tab.locator('[data-dialog-confirm]').click();
+      await tab.getByRole('heading', { name: 'Resposta enviada' }).waitFor({ timeout: 10000 });
+      assert.deepStrictEqual(await tab.evaluate(() => window.log), [['answer_product_refund', { p_order_id: 'o1', p_accept: false, p_reason: 'Saiu daqui inteiro' }]]);
+      await tab.getByRole('link', { name: 'Entendi' }).click();
+      await tab.evaluate(() => { window.log = []; });
       await tab.getByRole('button', { name: 'Reembolsar' }).click();
       await tab.locator('#box h2 + ul').getByText('Reembolsado').waitFor();
       assert.deepStrictEqual(await tab.evaluate(() => window.log), [['answer_product_refund', { p_order_id: 'o1', p_accept: true, p_reason: '' }]]);
@@ -209,7 +219,7 @@ function fake({ viewer, fail = false, empty = false }) {
     // Sem acordo: depois da recusa, quem comprou chama a equipe.
     {
       const tab = await open({ viewer: 'ana' }, 390);
-      await tab.addScriptTag({ url: origin + '/assets/js/components/chat-dialog.js' });
+      for (const script of ['chat-dialog', 'submit-dialog']) await tab.addScriptTag({ url: origin + '/assets/js/components/' + script + '.js' });
       await tab.evaluate(() => { window.stage = 'paid'; window.asked = true; });
       const show = () => tab.evaluate(fake, { viewer: 'ana' }).then(() => tab.evaluate(() => {
         window.DokeDialog = { confirm: async () => true };
@@ -223,6 +233,7 @@ function fake({ viewer, fail = false, empty = false }) {
       await tab.getByRole('button', { name: 'Pedir ajuda da equipe' }).click();
       await tab.waitForFunction(() => window.log.length === 1);
       assert.deepStrictEqual(await tab.evaluate(() => window.log[0]), ['request_product_refund_help', { p_order_id: 'o1' }]);
+      await tab.getByRole('heading', { name: 'Ajuda pedida' }).waitFor({ timeout: 10000 });
       await tab.close();
     }
     // Fila da equipe: decidir, contatar cada lado e não mostrar nada a quem não é administrador.

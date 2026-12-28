@@ -132,7 +132,9 @@
   async function deliver(request, [title, message]) {
     const status = root.KontratSubmitDialog?.create(document.body, { href: '#', action: 'Entendi', onAction: () => {} });
     status?.pending('Enviando…', 'Não feche a página.');
-    const result = await request().catch((error) => ({ error }));
+    // A chamada do Supabase só tem then: .catch quebraria antes de enviar.
+    let result;
+    try { result = await request(); } catch (error) { result = { error }; }
     if (result.error) status?.hide();
     else status?.success(title, message);
     return result;
@@ -158,12 +160,13 @@
     && Boolean(order.refund_declined_at || Date.now() - new Date(order.refund_requested_at) >= 3 * 86400000);
 
   // Foto e conversa do problema, para os dois lados.
-  function evidence(api, order, box) {
+  function evidence(api, order, box, inChat) {
     if (order.photoUrl) {
       const link = node('a', 'doke-btn doke-btn--tonal doke-btn--sm', 'Ver foto');
       Object.assign(link, { href: order.photoUrl, target: '_blank', rel: 'noopener' });
       box.append(link);
     }
+    if (inChat) return;
     const talk = button('tonal doke-btn--sm', 'Conversar', async () => {
       const { data, error } = await api.rpc('open_product_order_conversation', { p_order_id: order.id });
       if (error) { console.warn('[KontratOrders:chat]', error); box.append(node('p', 'orders-product__error', 'Não foi possível abrir a conversa.')); return; }
@@ -174,8 +177,8 @@
   }
 
   // Problema em um pedido pago: quem comprou informa, quem vende reembolsa ou recusa.
-  function refund(api, order, box, changed) {
-    if (order.refund_requested_at) evidence(api, order, box);
+  function refund(api, order, box, changed, inChat) {
+    if (order.refund_requested_at) evidence(api, order, box, inChat);
     const answer = (accept, reason) => api.rpc('answer_product_refund', { p_order_id: order.id, p_accept: accept, p_reason: reason });
     if (order.bought) {
       if (order.refund_requested_at) {
@@ -210,7 +213,7 @@
     if (teamPending(order)) box.append(node('p', 'orders-product__muted', 'O cliente pediu ajuda da equipe.'));
     else if (order.team_decided_at) box.append(node('p', 'orders-product__muted', 'A equipe manteve a recusa.'));
     if (refundOpen(order)) {
-      box.append(node('p', '', 'Informou um problema: ' + order.refund_reason), button('tonal doke-btn--sm', 'Recusar reembolso', async () => {
+      box.append(...(inChat ? [] : [node('p', '', 'Informou um problema: ' + order.refund_reason)]), button('tonal doke-btn--sm', 'Recusar reembolso', async () => {
         if (await askReason('Por que vai recusar?', 'Recusar', (reason) => answer(false, reason), ['Resposta enviada', 'O cliente já foi avisado.'])) await changed();
       }));
     }
@@ -383,13 +386,20 @@
     const items = rows(await api.from('product_order_items').select('*').eq('order_id', order.id).order('line'));
     const covers = await photos(api, items);
     const viewer = (await api.auth.getSession()).data?.session?.user?.id;
+    const bought = order.buyer_id === viewer;
+    if (order.problem_photo) {
+      const signed = await api.storage.from(PROBLEM_BUCKET).createSignedUrl(order.buyer_id + '/' + order.problem_photo, 3600);
+      order.photoUrl = signed.data?.signedUrl;
+    }
     return {
+      // Os mesmos botões do pedido (reembolsar, recusar, pedir ajuda), dentro da conversa.
+      actions: (box, changed) => { if (order.status === 'paid') refund(api, { ...order, bought }, box, changed, true); },
       name: items.map((item) => item.name).join(', '),
       quantity: items.reduce((total, item) => total + item.quantity, 0),
       total: money(order.items_cents + (order.shipping_cents || 0)),
       problem: order.refund_reason || '', status: order.status === 'paid' ? 'Problema informado' : 'Pedido encerrado',
       cover: covers.get(items[0]?.product_id) || '',
-      href: order.buyer_id === viewer ? 'produtos.html?ver=pedidos' : 'pedidos.html?aba=vendas&tipo=produtos'
+      href: bought ? 'produtos.html?ver=pedidos' : 'pedidos.html?aba=vendas&tipo=produtos'
     };
   }
 
