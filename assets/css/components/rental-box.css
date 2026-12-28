@@ -12,6 +12,10 @@
 .rental-calendar__day.is-busy { text-decoration: line-through; }
 .rental-calendar__day.is-between { background: #dce9f8; }
 .rental-calendar__day.is-chosen { background: #1f5f99; color: #fff; }
+.rental-calendar__day.is-blocked { background: #ecedf2; text-decoration: line-through; }
+.rental-box__days { display: grid; gap: 12px; }
+.rental-box__days > .doke-btn { justify-self: start; }
+.rental-box__form[hidden] { display: none; }
 .rental-box__chosen { margin: 0; font-weight: 600; }
 .rental-box__total { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin: 0; }
 .rental-box__total[hidden] { display: none; }

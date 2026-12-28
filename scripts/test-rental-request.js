@@ -20,7 +20,8 @@ function fake({ viewer, requests = [], busy = [], error = null, week = null }) {
       state: 'BA', offers_pickup: true, mode: 'rent', rental_day_cents: 3500, rental_deposit_cents: 15000, rental_week_cents: week, review_status: 'approved',
       paused: false, product_media: [], product_variants: [] }],
     user_profiles: [{ user_id: 'dono', username: 'maria' }, { user_id: 'ana', username: 'ana' }],
-    rental_requests: requests
+    rental_requests: requests,
+    rental_blocked_days: []
   };
   window.log = [];
   const query = (table) => {
@@ -42,6 +43,10 @@ function fake({ viewer, requests = [], busy = [], error = null, week = null }) {
       if (name === 'request_rental') requests.push({ id: 'r1', product_id: args.p_product_id, renter_id: viewer, owner_id: 'dono',
         starts_on: args.p_starts_on, ends_on: args.p_ends_on, day_cents: 3500, rent_cents: 7000, deposit_cents: 15000, status: 'requested' });
       if (name === 'decide_rental') requests.find((r) => r.id === args.p_id).status = args.p_accept ? 'accepted' : 'declined';
+      if (name === 'set_rental_blocked') {
+        db.rental_blocked_days = db.rental_blocked_days.filter((r) => r.day !== args.p_day);
+        if (args.p_blocked) db.rental_blocked_days.push({ product_id: args.p_product_id, day: args.p_day });
+      }
       if (name === 'cancel_rental') requests.find((r) => r.id === args.p_id).status = 'cancelled';
       return { data: null, error: null };
     }
@@ -151,12 +156,22 @@ function fake({ viewer, requests = [], busy = [], error = null, week = null }) {
     // O valor do pedido é o que o banco gravou.
     assert.match(await box.textContent(), /@ana.*2 diárias.*60,00/s);
     assert.strictEqual(await box.getByRole('button', { name: 'Pedir para alugar' }).count(), 0);
-    if (process.env.SHOTS) await tab.screenshot({ path: process.env.SHOTS + '/dono.png', fullPage: true });
     await box.getByRole('button', { name: 'Aceitar' }).click();
     await box.getByText('Aceito', { exact: true }).waitFor();
+    // O dono fecha os dias em que não pode; o dia alugado não muda.
+    await box.getByRole('button', { name: 'Marcar dias que não posso' }).click();
+    assert.strictEqual(await (await day(box, 6)).isDisabled(), true);
+    const free = await day(box, 10);
+    await free.click();
+    await box.locator('[data-day="' + isoDay(10) + '"].is-blocked[aria-pressed="true"]').waitFor();
+    if (process.env.SHOTS) await tab.screenshot({ path: process.env.SHOTS + '/dono.png', fullPage: true });
+    await box.locator('[data-day="' + isoDay(10) + '"]').click();
+    await box.locator('[data-day="' + isoDay(10) + '"]:not(.is-blocked)').waitFor();
+    assert.deepStrictEqual((await log(tab)).slice(1).map((e) => [e[0], e[1].p_day, e[1].p_blocked]),
+      [['set_rental_blocked', isoDay(10), true], ['set_rental_blocked', isoDay(10), false]]);
     await box.getByRole('button', { name: 'Cancelar aluguel' }).click();
     await box.getByText('Nenhum pedido ainda.').waitFor();
-    assert.deepStrictEqual((await log(tab)).map((e) => e[0]), ['decide_rental', 'cancel_rental']);
+    assert.deepStrictEqual((await log(tab)).map((e) => e[0]), ['decide_rental', 'set_rental_blocked', 'set_rental_blocked', 'cancel_rental']);
     await tab.close();
     console.log('Rental request: PASS');
   } finally {

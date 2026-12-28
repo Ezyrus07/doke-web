@@ -47,6 +47,52 @@
     let busy = [];
     let requests = [];
     let names = new Map();
+    let blocked = new Set();
+    let days = null;
+
+    // O dono fecha os dias em que o item não pode sair; um toque fecha, outro abre.
+    function ownerDays() {
+      const wrap = node('div', 'rental-box__days');
+      const rented = (day) => requests.some((r) => r.status === 'accepted' && day >= r.starts_on && day <= r.ends_on);
+      const first = today();
+      const last = addDays(first, 120);
+      let saving = false;
+      const calendar = root.KontratRentalCalendar.create({
+        first,
+        last,
+        state: (day) => {
+          if (rented(day)) return { disabled: true, note: 'alugado', className: 'is-busy' };
+          if (day < first || day > last) return { disabled: true };
+          return blocked.has(day) ? { pressed: true, note: 'fechado por você', className: 'is-blocked' } : {};
+        },
+        onPick: async (day) => {
+          if (saving) return;
+          saving = true;
+          status.textContent = '';
+          const close = !blocked.has(day);
+          try {
+            const { error } = await api.rpc('set_rental_blocked', { p_product_id: row.id, p_day: day, p_blocked: close });
+            if (error) throw error;
+            if (close) blocked.add(day); else blocked.delete(day);
+            calendar.draw(day);
+          } catch (error) {
+            console.warn('[KontratRental:days]', error);
+            status.textContent = MESSAGES[error?.message] || 'Não foi possível salvar o dia. Tente novamente.';
+          }
+          saving = false;
+        }
+      });
+      const panel = node('div', 'rental-box__form');
+      panel.append(node('p', 'rental-box__note', 'Toque no dia para fechar ou abrir. Aluguel aceito já fica fechado.'), calendar.box);
+      panel.hidden = true;
+      const toggle = button('tonal doke-btn--sm', 'Marcar dias que não posso', () => {
+        panel.hidden = !panel.hidden;
+        toggle.setAttribute('aria-expanded', String(!panel.hidden));
+      });
+      toggle.setAttribute('aria-expanded', 'false');
+      wrap.append(toggle, panel);
+      return { box: wrap, draw: calendar.draw };
+    }
 
     async function run(name, args, control) {
       status.textContent = '';
@@ -162,7 +208,15 @@
         names = new Map((people.data || []).map((p) => [p.user_id, p.username]));
       }
       const content = requests.map(card);
-      if (owner) content.unshift(node('h2', '', 'Pedidos de aluguel'), ...(requests.length ? [] : [node('p', 'rental-box__note', 'Nenhum pedido ainda.')]));
+      if (owner) {
+        const closed = await api.from('rental_blocked_days').select('day').eq('product_id', row.id);
+        if (closed.error) throw closed.error;
+        blocked = new Set((closed.data || []).map((entry) => entry.day));
+        // O calendário é o mesmo entre atualizações: continua aberto e no mês escolhido.
+        if (days) days.draw(); else days = ownerDays();
+        content.unshift(node('h2', '', 'Pedidos de aluguel'), ...(requests.length ? [] : [node('p', 'rental-box__note', 'Nenhum pedido ainda.')]));
+        content.push(days.box);
+      }
       // Com um pedido esperando, não há outro a fazer.
       else if (!requests.some((request) => request.status === 'requested')) content.push(form());
       box.replaceChildren(...content, status);
