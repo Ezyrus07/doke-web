@@ -184,12 +184,23 @@
       }
       update();
       total.hidden = true;
-      const ask = button('primary', 'Pedir para alugar', () => {
+      const ask = button('primary', 'Enviar pedido', () => {
         if (!viewer) { root.location.assign('auth/login.html?next=' + encodeURIComponent(root.location.pathname + root.location.search)); return; }
         if (!chosen()) { status.textContent = 'Escolha o dia de retirar e o de devolver.'; return; }
         run('request_rental', { p_product_id: row.id, p_starts_on: from, p_ends_on: to }, ask);
       });
-      wrap.append(calendar.box, hint, total, ask, node('p', 'rental-box__note', 'O dono precisa aceitar. Nada é cobrado: o pagamento ainda não abriu.'));
+      // O anúncio fica curto: o calendário só abre quando a pessoa quer alugar.
+      const panel = node('div', 'rental-box__form');
+      const show = (open) => {
+        panel.hidden = !open;
+        start.hidden = open;
+        start.setAttribute('aria-expanded', String(open));
+      };
+      const start = button('primary', 'Pedir para alugar', () => show(true));
+      panel.append(calendar.box, hint, total, ask, button('tonal', 'Fechar', () => { show(false); status.textContent = ''; start.focus(); }),
+        node('p', 'rental-box__note', 'O dono precisa aceitar. Nada é cobrado: o pagamento ainda não abriu.'));
+      show(false);
+      wrap.append(start, panel);
       return wrap;
     }
 

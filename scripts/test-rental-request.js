@@ -96,7 +96,16 @@ function fake({ viewer, requests = [], busy = [], error = null, week = null }) {
     // Pedir: o total acompanha as datas e nada de valor vai ao servidor.
     let tab = await open({ viewer: 'ana', busy: [{ starts_on: isoDay(20), ends_on: isoDay(22) }] });
     let box = tab.locator('#aluguel');
-    const ask = box.getByRole('button', { name: 'Pedir para alugar' });
+    // O anúncio mostra só o botão; o calendário abre no toque e fecha sem enviar nada.
+    const start = box.getByRole('button', { name: 'Pedir para alugar' });
+    const ask = box.getByRole('button', { name: 'Enviar pedido' });
+    assert.strictEqual(await box.locator('.rental-calendar').isVisible(), false);
+    assert.strictEqual(await ask.isVisible(), false);
+    await start.click();
+    await box.getByRole('button', { name: 'Fechar' }).click();
+    assert.strictEqual(await box.locator('.rental-calendar').isVisible(), false);
+    await start.click();
+    assert.strictEqual(await start.isVisible(), false);
     // O calendário mostra o que está ocupado e não deixa tocar; o passado também não.
     assert.strictEqual(await (await day(box, 21)).isDisabled(), true);
     assert.strictEqual(await (await day(box, -1)).count() ? await box.locator('[data-day="' + isoDay(-1) + '"]').isDisabled() : true, true);
@@ -127,6 +136,7 @@ function fake({ viewer, requests = [], busy = [], error = null, week = null }) {
     // Com preço de semana, o total usa a combinação mais barata, igual ao banco.
     tab = await open({ viewer: 'ana', week: 18000 });
     box = tab.locator('#aluguel');
+    await box.getByRole('button', { name: 'Pedir para alugar' }).click();
     await dates(box, 5, 14);
     assert.match(await box.textContent(), /9 diárias.*250,00.*400,00/s);
     assert.deepStrictEqual(await tab.evaluate(() => [1, 5, 6, 9, 14, 20, 30].map((days) => window.KontratProfileProducts.rentalPrice(days, 3500, 18000, 50000))),
@@ -136,16 +146,18 @@ function fake({ viewer, requests = [], busy = [], error = null, week = null }) {
     // Erro do banco vira frase e o botão volta.
     tab = await open({ viewer: 'ana', error: 'DOKE_RENTAL_LIMIT' });
     box = tab.locator('#aluguel');
-    await dates(box, 5, 6);
     await box.getByRole('button', { name: 'Pedir para alugar' }).click();
+    await dates(box, 5, 6);
+    await box.getByRole('button', { name: 'Enviar pedido' }).click();
     await box.getByText(/muitos pedidos/).waitFor();
-    assert.strictEqual(await box.getByRole('button', { name: 'Pedir para alugar' }).isEnabled(), true);
+    assert.strictEqual(await box.getByRole('button', { name: 'Enviar pedido' }).isEnabled(), true);
     await tab.close();
 
     // Visitante: é levado a entrar, sem chamar o banco.
     tab = await open({ viewer: null });
-    await dates(tab.locator('#aluguel'), 5, 6);
     await tab.getByRole('button', { name: 'Pedir para alugar' }).click();
+    await dates(tab.locator('#aluguel'), 5, 6);
+    await tab.getByRole('button', { name: 'Enviar pedido' }).click();
     await tab.waitForURL('**/auth/login.html?next=*');
     await tab.close();
 
