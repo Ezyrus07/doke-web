@@ -21,7 +21,8 @@
     const image = link.querySelector('img');
     if (image) media.append(image);
     const stock = products.stockOf(row);
-    if (stock <= 1) media.append(node('small', 'store-card__tag', stock ? 'Última unidade' : 'Esgotado'));
+    if (row.mode === 'rent') media.append(node('small', 'store-card__tag', 'Aluguel'));
+    else if (stock <= 1) media.append(node('small', 'store-card__tag', stock ? 'Última unidade' : 'Esgotado'));
     link.prepend(media);
     link.append(node('small', '', [products.waysOf(row, ' ou '), row.city].filter(Boolean).join(' · ')));
     item.append(link);

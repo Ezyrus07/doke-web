@@ -41,7 +41,8 @@
     const info = node('div', 'admin-product__info');
     const price = node('p', 'admin-list-item__copy', ['@' + (person?.username || 'usuário'), row.city + ', ' + row.state].join(' · ') + ' · ');
     const cheapest = Math.min(...row.product_variants.map((v) => v.price_cents));
-    if (Number.isFinite(cheapest)) price.append(...priceParts(cheapest, row.discount_percent));
+    if (row.mode === 'rent') price.append('Aluguel · ' + products.money(row.rental_day_cents) + ' por dia · caução ' + products.money(row.rental_deposit_cents));
+    else if (Number.isFinite(cheapest)) price.append(...priceParts(cheapest, row.discount_percent));
     const actions = node('div', 'admin-list-item__actions');
     actions.append(button('primary doke-btn--sm', row.review_status === 'pending' ? 'Analisar' : 'Ver anúncio', open));
     info.append(node('h3', 'admin-list-item__title', row.name), price, actions);

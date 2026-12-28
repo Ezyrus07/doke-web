@@ -31,8 +31,27 @@
     return element;
   }
 
-  // Depois de enviado não há o que refazer aqui: fechar a janela também leva ao perfil.
-  const submitDialog = root.KontratSubmitDialog.create(form.parentElement, { href: back, onClose: () => root.location.assign(back) });
+  // Depois de enviado não há o que refazer aqui: a janela leva ao perfil, ou ao anúncio de quem só aluga.
+  let submitDialog = null;
+  const renting = () => form.elements.namedItem('mode').value === 'rent';
+  let canSell = true;
+  let createdId = '';
+
+  // Vender e alugar usam o mesmo formulário: aparece só o que vale para o tipo escolhido.
+  function applyMode() {
+    const rent = renting();
+    document.querySelectorAll('[data-sale-only]').forEach((element) => { element.hidden = rent; });
+    document.querySelectorAll('[data-rent-only]').forEach((element) => { element.hidden = !rent; });
+    find('[data-product-mode]').querySelectorAll('button').forEach((button) => {
+      const active = button.dataset.mode === (rent ? 'rent' : 'sale');
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    form.elements.namedItem('name').placeholder = rent ? 'Ex.: Furadeira de impacto' : 'Ex.: Bolo de pote de chocolate';
+    form.elements.namedItem('description').placeholder = rent ? 'O que vai junto e em que estado está' : 'Do que é feito, tamanho e prazo para ficar pronto';
+    if (!row) find('[data-product-title]').textContent = rent ? 'Alugar um item' : 'Vender um produto';
+  }
+
   const sending = (title) => submitDialog.pending(title, 'Não feche a página.');
 
   function ready() {
@@ -99,10 +118,16 @@
 
   function readData() {
     const value = (name) => form.elements.namedItem(name).value.trim();
+    const shared = {
+      category_id: value('category_id'), name: value('name'), description: value('description'),
+      city: value('city'), state: value('state').toUpperCase(), district: value('district') || null
+    };
+    // Aluguel: começa só com retirada no local.
+    if (renting()) return { ...shared, offers_pickup: true, offers_delivery: false, discount_percent: 0, delivery_fee_cents: 0,
+      rental_day_cents: cents(value('rental_day')), rental_deposit_cents: cents(value('rental_deposit')) };
     const delivery = form.elements.namedItem('offers_delivery').checked;
     return {
-      category_id: value('category_id'), name: value('name'), description: value('description'),
-      city: value('city'), state: value('state').toUpperCase(), district: value('district') || null,
+      ...shared,
       offers_pickup: form.elements.namedItem('offers_pickup').checked, offers_delivery: delivery,
       discount_percent: Number(value('discount') || 0),
       delivery_fee_cents: delivery ? fee(value('delivery_fee')) : 0
@@ -133,9 +158,9 @@
   // O mesmo anúncio que o cliente abre, montado com o que está no formulário.
   function previewAd(data, list) {
     const media = photos().map((photo, index) => ({ id: 'foto' + index, sort_order: index, url: photo.url }));
-    const draft = { ...data, seller_id: 'previa', product_media: media, product_variants: list.filter((v) => v.price_cents >= 0),
+    const draft = { ...data, mode: renting() ? 'rent' : 'sale', seller_id: 'previa', product_media: media, product_variants: list.filter((v) => v.price_cents >= 0),
       discount_percent: data.discount_percent > 0 && data.discount_percent <= 90 ? data.discount_percent : 0 };
-    const buy = node('button', 'doke-btn doke-btn--primary', 'Comprar');
+    const buy = node('button', 'doke-btn doke-btn--primary', renting() ? 'Pedir para alugar' : 'Comprar');
     buy.type = 'button';
     buy.disabled = true;
     const { layout, about } = root.KontratProductView.build(draft, {
@@ -149,9 +174,10 @@
   }
 
   function preview() {
+    applyMode();
     const data = readData();
     if (step === 4) previewAd(data, readVariants());
-    find('[data-product-shipping]').hidden = !data.offers_delivery;
+    find('[data-product-shipping]').hidden = renting() || !data.offers_delivery;
   }
 
   // O que falta: [etapa, mensagem, campo].
@@ -160,6 +186,11 @@
     const inVariant = (name, index) => variants.children[index].querySelector('[name=' + name + ']');
     if (data.name.length < 3) return [1, 'Dê um nome ao produto.', field('name')];
     if (data.description.length < 10) return [1, 'Descreva o produto com pelo menos 10 letras.', field('description')];
+    if (renting()) {
+      list = [];
+      if (!(data.rental_day_cents >= 100 && data.rental_day_cents <= 10000000)) return [2, 'O preço por dia precisa ser de pelo menos R$ 1,00.', field('rental_day')];
+      if (!(data.rental_deposit_cents >= 0 && data.rental_deposit_cents <= 10000000)) return [2, 'Informe a caução. Pode ser 0.', field('rental_deposit')];
+    }
     const cheap = list.findIndex((v) => !(v.price_cents >= 100));
     if (cheap >= 0) return [2, 'O preço precisa ser de pelo menos R$ 1,00.', inVariant('price', cheap)];
     const stock = list.findIndex((v) => !(Number.isInteger(v.stock) && v.stock >= 0 && v.stock <= 100000));
@@ -193,14 +224,16 @@
   // Produto novo: se algo falhar no meio, nada fica pela metade.
   async function create(api, ownerId, data, list) {
     const id = root.crypto.randomUUID();
-    must(await api.from('products').insert({ ...data, id, seller_id: ownerId }));
+    const rent = renting();
+    must(await api.from('products').insert({ ...data, ...(rent && { mode: 'rent' }), id, seller_id: ownerId }));
     try {
-      must(await api.from('product_variants').insert(list.map(({ id: _ignored, ...v }) => ({ ...v, product_id: id }))));
+      if (!rent) must(await api.from('product_variants').insert(list.map(({ id: _ignored, ...v }) => ({ ...v, product_id: id }))));
       await uploadPhotos(api, ownerId, id, 0);
     } catch (error) {
       await destroy(api, ownerId, id);
       throw error;
     }
+    createdId = id;
   }
 
   // Uma venda mudou o estoque depois que a tela abriu.
@@ -250,9 +283,10 @@
     if (!ownerId) return block('Entre na sua conta para vender um produto.');
     const allowed = await api.rpc('can_sell_products', { p_user_id: ownerId });
     if (allowed.error) return block('Não foi possível conferir sua conta. Atualize a página.');
-    if (!allowed.data) {
-      const { suspended } = await root.KontratProfileProducts.standing(api, ownerId);
-      return block(suspended ? 'Seus produtos estão pausados. A equipe vai analisar.' : 'Para vender, seu perfil profissional precisa estar ativo.');
+    canSell = Boolean(allowed.data);
+    // Sem perfil profissional ainda dá para alugar; conta pausada não anuncia nada.
+    if (!canSell && (await root.KontratProfileProducts.standing(api, ownerId)).suspended) {
+      return block('Seus produtos estão pausados. A equipe vai analisar.');
     }
 
     const categories = await api.from('product_categories').select('id,name').order('sort_order');
@@ -265,7 +299,13 @@
       const result = await api.from('products').select(columns).eq('seller_id', ownerId).eq('id', productId);
       row = result.data?.[0];
       if (!row || row.review_status === 'removed') return block('Este produto não pode ser editado.');
-      find('[data-product-title]').textContent = 'Editar produto';
+      if (row.mode !== 'rent' && !canSell) return block('Para vender, seu perfil profissional precisa estar ativo.');
+      find('[data-product-title]').textContent = row.mode === 'rent' ? 'Editar aluguel' : 'Editar produto';
+      find('[data-product-mode]').hidden = true;
+      form.elements.namedItem('mode').value = row.mode || 'sale';
+      const asText = (value) => (Number.isInteger(value) ? (value / 100).toFixed(2).replace('.', ',') : '');
+      form.elements.namedItem('rental_day').value = asText(row.rental_day_cents);
+      form.elements.namedItem('rental_deposit').value = asText(row.rental_deposit_cents);
       ['name', 'description', 'category_id', 'city', 'state', 'district'].forEach((name) => {
         form.elements.namedItem(name).value = row[name] || '';
       });
@@ -278,14 +318,36 @@
       form.elements.namedItem('offers_pickup').checked = row.offers_pickup;
       form.elements.namedItem('offers_delivery').checked = row.offers_delivery;
       form.elements.namedItem('delivery_fee').value = row.delivery_fee_cents ? (row.delivery_fee_cents / 100).toFixed(2).replace('.', ',') : '';
-      [...row.product_variants].sort(bySort).forEach(variantRow);
+      if (row.mode !== 'rent') [...row.product_variants].sort(bySort).forEach(variantRow);
       const media = [...row.product_media].sort(bySort);
       const signed = media.length ? await api.storage.from(bucket).createSignedUrls(media.map((m) => pathOf(ownerId, m.id)), 3600) : { data: [] };
       const urls = new Map((signed.data || []).map((file) => [file.path, file.signedUrl]));
       saved = media.map((m) => ({ id: m.id, url: urls.get(pathOf(ownerId, m.id)) || '' }));
     } else {
       variantRow();
+      if (!canSell) {
+        form.elements.namedItem('mode').value = 'rent';
+        find('[data-product-mode] [data-mode="sale"]').disabled = true;
+        find('[data-mode-note]').hidden = false;
+      }
     }
+    // Quem só aluga não tem a lista de produtos no perfil profissional.
+    if (!canSell) {
+      const exit = find('[data-step-exit]');
+      exit.href = 'produtos.html';
+      exit.textContent = 'Voltar à loja';
+    }
+    const after = () => (canSell ? back : createdId || row ? products.productPage(createdId || row.id) : 'produtos.html');
+    submitDialog = root.KontratSubmitDialog.create(form.parentElement, {
+      href: canSell ? back : 'produtos.html', onClose: () => root.location.assign(after()),
+      ...(!canSell && { action: 'Ver anúncio', onAction: () => root.location.assign(after()) })
+    });
+    find('[data-product-mode]').addEventListener('click', (event) => {
+      const chosenMode = event.target.closest('[data-mode]');
+      if (!chosenMode || chosenMode.disabled) return;
+      form.elements.namedItem('mode').value = chosenMode.dataset.mode;
+      preview();
+    });
 
     // O mesmo sinal que o Anunciar serviço usa para mostrar o formulário.
     ready();
@@ -316,7 +378,7 @@
       event.preventDefault();
       if (next.disabled) return;
       const data = readData();
-      const list = readVariants();
+      const list = renting() ? [] : readVariants();
       const found = problem(data, list);
       if (found && (found[0] <= step)) {
         show(found[0]);
@@ -326,7 +388,7 @@
         return found[2].focus();
       }
       if (step < 4) return show(step + 1);
-      sending('Enviando o produto…');
+      sending(renting() ? 'Enviando o item…' : 'Enviando o produto…');
       next.disabled = true;
       back_.disabled = true;
       try {
@@ -334,9 +396,10 @@
         else await create(api, ownerId, data, list);
         root.DokeFormAutosave?.clear(form);
         // Uma edição pequena continua aprovada; o banco diz em que estado ficou.
-        const after = row ? (await api.from('products').select('review_status').eq('id', row.id)).data?.[0]?.review_status : 'pending';
-        if (after === 'approved') submitDialog.success('Alterações salvas', 'O produto continua na loja.');
-        else submitDialog.success('Produto enviado para análise', 'Ele aparece na loja somente depois da aprovação.');
+        const state = row ? (await api.from('products').select('review_status').eq('id', row.id)).data?.[0]?.review_status : 'pending';
+        const thing = renting() ? 'Item' : 'Produto';
+        if (state === 'approved') submitDialog.success('Alterações salvas', 'O ' + thing.toLowerCase() + ' continua na loja.');
+        else submitDialog.success(thing + ' enviado para análise', 'Ele aparece na loja somente depois da aprovação.');
       } catch (error) {
         console.warn('[KontratProducts:save]', error);
         submitDialog.hide();

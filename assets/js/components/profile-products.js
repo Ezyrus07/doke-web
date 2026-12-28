@@ -5,7 +5,7 @@
 
   const bucket = 'product-media';
   const formPage = 'vender-produto.html';
-  const columns = 'id,seller_id,category_id,name,description,city,state,district,offers_pickup,offers_delivery,delivery_fee_cents,paused,review_status,updated_at,discount_percent,review_reason,product_variants(id,label,price_cents,stock,sort_order),product_media(id,sort_order)';
+  const columns = 'id,seller_id,category_id,name,description,city,state,district,offers_pickup,offers_delivery,delivery_fee_cents,paused,review_status,updated_at,discount_percent,review_reason,mode,rental_day_cents,rental_deposit_cents,product_variants(id,label,price_cents,stock,sort_order),product_media(id,sort_order)';
   const mounted = new WeakMap();
   const pathOf = (sellerId, mediaId) => sellerId + '/' + mediaId;
   const money = (cents) => (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -58,7 +58,8 @@
     const prices = row.product_variants.map((v) => v.price_cents);
     const lowest = prices.length ? Math.min(...prices) : null;
     const price = node('span');
-    if (lowest === null) price.textContent = 'Sem preço';
+    if (row.mode === 'rent') price.textContent = money(row.rental_day_cents) + ' por dia';
+    else if (lowest === null) price.textContent = 'Sem preço';
     else price.append(prices.some((value) => value !== lowest) ? 'A partir de ' : '', ...priceParts(lowest, row.discount_percent));
     link.append(price, node('strong', '', row.name));
     return link;
@@ -94,7 +95,7 @@
     if (row.review_status === 'rejected') return ['Recusado · edite e salve para reenviar', 'danger'];
     if (row.review_status === 'removed') return ['Retirado pela Kontrat', 'danger'];
     if (row.paused) return ['Pausado · só você vê', 'neutral'];
-    return stockOf(row) === 0 ? ['Esgotado', 'neutral'] : null;
+    return row.mode !== 'rent' && stockOf(row) === 0 ? ['Esgotado', 'neutral'] : null;
   }
 
   const waysOf = (row, joiner) => [row.offers_pickup && 'Retirada', row.offers_delivery && 'entrega']
@@ -245,10 +246,10 @@
 
       if (owner && row.review_status !== 'removed') {
         const foot = node('div', 'profile-products__actions');
-        foot.append(stockControl(row, drawState),
+        foot.append(...(row.mode === 'rent' ? [] : [stockControl(row, drawState)]),
           button('doke-btn doke-btn--tonal doke-btn--sm', 'Editar', () => root.location.assign(formPage + '?produto=' + row.id)),
           moreMenu(row.name, [
-            [row.paused ? 'Voltar a vender' : 'Pausar', false, () => act(
+            [!row.paused ? 'Pausar' : row.mode === 'rent' ? 'Voltar a alugar' : 'Voltar a vender', false, () => act(
               async () => must(await api.from('products').update({ paused: !row.paused }).eq('id', row.id)),
               'Não foi possível mudar. Tente novamente.')],
             ['Apagar', true, async () => {

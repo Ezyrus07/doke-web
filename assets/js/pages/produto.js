@@ -247,7 +247,7 @@
         const edit = node('a', 'doke-btn doke-btn--tonal', 'Editar produto');
         edit.href = 'vender-produto.html?produto=' + row.id;
         const buttons = node('div', 'product-view__owner');
-        if (row.review_status !== 'removed') {
+        if (row.review_status !== 'removed' && row.mode !== 'rent') {
           const change = node('button', 'doke-btn doke-btn--primary', 'Preço e desconto');
           change.type = 'button';
           change.addEventListener('click', () => {
@@ -261,6 +261,11 @@
         actions.push(buttons);
         if (row.review_status !== 'approved') actions.push(node('p', '', 'Só você e a equipe veem este produto até ele ser aprovado.'));
         if (row.review_reason && row.review_status !== 'pending') actions.push(node('p', '', 'Motivo: ' + row.review_reason));
+      } else if (row.mode === 'rent') {
+        const ask = node('button', 'doke-btn doke-btn--primary', 'Pedir para alugar');
+        ask.type = 'button';
+        ask.disabled = true;
+        actions.push(ask, node('p', 'product-view__cart-note', 'O pedido de aluguel ainda não abriu. Por enquanto, tire dúvidas nas perguntas.'));
       } else {
         actions.push(...cartActions(api, viewer, () => ad.selected()));
       }

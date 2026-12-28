@@ -5,7 +5,7 @@
 
   const products = root.KontratProfileProducts;
   if (!products || root.KontratProductView) return;
-  const { bySort, pathOf, priceParts } = products;
+  const { bySort, pathOf, priceParts, money } = products;
 
   function node(tag, className, text) {
     const element = document.createElement(tag);
@@ -58,14 +58,14 @@
   }
 
   // Quem vende: foto, @ e o caminho para o perfil, numa linha só.
-  function sellerRow(id, person) {
+  function sellerRow(id, person, mode) {
     const username = person?.username;
     const row = node('a', 'product-view__seller');
     row.href = 'perfil.html?id=' + encodeURIComponent(id);
     const avatar = node(person?.avatar_url ? 'img' : 'span', 'product-view__avatar', person?.avatar_url ? '' : String(username || 'K').charAt(0).toUpperCase());
     if (person?.avatar_url) { avatar.src = person.avatar_url; avatar.alt = ''; }
     const name = node('span', 'product-view__seller-name');
-    name.append(node('small', '', 'Vendido por'), node('strong', '', username ? '@' + username : 'Ver quem vende'));
+    name.append(node('small', '', mode === 'rent' ? 'Alugado por' : 'Vendido por'), node('strong', '', username ? '@' + username : 'Ver quem vende'));
     row.append(avatar, name, node('span', 'product-view__seller-link', 'Ver perfil'));
     return row;
   }
@@ -106,7 +106,13 @@
     const price = node('span', 'product-view__price');
     const stock = node('p', 'product-view__stock');
     const group = options(row, price, stock);
-    info.append(node('h1', '', row.name), price, stock, group, ...actions, sellerRow(row.seller_id, person), waysBox(row));
+    // Aluguel: preço por dia e caução no lugar de opções e estoque.
+    if (row.mode === 'rent') {
+      price.textContent = Number.isInteger(row.rental_day_cents) ? money(row.rental_day_cents) + ' por dia' : '';
+      stock.textContent = Number.isInteger(row.rental_deposit_cents)
+        ? 'Caução de ' + money(row.rental_deposit_cents) + ', devolvida com o item inteiro.' : '';
+    }
+    info.append(node('h1', '', row.name), price, stock, group, ...actions, sellerRow(row.seller_id, person, row.mode), waysBox(row));
 
     const layout = node('div', 'product-view');
     layout.append(gallery, info);

@@ -182,10 +182,60 @@ function fake({ viewer, rows = [], failUpload = false, seller = true, penalties 
     assert.ok((await log(page)).some((e) => e[0] === 'delete' && e[1] === 'products'));
     await page.close();
 
-    // Sem perfil profissional ativo, o formulário nem aparece.
-    page = await openForm({ viewer: 'cliente', seller: false });
+    // Sem perfil profissional: não vende, mas pode alugar.
+    page = await openForm({ viewer: 'cliente', seller: false }, 390);
+    await page.locator('[data-product-mode]').waitFor();
+    const sale = page.getByRole('button', { name: 'Vender', exact: true });
+    const rent = page.getByRole('button', { name: 'Alugar', exact: true });
+    assert.strictEqual(await sale.isDisabled(), true);
+    assert.strictEqual(await rent.getAttribute('aria-pressed'), 'true');
+    assert.match(await page.locator('[data-mode-note]').textContent(), /perfil profissional/);
+    assert.strictEqual(await page.locator('[data-product-title]').textContent(), 'Alugar um item');
+    if (shots) await page.screenshot({ path: shots + '/aluguel-passo1.png' });
+    await page.getByLabel('Nome do produto').fill('Furadeira de impacto');
+    await page.getByLabel('Descrição').fill('Furadeira com maleta e brocas.');
+    await next(page);
+    assert.strictEqual(await page.getByLabel('Preço (R$)').isVisible(), false);
+    assert.strictEqual(await page.getByLabel('Eu entrego na minha cidade').isVisible(), false);
+    await page.getByLabel('Preço por dia (R$)').fill('35');
+    await page.getByLabel('Cidade', { exact: true }).fill('Salvador');
+    await page.getByLabel('UF').fill('ba');
+    await next(page);
+    assert.match(await page.locator('[data-step-error="2"]').textContent(), /caução/);
+    await page.getByLabel('Caução (R$)').fill('150');
+    await next(page);
+    await pickPhoto(page);
+    assert.match(await page.locator('[data-preview-ad]').textContent(), /35,00.*por dia.*Caução de.*150,00/s);
+    assert.doesNotMatch(await page.locator('[data-preview-ad]').textContent(), /Esgotado|disponíveis/);
+    if (shots) await page.screenshot({ path: shots + '/aluguel-previa.png', fullPage: true });
+    await page.evaluate(() => { window.DokeFormAutosave = { clear: () => { window.sentLog = window.log; } }; });
+    await publish(page);
+    await page.getByText('Item enviado para análise').waitFor();
+    const rented = await page.evaluate(() => window.sentLog);
+    assert.deepStrictEqual(rented.map((e) => e[0] === 'insert' ? 'insert ' + e[1] : e[0]), ['insert products', 'upload', 'insert product_media']);
+    const item = rented[0][2][0];
+    assert.deepStrictEqual([item.mode, item.rental_day_cents, item.rental_deposit_cents, item.offers_pickup, item.offers_delivery], ['rent', 3500, 15000, true, false]);
+    assert.strictEqual(await page.locator('[data-submit-state] a').textContent(), 'Ver anúncio');
+    await page.close();
+
+    // Conta pausada continua sem anunciar nada.
+    page = await openForm({ viewer: 'cliente', seller: false, pauses: [{ user_id: 'cliente', lifted_at: null }] });
     await page.locator('[data-product-blocked]').waitFor();
     assert.strictEqual(await page.locator('[data-product-form]').isVisible(), false);
+    await page.close();
+
+    // Na lista e na loja o item de aluguel mostra o preço por dia, sem estoque.
+    page = await open('/lista.html', { viewer: 'dono', rows: [{ id: 'furadeira', seller_id: 'dono', name: 'Furadeira', mode: 'rent', rental_day_cents: 3500,
+      rental_deposit_cents: 15000, offers_pickup: true, city: 'Salvador', review_status: 'approved', paused: false, product_variants: [], product_media: [] }] },
+      ['components/profile-products.js', 'components/store-card.js']);
+    await page.evaluate(() => window.KontratProfileProducts.mount('dono'));
+    const own = page.locator('.profile-products__item');
+    await own.waitFor();
+    assert.match(await own.textContent(), /35,00 por dia/);
+    assert.doesNotMatch(await own.textContent(), /Estoque|Esgotado|Sem preço/);
+    const inStore = await page.evaluate(() => window.KontratStoreCard.create(window.db.products[0], new Map()).textContent);
+    assert.match(inStore, /Aluguel.*35,00 por dia/s);
+    assert.doesNotMatch(inStore, /Esgotado/);
     await page.close();
 
     const row = (id, review_status, paused) => ({ id, seller_id: 'dono', name: id, review_status, paused,
