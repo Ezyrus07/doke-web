@@ -88,8 +88,7 @@
   box-shadow: none;
 }
 
-.orders-empty__card.doke-empty-state,
-.results-inline-empty.doke-empty-state {
+.orders-empty__card.doke-empty-state {
   --doke-empty-padding: clamp(20px, 2.6vw, 28px);
   display: grid;
   grid-template-columns: minmax(0, 1fr) max-content;
@@ -100,14 +99,12 @@
   text-align: left;
 }
 
-.orders-empty__card.doke-empty-state > :is(.orders-empty__badge, h3, p),
-.results-inline-empty.doke-empty-state > :is(strong, span) {
+.orders-empty__card.doke-empty-state > :is(.orders-empty__badge, h3, p) {
   grid-column: 1;
   justify-self: start;
 }
 
-.orders-empty__card.doke-empty-state > .orders-empty__actions,
-.results-inline-empty.doke-empty-state > .results-inline-empty__actions {
+.orders-empty__card.doke-empty-state > .orders-empty__actions {
   grid-column: 2;
   grid-row: 1 / 5;
   align-self: center;
@@ -164,7 +161,6 @@
   }
 
   .orders-empty__card.doke-empty-state,
-  .results-inline-empty.doke-empty-state,
   .communities-empty-v2.doke-empty-state {
     grid-template-columns: 1fr;
     justify-items: center;
@@ -172,14 +168,12 @@
   }
 
   .orders-empty__card.doke-empty-state > :is(.orders-empty__badge, h3, p),
-  .results-inline-empty.doke-empty-state > :is(strong, span),
   .communities-empty-v2.doke-empty-state > :is(.communities-empty-v2__copy, .communities-empty-v2__actions) {
     grid-column: 1;
     justify-self: center;
   }
 
   .orders-empty__card.doke-empty-state > .orders-empty__actions,
-  .results-inline-empty.doke-empty-state > .results-inline-empty__actions,
   .communities-empty-v2.doke-empty-state > .communities-empty-v2__actions {
     grid-column: 1;
     grid-row: auto;
