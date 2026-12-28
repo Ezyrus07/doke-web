@@ -10,7 +10,7 @@
   --doke-modal-color-line: var(--modal-surface-border-color);
   --doke-modal-color-line-soft: var(--modal-surface-divider);
   --doke-modal-color-surface: var(--modal-surface-bg);
-  --doke-modal-color-soft: var(--modal-control-bg);
+  --doke-modal-color-soft: var(--color-bg);
   --doke-modal-color-primary: #2475bd;
   --doke-modal-color-primary-strong: #145fa7;
   --doke-modal-color-green: #087e72;
@@ -18,10 +18,10 @@
   --doke-modal-radius: var(--radius-modal);
   --doke-modal-radius-mobile: var(--radius-lg);
   --doke-modal-control-radius: var(--radius-control);
-  --doke-modal-shadow: var(--modal-surface-shadow);
-  --doke-modal-close-size: 44px;
+  --doke-modal-shadow: var(--k-shadow-raised);
+  --doke-modal-close-size: var(--k-touch);
   --doke-modal-control-height: 54px;
-  --doke-modal-button-height: 52px;
+  --doke-modal-button-height: var(--k-touch);
   --doke-modal-footer-gap: 14px;
   --doke-modal-pad-x: clamp(24px, 3vw, 36px);
   --doke-modal-compact-width: 600px;
@@ -319,9 +319,9 @@
 .doke-modal__textarea:focus,
 .doke-modal__money-field:focus-within {
   border-color: transparent;
-  outline: 0;
-  background: #ffffff;
-  box-shadow: 0 0 0 3px rgba(31, 109, 182, 0.12);
+  outline: 1px solid #888;
+  outline-offset: -1px;
+  box-shadow: none;
 }
 
 .doke-modal__money-field {

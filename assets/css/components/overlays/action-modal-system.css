@@ -451,7 +451,7 @@ body.doke-action-modal-open {
 :root {
   --doke-action-modal-control-border: var(--modal-control-border-color);
   --doke-action-modal-control-border-strong: var(--modal-control-border-focus);
-  --doke-action-modal-control-fill: var(--modal-control-bg);
+  --doke-action-modal-control-fill: var(--color-bg);
 }
 
 .doke-action-modal__body {
@@ -475,7 +475,9 @@ body.doke-action-modal-open {
 .doke-action-modal__field textarea:focus,
 .doke-action-modal__money-field:focus-within {
   border-color: transparent;
-  box-shadow: 0 0 0 3px rgba(31, 109, 182, 0.12);
+  outline: 1px solid #888;
+  outline-offset: -1px;
+  box-shadow: none;
 }
 
 .doke-action-modal__summary-card {
