@@ -73,8 +73,9 @@ forbidTerm('meu-perfil.html', ownerClient, 'doke-page-hydration-skeleton__metric
 
 const foundation = read('assets/css/pages/profile-page.css');
 requireTerm('profile-page.css', foundation, 'body.profile-page-shell[data-profile-contract="clean-v1"] .profile-heading h1', 'título deve pertencer à fundação compartilhada');
-for (const term of ['white-space: nowrap;', 'overflow: hidden;', 'text-overflow: ellipsis;']) {
-  requireTerm('profile-page.css', foundation, term, `contrato de nome ausente: ${term}`);
+const profileHeading = foundation.match(/\.profile-heading h1,[^{]+\{[^}]*overflow-wrap:[^}]*\}/)?.[0] || '';
+for (const term of ['max-inline-size: 100%;', 'overflow-wrap: anywhere;']) {
+  requireTerm('profile-page.css', profileHeading, term, `o nome do perfil deve caber sem truncamento: ${term}`);
 }
 
 const presentation = read('assets/js/pages/profile/profile-presentation.js');
@@ -103,8 +104,10 @@ for (const file of ['perfil-profissional.html', 'meu-perfil.html']) {
 requireTerm('meu-perfil.html', ownerClient, 'profile-owner-section-tools profile-owner-section-tools--island', 'seções owner do cliente devem consumir a ilha compartilhada');
 
 const services = read('assets/js/pages/profile/professional-services-section.js');
-requireTerm('professional-services-section.js', services, "article.className = 'doke-ad-card profile-service-card profile-service-card--horizontal'", 'cards público e owner devem nascer da mesma anatomia canônica');
-requireTerm('professional-services-section.js', services, "options.owner ? ' profile-service-card--owner", 'owner deve ser um modificador da anatomia compartilhada');
+requireTerm('professional-services-section.js', services, 'window.Doke.publicServiceCard', 'perfil público deve consumir o cartão público compartilhado');
+requireTerm('professional-services-section.js', services, 'sharedCard.create(shared, {})', 'perfil público deve renderizar com o cartão compartilhado');
+requireTerm('professional-services-section.js', services, "ownerElement('article', 'profile-service-card--owner')", 'Meus anúncios deve usar o cartão de gerenciamento');
+requireTerm('professional-services-section.js', services, 'createOwnerMenu(service)', 'o cartão de gerenciamento deve manter ações próprias');
 
 if (failures.length) {
   console.error('Profile family contract failed:');
