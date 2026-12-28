@@ -1729,7 +1729,7 @@ body[data-page="detalhe-anuncio"] .provider-card--compact .provider-card__avatar
   width: 52px;
   height: 52px;
   flex: 0 0 52px;
-  border: 0;
+  border: var(--reputation-width, 0) solid var(--reputation-color, transparent);
   border-radius: var(--radius-pill, var(--radius-pill));
   object-fit: cover;
   background: rgba(236, 246, 252, 0.9);

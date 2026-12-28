@@ -19,10 +19,9 @@
   text-align: center;
 }
 
-/* A cor da reputação contorna a foto, do vermelho ao verde. */
+/* Cor da reputação, do vermelho ao verde: pinta a borda que a foto já tem. */
 [data-reputation] {
-  outline: 4px solid var(--reputation-color);
-  outline-offset: 2px;
+  --reputation-width: 3px;
 }
 
 [data-reputation="1"] { --reputation-color: #e5484d; }
