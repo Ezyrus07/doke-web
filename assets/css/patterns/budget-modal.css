@@ -76,6 +76,12 @@ html:has(.budget-wizard-dialog[open]), body:has(.budget-wizard-dialog[open]) { o
   grid-template-columns: repeat(auto-fit,minmax(7rem,1fr));
   margin-top: var(--space-2,8px);
 }
+.budget-wizard-dialog [data-step-panel="prazo"] [data-budget-periods] .budget-choices {
+  grid-template-columns: repeat(auto-fit,minmax(5.5rem,1fr));
+}
+.budget-wizard-dialog [data-step-panel="prazo"] [data-budget-periods] {
+  margin-top: var(--space-4,16px);
+}
 .budget-wizard-dialog .budget-wizard__day-notice {
   margin: var(--space-2,8px) 0 0;
   color: var(--doke-modal-visual-muted);

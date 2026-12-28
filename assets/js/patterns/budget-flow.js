@@ -205,7 +205,54 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
     if (days.includes(weekday)) return "";
     return `Essa pessoa não costuma atender nesse dia (${DAY_NAMES[weekday]}). Você pode pedir mesmo assim.`;
   };
+  // Períodos que a pessoa atende no dia escolhido; fora dos dias dela, os de qualquer dia.
+  const PERIOD_PHRASES = { "Manhã": "de manhã", "Tarde": "à tarde", "Noite": "à noite" };
+  const periodsFor = (entries, value) => {
+    const [year, month, date] = value.split("-").map(Number);
+    const weekday = WEEK_DAYS[new Date(year, month - 1, date).getDay()];
+    const sameDay = entries.filter((item) => item.day === weekday);
+    const hours = sameDay.length ? sameDay : entries;
+    if (!hours.length) return ["Manhã", "Tarde"];
+    return [
+      hours.some((item) => item.start < "12:00") && "Manhã",
+      hours.some((item) => item.start < "18:00" && item.end > "12:00") && "Tarde",
+      hours.some((item) => item.end > "18:00") && "Noite"
+    ].filter(Boolean);
+  };
   // agenda:fim
+
+  const renderPeriodChoices = (field, input, entries) => {
+    field.querySelector("[data-budget-periods]")?.remove();
+    const box = document.createElement("div");
+    box.className = "doke-action-modal__field doke-modal-field";
+    box.dataset.budgetPeriods = "";
+    box.innerHTML = '<span>Qual período?</span><input type="hidden" name="turno"><div class="budget-choices" role="group" aria-label="Qual período?"></div>';
+    const chosen = box.querySelector("input");
+    const group = box.querySelector(".budget-choices");
+    const mark = () => group.querySelectorAll("button").forEach((button) => {
+      const active = button.dataset.period === chosen.value;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    const sync = () => {
+      box.hidden = !input.value;
+      const periods = input.value ? periodsFor(entries, input.value) : [];
+      if (!periods.includes(chosen.value)) chosen.value = "";
+      group.replaceChildren(...(input.value ? [...periods, ""] : []).map((period) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "budget-choice doke-choice-button";
+        button.dataset.period = period;
+        button.textContent = period || "Tanto faz";
+        button.addEventListener("click", () => { chosen.value = period; mark(); });
+        return button;
+      }));
+      mark();
+    };
+    input.addEventListener("input", sync);
+    field.append(box);
+    sync();
+  };
 
   const renderScheduleChoices = (entries) => {
     const field = pageRoot.querySelector(".budget-wizard__date");
@@ -214,7 +261,7 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
     input.min = toDateValue(new Date());
     field.querySelector("[data-budget-days]")?.remove();
     field.querySelector("[data-budget-day-notice]")?.remove();
-    if (!entries.length) return;
+    if (!entries.length) return renderPeriodChoices(field, input, entries);
 
     const group = document.createElement("div");
     group.className = "budget-choices";
@@ -250,6 +297,7 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
     input.addEventListener("input", sync);
     field.append(group, notice);
     sync();
+    renderPeriodChoices(field, input, entries);
   };
 
   const renderServiceContext = (serviceItem) => {
@@ -896,7 +944,8 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
       const date = String(data.get("data") || "");
       show("description", String(data.get("detalhes") || "").trim());
       show("files", getSelectedAttachmentFiles().map(file => file.name).join(", "));
-      show("date", [String(data.get("urgencia") || "Sem pressa"), date ? date.split("-").reverse().join("/") : ""].filter(Boolean).join(" \u00b7 "));
+      const day = date ? [date.split("-").reverse().join("/"), PERIOD_PHRASES[data.get("turno")]].filter(Boolean).join(", ") : "";
+      show("date", [String(data.get("urgencia") || "Sem pressa"), day].filter(Boolean).join(" \u00b7 "));
       show("address", isRemoteService() ? "" : shortAddress(savedLocation));
     };
 
@@ -1082,7 +1131,7 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
         urgency: data.get("urgencia") || "Sem pressa",
         desiredDate: data.get("data") || "",
         daté: data.get("data") || "",
-        shift: "Flexível",
+        shift: (data.get("data") && data.get("turno")) || "Flexível",
         budget: selectedService?.priceLabel || "A definir",
         details: data.get("detalhes") || "",
         description: data.get("detalhes") || "",

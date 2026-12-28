@@ -113,6 +113,39 @@ const markup = JSON.parse(read('assets/js/patterns/budget-modal.js').match(/host
   await page.click('text=Voltar');
   assert.equal(await screen(page), 'prazo');
 
+  // Período: só depois do dia; aparece o que a pessoa atende naquele dia; "Tanto faz" é o padrão.
+  const nextDay = (weekday) => {
+    const date = new Date();
+    do date.setDate(date.getDate() + 1); while (date.getDay() !== weekday);
+    return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+  };
+  const periods = () => page.locator('[data-budget-periods] button:visible').allTextContents();
+  page = await open({ ...service, availabilitySchedule: [
+    { day: 'monday', label: 'Segunda', start: '08:00', end: '18:00' },
+    { day: 'tuesday', label: 'Terça', start: '14:00', end: '21:00' }
+  ] }, { saved: { bairro: 'Pituba', cidade: 'Salvador', uf: 'BA' } });
+  await describe(page);
+  await next(page);
+  await page.click('[data-budget-date-toggle]');
+  assert.deepEqual(await periods(), [], 'sem dia, sem período');
+  await page.fill('input[name="data"]', nextDay(1));
+  assert.deepEqual(await periods(), ['Manhã', 'Tarde', 'Tanto faz']);
+  assert.equal(await page.getAttribute('[data-budget-periods] .is-active', 'data-period'), '');
+  await page.click('[data-budget-periods] >> text=Manhã');
+  await page.fill('input[name="data"]', nextDay(2));
+  assert.deepEqual(await periods(), ['Tarde', 'Noite', 'Tanto faz']);
+  assert.equal(await page.getAttribute('[data-budget-periods] .is-active', 'data-period'), '', 'período que o dia não tem volta para Tanto faz');
+  await page.click('[data-budget-periods] >> text=Noite');
+  await next(page);
+  await next(page);
+  assert.match(await page.textContent('[data-budget-review-date]'), /, à noite$/);
+  await page.click('[data-step-submit]');
+  await page.waitForFunction(() => window.sent.length === 1);
+  assert.equal(await page.evaluate(() => window.sent[0].shift), 'Noite');
+
+  // Sem escolher, o pedido segue como antes.
+  assert.equal(order.shift, 'Flexível');
+
   // Sem permissão: quem anuncia não pede o próprio serviço.
   page = await open(service, { owner: true });
   assert.match(await page.evaluate(() => window.failure), /pertence a você/);
