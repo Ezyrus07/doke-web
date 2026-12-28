@@ -6,6 +6,7 @@ const path = require('path');
 const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'inicio.html'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'assets/css/components/states/component-loading-contract.css'), 'utf8');
+const professionalCardCss = fs.readFileSync(path.join(root, 'assets/css/components/cards/professional-showcase-card.css'), 'utf8');
 
 const failures = [];
 const expect = (condition, message) => { if (!condition) failures.push(message); };
@@ -27,7 +28,11 @@ expect(!/doke-page-hydration-skeleton__search-pill/.test(html), 'Home skeleton m
 expect(/home-grid--ads[\s\S]*grid-template-columns: repeat\(4/.test(css), 'Desktop ad skeleton grid must match the four-card rail density.');
 expect(/home-media-card[\s\S]*aspect-ratio: 9 \/ 14/.test(css), 'Media skeleton must use the vertical worker-card proportion.');
 expect(/home-grid--publications[\s\S]*grid-template-columns: repeat\(4/.test(css), 'Publication skeleton must match the four-card desktop rail.');
-expect(/home-professional-card[\s\S]*min-block-size: 232px/.test(css), 'Professional skeleton must reserve the approved profile-card height.');
+expect(/\.doke-page-hydration-skeleton__home-professional-card\s*\{[^}]*min-block-size:\s*var\(--showcase-card-height,\s*232px\)/.test(css), 'Professional skeleton must consume the shared card height.');
+expect(/\.professional-showcase-card\s*\{[^}]*min-block-size:\s*var\(--showcase-card-height\)/.test(professionalCardCss), 'The ready card must consume the same height.');
+for (const height of ['224px', '252px', '232px']) {
+  expect(professionalCardCss.includes('--showcase-card-height: ' + height), 'A responsive professional-card height is missing: ' + height);
+}
 expect(/@media \(max-width: 560px\)[\s\S]*home-grid--featured > \* \{\s*flex: 0 0 min\(280px, calc\(100vw - 96px\)\)/.test(css), 'Mobile featured skeleton must be a horizontal rail with the ad-card width.');
 
 if (failures.length) {
