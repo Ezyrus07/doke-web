@@ -1,9 +1,18 @@
 /* Pedido de aluguel dentro do anúncio do item. */
 .rental-box, .rental-box__form { display: grid; gap: 12px; }
 .rental-box h2 { margin: 0; font-size: 1.05rem; }
-.rental-box__dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.rental-box__dates .doke-field { display: grid; gap: 6px; font-weight: 600; }
-.rental-box__dates .doke-input { width: 100%; min-width: 0; }
+.rental-calendar { display: grid; gap: 8px; }
+.rental-calendar__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rental-calendar__head strong::first-letter { text-transform: uppercase; }
+.rental-calendar__head svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; }
+.rental-calendar__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; }
+.rental-calendar__weekday { color: var(--color-text-muted); font-size: 0.8rem; font-weight: 700; }
+.rental-calendar__day { min-height: 40px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--color-heading); font: inherit; font-weight: 600; cursor: pointer; }
+.rental-calendar__day:disabled { opacity: 0.35; cursor: default; }
+.rental-calendar__day.is-busy { text-decoration: line-through; }
+.rental-calendar__day.is-between { background: #dce9f8; }
+.rental-calendar__day.is-chosen { background: #1f5f99; color: #fff; }
+.rental-box__chosen { margin: 0; font-weight: 600; }
 .rental-box__total { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin: 0; }
 .rental-box__total[hidden] { display: none; }
 .rental-box__total dd { margin: 0; text-align: end; }
@@ -13,4 +22,3 @@
 .rental-box__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 6px; }
 .rental-box__note { margin: 0; color: var(--color-text-muted); }
 .rental-box__note:empty { display: none; }
-@media (max-width: 420px) { .rental-box__dates { grid-template-columns: 1fr; } }

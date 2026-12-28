@@ -93,31 +93,39 @@
 
     function form() {
       const wrap = node('div', 'rental-box__form');
-      const dates = node('div', 'rental-box__dates');
-      const [from, to] = ['Retirar', 'Devolver'].map((label) => {
-        const field = node('label', 'doke-field');
-        const input = node('input', 'doke-input');
-        input.type = 'date';
-        field.append(node('span', '', label), input);
-        dates.append(field);
-        return input;
+      // Primeiro toque: retirar. Segundo, num dia depois: devolver.
+      let from = '';
+      let to = '';
+      const first = today();
+      const startLimit = addDays(first, 90);
+      const taken = (day) => busy.some((range) => day >= range.starts_on && day <= range.ends_on);
+      const hint = node('p', 'rental-box__chosen');
+      const calendar = root.KontratRentalCalendar.create({
+        first,
+        last: addDays(startLimit, 30),
+        state: (day) => {
+          const choosingEnd = from && !to && day > from;
+          if (taken(day)) return { disabled: true, note: 'ocupado', className: 'is-busy' };
+          if (day < first || day > (choosingEnd ? addDays(from, 30) : startLimit)) return { disabled: true };
+          if (day === from || day === to) return { pressed: true, className: 'is-chosen', note: day === from ? 'retirada' : 'devolução' };
+          return { className: to && day > from && day < to ? 'is-between' : '' };
+        },
+        onPick: (day) => {
+          if (!from || to || day <= from) { from = day; to = ''; update(); return; }
+          // O dia da devolução ainda é de quem alugou: nada ocupado no meio.
+          if (busy.some((range) => from <= range.ends_on && day >= range.starts_on)) {
+            from = day; to = ''; update(); status.textContent = MESSAGES.DOKE_RENTAL_BUSY; return;
+          }
+          to = day;
+          update();
+        }
       });
-      from.min = today();
-      from.max = addDays(today(), 90);
-      to.min = addDays(today(), 1);
       const total = node('dl', 'rental-box__total');
       const line = (label, value) => total.append(node('dt', '', label), node('dd', '', value));
-      const chosen = () => from.value && to.value ? daysBetween(from.value, to.value) : 0;
-      const problem = () => {
-        if (!from.value || !to.value) return 'Escolha o dia de retirar e o de devolver.';
-        if (chosen() < 1) return 'Devolva pelo menos um dia depois de retirar.';
-        if (from.value < from.min || from.value > from.max || chosen() > 30) return MESSAGES.DOKE_RENTAL_DATES;
-        // O dia da devolução ainda é de quem alugou.
-        if (busy.some((range) => from.value <= range.ends_on && to.value >= range.starts_on)) return MESSAGES.DOKE_RENTAL_BUSY;
-        return '';
-      };
-      const update = () => {
-        if (from.value) to.min = addDays(from.value, 1);
+      const chosen = () => from && to ? daysBetween(from, to) : 0;
+      function update() {
+        hint.textContent = !from ? 'Toque no dia de retirar.' : !to ? 'Retirar ' + short(from) + '. Agora toque no dia de devolver.'
+          : 'Retirar ' + short(from) + ' e devolver ' + short(to) + '.';
         total.replaceChildren();
         status.textContent = '';
         const days = chosen();
@@ -127,19 +135,15 @@
         line(count(days), money(rent));
         line('Caução (volta para você)', money(row.rental_deposit_cents));
         line('Total', money(rent + row.rental_deposit_cents));
-      };
-      from.addEventListener('change', update);
-      to.addEventListener('change', update);
+      }
+      update();
       total.hidden = true;
       const ask = button('primary', 'Pedir para alugar', () => {
         if (!viewer) { root.location.assign('auth/login.html?next=' + encodeURIComponent(root.location.pathname + root.location.search)); return; }
-        const wrong = problem();
-        if (wrong) { status.textContent = wrong; return; }
-        run('request_rental', { p_product_id: row.id, p_starts_on: from.value, p_ends_on: to.value }, ask);
+        if (!chosen()) { status.textContent = 'Escolha o dia de retirar e o de devolver.'; return; }
+        run('request_rental', { p_product_id: row.id, p_starts_on: from, p_ends_on: to }, ask);
       });
-      wrap.append(dates);
-      if (busy.length) wrap.append(node('p', 'rental-box__note', 'Já reservado: ' + busy.map((r) => short(r.starts_on) + ' a ' + short(r.ends_on)).join(', ')));
-      wrap.append(total, ask, node('p', 'rental-box__note', 'O dono precisa aceitar. Nada é cobrado: o pagamento ainda não abriu.'));
+      wrap.append(calendar.box, hint, total, ask, node('p', 'rental-box__note', 'O dono precisa aceitar. Nada é cobrado: o pagamento ainda não abriu.'));
       return wrap;
     }
 

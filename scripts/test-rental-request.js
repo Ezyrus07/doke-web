@@ -10,7 +10,7 @@ const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/wo
 const html = fs.readFileSync(path.join(root, 'produto.html'), 'utf8').replace(/<script[\s\S]*?<\/script>/g, '')
   .replace(/<section class="doke-document-preloader"[\s\S]*?<\/section>/, '');
 const SCRIPTS = ['components/profile-products.js', 'components/store-card.js', 'components/product-view.js',
-  'components/rental-box.js', 'pages/produto.js'];
+  'components/rental-calendar.js', 'components/rental-box.js', 'pages/produto.js'];
 
 const isoDay = (ahead) => new Date(Date.now() + ahead * 86400000).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
 
@@ -72,24 +72,42 @@ function fake({ viewer, requests = [], busy = [], error = null, week = null }) {
     return tab;
   };
   const log = (tab) => tab.evaluate(() => window.log);
+  // Toca no dia do calendário, avançando de mês quando preciso.
+  const day = async (box, ahead) => {
+    const cell = box.locator('[data-day="' + isoDay(ahead) + '"]');
+    for (let back = 0; back < 6; back += 1) {
+      const previous = box.getByRole('button', { name: 'Mês anterior' });
+      if (await previous.isDisabled()) break;
+      await previous.click();
+    }
+    for (let step = 0; step < 6 && !await cell.count(); step += 1) await box.getByRole('button', { name: 'Próximo mês' }).click();
+    return cell;
+  };
   const dates = async (box, from, to) => {
-    await box.getByLabel('Retirar').fill(isoDay(from));
-    await box.getByLabel('Devolver').fill(isoDay(to));
+    await (await day(box, from)).click();
+    await (await day(box, to)).click();
   };
   try {
     // Pedir: o total acompanha as datas e nada de valor vai ao servidor.
     let tab = await open({ viewer: 'ana', busy: [{ starts_on: isoDay(20), ends_on: isoDay(22) }] });
     let box = tab.locator('#aluguel');
     const ask = box.getByRole('button', { name: 'Pedir para alugar' });
-    assert.match(await box.textContent(), /Já reservado/);
+    // O calendário mostra o que está ocupado e não deixa tocar; o passado também não.
+    assert.strictEqual(await (await day(box, 21)).isDisabled(), true);
+    assert.strictEqual(await (await day(box, -1)).count() ? await box.locator('[data-day="' + isoDay(-1) + '"]').isDisabled() : true, true);
+    assert.match(await (await day(box, 21)).getAttribute('aria-label'), /ocupado/);
     assert.strictEqual(await tab.locator('#avaliacoes').count(), 0);
     await ask.click();
     assert.match(await box.getByRole('status').textContent(), /dia de retirar e o de devolver/);
-    await dates(box, 21, 23);
-    await ask.click();
+    // Um período que passa por cima de dias ocupados não é aceito.
+    await dates(box, 18, 24);
     assert.match(await box.getByRole('status').textContent(), /já estão reservadas/);
+    await ask.click();
     assert.strictEqual((await log(tab)).length, 0);
-    await dates(box, 5, 7);
+    await (await day(box, 5)).click();
+    assert.match(await box.textContent(), /Agora toque no dia de devolver/);
+    await (await day(box, 7)).click();
+    assert.strictEqual(await (await day(box, 6)).getAttribute('class'), 'rental-calendar__day is-between');
     assert.match(await box.textContent(), /2 diárias.*70,00.*Caução.*150,00.*220,00/s);
     if (process.env.SHOTS) await tab.screenshot({ path: process.env.SHOTS + '/pedido.png', fullPage: true });
     await ask.click();
