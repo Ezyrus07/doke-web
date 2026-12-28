@@ -569,14 +569,14 @@ html .doke-page-hydration-skeleton[hidden] {
 
 :where(.doke-page-hydration-skeleton--home) .doke-page-hydration-skeleton__home-professional-card {
   place-items: center;
-  gap: 12px;
-  min-block-size: 232px;
-  padding: 16px 14px 14px;
+  gap: var(--showcase-card-gap, 12px);
+  min-block-size: var(--showcase-card-height, 232px);
+  padding: var(--showcase-card-padding, 16px 14px 14px);
 }
 
 :where(.doke-page-hydration-skeleton--home) .doke-page-hydration-skeleton__home-professional-avatar {
-  inline-size: 104px;
-  block-size: 104px;
+  inline-size: var(--showcase-avatar-size, 104px);
+  block-size: var(--showcase-avatar-size, 104px);
   border-radius: 50%;
 }
 
