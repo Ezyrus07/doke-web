@@ -6,7 +6,8 @@ declare v_seller uuid; v_buyer uuid; v_staff uuid; v_service uuid := gen_random_
 begin
   select u.id into v_seller from public.users u join public.professional_profiles pp on pp.user_id = u.id
    where u.status = 'active' and pp.setup_status = 'active' and u.role <> 'admin' limit 1;
-  select u.id into v_buyer from public.users u where u.id <> v_seller and u.status = 'active' and u.role = 'user'
+  select u.id into v_buyer from public.users u where u.id <> v_seller and u.status = 'active'
+    and u.role not in ('admin', 'support', 'moderator')
     and not exists (select 1 from public.cart_items c where c.user_id = u.id) limit 1;
   select u.id into v_staff from public.users u where u.status = 'active' and u.role = 'admin' limit 1;
   if v_seller is null or v_buyer is null or v_staff is null then raise exception 'faltam contas de teste'; end if;
