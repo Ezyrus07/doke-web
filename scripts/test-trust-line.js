@@ -58,7 +58,7 @@ const row = { verification_status: 'verified', completed_orders_count: 12, revie
   assert.deepEqual([first.dataset.reputation, first.alt], ['5', 'Reputação: Ótima']);
   assert.deepEqual([second.dataset.reputation, third.dataset.reputation], [undefined, undefined], 'poucas avaliações ou sem linha: borda branca');
 
-  for (const file of ['perfil.html', 'detalhe-anuncio.html']) {
+  for (const file of ['perfil.html', 'perfil-profissional.html', 'detalhe-anuncio.html']) {
     const html = fs.readFileSync(path.join(root, file), 'utf8');
     assert.match(html, /data-trust-line/, file);
     assert.match(html, /components\/trust-line\.js\?v=/, file);
