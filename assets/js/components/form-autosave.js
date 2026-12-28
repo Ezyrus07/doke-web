@@ -28,7 +28,7 @@
   function fields(form) {
     var seen = {};
     return Array.from(form.querySelectorAll('input, textarea, select')).filter(function (field) {
-      return !/^(file|password|submit|button)$/.test(field.type) && !field.readOnly;
+      return !/^(file|password|submit|button)$/.test(field.type) && !field.readOnly && field.dataset.autosave !== 'off';
     }).map(function (field) {
       var name = field.name || field.dataset.professionalEditorField || field.dataset.profileField
         || Array.from(field.attributes).map(function (a) { return a.name; }).filter(function (a) { return a.indexOf('data-') === 0; })[0]

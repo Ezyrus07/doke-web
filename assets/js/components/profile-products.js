@@ -178,10 +178,16 @@
           steps.forEach((other) => { other.disabled = true; });
           status.textContent = '';
           try {
-            const result = must(await api.from('product_variants').update({ stock }).eq('id', variant.id).select('id'));
-            if (!result.data?.length) throw new Error('sem permissão');
-            variant.stock = stock;
-            value.textContent = String(stock);
+            // Só muda se o estoque ainda for o da tela: uma venda no meio não é desfeita.
+            const result = must(await api.from('product_variants').update({ stock }).eq('id', variant.id).eq('stock', variant.stock).select('id'));
+            if (result.data?.length) variant.stock = stock;
+            else {
+              const now = must(await api.from('product_variants').select('stock').eq('id', variant.id)).data?.[0];
+              if (!now || now.stock === variant.stock) throw new Error('sem permissão');
+              variant.stock = now.stock;
+              status.textContent = 'Uma venda mudou a quantidade. Confira.';
+            }
+            value.textContent = String(variant.stock);
             redraw();
           } catch (error) {
             console.warn('[KontratProducts:stock]', error);

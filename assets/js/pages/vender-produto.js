@@ -77,6 +77,8 @@
     add('Tamanho, cor ou sabor', 'label', { maxlength: 60, placeholder: 'Único' }, variant && variant.label !== 'Único' ? variant.label : '');
     add('Preço (R$)', 'price', { inputmode: 'decimal' }, variant ? (variant.price_cents / 100).toFixed(2).replace('.', ',') : '');
     add('Quantidade', 'stock', { type: 'number', min: 0, max: 100000 }, variant ? variant.stock : 1);
+    // A quantidade já salva vem sempre do banco: um rascunho antigo desfaria vendas.
+    if (variant) line.querySelector('[name=stock]').dataset.autosave = 'off';
     const remove = node('button', 'doke-btn doke-btn--ghost doke-btn--sm product-form__remove', 'Tirar');
     remove.type = 'button';
     remove.addEventListener('click', () => { if (variants.children.length > 1) { line.remove(); preview(); } });
@@ -201,7 +203,18 @@
     }
   }
 
+  // Uma venda mudou o estoque depois que a tela abriu.
+  const STOCK_CHANGED = 'DOKE_STOCK_CHANGED';
+
   async function update(api, ownerId, data, list) {
+    // Confere antes de gravar qualquer coisa: a quantidade digitada vale sobre a que a pessoa viu.
+    const retyped = list.filter((v) => row.product_variants.some((old) => old.id === v.id && old.stock !== v.stock));
+    if (retyped.length) {
+      const now = must(await api.from('product_variants').select('id,stock').in('id', retyped.map((v) => v.id))).data;
+      const stale = retyped.some((v) => now.find((current) => current.id === v.id)?.stock
+        !== row.product_variants.find((old) => old.id === v.id).stock);
+      if (stale) throw new Error(STOCK_CHANGED);
+    }
     must(await api.from('products').update(data).eq('id', row.id));
     const kept = new Set(list.map((v) => v.id).filter(Boolean));
     for (const old of row.product_variants) {
@@ -210,11 +223,14 @@
     for (const { id, ...v } of list) {
       const before = row.product_variants.find((old) => old.id === id);
       if (!before) must(await api.from('product_variants').insert({ ...v, product_id: row.id }));
-      else if (['label', 'price_cents', 'stock', 'sort_order'].some((key) => before[key] !== v[key])) {
-        // Só o que mudou: reenviar o nome igual mandaria o produto de volta para a revisão.
-        const patch = { ...v };
-        if (patch.label === before.label) delete patch.label;
-        must(await api.from('product_variants').update(patch).eq('id', id));
+      else {
+        // Só o que mudou: o nome igual mandaria para a revisão, e a quantidade antiga desfaria uma venda.
+        const patch = Object.fromEntries(['label', 'price_cents', 'stock', 'sort_order']
+          .filter((key) => before[key] !== v[key]).map((key) => [key, v[key]]));
+        if (!Object.keys(patch).length) continue;
+        let change = api.from('product_variants').update(patch).eq('id', id);
+        if ('stock' in patch) change = change.eq('stock', before.stock);
+        if (!must(await change.select('id')).data.length) throw new Error(STOCK_CHANGED);
       }
     }
     for (const mediaId of dropped) {
@@ -321,7 +337,8 @@
         console.warn('[KontratProducts:save]', error);
         submitDialog.hide();
         // Numa edição parte pode ter sido salva: recarregar mostra o que o banco tem.
-        status.textContent = row ? 'Parte pode não ter sido salva. Atualize a página e confira.'
+        status.textContent = error.message === STOCK_CHANGED ? 'Uma venda mudou a quantidade enquanto você editava. Atualize a página e confira.'
+          : row ? 'Parte pode não ter sido salva. Atualize a página e confira.'
           : 'Não foi possível salvar. Confira os campos e as fotos (até 5 MB cada).';
         next.disabled = Boolean(row);
         back_.disabled = false;

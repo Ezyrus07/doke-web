@@ -37,17 +37,18 @@ function fake({ viewer, rows = [], failUpload = false, seller = true }) {
         if (q.op === 'insert') { const list = [].concat(q.value); log.push(['insert', table, list]);
           db[table].push(...list.map((row) => ({ paused: false, review_status: 'pending', ...row }))); }
         if (q.op === 'delete') { log.push(['delete', table]); db[table] = db[table].filter((row) => !match(row)); }
-        if (q.op === 'update') { log.push(['update', table, q.value]); db[table].filter(match).forEach((row) => Object.assign(row, q.value)); }
-        let data = db[table].filter(match);
         // Variações que vieram dentro do produto de teste.
-        if (table === 'product_variants' && !data.length) data = db.products.flatMap((p) => p.product_variants || []).filter(match);
+        const stored = () => table === 'product_variants' && !db[table].length ? db.products.flatMap((p) => p.product_variants || []) : db[table];
+        let data = stored().filter(match);
+        if (q.op === 'update') { log.push(['update', table, q.value]); data.forEach((row) => Object.assign(row, q.value)); }
         if (table === 'products') data = data.map((row) => ({ ...row,
           product_variants: row.product_variants || db.product_variants.filter((v) => v.product_id === row.id),
           product_media: row.product_media || db.product_media.filter((m) => m.product_id === row.id) }));
-        resolve({ data, error: null });
+        resolve({ data: structuredClone(data), error: null });
       } };
     return q;
   }
+  window.db = db;
   window.DokePortfolioComposer = { shrink: async (file) => file };
   window.DokeSupabase = { getClient: () => ({
     auth: { getSession: async () => ({ data: { session: { user: { id: viewer } } } }) },
@@ -181,6 +182,28 @@ function fake({ viewer, rows = [], failUpload = false, seller = true }) {
 
     const row = (id, review_status, paused) => ({ id, seller_id: 'dono', name: id, review_status, paused,
       product_variants: [{ id: 'v', label: 'Único', price_cents: 500, stock: 1, sort_order: 0 }], product_media: [] });
+    // Uma venda enquanto a pessoa edita: a quantidade antiga não volta.
+    for (const typed of [null, '9']) {
+      const edit = await openForm({ viewer: 'dono', rows: [{ ...row('vendendo', 'approved', false), name: 'Bolo de pote', description: 'Feito no dia, de chocolate.', category_id: 'comidas', city: 'Vitória', state: 'ES', district: 'Centro', offers_pickup: true,
+        product_variants: [{ id: 'v', product_id: 'vendendo', label: 'Único', price_cents: 500, stock: 5, sort_order: 0 }], product_media: [{ id: 'm', sort_order: 0 }] }] }, 1280, '?produto=vendendo');
+      assert.strictEqual(await edit.locator('[name=stock]').getAttribute('data-autosave'), 'off', 'o rascunho não guarda a quantidade já salva');
+      await next(edit);
+      await edit.locator('[name=price]').fill('6,00');
+      if (typed) await edit.locator('[name=stock]').fill(typed);
+      await edit.evaluate(() => { window.db.products[0].product_variants[0].stock = 3; });
+      await next(edit);
+      await next(edit);
+      await edit.getByRole('button', { name: /^Salvar/ }).click();
+      if (typed) {
+        await edit.getByText('Uma venda mudou a quantidade').waitFor();
+        assert.deepStrictEqual((await log(edit)).filter((e) => e[0] === 'update'), [], 'nada é salvo');
+      } else {
+        await edit.locator('[data-submit-state] .doke-success-check').waitFor();
+        assert.deepStrictEqual((await log(edit)).find((e) => e[1] === 'product_variants')[2], { price_cents: 600 }, 'só o que mudou');
+      }
+      assert.strictEqual(await edit.evaluate(() => window.db.products[0].product_variants[0].stock), 3);
+      await edit.close();
+    }
     // Produto de outra pessoa não abre para editar.
     page = await openForm({ viewer: 'outro', rows: [row('aprovado', 'approved', false)] }, 1280, '?produto=aprovado');
     await page.locator('[data-product-blocked]').waitFor();
@@ -232,6 +255,16 @@ function fake({ viewer, rows = [], failUpload = false, seller = true }) {
     assert.strictEqual(await page.getByRole('menuitem', { name: 'Apagar' }).isVisible(), true);
     await page.keyboard.press('Escape');
     assert.strictEqual(await page.getByRole('menuitem', { name: 'Pausar' }).isVisible(), false);
+    // Os botões do cartão também não passam por cima de uma venda.
+    await page.close();
+    page = await open('/lista.html', { viewer: 'dono', rows: [{ ...row('vitrine', 'approved', false), product_variants: [{ id: 'v', label: 'Único', price_cents: 500, stock: 5, sort_order: 0 }] }] }, ['components/profile-products.js']);
+    await page.evaluate(() => window.KontratProfileProducts.mount('dono'));
+    await page.locator('.profile-products__stock strong').waitFor();
+    await page.evaluate(() => { window.db.products[0].product_variants[0].stock = 2; });
+    await page.getByRole('button', { name: 'Somar uma unidade' }).click();
+    await page.getByText('Uma venda mudou a quantidade').waitFor();
+    assert.strictEqual(await page.locator('.profile-products__stock strong').textContent(), '2');
+    assert.strictEqual(await page.evaluate(() => window.db.products[0].product_variants[0].stock), 2);
     console.log('Profile products: PASS');
   } finally {
     await browser.close();
