@@ -78,9 +78,10 @@ body:is(
 
 @media (min-width: 390px) and (max-width: 760px) {
   body[data-page] {
-    --doke-rail-inline-gutter: clamp(12px, 3.4vw, 16px);
+    /* A mesma largura do cabeçalho do celular: 18px de cada lado, até 448px. */
+    --doke-rail-inline-gutter: 18px;
     --doke-rail-available: calc(100vw - (var(--doke-rail-inline-gutter) * 2));
-    --doke-rail-max: 452px;
+    --doke-rail-max: 448px;
     --doke-shared-page-inline: var(--doke-rail-inline-gutter);
     --doke-shared-page-width: min(var(--doke-rail-available), var(--doke-rail-max));
     --doke-page-gutter: var(--doke-rail-inline-gutter);

@@ -7,13 +7,13 @@
 @import url("../components/cards/marketplace-card-contract.css?v=20261217-card-limpo-v1");
 @import url("../components/cards/professional-showcase-card.css?v=20261229-espaco-v2");
 @import url("../components/footer/public-footer.css?v=20261225-padrao-v2");
-@import url("./results/page-hydration-states.css?v=20261227-skeleton-v1");
+@import url("./results/page-hydration-states.css?v=20261229-margem-celular-v1");
 @import url("../components/states/empty-state-system.css?v=20261227-vazio-v1");
 @import url("../components/feedback/document-preloader.css?v=20261212-preloader-top-v1");
 @import url("../components/ui-surface/close-button-authority.css?v=20261229-envio-v1");
 @import url("../components/overlays/system-dialog.css?v=20261229-envio-v1");
-@import url("./results/match.css?v=20261229-perguntas-v2");
-@import url("./results/visual-hierarchy.css?v=20261228-cartao-v5");
+@import url("./results/match.css?v=20261229-margem-celular-v1");
+@import url("./results/visual-hierarchy.css?v=20261229-margem-celular-v1");
 @import url("./search-filter-presentation.css?v=20260805-ux-filters-002-v1");
 
 /* Stage 06B — search results card composition by viewport.
@@ -450,6 +450,10 @@ body.search-results-body .results-searchbar .doke-results-search__dropdown {
     flex-wrap: nowrap;
     gap: 10px;
     min-height: 36px;
+    /* Os 2px guardam o contorno de foco sem tirar as abas da linha do cabeçalho. */
+    width: calc(100% + 4px);
+    max-width: none;
+    margin-inline: -2px;
     padding-inline: 2px;
     overflow-x: auto;
     overflow-y: hidden;

@@ -8,7 +8,7 @@
 */
 :root {
   --doke-mobile-shell-max: min(430px, 100vw);
-  --doke-mobile-shell-edge: clamp(18px, 5.6vw, var(--space-6, 24px));
+  --doke-mobile-shell-edge: var(--doke-shared-page-inline, 18px);
   /* Browser chrome em iOS/iPadOS pode expor safe-area-inset-top alto demais em modo navegador.
      O shell mobile não deve herdar esse valor integral, senão o cabeçalho nasce baixo
      e a lista fica com um vazio grande no topo. */

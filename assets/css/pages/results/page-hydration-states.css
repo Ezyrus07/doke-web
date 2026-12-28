@@ -58,7 +58,7 @@ body.search-results-body .results-hydration-skeleton__action { inline-size: 100%
   body.search-results-body .results-hydration-skeleton { gap: 14px; }
   body.search-results-body .results-hydration-skeleton__content { gap: 22px; }
   /* No celular o resumo é só título e contagem, sem caixa. */
-  body.search-results-body .results-hydration-skeleton__summary { padding: 14px 12px; border: 0; background: transparent; box-shadow: none; }
+  body.search-results-body .results-hydration-skeleton__summary { padding: 14px 0; border: 0; background: transparent; box-shadow: none; }
   body.search-results-body .results-hydration-skeleton__summary :is(.results-hydration-skeleton__eyebrow, .results-hydration-skeleton__count) { display: none; }
   body.search-results-body .results-hydration-skeleton__summary-text { inline-size: 96px; }
 }
