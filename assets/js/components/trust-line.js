@@ -23,6 +23,24 @@
     return parts.map((part) => texts[part]).filter(Boolean).join(' · ');
   }
 
+  // Barra de reputação: vem da média das avaliações. Com menos de três, nenhuma faixa acende,
+  // para uma nota só não marcar ninguém de ruim nem de ótimo.
+  const LEVELS = ['Ruim', 'Regular', 'Boa', 'Muito boa', 'Ótima'];
+  function level(row) {
+    if ((Number(row.reviews_count) || 0) < 3) return 0;
+    const average = Number(row.average_rating) || 0;
+    return average >= 4.5 ? 5 : average >= 4 ? 4 : average >= 3 ? 3 : average >= 2 ? 2 : 1;
+  }
+
+  // Só entram textos fixos, números e datas; nada escrito por alguém.
+  function markup(row, parts) {
+    const on = level(row);
+    const name = on ? `Reputação: ${LEVELS[on - 1]}` : 'Reputação: ainda com poucas avaliações';
+    const bar = LEVELS.map((_, index) => `<i${index + 1 === on ? ' class="is-on"' : ''}></i>`).join('');
+    const text = [on ? name : '', describe(row, parts)].filter(Boolean).join(' · ');
+    return `<span class="kontrat-trust-bar" role="img" aria-label="${name}">${bar}</span><span>${text}</span>`;
+  }
+
   // Uma leitura por profissional; falha ou linha que não se pode ver não ficam guardadas.
   const reads = new Map();
   function load(userId) {
@@ -48,9 +66,9 @@
     const row = await load(id);
     // A página pode ter trocado de profissional enquanto a leitura vinha.
     if (node.dataset.trustUser !== id) return;
-    node.textContent = row ? describe(row, parts) : '';
-    node.hidden = !node.textContent;
+    node.innerHTML = row ? markup(row, parts) : '';
+    node.hidden = !row;
   }
 
-  root.KontratTrustLine = Object.freeze({ show, load, describe });
+  root.KontratTrustLine = Object.freeze({ show, load, describe, level });
 })(window);

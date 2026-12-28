@@ -10,7 +10,7 @@ let answer = { data: null, error: null };
 const query = { select: () => query, eq: () => query, maybeSingle: async () => answer };
 const window = { DokeSupabase: { getClient: () => ({ from: () => query }) } };
 vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/js/components/trust-line.js'), 'utf8'), { window, console: { warn() {} } });
-const { show, describe } = window.KontratTrustLine;
+const { show, describe, level } = window.KontratTrustLine;
 const id = 'aaaaaaaa-1111-4111-8111-111111111111';
 const row = { verification_status: 'verified', completed_orders_count: 12, reviews_count: 8, average_rating: '4.90', created_at: '2026-10-04T12:00:00Z' };
 
@@ -21,20 +21,25 @@ const row = { verification_status: 'verified', completed_orders_count: 12, revie
 
   assert.equal(describe({ verification_status: 'verified', completed_orders_count: 0, reviews_count: 4, created_at: row.created_at }, ['verified', 'jobs', 'since']), 'Identidade verificada · Na Kontrat desde outubro de 2026', 'com avaliação já não é novo');
 
-  const node = () => ({ dataset: {}, hidden: false, textContent: '' });
+  const at = (average_rating, reviews_count = 3) => level({ average_rating, reviews_count });
+  assert.deepEqual([at(1.9), at(2), at(3), at(4), at(4.5), at(5, 2)], [1, 2, 3, 4, 5, 0], 'faixa pela média; poucas avaliações não acendem');
+
+  const node = () => ({ dataset: {}, hidden: false, innerHTML: '' });
+  const text = (element) => element.innerHTML.replace(/<[^>]*>/g, '');
   answer = { data: row, error: null };
   const ok = node(); await show(ok, id, ['jobs']);
-  assert.deepEqual([ok.hidden, ok.textContent], [false, '12 serviços concluídos']);
+  assert.deepEqual([ok.hidden, text(ok)], [false, 'Reputação: Ótima · 12 serviços concluídos']);
+  assert.match(ok.innerHTML, /(<i><\/i>){4}<i class="is-on"><\/i>/);
   answer = { data: null, error: new Error('sem conexão') };
   const failed = node(); await show(failed, id.replace(/^a/, 'b'), ['jobs']);
-  assert.deepEqual([failed.hidden, failed.textContent], [true, '']);
+  assert.deepEqual([failed.hidden, failed.innerHTML], [true, '']);
   answer = { data: null, error: null };
   const denied = node(); await show(denied, id.replace(/^a/, 'c'), ['jobs']);
-  assert.deepEqual([denied.hidden, denied.textContent], [true, ''], 'sem linha visível para quem lê');
+  assert.deepEqual([denied.hidden, denied.innerHTML], [true, ''], 'sem linha visível para quem lê');
 
   answer = { data: row, error: null };
   const retry = node(); await show(retry, id.replace(/^a/, 'b'), ['jobs']);
-  assert.equal(retry.textContent, '12 serviços concluídos', 'depois de uma falha, lê de novo');
+  assert.match(text(retry), /12 serviços concluídos/, 'depois de uma falha, lê de novo');
 
   for (const file of ['perfil.html', 'detalhe-anuncio.html']) {
     const html = fs.readFileSync(path.join(root, file), 'utf8');
