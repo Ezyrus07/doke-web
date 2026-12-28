@@ -1,0 +1,20 @@
+/* Linha de confiança do profissional: texto simples, sem selo nem contorno. */
+.kontrat-trust-line {
+  margin: 0;
+  color: var(--color-text-muted, #5b6b82);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* No cabeçalho do perfil, depois do nome: os itens ali têm ordem própria. */
+.profile-heading > .kontrat-trust-line {
+  order: 4;
+  flex-basis: 100%;
+}
+
+.ad-action-card > .kontrat-trust-line,
+.detail-decision-summary > .kontrat-trust-line {
+  margin-block-start: 10px;
+  text-align: center;
+}

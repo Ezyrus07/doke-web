@@ -522,6 +522,15 @@
     setText(root, '[data-detail-decision-reviews]', getReviewLabel(service));
     setText(root, '[data-detail-decision-response]', responseLabel);
     setText(root, '[data-detail-decision-guarantee]', guaranteeLabel);
+    // O anúncio não tem nota própria: as avaliações são do profissional.
+    window.KontratTrustLine?.load(service.professionalId || service.providerId).then((person) => {
+      const count = Number(person?.reviews_count) || 0;
+      if (!count) return;
+      setText(root, '[data-detail-decision-rating]', formatRating(Number(person.average_rating)));
+      setText(root, '[data-detail-decision-reviews]', `${formatCount(count)} ${count === 1 ? 'avaliação' : 'avaliações'} do profissional`);
+    });
+    // Com a nota no resumo, faltam identidade, serviços feitos e desde quando.
+    root.querySelectorAll('[data-trust-line]').forEach((line) => window.KontratTrustLine?.show(line, service.professionalId || service.providerId, line.dataset.trustLine.split(' ')));
     // Campo que o profissional não preencheu não ocupa espaço.
     [['[data-detail-decision-response]', responseLabel], ['[data-detail-decision-guarantee]', guaranteeLabel]].forEach(([selector, value]) => {
       const node = root.querySelector(selector);

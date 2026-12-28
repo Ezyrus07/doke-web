@@ -1,0 +1,56 @@
+/* Linha de confiança do profissional, no perfil e no anúncio. Só dados do banco (projeção pública);
+   o que a pessoa ainda não tem não aparece. Cada página pede apenas o que ainda não mostra. */
+(function (root) {
+  'use strict';
+
+  function describe(row, parts) {
+    const jobs = Number(row.completed_orders_count) || 0;
+    const reviews = Number(row.reviews_count) || 0;
+    const since = row.created_at ? new Date(row.created_at) : null;
+    // "Novo" só para quem ainda não tem serviço nem avaliação; aí a data não acrescenta nada.
+    const fresh = parts.includes('jobs') && !jobs && !reviews;
+    if (fresh) parts = parts.filter((part) => part !== 'since');
+    const texts = {
+      verified: row.verification_status === 'verified' ? 'Identidade verificada' : '',
+      jobs: jobs ? `${jobs} ${jobs === 1 ? 'serviço concluído' : 'serviços concluídos'}` : fresh ? 'Novo na Kontrat' : '',
+      rating: reviews
+        ? `★ ${Number(row.average_rating).toFixed(1).replace('.', ',')} (${reviews} ${reviews === 1 ? 'avaliação' : 'avaliações'})`
+        : '',
+      since: since && !Number.isNaN(since.getTime())
+        ? `Na Kontrat desde ${since.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}`
+        : ''
+    };
+    return parts.map((part) => texts[part]).filter(Boolean).join(' · ');
+  }
+
+  // Uma leitura por profissional; falha ou linha que não se pode ver não ficam guardadas.
+  const reads = new Map();
+  function load(userId) {
+    const id = String(userId || '');
+    const client = root.DokeSupabase?.getClient?.();
+    if (!client || !/^[0-9a-f-]{36}$/i.test(id)) return Promise.resolve(null);
+    if (!reads.has(id)) {
+      reads.set(id, Promise.resolve(client.from('public_professional_profile_projection')
+        .select('verification_status, completed_orders_count, reviews_count, average_rating, created_at')
+        .eq('user_id', id).maybeSingle()).then(({ data, error }) => {
+        if (error) console.warn('[KontratTrustLine]', error);
+        if (error || !data) reads.delete(id);
+        return error ? null : data;
+      }));
+    }
+    return reads.get(id);
+  }
+
+  async function show(node, userId, parts) {
+    if (!node) return;
+    const id = String(userId || '');
+    node.dataset.trustUser = id;
+    const row = await load(id);
+    // A página pode ter trocado de profissional enquanto a leitura vinha.
+    if (node.dataset.trustUser !== id) return;
+    node.textContent = row ? describe(row, parts) : '';
+    node.hidden = !node.textContent;
+  }
+
+  root.KontratTrustLine = Object.freeze({ show, load, describe });
+})(window);

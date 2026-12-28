@@ -1140,7 +1140,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
   "/comunidade.html": ["assets/js/components/chat-composer-tools.js?v=20261219-mais-v1", "assets/js/components/chat-dialog.js?v=20261229-mensagens-v3", "assets/js/components/chat-audio-player.js?v=20261213-audio-button-v1", "assets/js/components/media-lightbox.js?v=20261225-entrar-v3", "assets/js/components/chat-message-menu.js?v=20261219-menu-reagir-v1", "assets/js/pages/comunidade.js?v=20261225-links-v2"],
   "/comunidade-interna.html": ["assets/js/pages/comunidade-interna.js?v=20261227-vazio-v1"],
   "/perfil.html": ["assets/js/controllers/perfil-controller.js"],
-  "/detalhe-anuncio.html": ["assets/js/components/profile-products.js?v=20261229-seguranca-produtos-v1", "assets/js/components/store-card.js?v=20261229-anuncio-v1", "assets/js/pages/home/products-row.js?v=20261229-anuncio-v2", "assets/js/pages/detalhe-anuncio.js?v=20261225-textos-v1"],
+  "/detalhe-anuncio.html": ["assets/js/components/profile-products.js?v=20261229-seguranca-produtos-v1", "assets/js/components/store-card.js?v=20261229-anuncio-v1", "assets/js/pages/home/products-row.js?v=20261229-anuncio-v2", "assets/js/pages/detalhe-anuncio.js?v=20261229-confianca-v2"],
   "/orcamento.html": ["assets/js/pages/orcamento.js?v=20261225-textos-v1"],
   "/tornar-profissional.html": ["assets/js/pages/tornar-profissional.js?v=20261214-marca-v2"],
   "/verificacao-profissional.html": ["assets/js/pages/verificacao-profissional.js?v=20261217-varredura-v1"]

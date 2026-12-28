@@ -136,6 +136,8 @@
 
     var verified = document.querySelector('[data-public-professional-verified-badge]');
     if (verified) verified.hidden = professionalProfile.verificationStatus !== 'verified';
+    // Selo e trabalhos já estão na tela; faltam a nota e desde quando.
+    window.KontratTrustLine?.show(document.querySelector('[data-trust-line]'), ownerId, ['rating', 'since']);
 
     if (Doke.professionalServicesSection && typeof Doke.professionalServicesSection.render === 'function') {
       Doke.professionalServicesSection.render({
