@@ -2,8 +2,7 @@
    Responsibility: shared visual anatomy for empty, error and loading states across pages.
    Page CSS may position the state; this contract owns surface, type rhythm and actions. */
 :root {
-  --doke-empty-surface-bg: var(--color-surface-muted);
-  --doke-empty-surface-border: var(--color-border-strong);
+  --doke-empty-surface-bg: var(--color-surface);
   --doke-empty-surface-shadow: none;
   --doke-empty-title: var(--state-title-color);
   --doke-empty-text: var(--state-description-color);
@@ -21,7 +20,7 @@
   justify-items: center;
   gap: var(--doke-empty-gap, var(--state-gap));
   padding: var(--doke-empty-padding, var(--state-surface-padding));
-  border: var(--border-width) var(--border-style) var(--doke-empty-surface-border);
+  border: 0;
   border-radius: var(--doke-empty-radius, var(--k-radius-card));
   background: var(--doke-empty-surface-bg);
   box-shadow: var(--doke-empty-surface-shadow);
@@ -214,9 +213,9 @@
   gap: var(--state-gap, 12px);
   text-align: center;
   padding: var(--state-surface-padding, clamp(22px, 6vw, 44px));
-  border: var(--border-width) var(--border-style) var(--doke-empty-surface-border);
+  border: 0;
   border-radius: var(--k-radius-card);
-  background: var(--color-surface-muted);
+  background: var(--doke-empty-surface-bg);
   box-shadow: none;
   color: var(--state-description-color, var(--color-muted, #667085));
 }
