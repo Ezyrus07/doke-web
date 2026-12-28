@@ -6,7 +6,7 @@
   const products = root.KontratProfileProducts;
   if (!form || !products) return;
 
-  const { bucket, columns, cents, bySort, pathOf, must, destroy } = products;
+  const { bucket, columns, cents, bySort, pathOf, must, destroy, setStock } = products;
   const back = 'perfil-profissional.html#profile-products';
   const find = (selector) => document.querySelector(selector);
   const variants = find('[data-product-variants]');
@@ -210,11 +210,15 @@
     for (const { id, ...v } of list) {
       const before = row.product_variants.find((old) => old.id === id);
       if (!before) must(await api.from('product_variants').insert({ ...v, product_id: row.id }));
-      else if (['label', 'price_cents', 'stock', 'sort_order'].some((key) => before[key] !== v[key])) {
-        // Só o que mudou: reenviar o nome igual mandaria o produto de volta para a revisão.
-        const patch = { ...v };
-        if (patch.label === before.label) delete patch.label;
-        must(await api.from('product_variants').update(patch).eq('id', id));
+      else {
+        if (v.stock !== before.stock) await setStock(api, before, v.stock);
+        // A edição de preço nunca reenvia uma quantidade que pode ter mudado.
+        const fields = ['label', 'price_cents', 'sort_order'].filter((key) => before[key] !== v[key]);
+        if (fields.length) {
+          const patch = Object.fromEntries(fields.map((key) => [key, v[key]]));
+          const result = must(await api.from('product_variants').update(patch).eq('id', id).select('id'));
+          if (!result.data?.length) throw new Error('sem permissão para editar a opção');
+        }
       }
     }
     for (const mediaId of dropped) {
@@ -321,7 +325,9 @@
         console.warn('[KontratProducts:save]', error);
         submitDialog.hide();
         // Numa edição parte pode ter sido salva: recarregar mostra o que o banco tem.
-        status.textContent = row ? 'Parte pode não ter sido salva. Atualize a página e confira.'
+        status.textContent = row ? (error?.message === 'DOKE_STOCK_CHANGED'
+          ? 'O estoque mudou. Atualize a página e confira as alterações antes de salvar de novo.'
+          : 'Parte pode não ter sido salva. Atualize a página e confira.')
           : 'Não foi possível salvar. Confira os campos e as fotos (até 5 MB cada).';
         next.disabled = Boolean(row);
         back_.disabled = false;

@@ -178,14 +178,15 @@
           steps.forEach((other) => { other.disabled = true; });
           status.textContent = '';
           try {
-            const result = must(await api.from('product_variants').update({ stock }).eq('id', variant.id).select('id'));
-            if (!result.data?.length) throw new Error('sem permissão');
+            await setStock(api, variant, stock);
             variant.stock = stock;
             value.textContent = String(stock);
             redraw();
           } catch (error) {
             console.warn('[KontratProducts:stock]', error);
-            status.textContent = 'Não foi possível mudar o estoque. Tente novamente.';
+            status.textContent = error?.message === 'DOKE_STOCK_CHANGED'
+              ? 'O estoque mudou. Atualize a página e confira a quantidade.'
+              : 'Não foi possível mudar o estoque. Tente novamente.';
           }
           limit();
         });
@@ -266,5 +267,11 @@
     await load();
   }
 
-  root.KontratProfileProducts = Object.freeze({ priceParts, withDiscount, mount, cents, money, bySort, pathOf, must, destroy, summary, coverOf, stockOf, waysOf, signedUrls, productPage, bucket, columns });
+  async function setStock(api, variant, stock) {
+    must(await api.rpc('set_product_variant_stock', {
+      p_variant_id: variant.id, p_expected_stock: variant.stock, p_stock: stock
+    }));
+  }
+
+  root.KontratProfileProducts = Object.freeze({ priceParts, withDiscount, mount, cents, money, bySort, pathOf, must, destroy, summary, coverOf, stockOf, waysOf, signedUrls, productPage, bucket, columns, setStock });
 })(window);
