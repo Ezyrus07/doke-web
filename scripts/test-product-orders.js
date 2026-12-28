@@ -21,7 +21,7 @@ function fake({ viewer, fail = false, empty = false }) {
     product_order_items: [{ order_id: 'o1', line: 1, name: 'Bolo', variant_label: 'Único', quantity: 2 }, { order_id: 'o2', line: 1, name: 'Torta', variant_label: 'Grande', quantity: 1 }],
     user_profiles: [{ user_id: 'ana', username: 'ana' }, { user_id: 'bia', username: 'bia' }],
     product_reviews: [],
-    product_order_addresses: [{ order_id: 'o1', recipient: 'Ana Souza', street: 'Rua das Flores', number: '10', complement: null }] };
+    product_order_addresses: [{ order_id: 'o1', recipient: 'Ana Souza', street: 'Rua das Flores', number: '10', complement: null, postal_code: '41810000' }] };
   if (window.stage) Object.assign(db.product_orders[0], { status: window.stage, shipping_cents: 700 });
   if (window.declined) Object.assign(db.product_orders[0], { refund_declined_at: '2026-12-27T11:00:00Z', refund_declined_reason: 'Saiu inteiro' });
   if (window.asked) Object.assign(db.product_orders[0], { refund_requested_at: '2026-12-27T10:00:00Z', refund_reason: 'Comprei por engano' });
@@ -107,6 +107,25 @@ function fake({ viewer, fail = false, empty = false }) {
       await tab.getByRole('button', { name: 'Cancelar pedido' }).click();
       await tab.waitForFunction(() => !document.querySelector('.orders-product__card button'));
       assert.deepStrictEqual(await tab.evaluate(() => window.log), [['cancel_product_order', { p_order_id: 'o1' }]]);
+      await tab.close();
+    }
+    // Endereço: rua e CEP vêm da linha protegida; sem ela, quem vende fica só com o bairro e a cidade.
+    {
+      const tab = await open({ viewer: 'ana' }, 390);
+      for (const hidden of [false, true]) {
+        await tab.evaluate(() => { window.stage = 'paid'; });
+        await tab.evaluate(fake, { viewer: 'bia' });
+        await tab.evaluate((gone) => {
+          const from = window.api.from;
+          window.api.from = (table) => gone && table === 'product_order_addresses'
+            ? { select: () => ({ in: async () => ({ data: [], error: null }) }) } : from(table);
+        }, hidden);
+        await tab.evaluate(() => window.KontratProductOrders.render(document.querySelector('#box'), window.api, { sales: true }));
+        const text = await tab.locator('#box').textContent();
+        if (hidden) assert.doesNotMatch(text, /Rua das Flores|CEP/);
+        else assert.match(text, /Rua das Flores, 10.*CEP 41810-000/s);
+        await tab.evaluate(() => { window.stage = undefined; });
+      }
       await tab.close();
     }
     // Pagamento de teste: a janela mostra o total do pedido, e pago não dá mais para cancelar.

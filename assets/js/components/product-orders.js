@@ -58,9 +58,13 @@
   }
 
   const PROBLEM_BUCKET = 'product-problem-media';
+  // O CEP fica de fora: ele vem junto do endereço, que quem vende só lê enquanto precisa entregar.
+  const COLUMNS = 'id,buyer_id,seller_id,method,status,items_cents,shipping_cents,district,city,state,cancelled_by,created_at,updated_at,'
+    + 'paid_at,payment_method,received_at,refund_requested_at,refund_reason,refund_declined_at,refund_declined_reason,refunded_at,'
+    + 'team_requested_at,team_decided_at,team_decision_reason,problem_photo,conversation_id';
 
   async function read(api, viewer) {
-    const orders = rows(await api.from('product_orders').select('*').order('created_at', { ascending: false }).limit(60));
+    const orders = rows(await api.from('product_orders').select(COLUMNS).order('created_at', { ascending: false }).limit(60));
     if (!orders.length) return [];
     const items = rows(await api.from('product_order_items').select('*').in('order_id', orders.map((order) => order.id)).order('line'));
     const others = [...new Set(orders.map((order) => order.buyer_id === viewer ? order.seller_id : order.buyer_id))];
@@ -255,8 +259,8 @@
     if (!order.bought && order.method === 'delivery' && order.status !== 'cancelled') {
       const street = order.address ? [order.address.recipient, order.address.street + ', ' + order.address.number, order.address.complement]
         .filter(Boolean).join(' · ') + ' · ' : '';
-      box.append(node('p', 'orders-product__muted', 'Entregar em ' + street + order.district + ', ' + order.city + '/' + order.state
-        + ' · CEP ' + String(order.postal_code).replace(/^(\d{5})/, '$1-')));
+      box.append(node('p', 'orders-product__muted', (order.received_at ? 'Entregue em ' : 'Entregar em ') + street + order.district + ', ' + order.city + '/' + order.state
+        + (order.address ? ' · CEP ' + String(order.address.postal_code).replace(/^(\d{5})/, '$1-') : '')));
     }
     if (order.status === 'paid') afterPayment(api, order, box, changed);
     if (order.status === 'paid') refund(api, order, box, changed);
@@ -365,7 +369,7 @@
   async function latest(api) {
     const viewer = (await api.auth.getSession()).data?.session?.user?.id;
     if (!viewer) return null;
-    const order = rows(await api.from('product_orders').select('*').eq('buyer_id', viewer)
+    const order = rows(await api.from('product_orders').select(COLUMNS).eq('buyer_id', viewer)
       .order('created_at', { ascending: false }).limit(5)).find((row) => row.buyer_id === viewer && !['cancelled', 'refunded'].includes(row.status) && !row.received_at);
     if (!order) return null;
     const items = rows(await api.from('product_order_items').select('*').in('order_id', [order.id]).order('line'));
@@ -382,7 +386,7 @@
 
   // O pedido de produto de uma conversa de Mensagens; só quem participa dele recebe algo.
   async function forConversation(api, conversationId) {
-    const [order] = rows(await api.from('product_orders').select('*').eq('conversation_id', conversationId).limit(1));
+    const [order] = rows(await api.from('product_orders').select(COLUMNS).eq('conversation_id', conversationId).limit(1));
     if (!order) return null;
     const items = rows(await api.from('product_order_items').select('*').eq('order_id', order.id).order('line'));
     const covers = await photos(api, items);
