@@ -283,9 +283,36 @@ body.home-index-shell .professional-showcase > .professional-showcase__rail > .p
   }
 }
 
-@media (min-width: 1181px) {
+/* No computador a largura sai da própria seção: cabem cinco perfis de uma vez. */
+@media (min-width: 1025px) {
   .professional-showcase {
-    --professional-showcase-card-size: clamp(252px, 21vw, 278px);
+    container-type: inline-size;
+    --professional-showcase-gap: 16px;
+    --professional-showcase-card-size: clamp(184px, calc((100cqi - 4 * var(--professional-showcase-gap)) / 5), 232px);
+  }
+
+  .professional-showcase-card {
+    min-block-size: 232px;
+    gap: 8px;
+    padding: 16px 14px 14px;
+  }
+
+  .professional-showcase-card__avatar-wrap {
+    width: 76px;
+    height: 76px;
+    margin-top: 0;
+  }
+
+  .professional-showcase-card__name {
+    font-size: min(1.05rem, 8.8cqi);
+  }
+
+  .professional-showcase-card__role {
+    font-size: 0.84rem;
+  }
+
+  .professional-showcase-card__cta {
+    font-size: 0.86rem;
   }
 }
 
