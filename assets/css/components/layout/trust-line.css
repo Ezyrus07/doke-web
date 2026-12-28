@@ -19,38 +19,14 @@
   text-align: center;
 }
 
-/* Cinco faixas, do vermelho ao verde; só a da pessoa fica acesa. */
-.kontrat-trust-bar {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  align-items: center;
-  gap: 6px;
-  max-inline-size: 260px;
-  block-size: 10px;
-  margin-block: 4px 6px;
+/* A cor da reputação contorna a foto, do vermelho ao verde. */
+[data-reputation] {
+  outline: 4px solid var(--reputation-color);
+  outline-offset: 2px;
 }
 
-.kontrat-trust-line > span:last-child {
-  display: block;
-}
-
-.kontrat-trust-bar i {
-  block-size: 7px;
-  opacity: 0.18;
-}
-
-.kontrat-trust-bar i:nth-child(1) { background: #e5484d; }
-.kontrat-trust-bar i:nth-child(2) { background: #f76b15; }
-.kontrat-trust-bar i:nth-child(3) { background: #e2c200; }
-.kontrat-trust-bar i:nth-child(4) { background: #8cbf26; }
-.kontrat-trust-bar i:nth-child(5) { background: #00a650; }
-
-.kontrat-trust-bar i.is-on {
-  block-size: 10px;
-  opacity: 1;
-}
-
-.ad-action-card .kontrat-trust-bar,
-.detail-decision-summary .kontrat-trust-bar {
-  margin-inline: auto;
-}
+[data-reputation="1"] { --reputation-color: #e5484d; }
+[data-reputation="2"] { --reputation-color: #f76b15; }
+[data-reputation="3"] { --reputation-color: #e2c200; }
+[data-reputation="4"] { --reputation-color: #8cbf26; }
+[data-reputation="5"] { --reputation-color: #00a650; }

@@ -23,7 +23,7 @@
     return parts.map((part) => texts[part]).filter(Boolean).join(' · ');
   }
 
-  // Barra de reputação: vem da média das avaliações. Com menos de três, nenhuma faixa acende,
+  // Cor da reputação no contorno da foto: vem da média das avaliações. Com menos de três não há cor,
   // para uma nota só não marcar ninguém de ruim nem de ótimo.
   const LEVELS = ['Ruim', 'Regular', 'Boa', 'Muito boa', 'Ótima'];
   function level(row) {
@@ -32,13 +32,11 @@
     return average >= 4.5 ? 5 : average >= 4 ? 4 : average >= 3 ? 3 : average >= 2 ? 2 : 1;
   }
 
-  // Só entram textos fixos, números e datas; nada escrito por alguém.
-  function markup(row, parts) {
+  // O nível vem escrito, para não depender da cor.
+  function line(row, parts) {
     const on = level(row);
-    const name = on ? `Reputação: ${LEVELS[on - 1]}` : 'Reputação: ainda com poucas avaliações';
-    const bar = LEVELS.map((_, index) => `<i${index + 1 === on ? ' class="is-on"' : ''}></i>`).join('');
-    const text = [on ? name : '', describe(row, parts)].filter(Boolean).join(' · ');
-    return `<span class="kontrat-trust-bar" role="img" aria-label="${name}">${bar}</span><span>${text}</span>`;
+    const name = on ? `Reputação: ${LEVELS[on - 1]}` : '';
+    return [name, describe(row, parts)].filter(Boolean).join(' · ');
   }
 
   // Uma leitura por profissional; falha ou linha que não se pode ver não ficam guardadas.
@@ -66,8 +64,13 @@
     const row = await load(id);
     // A página pode ter trocado de profissional enquanto a leitura vinha.
     if (node.dataset.trustUser !== id) return;
-    node.innerHTML = row ? markup(row, parts) : '';
-    node.hidden = !row;
+    node.textContent = row ? line(row, parts) : '';
+    node.hidden = !node.textContent;
+    // A linha diz qual é a foto da pessoa; sem cor quando não há o que mostrar.
+    const photo = node.dataset.trustPhoto && root.document?.querySelector(node.dataset.trustPhoto);
+    const on = row ? level(row) : 0;
+    if (photo && on) photo.dataset.reputation = String(on);
+    else if (photo) delete photo.dataset.reputation;
   }
 
   root.KontratTrustLine = Object.freeze({ show, load, describe, level });
