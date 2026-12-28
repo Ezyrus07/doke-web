@@ -6,7 +6,13 @@ const path = require('path');
 const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8').replace(/\r\n/g, '\n');
 
 const window = {};
-new Function('window', read('assets/js/components/review-dialog.js'))(window);
+const listeners = new Map();
+const document = {
+  readyState: 'loading',
+  addEventListener(name, listener) { listeners.set(name, listener); }
+};
+new Function('window', 'document', read('assets/js/components/review-dialog.js'))(window, document);
+assert.strictEqual(typeof listeners.get('DOMContentLoaded'), 'function');
 const source = read('assets/js/pages/admin.js');
 const start = source.indexOf('  function missedServices(');
 assert.ok(start >= 0, 'o painel não conta os serviços não feitos');
