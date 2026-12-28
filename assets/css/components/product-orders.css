@@ -64,7 +64,8 @@
 .orders-side a { display: inline-flex; align-items: center; color: var(--tab-pill-text-muted); font-weight: 800; text-decoration: none; }
 /* O fundo também: no componente, passar o mouse vence a aba escolhida. */
 .orders-side a.is-active { background: var(--tab-pill-bg-active); color: var(--tab-pill-text-active); }
-.orders-title { margin: 0; font-size: 1.5rem; color: var(--color-heading); }
+/* A linha do título tem a altura do botão Carteira: sem ele, nada sobe. */
+.orders-title { margin: 0; font-size: 1.5rem; line-height: 44px; color: var(--color-heading); }
 /* No celular o título já está no cabeçalho. */
 @media (max-width: 760px) {
   .orders-title { display: none; }

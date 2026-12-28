@@ -398,6 +398,12 @@ function fake({ viewer, fail = false, empty = false }) {
           await page.waitForTimeout(300);
           assert.strictEqual(await sides.locator('[aria-current="page"]').evaluate((element) => getComputedStyle(element).backgroundColor), back);
           await page.mouse.move(0, 0);
+          // A barra não pode subir no lado sem Carteira.
+          const top = () => sides.evaluate((element) => element.getBoundingClientRect().top);
+          const withWallet = await top();
+          await page.locator('[data-orders-wallet]').evaluate((element) => { element.hidden = true; });
+          assert.strictEqual(await top(), withWallet, 'a barra mudou de altura em ' + width);
+          await page.locator('[data-orders-wallet]').evaluate((element) => { element.hidden = false; });
           assert.strictEqual(await sides.getByRole('link', { name: 'Feitos' }).getAttribute('href'), 'pedidos.html');
         }
         await tabs.getByRole('button', { name: /^Produtos/ }).click();
