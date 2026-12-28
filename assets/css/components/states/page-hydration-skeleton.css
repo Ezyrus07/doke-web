@@ -7,10 +7,10 @@
   --doke-skeleton-bg: var(--state-loading-surface, #e4eef6);
   --doke-skeleton-shine: var(--state-loading-sheen, rgba(255, 255, 255, 0.72));
   --doke-skeleton-surface: rgba(255, 255, 255, 0.96);
-  --doke-skeleton-shadow: 0 8px 24px rgba(24, 75, 118, 0.055);
-  --doke-skeleton-line-radius-sm: var(--radius-exact-7);
-  --doke-skeleton-line-radius: 8px;
-  --doke-skeleton-card-radius: var(--doke-radius-panel-compact);
+  --doke-skeleton-shadow: var(--k-shadow-card);
+  --doke-skeleton-line-radius-sm: var(--radius-xs);
+  --doke-skeleton-line-radius: var(--radius-sm);
+  --doke-skeleton-card-radius: var(--k-radius-card);
 }
 
 .doke-skeleton-line,
