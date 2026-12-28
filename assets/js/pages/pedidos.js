@@ -189,7 +189,7 @@
       if (explore) explore.hidden = sales;
       const title = emptyStaté.querySelector('h3');
       const reset = emptyStaté.querySelector('[data-orders-reset-empty]');
-      if (title) title.textContent = none ? (sales ? 'Você ainda não tem vendas.' : 'Você ainda não tem pedidos.') : 'Nada apareceu com esse filtro.';
+      if (title) title.textContent = none ? (sales ? 'Você ainda não recebeu pedidos.' : 'Você ainda não tem pedidos.') : 'Nada apareceu com esse filtro.';
       if (reset) reset.hidden = none;
       emptyText.textContent = hasQuery
         ? 'Tente outra palavra ou limpe os filtros para ver todos os pedidos.'

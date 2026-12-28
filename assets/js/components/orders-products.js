@@ -1,4 +1,4 @@
-// "Pedidos" (o que contratei) e "Vendas" usam o mesmo arquivo; nos dois, produto e aluguel têm aba própria.
+// Pedidos tem dois lados, Recebidos (?aba=vendas) e Feitos; nos dois, produto e aluguel têm aba própria.
 (function (root) {
   'use strict';
   if (root.KontratOrdersProducts) return;
@@ -13,12 +13,15 @@
     page.dataset.side = sales ? 'sales' : 'purchases';
     const wallet = page.querySelector('[data-orders-wallet]');
     if (wallet) wallet.hidden = !sales;
-    const title = sales ? 'Vendas' : 'Pedidos';
-    document.title = 'Kontrat | ' + title;
-    const name = page.querySelector('.orders-page-header__hero-name');
-    if (name) name.textContent = title;
-    const heading = page.querySelector('[data-orders-title]');
-    if (heading) heading.textContent = title;
+    // Quem só compra não tem o que escolher.
+    const sides = page.querySelector('[data-orders-side]');
+    sides.hidden = root.DokeNavigationRegistry?.isProfessionalUser() !== true;
+    sides.querySelectorAll('a').forEach((link) => {
+      const active = (link.dataset.side === 'sales') === sales;
+      link.classList.toggle('is-active', active);
+      if (active) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
     // Serviços, produtos e aluguéis ficam em abas separadas, nunca na mesma lista.
     const rentals = page.querySelector('[data-orders-rentals]');
     const bar = page.querySelector('[data-orders-kind]');
@@ -26,6 +29,12 @@
       page.dataset.kind = kind;
       section.hidden = kind !== 'products';
       rentals.hidden = kind !== 'rentals';
+      // Trocar de lado mantém a aba em que a pessoa está.
+      const tipo = { products: 'produtos', rentals: 'alugueis' }[kind];
+      sides.querySelectorAll('a').forEach((link) => {
+        const query = [link.dataset.side === 'sales' ? 'aba=vendas' : '', tipo ? 'tipo=' + tipo : ''].filter(Boolean).join('&');
+        link.setAttribute('href', 'pedidos.html' + (query ? '?' + query : ''));
+      });
       bar.querySelectorAll('button').forEach((button) => {
         const active = button.dataset.kind === kind;
         button.classList.toggle('is-active', active);

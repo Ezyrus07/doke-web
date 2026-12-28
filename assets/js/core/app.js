@@ -377,13 +377,6 @@ const SHARED_SIDEBAR_MARKUP = `
       </span>
       <span class="nav-link__count" data-sidebar-orders-count hidden>0</span>
     </a>
-    <a class="nav-link nav-link--sales" href="pedidos.html?aba=vendas" data-sidebar-sales-link hidden>
-      <span class="nav-link__start">
-        <span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9.5 5.5 4h13L20 9.5"></path><path d="M4 9.5h16"></path><path d="M5.5 9.5V20h13V9.5"></path><path d="M10 20v-5h4v5"></path></svg></span>
-        <span>Vendas</span>
-      </span>
-      <span class="nav-link__count" data-sidebar-sales-count hidden>0</span>
-    </a>
     <a class="nav-link nav-link--messages" href="mensagens.html">
       <span class="nav-link__start">
         <span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16v10H8l-4 4V6z"></path><path d="M8 10h8"></path><path d="M8 13h5"></path></svg></span>
@@ -457,7 +450,7 @@ const renderSharedSidebar = () => {
   sidebar.dataset.shellRendered = 'true';
   sidebar.setAttribute('data-internal-sidebar', 'true');
   syncSidebarAdminLink();
-  syncSidebarSalesLink();
+  syncSidebarOrdersLink();
 };
 
 const safeReadLocalCollection = (key) => {
@@ -578,10 +571,12 @@ const syncSidebarAdminLink = () => {
   });
 };
 
-// "Vendas" só aparece para quem vende.
-const syncSidebarSalesLink = () => {
-  const link = document.querySelector('[data-sidebar-sales-link]');
-  if (link) link.hidden = String(getCurrentSessionUser()?.role || '').trim().toLowerCase() !== 'professional';
+// Quem vende abre Pedidos no que recebeu.
+const syncSidebarOrdersLink = () => {
+  const link = document.querySelector('.sidebar .nav-link--orders');
+  if (!link) return;
+  const seller = String(getCurrentSessionUser()?.role || '').trim().toLowerCase() === 'professional';
+  link.setAttribute('href', seller ? 'pedidos.html?aba=vendas' : 'pedidos.html');
 };
 
 const syncSidebarBadgeNode = (selector, count) => {
@@ -603,7 +598,8 @@ const getLocalUnreadMessageCount = () => {
   }).length;
 };
 
-const getLocalOpenOrdersCount = (sales = false) => {
+// Um número só: o que a pessoa pediu e o que pediram a ela.
+const getLocalOpenOrdersCount = () => {
   const user = getCurrentSessionUser();
   const orders = safeReadLocalCollection('doke.orders.local.v1');
   return orders.filter((order) => {
@@ -611,7 +607,7 @@ const getLocalOpenOrdersCount = (sales = false) => {
     const isOpen = !['completed', 'cancelled'].includes(status);
     if (!isOpen) return false;
     if (!user?.id) return true;
-    if (!sales) return String(order?.clientId || '') === String(user.id);
+    if (String(order?.clientId || '') === String(user.id)) return true;
     if (String(order?.professionalId || order?.providerId || '') === String(user.id)) return true;
     return isCurrentDemoProfessional(user) && Boolean(order?.id);
   }).length;
@@ -661,9 +657,8 @@ const getLocalUnreadNotificationsCount = () => {
 };
 
 const syncSidebarOperationalBadges = () => {
-  syncSidebarSalesLink();
+  syncSidebarOrdersLink();
   syncSidebarBadgeNode('[data-sidebar-orders-count]', getLocalOpenOrdersCount());
-  syncSidebarBadgeNode('[data-sidebar-sales-count]', getLocalOpenOrdersCount(true));
   syncSidebarBadgeNode('[data-sidebar-messages-count]', getLocalUnreadMessageCount());
   syncSidebarBadgeNode('[data-sidebar-notifications-count]', getLocalUnreadNotificationsCount());
   paintHeaderCart();
@@ -757,7 +752,6 @@ const updateSidebarActiveState = (pathOverride = null) => {
   const stateMap = new Map([
     [".nav-link--home", isActive("home")],
     [".nav-link--orders", isActive("orders")],
-    [".nav-link--sales", isActive("sales")],
     [".nav-link--messages", isActive("messages")],
     [".nav-link--notifications", isActive("notifications")],
     [".nav-link--communities", isActive("communities")],
@@ -1145,7 +1139,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/search/results-skeleton-shape.js?v=20261228-workers-v1",
     "assets/js/pages/search-results.js?v=20261228-match-v5"
   ],
-  "/pedidos.html": ["assets/js/components/profile-products.js?v=20261229-semana-v1", "assets/js/components/payment/test-payment-dialog.js?v=20261229-pagar-v2", "assets/js/components/product-orders.js?v=20261229-conversa-aluguel", "assets/js/components/orders-products.js?v=20261229-pedidos-alugueis", "assets/js/components/compare-proposals.js?v=20261229-revisao-v1", "assets/js/pages/pedidos.js"],
+  "/pedidos.html": ["assets/js/components/profile-products.js?v=20261229-semana-v1", "assets/js/components/payment/test-payment-dialog.js?v=20261229-pagar-v2", "assets/js/components/product-orders.js?v=20261229-conversa-aluguel", "assets/js/components/orders-products.js?v=20261229-um-pedidos-1", "assets/js/components/compare-proposals.js?v=20261229-revisao-v1", "assets/js/pages/pedidos.js"],
   "/mensagens.html": ["assets/js/components/chat-composer-tools.js?v=20261219-mais-v1", "assets/js/pages/mensagens.js?v=20261229-conversa-aluguel"],
   "/notificacoes.html": ["assets/js/pages/notificacoes.js"],
   "/novidades.html": ["assets/js/components/platform-news.js?v=20261219-novidades-v1", "assets/js/pages/novidades.js?v=20261219-novidades-v1"],

@@ -34,21 +34,6 @@
       activePaths: ['/pedidos.html', '/orcamento.html', '/pagamento-profissional.html']
     },
     {
-      id: 'sales',
-      label: 'Vendas',
-      shortLabel: 'Vendas',
-      href: 'pedidos.html?aba=vendas',
-      icon: 'sales',
-      drawerIcon: 'sales',
-      sidebarClass: 'sales',
-      group: 'principal',
-      badgeKey: 'sales',
-      surfaces: ['desktop-sidebar', 'mobile-drawer', 'mobile-bottom'],
-      // Mesmo arquivo de "Minhas compras": o que muda é o lado (?aba=vendas).
-      activePaths: [],
-      access: { roles: ['professional'] }
-    },
-    {
       id: 'messages',
       label: 'Mensagens',
       shortLabel: 'Mensagens',
@@ -120,7 +105,7 @@
       drawerIcon: 'wallet',
       sidebarClass: 'wallet',
       group: 'account',
-      // Entra por "Vendas" e por Configurações; não ocupa o menu.
+      // Entra por Pedidos (lado Recebidos) e por Configurações; não ocupa o menu.
       surfaces: [],
       activePaths: ['/carteira.html']
     },
@@ -241,7 +226,6 @@
   function getActiveItem(value) {
     var path = normalizePath(value);
     if (isOtherPersonProfile(path, value)) return null;
-    if (path === '/pedidos.html' && isSalesView(value)) return getItemById('sales');
     return NAV_ITEMS.find(function (item) {
       return item.activePaths.indexOf(path) !== -1;
     }) || null;
@@ -367,14 +351,14 @@
       next.href = href;
       next.mobileBottomHref = href;
     }
+    // Quem vende abre Pedidos no que recebeu; o que ele mesmo pediu fica em "Feitos".
+    if (next && next.id === 'orders' && isProfessionalUser(user || currentUser())) next.href = 'pedidos.html?aba=vendas';
     return next;
   }
 
   function getItemsForSurface(surface) {
     var user = currentUser();
     return NAV_ITEMS.filter(function (item) {
-      // Na barra do celular, quem vende troca "Comunidade" (que segue no menu) por "Vendas".
-      if (surface === 'mobile-bottom' && item.id === 'communities' && isProfessionalUser(user || currentUser())) return false;
       return item.surfaces.indexOf(surface) !== -1 && canAccessItem(item, user);
     }).map(function (item) {
       return resolveItemForUser(item, user);
@@ -399,8 +383,7 @@
     var name = pageName(value);
     var base = PAGE_CONFIGS[name] || { key: name.replace(/\.html$/i, ''), search: false, title: '' };
     var active = getActiveId('/' + name);
-    var title = name === 'pedidos.html' ? (active === 'sales' ? 'Vendas' : 'Pedidos') : base.title;
-    return Object.assign({}, base, { active: active, title: title });
+    return Object.assign({}, base, { active: active });
   }
 
   window.DokeNavigationRegistry = {
@@ -413,6 +396,7 @@
     isOtherPersonProfile: function (value) { return isOtherPersonProfile(normalizePath(value), value); },
     isActive: isActive,
     isSalesView: isSalesView,
+    isProfessionalUser: function (user) { return isProfessionalUser(user || currentUser()); },
     getItemsForSurface: getItemsForSurface,
     getOwnerProfileUrl: getOwnerProfileUrl,
     resolveProfileDestination: resolveProfileDestination,

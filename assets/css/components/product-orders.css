@@ -50,21 +50,27 @@
 .orders-skeleton__text { --doke-skeleton-line-width: 35%; --doke-skeleton-line-height: 12px; }
 .orders-skeleton__total { --doke-skeleton-line-width: 100%; --doke-skeleton-line-height: 22px; }
 .orders-skeleton__button { --doke-skeleton-line-width: 100%; --doke-skeleton-line-height: 44px; border-radius: 999px; }
-/* Abas da loja, abas de serviços e produtos dos pedidos e o atalho da carteira. */
+/* Abas da loja, lados e tipos dos pedidos e o atalho da carteira. */
 .store-tabs, .orders-kind { display: flex; gap: 8px; margin-bottom: 14px; }
 .orders-products[hidden], .orders-wallet[hidden] { display: none; }
 .orders-products { display: grid; gap: 12px; margin-bottom: 20px; }
-.orders-head { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "title wallet" "tabs tabs"; align-items: center; column-gap: 12px; }
+.orders-head { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "title wallet" "side side" "tabs tabs"; align-items: center; column-gap: 12px; }
 .orders-head .orders-title { grid-area: title; margin-bottom: 14px; }
 .orders-head .orders-wallet { grid-area: wallet; margin-bottom: 14px; }
 .orders-head .orders-kind { grid-area: tabs; }
+.orders-head .orders-side { grid-area: side; margin-bottom: 14px; }
+.orders-side[hidden] { display: none; }
+/* As abas padrão são botões; como aqui são links, a cor do link precisa ser dita. */
+.orders-side a { display: inline-flex; align-items: center; color: var(--tab-pill-text-muted); font-weight: 800; text-decoration: none; }
+/* O fundo também: no componente, passar o mouse vence a aba escolhida. */
+.orders-side a.is-active { background: var(--tab-pill-bg-active); color: var(--tab-pill-text-active); }
 .orders-title { margin: 0; font-size: 1.5rem; color: var(--color-heading); }
 /* No celular o título já está no cabeçalho. */
 @media (max-width: 760px) {
   .orders-title { display: none; }
   .orders-products { padding-inline: 16px; }
   /* Sem o título, o botão da carteira divide a linha com as abas. */
-  .orders-head { grid-template-areas: "tabs wallet"; padding-inline: 16px; }
+  .orders-head { grid-template-areas: "side wallet" "tabs tabs"; padding-inline: 16px; }
 }
 .orders-page:is([data-kind="products"], [data-kind="rentals"]) :is(.orders-list, [data-orders-empty-state], [data-compare-proposals], [data-orders-hydration-skeleton="list"], [data-state-region]) { display: none; }
 .orders-page:not([data-orders-filter="action"], [data-orders-filter="cancelled"]) .orders-products .orders-product__card--cancelled,

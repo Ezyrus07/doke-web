@@ -364,7 +364,7 @@ function fake({ viewer, fail = false, empty = false }) {
     await tab.locator('.orders-product__list').waitFor({ state: 'attached' });
     assert.strictEqual(await tab.locator('.orders-product__card').count(), 0);
     await tab.close();
-    // A página de verdade: compras e vendas separadas, carteira só em Vendas, nada para quem não tem.
+    // A página de verdade: um lugar só, com Recebidos e Feitos para quem vende; carteira só em Recebidos.
     const real = orders.replace(/data-auth-guard="pending"/g, '').replace(/<script\b[\s\S]*?<\/script>/g, '')
       + '<style>body { visibility: visible !important; } .orders-startup-status, .doke-document-preloader { display: none !important; }</style>';
     for (const width of [1280, 390]) {
@@ -373,7 +373,10 @@ function fake({ viewer, fail = false, empty = false }) {
         await page.route(origin + '/pedidos.html*', (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: real }));
         await page.goto(origin + '/pedidos.html' + query);
         await page.evaluate(fake, { viewer, empty });
-        await page.evaluate(() => { window.DokeSupabase = { getClient: () => window.api }; });
+        await page.evaluate((id) => {
+          window.DokeSupabase = { getClient: () => window.api };
+          window.Doke = { session: { getCurrentUser: () => ({ id, role: id === 'bia' ? 'professional' : 'client' }) } };
+        }, viewer);
         for (const script of ['core/navigation-registry', 'components/profile-products', 'components/product-orders', 'components/rental-box', 'components/orders-products']) await page.addScriptTag({ url: origin + '/assets/js/' + script + '.js' });
         const tabs = page.locator('[data-orders-kind]');
         const products = page.locator('[data-orders-products]');
@@ -381,6 +384,22 @@ function fake({ viewer, fail = false, empty = false }) {
         assert.strictEqual(await products.isHidden(), true);
         assert.strictEqual(await tabs.isVisible(), true);
         assert.strictEqual(await page.locator('[data-orders-wallet]').isVisible(), Boolean(query));
+        assert.strictEqual(await page.locator('[data-orders-title]').textContent(), 'Pedidos');
+        const sides = page.locator('[data-orders-side]');
+        assert.strictEqual(await sides.isVisible(), viewer === 'bia', 'só quem vende escolhe o lado');
+        if (viewer === 'bia') {
+          assert.strictEqual(await sides.locator('[aria-current="page"]').textContent(), 'Recebidos');
+          // O lado escolhido tem letra clara sobre o azul.
+          const [text, back] = await sides.locator('[aria-current="page"]').evaluate((element) => [getComputedStyle(element).color, getComputedStyle(element).backgroundColor]);
+          assert.notStrictEqual(text, back);
+          assert.match(text, /rgb\(255, 255, 255\)/);
+          // Com o mouse em cima, continua azul.
+          await sides.locator('[aria-current="page"]').hover();
+          await page.waitForTimeout(300);
+          assert.strictEqual(await sides.locator('[aria-current="page"]').evaluate((element) => getComputedStyle(element).backgroundColor), back);
+          await page.mouse.move(0, 0);
+          assert.strictEqual(await sides.getByRole('link', { name: 'Feitos' }).getAttribute('href'), 'pedidos.html');
+        }
         await tabs.getByRole('button', { name: /^Produtos/ }).click();
         if (empty) await page.getByText(query ? 'Você ainda não vendeu produtos.' : 'Você ainda não comprou produtos.').waitFor();
         else await page.locator('.orders-product__card').first().waitFor();
@@ -397,7 +416,10 @@ function fake({ viewer, fail = false, empty = false }) {
           assert.deepStrictEqual(await card.locator('button').allTextContents(), query ? ['Aceitar', 'Recusar'] : ['Cancelar pedido']);
           assert.strictEqual(await card.evaluate((element) => element.classList.contains('orders-product__card--action')), Boolean(query));
           assert.strictEqual(await tabs.locator('[data-orders-kind-rentals]').isVisible(), Boolean(query));
-          if (process.env.SHOTS && !query && width === 390) await page.screenshot({ path: process.env.SHOTS + '/pedidos-alugueis.png' });
+          // Trocar de lado mantém a aba em que a pessoa está.
+          if (viewer === 'bia') assert.strictEqual(await sides.getByRole('link', { name: 'Feitos' }).getAttribute('href'), 'pedidos.html?tipo=alugueis');
+          if (process.env.SHOTS) await page.waitForTimeout(500);
+          if (process.env.SHOTS && query) await page.screenshot({ path: process.env.SHOTS + '/pedidos-' + width + '.png' });
         }
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'aluguel sem sobra lateral em ' + width);
         await page.close();
