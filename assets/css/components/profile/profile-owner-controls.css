@@ -194,6 +194,11 @@
     min-block-size: 0;
     padding: 16px;
   }
+
+  /* No celular a barra de "Meus anúncios" quebra em três linhas; o esqueleto reserva a mesma altura. */
+  :is(body[data-profile-mode="owner-edit"], body[data-profile-mode="client-edit"]) .profile-skel-geom-profile-owner-section-tools--island.profile-loading-tools--management {
+    min-block-size: 10.25rem;
+  }
 }
 
 @media (max-width: 520px) {
