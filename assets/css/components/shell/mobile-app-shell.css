@@ -809,9 +809,13 @@
   }
 
   body.doke-mobile-shell-mounted .doke-mobile-shell__search:has(.doke-mobile-shell__input:focus) {
-    outline: 1px solid #888;
+    outline: 1px solid var(--color-text-muted);
     outline-offset: -1px;
   }
+
+:where(html[data-doke-input-modality="keyboard"]) body.doke-mobile-shell-mounted .doke-mobile-shell__search:has(.doke-mobile-shell__input:focus) {
+  outline: 2px solid var(--color-primary);
+}
 
   body.doke-mobile-shell-mounted
     :is(

@@ -39,7 +39,7 @@
 
 :where(.doke-input, .doke-select, .doke-textarea):where(:focus, :focus-visible) {
   background-color: var(--doke-form-control-focus-bg, var(--doke-form-control-bg, var(--color-bg)));
-  border-color: #888;
+  border-color: var(--color-text-muted);
 }
 
 :where(.doke-input, .doke-select, .doke-textarea):disabled,
@@ -101,8 +101,12 @@
 }
 
 .doke-select__trigger:focus {
-  outline: 1px solid #888;
+  outline: 1px solid var(--color-text-muted);
   outline-offset: -1px;
+}
+
+:where(html[data-doke-input-modality="keyboard"]) .doke-select__trigger:focus {
+  outline: 2px solid var(--color-primary);
 }
 
 /* Tonal selection controls on contrasting surfaces. Standard form fields keep their own outline. */
@@ -120,8 +124,13 @@
 
 [data-doke-select-root].doke-select--tonal > .doke-select__trigger:focus-visible,
 [data-doke-select-root].doke-select--tonal.is-open > .doke-select__trigger {
-  outline: 1px solid #888;
+  outline: 1px solid var(--color-text-muted);
   outline-offset: -1px;
+}
+
+:where(html[data-doke-input-modality="keyboard"]) [data-doke-select-root].doke-select--tonal > .doke-select__trigger:focus-visible,
+:where(html[data-doke-input-modality="keyboard"]) [data-doke-select-root].doke-select--tonal.is-open > .doke-select__trigger {
+  outline: 2px solid var(--color-primary);
 }
 
 .doke-select__value {
@@ -467,7 +476,7 @@
 
 .doke-field .ui-select__trigger:focus,
 .doke-modal-field .ui-select__trigger:focus {
-  border-color: #888;
+  border-color: var(--color-text-muted);
 }
 
 .doke-field > .doke-textarea,
@@ -493,19 +502,20 @@
 .doke-field > :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), .doke-textarea):is(:focus, :focus-visible),
 .doke-modal-field > :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), .doke-textarea):is(:focus, :focus-visible) {
   background-color: var(--doke-form-control-focus-bg, var(--doke-form-control-bg, var(--color-bg)));
-  border-color: #888;
+  border-color: var(--color-text-muted);
   box-shadow: var(--doke-form-control-focus-ring, none);
-}
-
-.doke-field > :is(.doke-input, .doke-textarea):focus-visible,
-.doke-modal-field > :is(.doke-input, .doke-textarea):focus-visible {
-  outline: 0;
 }
 
 .doke-field > :is(.doke-checkbox, .doke-radio),
 .doke-modal-check :is(.doke-checkbox, .doke-radio),
 .doke-switch > .doke-switch__input {
   flex: 0 0 auto;
+}
+
+/* The native value stays visible when keyboard focus moves into a select. */
+:where(html[data-doke-input-modality="keyboard"]) :is(.doke-input, .doke-select, .doke-textarea, .ui-select__trigger):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
 }
 
 /* Field state markers reflect the caller's validation result. */

@@ -319,9 +319,16 @@
 .doke-modal__textarea:focus,
 .doke-modal__money-field:focus-within {
   border-color: transparent;
-  outline: 1px solid #888;
+  outline: 1px solid var(--color-text-muted);
   outline-offset: -1px;
   box-shadow: none;
+}
+
+:where(html[data-doke-input-modality="keyboard"]) .doke-modal__control:focus,
+:where(html[data-doke-input-modality="keyboard"]) .doke-modal__select:focus,
+:where(html[data-doke-input-modality="keyboard"]) .doke-modal__textarea:focus,
+:where(html[data-doke-input-modality="keyboard"]) .doke-modal__money-field:focus-within {
+  outline: 2px solid var(--color-primary);
 }
 
 .doke-modal__money-field {

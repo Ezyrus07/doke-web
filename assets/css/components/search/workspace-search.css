@@ -21,8 +21,12 @@ body[data-page] .doke-search-field.workspace-search {
 }
 
 body[data-page] .doke-search-field.workspace-search:focus-within {
-  outline: 1px solid #888;
+  outline: 1px solid var(--color-text-muted);
   outline-offset: -1px;
+}
+
+:where(html[data-doke-input-modality="keyboard"]) body[data-page] .doke-search-field.workspace-search:focus-within {
+  outline: 2px solid var(--color-primary);
 }
 
 body[data-page] .doke-search-field.workspace-search :is(.settings-sidebar-search__input, .doke-search-field__input) {
