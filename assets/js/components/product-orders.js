@@ -384,6 +384,12 @@
     return link;
   }
 
+  // Quais conversas são de pedido de produto, para o filtro de Mensagens. Só vêm as de quem participa.
+  async function conversationIds(api) {
+    const list = rows(await api.from('product_orders').select('conversation_id').not('conversation_id', 'is', null));
+    return list.map((order) => order.conversation_id);
+  }
+
   // O pedido de produto de uma conversa de Mensagens; só quem participa dele recebe algo.
   async function forConversation(api, conversationId) {
     const [order] = rows(await api.from('product_orders').select(COLUMNS).eq('conversation_id', conversationId).limit(1));
@@ -408,5 +414,5 @@
     };
   }
 
-  root.KontratProductOrders = Object.freeze({ render, latest, skeleton, forConversation });
+  root.KontratProductOrders = Object.freeze({ render, latest, skeleton, forConversation, conversationIds });
 })(window);

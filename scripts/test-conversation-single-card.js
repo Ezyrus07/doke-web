@@ -128,6 +128,24 @@ const fake = ({ me, tables }) => {
     };
     if (phase === 'respondido') results[`${phase}/${role}`].dialog = await look('[data-messages-open-order-detail]', '[data-messages-order-detail-layer]');
     if (phase === 'devolvido' && client) results[`${phase}/${role}`].dialog = await look('[data-message-receipt]', '[data-message-receipt-modal]');
+    // Filtros da lista: a conversa aparece só no tipo dela.
+    if (['pago', 'produto', 'direta'].includes(phase)) {
+      results[`${phase}/${role}`].filters = await page.evaluate(async (conversation) => {
+        const shown = [];
+        for (const key of ['orders', 'products', 'contacts']) {
+          const button = document.querySelector(`[data-messages-filter="${key}"]`);
+          button.click();
+          await new Promise((done) => setTimeout(done, 300));
+          if (!document.querySelector(`[data-message-id="${conversation}"]`).hidden) shown.push(key);
+          button.click();
+        }
+        // Se a leitura dos pedidos de produto falhar, a lista continua funcionando.
+        window.KontratProductOrders = { conversationIds: async () => { throw new Error('sem conexão'); } };
+        document.querySelector('[data-messages-filter="all"]').click();
+        await new Promise((done) => setTimeout(done, 300));
+        return { shown, afterFailure: !document.querySelector(`[data-message-id="${conversation}"]`).hidden };
+      }, CONV);
+    }
     results[`${phase}/${role}`].errors = errors;
     if (DIRECT[phase]) Object.assign(results[`${phase}/${role}`], {
       product: await page.locator('[data-messages-product-context]').allInnerTexts(),
@@ -188,6 +206,9 @@ const fake = ({ me, tables }) => {
       assert.equal(results[name].canWrite, true, `${name}: dá para escrever`);
       assert.equal(results[name].overflow, false, `${name}: nada passa da largura`);
       assert.deepEqual(results[name].errors, [], `${name}: sem erro na página`);
+    }
+    for (const [name, kind] of [['pago/client', 'orders'], ['pago/professional', 'orders'], ['produto/client', 'products'], ['produto/professional', 'products'], ['direta/client', 'contacts']]) {
+      assert.deepEqual(results[name].filters, { shown: [kind], afterFailure: true }, `${name}: filtros da lista`);
     }
     console.log('PASS um cartão por pedido em', Object.keys(results).length, 'situações');
   } finally {

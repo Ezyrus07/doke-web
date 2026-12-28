@@ -1773,6 +1773,7 @@
       all: "Tudo",
       unread: "Não lidas",
       orders: "Pedidos",
+      products: "Produtos",
       contacts: "Conversas",
       archived: "Arquivadas"
     };
@@ -2418,6 +2419,17 @@
       return status === 'pending' || status === 'quoted' ? 'wait' : 'info';
     };
 
+    let productConversationIds = new Set();
+    const syncProductConversations = () => {
+      const api = window.DokeSupabase?.getClient();
+      if (!api || !window.KontratProductOrders) return;
+      window.KontratProductOrders.conversationIds(api).then((ids) => {
+        if (ids.length === productConversationIds.size && ids.every((id) => productConversationIds.has(id))) return;
+        productConversationIds = new Set(ids);
+        syncVisibility();
+      }).catch((error) => console.warn("[DokeMessages:productConversations]", error));
+    };
+
     // Conversa de um pedido de produto: o cartão mostra o produto. null = carregando ou não é de produto.
     const productOrders = new Map();
     const getProductOrder = (id) => {
@@ -2954,13 +2966,10 @@
       if (archived && !selectedFilterKeys.has("archived")) return false;
       if (selectedFilterKeys.has("archived") && !archived) return false;
       if (selectedFilterKeys.size === 0) return true;
-      const { ordersList } = getConversationLists(root);
-      const ordersListVisible = isRenderedList(ordersList);
-      const scopeKeys = ["orders", "contacts"].filter((key) => selectedFilterKeys.has(key));
-      if (scopeKeys.length) {
-        const displayGroup = !ordersListVisible && conversation.group === "orders" ? "contacts" : conversation.group;
-        if (!scopeKeys.includes(displayGroup)) return false;
-      }
+      // Cada conversa é de um tipo só: produto, pedido de serviço ou conversa comum.
+      const scopeKeys = ["orders", "products", "contacts"].filter((key) => selectedFilterKeys.has(key));
+      const kind = productConversationIds.has(conversationId) ? "products" : conversation.group === "orders" ? "orders" : "contacts";
+      if (scopeKeys.length && !scopeKeys.includes(kind)) return false;
       if (selectedFilterKeys.has("unread") && Number(conversation.unread || 0) <= 0 && prefs.unread !== true) {
         return false;
       }
@@ -2976,6 +2985,7 @@
       syncFilterButtons();
       syncVisibility();
       syncHeaderControls();
+      syncProductConversations();
     };
 
 
@@ -5069,6 +5079,7 @@
         }
         if (!accountAuthorized || version !== conversationRefreshVersion || scope !== getConversationScopeKey() || !root.isConnected) return;
         refreshLocalConversationSurface({ ...options, sourceConversations });
+        syncProductConversations();
         conversationPollSignature = conversationSignature(sourceConversations);
         root.dataset.messagesReady = 'true';
         // Terminou de ler: mesmo sem a conversa pedida, o aviso precisa aparecer.
@@ -5141,7 +5152,10 @@
         if (signature === conversationPollSignature) return;
         const neverLoaded = conversationPollSignature === null;
         conversationPollSignature = signature;
-        if (!neverLoaded) refreshLocalConversationSurface({ sourceConversations: list });
+        if (!neverLoaded) {
+          refreshLocalConversationSurface({ sourceConversations: list });
+          syncProductConversations();
+        }
       } catch (error) {
         // Sem conexão agora; a próxima leitura tenta de novo.
       } finally {
