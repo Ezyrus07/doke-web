@@ -291,6 +291,12 @@ body.home-index-shell .professional-showcase > .professional-showcase__rail > .p
     --professional-showcase-card-size: clamp(184px, calc((100cqi - 4 * var(--professional-showcase-gap)) / 5), 232px);
   }
 
+  body.home-index-shell .professional-showcase > .professional-showcase__rail > .professional-showcase__track {
+    inline-size: 100%;
+    min-inline-size: 0;
+    padding-inline-end: 0;
+  }
+
   .professional-showcase-card {
     min-block-size: 232px;
     gap: 8px;
