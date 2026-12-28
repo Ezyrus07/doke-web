@@ -75,16 +75,14 @@ body.home-index-shell .professional-showcase > .professional-showcase__rail > .p
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 10px;
+  gap: var(--space-3);
   inline-size: 100%;
   min-block-size: 276px;
-  padding: 22px 18px 18px;
+  padding: var(--space-4);
   overflow: hidden;
   border: 0;
-  border-radius: var(--radius-xl);
-  background:
-    radial-gradient(circle at 50% 0%, rgba(42, 95, 144, 0.08), transparent 44%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.99), rgba(248, 252, 255, 0.96));
+  border-radius: var(--k-radius-card);
+  background: var(--color-surface);
   box-shadow: none;
   color: #082747;
   scroll-snap-align: start;

@@ -4,7 +4,7 @@
   display: grid;
   gap: 0;
   overflow: hidden;
-  border-radius: var(--card-radius-lg);
+  border-radius: var(--k-radius-card);
   border: var(--border-width) var(--border-style) transparent;
   background: var(--card-bg);
   box-shadow: var(--card-shadow);
@@ -138,8 +138,8 @@
     "meta tags"
     "footer footer";
   align-items: center;
-  gap: 14px;
-  padding: 18px 18px 20px;
+  gap: var(--space-3);
+  padding: var(--space-4);
 }
 
 .service-card__rating {

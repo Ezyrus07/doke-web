@@ -10,12 +10,12 @@
   position: relative;
   display: grid;
   grid-template-rows: auto auto auto auto auto;
-  border-radius: var(--radius-surface);
+  border-radius: var(--k-radius-card);
   border: var(--border-soft);
   background: var(--doke-visual-surface);
   overflow: hidden;
   transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.04);
+  box-shadow: var(--k-shadow-card);
 }
 
 .order-card[data-status="completed"] {
@@ -40,8 +40,7 @@
 .order-card__body,
 .order-card__actions,
 .order-card__footer {
-  padding-left: 16px;
-  padding-right: 16px;
+  padding-inline: var(--space-4);
 }
 
 .order-card__top {
