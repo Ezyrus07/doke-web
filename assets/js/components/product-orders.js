@@ -97,6 +97,21 @@
     cancelled: ['Cancelado', 'Cancelado']
   };
 
+  // Um por produto, mesmo que o pedido traga o mesmo item duas vezes.
+  const reviewable = (order) => order.items.filter((item, index) => item.product_id
+    && order.items.findIndex((other) => other.product_id === item.product_id) === index);
+
+  // Logo depois de receber é quando a pessoa mais avalia; quem fecha a janela não vê a do item seguinte.
+  async function askAll(api, order, changed) {
+    let sent = false;
+    for (const item of reviewable(order)) {
+      if (order.reviews.some((review) => review.product_id === item.product_id)) continue;
+      if (!await root.DokeReview.askProduct(api, order.id, item)) break;
+      sent = true;
+    }
+    if (sent) await changed();
+  }
+
   // Um pedido pago: quem comprou confirma que recebeu e depois avalia cada produto.
   function afterPayment(api, order, box, changed) {
     if (!order.received_at) {
@@ -105,7 +120,7 @@
         if (!await root.DokeDialog.confirm('Confirme só quando o produto estiver com você.', { title: 'Recebeu o produto?', confirmText: 'Recebi', cancelText: 'Ainda não' })) return;
         confirm.disabled = true;
         const result = await api.rpc('confirm_product_received', { p_order_id: order.id });
-        if (!result.error) { await changed(); return; }
+        if (!result.error) { await changed(); await askAll(api, order, changed); return; }
         console.warn('[KontratOrders:received]', result.error);
         confirm.disabled = false;
         box.append(node('p', 'orders-product__error', 'Não foi possível. Atualize a página e confira.'));
@@ -114,8 +129,7 @@
       return;
     }
     if (!order.bought) return;
-    const products = order.items.filter((item, index) => item.product_id
-      && order.items.findIndex((other) => other.product_id === item.product_id) === index);
+    const products = reviewable(order);
     products.forEach((item) => {
       const done = order.reviews.find((review) => review.product_id === item.product_id);
       const name = products.length > 1 ? ' ' + item.name : '';

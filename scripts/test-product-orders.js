@@ -170,7 +170,7 @@ function fake({ viewer, fail = false, empty = false }) {
       const first = tab.locator('.orders-product__card', { hasText: 'Bolo' });
       assert.strictEqual(await first.getByRole('button', { name: 'Avaliar' }).count(), 0);
       await first.getByRole('button', { name: 'Recebi o produto' }).click();
-      await first.getByRole('button', { name: 'Avaliar' }).click();
+      // A janela abre sozinha depois de confirmar o recebimento.
       const send = tab.getByRole('button', { name: 'Enviar avaliação' });
       assert.strictEqual(await send.isDisabled(), true);
       await tab.locator('label[for="doke-review-rating-4"]').click();
