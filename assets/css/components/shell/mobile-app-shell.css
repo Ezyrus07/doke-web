@@ -803,8 +803,14 @@
   }
 
   body.doke-mobile-shell-mounted .doke-mobile-shell__search {
-    background: #fff;
-    box-shadow: var(--shadow-control-hover);
+    --doke-mobile-shell-muted: var(--color-text);
+    background: var(--color-bg);
+    box-shadow: none;
+  }
+
+  body.doke-mobile-shell-mounted .doke-mobile-shell__search:has(.doke-mobile-shell__input:focus) {
+    outline: 1px solid #888;
+    outline-offset: -1px;
   }
 
   body.doke-mobile-shell-mounted

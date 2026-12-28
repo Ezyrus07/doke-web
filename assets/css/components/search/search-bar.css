@@ -8,13 +8,14 @@
   --doke-search-pill-padding-left: 24px;
   --doke-search-pill-padding-right: 82px;
   --doke-search-pill-radius: 999px;
-  --doke-search-pill-bg: #ffffff;
+  --doke-search-pill-bg: var(--color-bg);
   --doke-search-pill-border: transparent;
-  --doke-search-pill-border-focus: rgba(31, 101, 173, 0.26);
-  --doke-search-pill-shadow: var(--doke-white-control-shadow);
-  --doke-search-pill-shadow-focus: var(--doke-white-control-shadow-focus);
+  --doke-search-pill-border-focus: transparent;
+  --doke-search-pill-shadow: none;
+  --doke-search-pill-shadow-focus: none;
+  --doke-search-pill-focus-outline: 1px solid #888;
   --doke-search-pill-text: #64748b;
-  --doke-search-pill-placeholder: #7d848f;
+  --doke-search-pill-placeholder: var(--color-text);
   --doke-search-pill-button-size: 48px;
   --doke-search-pill-button-offset: 14px;
   --doke-search-pill-button-bg: linear-gradient(135deg, #2b5f94 0%, #137d74 100%);
@@ -100,6 +101,11 @@
   border-color: var(--doke-search-pill-border-focus);
   background: var(--doke-search-pill-bg);
   box-shadow: var(--doke-search-pill-shadow-focus);
+}
+
+.doke-search-pill__field:focus-within {
+  outline: var(--doke-search-pill-focus-outline);
+  outline-offset: -1px;
 }
 
 .doke-search-pill__input,
@@ -212,8 +218,6 @@
     --doke-search-pill-padding-left: 20px;
     --doke-search-pill-padding-right: 62px;
     --doke-search-pill-border: transparent;
-    --doke-search-pill-shadow: var(--doke-white-control-shadow);
-    --doke-search-pill-shadow-focus: var(--doke-white-control-shadow-focus);
     --doke-search-pill-button-size: 40px;
     --doke-search-pill-button-offset: 6px;
     --doke-search-pill-button-shadow: 0 10px 20px rgba(29, 104, 122, 0.14);

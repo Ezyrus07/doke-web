@@ -326,13 +326,17 @@ body:is(.messages-page-shell, .community-room-shell)
 :is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer .doke-chat-composer__field {
   border: 0;
   padding: 0 12px;
-  background: #f8fbfe;
-  box-shadow: var(--doke-clean-control-shadow);
+  background: var(--color-bg);
+  box-shadow: none;
 }
 
-:is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer .doke-chat-composer__field:focus-within {
-  background: #fff;
-  box-shadow: var(--doke-clean-control-shadow-focus);
+:is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer .doke-chat-composer__field:has(.doke-chat-composer__input:focus) {
+  outline: 1px solid #888;
+  outline-offset: -1px;
+}
+
+:is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer .doke-chat-composer__input::placeholder {
+  color: var(--color-text);
 }
 
 :is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer .doke-chat-composer__input {

@@ -15,14 +15,14 @@ body[data-page] .doke-search-field.workspace-search {
   padding: 0 6px;
   box-sizing: border-box;
   border: 0;
-  border-radius: var(--radius-exact-17);
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 3px 12px rgba(24, 75, 118, 0.067);
+  border-radius: var(--k-radius-control);
+  background: var(--color-bg);
+  box-shadow: none;
 }
 
 body[data-page] .doke-search-field.workspace-search:focus-within {
-  outline: 0;
-  box-shadow: 0 0 0 4px rgba(36, 95, 150, 0.09), 0 6px 18px rgba(24, 75, 118, 0.08);
+  outline: 1px solid #888;
+  outline-offset: -1px;
 }
 
 body[data-page] .doke-search-field.workspace-search :is(.settings-sidebar-search__input, .doke-search-field__input) {
@@ -40,7 +40,7 @@ body[data-page] .doke-search-field.workspace-search :is(.settings-sidebar-search
 }
 
 body[data-page] .doke-search-field.workspace-search .doke-search-field__input::placeholder {
-  color: var(--input-placeholder);
+  color: var(--color-text);
   opacity: 1;
 }
 
