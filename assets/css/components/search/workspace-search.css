@@ -16,7 +16,7 @@ body[data-page] .doke-search-field.workspace-search {
   box-sizing: border-box;
   border: 0;
   border-radius: var(--k-radius-control);
-  background: var(--color-bg);
+  background: var(--color-search-bg);
   box-shadow: none;
 }
 
@@ -44,7 +44,7 @@ body[data-page] .doke-search-field.workspace-search :is(.settings-sidebar-search
 }
 
 body[data-page] .doke-search-field.workspace-search .doke-search-field__input::placeholder {
-  color: var(--color-text);
+  color: var(--color-text-muted);
   opacity: 1;
 }
 
