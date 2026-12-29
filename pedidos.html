@@ -16,9 +16,9 @@
   />
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2" defer></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
-  <link rel="stylesheet" href="assets/css/pages/pedidos-foundation.css?v=20261229-atalho-1">
+  <link rel="stylesheet" href="assets/css/pages/pedidos-foundation.css?v=20261229-fim-v1">
   <link rel="stylesheet" href="assets/css/components/compare-proposals.css?v=20261229-comparar-v1">
-  <link rel="stylesheet" href="assets/css/components/product-orders.css?v=20261229-contestar-2">
+  <link rel="stylesheet" href="assets/css/components/product-orders.css?v=20261229-fim-v1">
   <link rel="stylesheet" href="assets/css/components/rental-box.css?v=20261229-atalho-1">
   <link rel="stylesheet" href="assets/css/components/overlays/test-payment-dialog.css?v=20261229-pagar-v1">
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
@@ -238,8 +238,7 @@
         </nav>
         <div class="orders-kind" data-orders-kind role="group" aria-label="Tipo de pedido">
          <button class="doke-filter-chip doke-chip doke-btn is-active" type="button" data-kind="services" aria-pressed="true">Serviços</button>
-         <button class="doke-filter-chip doke-chip doke-btn" type="button" data-kind="products" aria-pressed="false">Produtos <strong data-orders-kind-waiting hidden></strong></button>
-         <button class="doke-filter-chip doke-chip doke-btn" type="button" data-kind="rentals" aria-pressed="false">Aluguéis <strong data-orders-kind-rentals hidden></strong></button>
+         <button class="doke-filter-chip doke-chip doke-btn" type="button" data-kind="items" aria-pressed="false"><span data-orders-kind-label>Compras e aluguéis</span> <strong data-orders-kind-waiting hidden></strong></button>
         </div>
        </div>
       <div class="orders-quick-filters doke-page-section" data-orders-hydration-skeleton="summary" aria-label="Carregando filtros dos pedidos">
@@ -269,13 +268,12 @@
          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
        </div>
+       <section class="orders-products doke-page-section" data-orders-rentals aria-label="Pedidos de aluguel" hidden>
+        <div data-orders-rentals-list></div>
+       </section>
        <section class="orders-products doke-page-section" data-orders-products aria-label="Pedidos de produtos" hidden>
         <div data-orders-products-list></div>
         <p class="doke-empty-state" data-orders-products-empty hidden></p>
-       </section>
-       <section class="orders-products doke-page-section" data-orders-rentals aria-label="Pedidos de aluguel" hidden>
-        <div data-orders-rentals-list></div>
-        <p class="doke-empty-state" data-orders-rentals-empty hidden></p>
        </section>
        <section class="orders-card-skeleton-grid doke-page-section" data-orders-hydration-skeleton="list" aria-label="Carregando pedidos">
         <article class="orders-card-skeleton doke-order-card" aria-hidden="true">
@@ -433,7 +431,7 @@
 
   <script src="assets/js/core/navigation-registry.js?v=20261229-um-pedidos-1" defer></script>
   <script src="assets/js/core/navigation-lifecycle.js?v=20261228-inicio-v1" defer></script>
-  <script src="assets/js/core/app.js?v=20261229-motivo-1" defer></script>
+  <script src="assets/js/core/app.js?v=20261229-fim-v1" defer></script>
   <script src="assets/js/components/support-tickets.js?v=20261219-aviso-v1" defer></script>
   <script src="assets/js/components/operational-event-toast.js?v=20261229-aviso-venda-v1" defer></script>
   <script src="assets/js/core/page-hydration.js?v=20261228-inicio-v1" defer></script>
@@ -468,7 +466,7 @@
   <script src="assets/js/components/rental-calendar.js?v=20261229-pagar-aluguel-2" defer></script>
   <script defer src="assets/js/components/live-reload.js?v=20261229-motivo-1"></script>
   <script defer src="assets/js/components/rental-box.js?v=20261229-atalho-1"></script>
-  <script defer src="assets/js/components/orders-products.js?v=20261229-um-pedidos-1"></script>
+  <script defer src="assets/js/components/orders-products.js?v=20261229-fim-v1"></script>
   <script defer src="assets/js/components/compare-proposals.js?v=20261229-revisao-v1"></script>
  <script src="assets/js/pages/pedidos/orders-data.js?v=20261217-tres-visuais-v1" defer></script>
 <script src="assets/js/pages/pedidos/orders-intelligence.js?v=20261217-tres-visuais-v1" defer></script>

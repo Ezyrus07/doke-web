@@ -425,29 +425,34 @@ function fake({ viewer, fail = false, empty = false }) {
           await page.locator('[data-orders-wallet]').evaluate((element) => { element.hidden = false; });
           assert.strictEqual(await sides.getByRole('link', { name: 'Feitos' }).getAttribute('href'), 'pedidos.html');
         }
-        await tabs.getByRole('button', { name: /^Produtos/ }).click();
-        if (empty) await page.getByText(query ? 'Você ainda não vendeu produtos.' : 'Você ainda não comprou produtos.').waitFor();
-        else await page.locator('.orders-product__card').first().waitFor();
-        if (query && !empty) await page.getByText('Informe o frete').waitFor();
-        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sem sobra lateral em ' + width);
-        // Aluguel tem aba própria: em Pedidos o que pedi, em Vendas o que pediram a mim.
-        await tabs.getByRole('button', { name: /^Aluguéis/ }).click();
+        // Produto e aluguel dividem uma aba, como em Compras e aluguéis da página de Produtos.
+        assert.deepStrictEqual((await tabs.locator('button').allTextContents()).map((text) => text.replace(/\d+/g, '').trim()),
+          ['Serviços', query ? 'Vendas e aluguéis' : 'Compras e aluguéis']);
+        await tabs.getByRole('button', { name: /e aluguéis/ }).click();
         const rentals = page.locator('[data-orders-rentals]');
         // Em nenhuma largura os serviços aparecem junto de outra aba.
         assert.strictEqual(await page.evaluate(() => getComputedStyle(document.querySelector('.orders-list')).display), 'none', 'serviços escondidos em ' + width);
-        assert.strictEqual(await products.isHidden(), true);
-        if (empty) await rentals.getByText(query ? 'Ninguém pediu seus itens para alugar ainda.' : 'Você ainda não pediu nenhum aluguel.').waitFor();
-        else {
+        if (empty) {
+          await page.getByText(query ? 'Você ainda não vendeu nem alugou nada.' : 'Você ainda não comprou nem alugou nada.').waitFor();
+          assert.strictEqual(await page.locator('.orders-products .doke-empty-state:visible').count(), 1, 'um aviso de vazio só');
+        } else {
+          await products.locator('.orders-product__card').first().waitFor();
+          if (query) await page.getByText('Informe o frete').waitFor();
           const card = rentals.locator('.orders-product__card');
           assert.match(await card.textContent(), /Esperando resposta.*Furadeira.*05\/01 a 07\/01.*70,00/s);
           assert.deepStrictEqual(await card.locator('button').allTextContents(), query ? ['Aceitar', 'Recusar'] : ['Mudar data', 'Cancelar pedido']);
           assert.strictEqual(await card.evaluate((element) => element.classList.contains('orders-product__card--action')), Boolean(query));
-          assert.strictEqual(await tabs.locator('[data-orders-kind-rentals]').isVisible(), Boolean(query));
+          // O número da aba soma o que espera a pessoa nos dois.
+          const waiting = await page.locator('.orders-products .orders-product__card--action').count();
+          const badge = tabs.locator('[data-orders-kind-waiting]');
+          assert.strictEqual(await badge.isVisible(), waiting > 0);
+          if (waiting) assert.strictEqual(await badge.textContent(), String(waiting));
           // Trocar de lado mantém a aba em que a pessoa está.
-          if (viewer === 'bia') assert.strictEqual(await sides.getByRole('link', { name: 'Feitos' }).getAttribute('href'), 'pedidos.html?tipo=alugueis');
+          if (viewer === 'bia') assert.strictEqual(await sides.getByRole('link', { name: 'Feitos' }).getAttribute('href'), 'pedidos.html?tipo=itens');
           if (process.env.SHOTS) await page.waitForTimeout(500);
           if (process.env.SHOTS && query) await page.screenshot({ path: process.env.SHOTS + '/pedidos-' + width + '.png' });
         }
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sem sobra lateral em ' + width);
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'aluguel sem sobra lateral em ' + width);
         await page.close();
       }

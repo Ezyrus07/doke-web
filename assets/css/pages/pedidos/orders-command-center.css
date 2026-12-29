@@ -643,7 +643,7 @@ body.orders-page-shell .orders-list .order-card__button {
   body.orders-page-shell .orders-page {
     display: grid;
     gap: 16px;
-    padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: var(--doke-page-end, calc(112px + env(safe-area-inset-bottom, 0px)));
   }
 
   /* Desktop side-meta is too heavy on phones; keep the native/mobile actions in charge. */

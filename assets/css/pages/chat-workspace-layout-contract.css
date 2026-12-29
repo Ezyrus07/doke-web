@@ -706,11 +706,11 @@ body[data-page="comunidade-interna"] .community-room-layout {
   .messages-app.messages-app--thread-open .messages-thread,
   .community-room-layout[data-mobile-view="thread"] .community-room-thread {
     display: grid;
-    min-height: calc(100dvh - 112px);
+    min-height: var(--doke-shell-min-height, calc(100dvh - 112px));
   }
 
   .messages-sidebar {
-    min-height: calc(100dvh - 112px);
+    min-height: var(--doke-shell-min-height, calc(100dvh - 112px));
     border-right: 0;
   }
 
@@ -804,7 +804,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
 }
 
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .page__content {
-  min-height: calc(100dvh - var(--doke-header-height, 88px));
+  min-height: var(--doke-shell-min-height, calc(100dvh - var(--doke-header-height, 88px)));
   padding-block: clamp(18px, 2.4vw, 32px) clamp(18px, 2.4vw, 32px);
 }
 
@@ -991,13 +991,13 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages
 
   body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .messages-app {
     height: auto;
-    min-height: calc(100dvh - 112px);
+    min-height: var(--doke-shell-min-height, calc(100dvh - 112px));
     max-height: none;
     grid-template-columns: 1fr;
   }
 
   body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .messages-sidebar {
-    min-height: calc(100dvh - 112px);
+    min-height: var(--doke-shell-min-height, calc(100dvh - 112px));
     border-right: 0;
   }
 }

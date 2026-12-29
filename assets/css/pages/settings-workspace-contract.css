@@ -24,8 +24,8 @@ body[data-page="configuracoes"].doke-settings-redesign svg {
 body[data-page="configuracoes"].doke-settings-redesign .page.settings-page-frame {
   min-inline-size: 0;
   min-width: 0;
-  min-block-size: 100dvh;
-  min-height: 100dvh;
+  min-block-size: var(--doke-shell-min-height, 100dvh);
+  min-height: var(--doke-shell-min-height, 100dvh);
   background: var(--settings-page-bg);
 }
 
@@ -89,7 +89,7 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__title 
   }
 
   body[data-page="configuracoes"].doke-settings-redesign .page.settings-page-frame {
-    min-block-size: 100dvh;
+    min-block-size: var(--doke-shell-min-height, 100dvh);
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -265,7 +265,7 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__title 
   }
 
   body[data-page="configuracoes"].doke-settings-redesign .page.settings-page-frame {
-    min-block-size: 100dvh;
+    min-block-size: var(--doke-shell-min-height, 100dvh);
     display: flex;
     flex-direction: column;
     overflow: hidden;

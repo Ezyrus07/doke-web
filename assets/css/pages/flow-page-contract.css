@@ -377,7 +377,7 @@ body:is(
   :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ).has-global-header {
   height: auto;
-  min-height: 100dvh;
+  min-height: var(--doke-shell-min-height, 100dvh);
   max-height: none;
   overflow-x: hidden;
   overflow-y: visible;
@@ -456,7 +456,7 @@ body:is(
   [data-page="ajuda"],
   :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ).has-global-header > .app-shell > .page {
-  min-height: 100dvh;
+  min-height: var(--doke-shell-min-height, 100dvh);
 }
 
 /* Flow pages v7 — mobile header-title deduplication.

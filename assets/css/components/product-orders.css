@@ -73,7 +73,7 @@
   /* Sem o título, o botão da carteira divide a linha com as abas. */
   .orders-head { grid-template-areas: "side wallet" "tabs tabs"; padding-inline: 16px; }
 }
-.orders-page:is([data-kind="products"], [data-kind="rentals"]) :is(.orders-list, [data-orders-empty-state], [data-compare-proposals], [data-orders-hydration-skeleton="list"], [data-state-region]) { display: none; }
+.orders-page[data-kind="items"] :is(.orders-list, [data-orders-empty-state], [data-compare-proposals], [data-orders-hydration-skeleton="list"], [data-state-region]) { display: none; }
 .orders-page:not([data-orders-filter="action"], [data-orders-filter="cancelled"]) .orders-products .orders-product__card--cancelled,
 .orders-page[data-orders-filter="action"] .orders-product__card:not(.orders-product__card--action),
 .orders-page[data-orders-filter="cancelled"] .orders-product__card:not(.orders-product__card--cancelled),

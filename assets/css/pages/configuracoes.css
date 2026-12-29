@@ -37,7 +37,7 @@ body.doke-settings-redesign .doke-textarea {
 
 body.doke-settings-redesign .page.settings-page-frame {
   min-width: 0;
-  min-height: 100dvh;
+  min-height: var(--doke-shell-min-height, 100dvh);
   background: var(--settings-bg);
   overflow: hidden;
   display: flex;

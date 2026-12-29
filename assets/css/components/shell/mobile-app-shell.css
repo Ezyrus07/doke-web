@@ -56,8 +56,10 @@
   /* First-paint contract: reserve the same mobile shell space before JS mounts.
      This removes the visible "wrong frame" where legacy page headers/content appear
      and then jump after mobile-app-shell.js hydrates. */
+  /* O body já ocupa a tela inteira e reserva topo e barra; as caixas de dentro não somam outra tela. */
   html.doke-mobile-shell-pending body:not(.chat-room-mobile-open),
   html.doke-mobile-shell-ready body:not(.chat-room-mobile-open) {
+    --doke-shell-min-height: 0px;
     min-width: 0;
     overflow-x: hidden;
     padding-top: var(--doke-mobile-shell-without-search-height);
@@ -146,6 +148,7 @@
   }
 
   body.doke-mobile-shell-mounted:not(.chat-room-mobile-open, :has(.home-footer, .doke-public-footer))[data-shell-bottom-nav="true"] {
+    --doke-page-end: 16px;
     padding-bottom: var(--doke-mobile-shell-bottom-reserve);
   }
 

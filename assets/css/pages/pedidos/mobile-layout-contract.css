@@ -175,7 +175,7 @@
   }
 
   body.orders-page-shell .page__content-inner.container.shell-home__workspace.shell-home__workspace--clean.orders-shell-content {
-    padding: max(14px, env(safe-area-inset-top, 0px)) var(--doke-mobile-page-edge) calc(var(--doke-mobile-bottom-nav-height, 64px) + 22px);
+    padding: max(14px, env(safe-area-inset-top, 0px)) var(--doke-mobile-page-edge) var(--doke-page-end, calc(var(--doke-mobile-bottom-nav-height, 64px) + 22px));
   }
 
   body.orders-page-shell .orders-page-header {

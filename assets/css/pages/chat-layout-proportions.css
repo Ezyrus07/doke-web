@@ -12,7 +12,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
 }
 
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .page__content {
-  min-block-size: 100dvh;
+  min-block-size: var(--doke-shell-min-height, 100dvh);
   padding-block: clamp(18px, 2vw, 28px);
   overflow: visible;
 }
@@ -194,8 +194,8 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .messages-app
     grid-template-columns: 1fr;
     block-size: auto;
     height: auto;
-    min-block-size: calc(100dvh - 112px);
-    min-height: calc(100dvh - 112px);
+    min-block-size: var(--doke-shell-min-height, calc(100dvh - 112px));
+    min-height: var(--doke-shell-min-height, calc(100dvh - 112px));
     max-block-size: none;
     max-height: none;
   }

@@ -383,7 +383,7 @@
 
   body.communities-page-shell .page__content-inner.container.shell-home__workspace.shell-home__workspace--clean.orders-shell-content {
     padding-top: 0;
-    padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: var(--doke-page-end, calc(112px + env(safe-area-inset-bottom, 0px)));
   }
 
   body.communities-page-shell .communities-page {
@@ -1184,7 +1184,7 @@
 
   body.communities-page-shell .page__content-inner.container.shell-home__workspace.shell-home__workspace--clean.orders-shell-content {
     padding-top: 8px;
-    padding-bottom: 34px;
+    padding-bottom: var(--doke-page-end, 34px);
   }
 
   body.communities-page-shell .communities-page,

@@ -1630,11 +1630,11 @@ body.orders-overlay-open {
 
   body.orders-page-shell .page__content {
     padding-top: 0;
-    padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: var(--doke-page-end, calc(70px + env(safe-area-inset-bottom, 0px)));
   }
 
   body.orders-page-shell .page__content-inner.container.shell-home__workspace.shell-home__workspace--clean.orders-shell-content {
-    padding: calc(env(safe-area-inset-top, 0px) + 12px) var(--orders-mobile-gutter) 84px;
+    padding: calc(env(safe-area-inset-top, 0px) + 12px) var(--orders-mobile-gutter) var(--doke-page-end, 84px);
   }
 
   body.orders-page-shell .orders-page {

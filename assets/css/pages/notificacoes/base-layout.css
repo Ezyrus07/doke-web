@@ -35,7 +35,7 @@ body.notifications-page-shell {
 body.notifications-page-shell .page__content {
   padding-top: 8px;
   padding-inline: 26px;
-  padding-bottom: 40px;
+  padding-bottom: var(--doke-page-end, 40px);
 }
 
 @media (min-width: 761px) {

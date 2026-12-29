@@ -74,7 +74,7 @@
   }
 
   body.profile-page-shell .page__content {
-    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+    padding-bottom: var(--doke-page-end, calc(72px + env(safe-area-inset-bottom)));
   }
 }
 

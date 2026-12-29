@@ -25,7 +25,7 @@
   ]);
   const ALLOWED_QUERY_KEYS = new Set([
     'id', 'tab', 'order', 'orderId', 'conversation', 'conversationId',
-    'community', 'communityId', 'service', 'serviceId'
+    'community', 'communityId', 'service', 'serviceId', 'aba', 'tipo'
   ]);
   const DEFAULT_PREFS = Object.freeze({ enabled: false, promptDismissed: false });
 

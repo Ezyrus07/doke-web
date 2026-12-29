@@ -14,7 +14,7 @@
   .container { min-height: auto; }
 
   body:not(.home-index-shell) .page__content {
-    padding-bottom: var(--doke-mobile-nav-space);
+    padding-bottom: var(--doke-page-end, var(--doke-mobile-nav-space));
   }
 
   .bottom-nav { height: 64px; }

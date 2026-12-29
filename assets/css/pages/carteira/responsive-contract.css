@@ -165,7 +165,7 @@
     max-inline-size: 100%;
     max-width: 100%;
     margin: 0;
-    padding: 0 0 42px;
+    padding: 0 0 var(--doke-page-end, 42px);
     background: #eef5fb;
     overflow: visible;
   }
@@ -289,7 +289,7 @@
   }
 
   body[data-page="carteira"].has-global-header > .app-shell > .page > .page__content {
-    padding: 0 0 calc(var(--mobile-bottom-nav-height, 78px) + env(safe-area-inset-bottom, 0px) + 42px);
+    padding: 0 0 var(--doke-page-end, calc(var(--mobile-bottom-nav-height, 78px) + env(safe-area-inset-bottom, 0px) + 42px));
   }
 
   body[data-page="carteira"].has-global-header > .app-shell > .page > .page__content > .wallet-shell-content {

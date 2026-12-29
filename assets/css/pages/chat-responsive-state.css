@@ -29,8 +29,8 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages
   }
 
   body:is([data-page="mensagens"], [data-page="comunidade-interna"]) > .app-shell > .page > .page__content {
-    min-block-size: 100dvh;
-    min-height: 100dvh;
+    min-block-size: var(--doke-shell-min-height, 100dvh);
+    min-height: var(--doke-shell-min-height, 100dvh);
     padding: 0;
     overflow: hidden;
   }
@@ -333,8 +333,8 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages
     width: 100%;
     max-inline-size: 100%;
     max-width: 100%;
-    min-block-size: calc(100dvh - var(--doke-header-height, 70px));
-    min-height: calc(100dvh - var(--doke-header-height, 70px));
+    min-block-size: var(--doke-shell-min-height, calc(100dvh - var(--doke-header-height, 70px)));
+    min-height: var(--doke-shell-min-height, calc(100dvh - var(--doke-header-height, 70px)));
     margin: 0;
     padding: var(--doke-page-top-gap, 16px) 0 var(--doke-page-bottom-gap, 56px);
     background: #eef5fb;
@@ -474,9 +474,9 @@ body[data-page="comunidade-interna"] > .app-shell > .page > .chat-list-app-heade
 
   body[data-page="mensagens"]:not(:has(.messages-app--thread-open)).has-global-header > .app-shell > .page > .page__content,
   body[data-page="comunidade-interna"]:not(.community-room-thread-is-open).has-global-header > .app-shell > .page > .page__content {
-    min-block-size: calc(100dvh - var(--doke-header-height, 70px));
-    min-height: calc(100dvh - var(--doke-header-height, 70px));
-    padding: 0 0 var(--doke-page-bottom-gap, 0);
+    min-block-size: var(--doke-shell-min-height, calc(100dvh - var(--doke-header-height, 70px)));
+    min-height: var(--doke-shell-min-height, calc(100dvh - var(--doke-header-height, 70px)));
+    padding: 0 0 var(--doke-page-end, var(--doke-page-bottom-gap, 0));
     background: #eef5fb;
     overflow: visible;
   }
@@ -489,8 +489,8 @@ body[data-page="comunidade-interna"] > .app-shell > .page > .chat-list-app-heade
     max-width: 100%;
     block-size: auto;
     height: auto;
-    min-block-size: calc(100dvh - var(--doke-header-height, 70px) - var(--mobile-bottom-nav-height, 78px));
-    min-height: calc(100dvh - var(--doke-header-height, 70px) - var(--mobile-bottom-nav-height, 78px));
+    min-block-size: var(--doke-shell-min-height, calc(100dvh - var(--doke-header-height, 70px) - var(--mobile-bottom-nav-height, 78px)));
+    min-height: var(--doke-shell-min-height, calc(100dvh - var(--doke-header-height, 70px) - var(--mobile-bottom-nav-height, 78px)));
     margin-inline: auto;
     padding: 0;
     overflow: visible;
@@ -623,8 +623,8 @@ body[data-page="comunidade-interna"] > .app-shell > .page > .chat-list-app-heade
     width: 100%;
     max-inline-size: 100%;
     max-width: 100%;
-    min-block-size: calc(100dvh - var(--doke-header-height, 70px));
-    min-height: calc(100dvh - var(--doke-header-height, 70px));
+    min-block-size: var(--doke-shell-min-height, calc(100dvh - var(--doke-header-height, 70px)));
+    min-height: var(--doke-shell-min-height, calc(100dvh - var(--doke-header-height, 70px)));
     margin: 0;
     padding: var(--doke-page-top-gap, 16px) 0 var(--doke-page-bottom-gap, 56px);
     background: #eef5fb;
