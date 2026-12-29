@@ -227,13 +227,18 @@
 }
 
 /* Placeholder slots use the same columns as a populated notification. */
-.notifications-hydration-state__content {
-  padding-block: 4px;
+/* Cada barra ocupa a altura da linha de texto que ela substitui. */
+.notifications-hydration-state__content > .doke-skeleton-line {
+  margin-block: 4px;
 }
 
 .notifications-hydration-state__title {
   --doke-skeleton-line-width: min(230px, 72%);
   --doke-skeleton-line-height: 14px;
+}
+
+.notifications-hydration-state__content > .notifications-hydration-state__title {
+  margin-block: 3px;
 }
 
 .notifications-hydration-state__text {
@@ -250,6 +255,26 @@
   --doke-skeleton-line-width: 20px;
   --doke-skeleton-line-height: 8px;
   place-self: center;
+}
+
+/* No computador o texto cabe em uma linha e o botão fica ao lado. */
+.notifications-hydration-state__content > .notifications-hydration-state__text--extra,
+.notifications-hydration-state__content > .notifications-hydration-state__open {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .notifications-hydration-state__content > .notifications-hydration-state__text--extra {
+    display: block;
+    --doke-skeleton-line-width: 46%;
+  }
+
+  .notifications-hydration-state__content > .notifications-hydration-state__open {
+    display: block;
+    --doke-skeleton-line-width: 40px;
+    --doke-skeleton-line-height: 12px;
+    margin-block: 8px;
+  }
 }
 
 /* Keep short notifications compact without reducing the mobile touch target. */

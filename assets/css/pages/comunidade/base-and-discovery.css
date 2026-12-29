@@ -840,8 +840,61 @@ body[data-page="comunidade"] .communities-hydration-skeleton__filters > span:nth
 body[data-page="comunidade"] .communities-hydration-skeleton__card {
   min-inline-size: 0;
 }
+
+/* Cada barra ocupa a altura do texto ou do botão que ela substitui. */
+body[data-page="comunidade"] .communities-hydration-skeleton__card .communities-hydration-skeleton__pill {
+  inline-size: 60px;
+  block-size: 22px;
+}
+
+body[data-page="comunidade"] .communities-hydration-skeleton__card .communities-hydration-skeleton__line--short {
+  margin-block: 0.5px;
+}
+
+body[data-page="comunidade"] .communities-hydration-skeleton__card .communities-hydration-skeleton__compact-action {
+  inline-size: 88px;
+}
+
+body[data-page="comunidade"] .community-find__body > .communities-hydration-skeleton__line--title {
+  margin-block: 3.5px;
+}
+
+body[data-page="comunidade"] .community-find__body > .communities-hydration-skeleton__line:not(.communities-hydration-skeleton__line--title, .communities-hydration-skeleton__line--short) {
+  margin-block: 4px;
+}
+
+body[data-page="comunidade"] .community-find__body > .communities-hydration-skeleton__line--short {
+  display: none;
+}
+
+body[data-page="comunidade"] .community-find__footer > .communities-hydration-skeleton__button {
+  inline-size: 95px;
+  block-size: 44px;
+}
+
+@media (max-width: 760px) {
+  body[data-page="comunidade"] .communities-hydration-skeleton__card .communities-hydration-skeleton__line--title {
+    margin-block: 2px;
+  }
+
+  body[data-page="comunidade"] .communities-hydration-skeleton__card .communities-hydration-skeleton__line--short {
+    margin-block: 2.5px;
+  }
+
+  body[data-page="comunidade"] .communities-hydration-skeleton__card .communities-hydration-skeleton__compact-action {
+    inline-size: 74px;
+  }
+}
 @media (min-width: 1181px) {
   body[data-page="comunidade"][data-data-state="loading"] [data-community-hydration-skeleton]:not([hidden]) {
     align-items: start;
+  }
+}
+
+/* Nos cartões estreitos a descrição quebra em duas linhas. */
+@media (max-width: 1180px) {
+  body[data-page="comunidade"] .community-find__body > .communities-hydration-skeleton__line:not(.communities-hydration-skeleton__line--title) {
+    display: block;
+    margin-block: 2px;
   }
 }
