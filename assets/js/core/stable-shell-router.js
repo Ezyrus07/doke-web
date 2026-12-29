@@ -876,6 +876,15 @@ function replaceShell(nextDoc, path) {
     syncDokeAccountNavigation(normalized);
   }
 
+  // O destino fica marcado no clique: a página nova ainda leva um tempo e, sem sinal, parece que o toque não pegou.
+  function markDestination(path) {
+    updateSidebar(path);
+    document.querySelectorAll('.doke-mobile-bottom-nav__item').forEach(function (link) {
+      if (currentPath(link.href) === path) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+  }
+
   function runInitializers(path) {
     var names = ROUTE_INIT[path] || [];
     names.forEach(function (name) {
@@ -1084,6 +1093,7 @@ function replaceShell(nextDoc, path) {
       });
     }
     recordTransition(id, 'route-start', { from: fromPath, to: path });
+    markDestination(path);
     runRouteLeavingCleanup(fromPath, path);
     try {
       nextDoc = await fetchDocument(url.href, { force: options.force === true });
