@@ -111,8 +111,17 @@
     box.replaceChildren(calendar.box, list);
   }
 
+  function waiting() {
+    const bar = (kind) => node('span', 'doke-skeleton-line orders-agenda__skeleton' + (kind ? ' orders-agenda__skeleton--' + kind : ''));
+    const calendar = node('div', 'orders-agenda__calendar');
+    const list = node('div', 'orders-agenda__list');
+    calendar.append(bar('calendar'));
+    list.append(bar('day'), bar(), bar());
+    return [calendar, list];
+  }
+
   async function render(box, api) {
-    if (!box.childElementCount) box.replaceChildren(node('span', 'doke-skeleton-line orders-agenda__skeleton'), node('span', 'doke-skeleton-line orders-agenda__skeleton'));
+    if (!box.childElementCount) box.replaceChildren(...waiting());
     try {
       const viewer = (await api.auth.getSession()).data?.session?.user?.id;
       if (!viewer) { box.replaceChildren(); return; }

@@ -38,7 +38,7 @@ const DATA = {
   user_profiles: [{ user_id: 'ben', username: 'benedito' }, { user_id: 'pro', username: 'profissional' }]
 };
 
-function fake({ data, fail }) {
+function fake({ data, fail, hang }) {
   const query = (table) => {
     const tests = [];
     const q = { select: () => q, order: () => q, limit: () => q,
@@ -46,7 +46,7 @@ function fake({ data, fail }) {
       in: (k, v) => { tests.push((r) => v.includes(r[k])); return q; },
       gte: (k, v) => { tests.push((r) => r[k] >= v); return q; },
       not: (k) => { tests.push((r) => r[k] !== null); return q; },
-      then: (resolve) => resolve(fail === table ? { data: null, error: { message: 'fora do ar' } }
+      then: (resolve) => hang === table ? new Promise(() => {}) : resolve(fail === table ? { data: null, error: { message: 'fora do ar' } }
         : { data: (data[table] || []).filter((r) => tests.every((t) => t(r))), error: null }) };
     return q;
   };
@@ -81,7 +81,10 @@ function fake({ data, fail }) {
     const chip = tab.getByRole('button', { name: 'Agenda' });
     assert.strictEqual(await agenda.isVisible(), false);
     await chip.click();
-    assert.strictEqual(await chip.getAttribute('aria-pressed'), 'true');
+    // Dentro da agenda o mesmo botão é a saída, e os tipos de pedido saem da frente.
+    const back = tab.getByRole('button', { name: 'Voltar aos pedidos' });
+    await back.waitFor();
+    assert.strictEqual(await tab.locator('[data-orders-kind]').isVisible(), false);
     await agenda.locator('article').first().waitFor();
     // A agenda junta os dois lados: a troca de lado e os filtros somem.
     assert.strictEqual(await tab.locator('[data-orders-side]').isVisible(), false);
@@ -123,20 +126,40 @@ function fake({ data, fail }) {
     assert.strictEqual(await calendar.locator('[aria-pressed="true"]').count(), 0);
     const place = async (width) => {
       await tab.setViewportSize({ width, height: 900 });
-      return [await calendar.boundingBox(), await agenda.locator('article').first().boundingBox()];
+      // As duas caixas na mesma leitura: a rolagem muda com o tamanho da janela.
+      return tab.evaluate(() => ['.rental-calendar', 'article'].map((part) => document.querySelector('[data-orders-agenda] ' + part).getBoundingClientRect().toJSON()));
     };
     let [side, first] = await place(1280);
     assert.ok(side.x >= first.x + first.width, 'no computador o calendário fica ao lado');
     [side, first] = await place(390);
-    assert.ok(side.y + side.height <= first.y, 'no celular o calendário fica em cima');
+    assert.ok(side.y + side.height <= first.y, 'no celular o calendário fica em cima ');
     if (process.env.SHOTS) for (const [width, name] of [[390, 'celular'], [820, 'tablet'], [1280, 'computador']]) {
       await tab.setViewportSize({ width, height: 900 });
       await tab.waitForTimeout(300);
       await tab.screenshot({ path: process.env.SHOTS + '/agenda-' + name + '.png', fullPage: true });
     }
-    await tab.getByRole('button', { name: 'Serviços' }).click();
+    await back.click();
     assert.strictEqual(await agenda.isVisible(), false);
+    assert.strictEqual(await chip.isVisible(), true);
+    assert.strictEqual(await tab.locator('[data-orders-kind] .is-active').getAttribute('data-kind'), 'services');
+    // Quem veio de Compras e aluguéis volta para lá.
+    await tab.locator('[data-orders-kind] [data-kind="items"]').click();
+    await chip.click();
+    await back.click();
+    assert.strictEqual(await tab.locator('[data-orders-kind] .is-active').getAttribute('data-kind'), 'items');
     await tab.close();
+
+    // Enquanto carrega, o desenho já tem o formato da agenda: calendário e cartões.
+    for (const width of [390, 1280]) {
+      tab = await open({ data: DATA, hang: 'rental_requests' }, '?tipo=agenda', width);
+      const waiting = tab.locator('[data-orders-agenda]');
+      const block = await waiting.locator('.orders-agenda__calendar').boundingBox();
+      const line = await waiting.locator('.orders-agenda__list .orders-agenda__skeleton').first().boundingBox();
+      assert.ok(Math.abs(block.height - 315) <= 30, 'altura do calendário: ' + block.height);
+      assert.ok(width > 1100 ? block.x >= line.x + line.width : block.y + block.height <= line.y, 'lugar do calendário em ' + width);
+      if (process.env.SHOTS) await tab.screenshot({ path: process.env.SHOTS + '/espera-' + width + '.png' });
+      await tab.close();
+    }
 
     // Endereço direto abre a agenda; sem nada marcado, uma frase.
     tab = await open({ data: {} }, '?tipo=agenda');

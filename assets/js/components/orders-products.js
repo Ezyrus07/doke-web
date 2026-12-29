@@ -28,7 +28,12 @@
     const head = page.querySelector('.orders-head');
     bar.querySelector('[data-orders-kind-label]').textContent = sales ? 'Vendas e aluguéis' : 'Compras e aluguéis';
     const agenda = page.querySelector('[data-orders-agenda]');
+    // O botão da agenda vira a saída dela e devolve a pessoa à aba de onde veio.
+    const agendaButton = head.querySelector('button[data-kind="agenda"]');
+    let last = 'services';
     const show = (kind) => {
+      if (kind !== 'agenda') last = kind;
+      agendaButton.textContent = kind === 'agenda' ? 'Voltar aos pedidos' : 'Agenda';
       page.dataset.kind = kind;
       section.hidden = rentals.hidden = kind !== 'items';
       agenda.hidden = kind !== 'agenda';
@@ -39,13 +44,13 @@
         const query = [link.dataset.side === 'sales' ? 'aba=vendas' : '', kind === 'services' ? '' : 'tipo=' + (kind === 'items' ? 'itens' : 'agenda')].filter(Boolean).join('&');
         link.setAttribute('href', 'pedidos.html' + (query ? '?' + query : ''));
       });
-      head.querySelectorAll('button[data-kind]').forEach((button) => {
+      bar.querySelectorAll('button[data-kind]').forEach((button) => {
         const active = button.dataset.kind === kind;
         button.classList.toggle('is-active', active);
         button.setAttribute('aria-pressed', String(active));
       });
     };
-    head.onclick = (event) => { const button = event.target.closest('button[data-kind]'); if (button) show(button.dataset.kind); };
+    head.onclick = (event) => { const button = event.target.closest('button[data-kind]'); if (button) show(button === agendaButton && page.dataset.kind === 'agenda' ? last : button.dataset.kind); };
     // Os avisos antigos pedem produtos ou aluguéis pelo nome.
     const asked = new URLSearchParams(root.location.search).get('tipo');
     show(asked === 'agenda' ? 'agenda' : ['itens', 'produtos', 'alugueis'].includes(asked) ? 'items' : 'services');
