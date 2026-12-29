@@ -1,6 +1,16 @@
 /* Agenda em Pedidos: um compromisso por cartão, agrupados por dia. Na agenda, lados e filtros não se aplicam. */
 .orders-page[data-kind="agenda"] :is(.orders-side, .orders-filter, .orders-list, .orders-empty, .compare-slot, [data-orders-hydration-skeleton], [data-state-region], .doke-selection-bar) { display: none; }
-.orders-agenda { display: grid; gap: 10px; max-inline-size: 640px; }
+.orders-agenda { display: grid; gap: 16px; align-items: start; grid-template-columns: minmax(0, 640px); }
+.orders-agenda__list { display: grid; gap: 10px; }
+.orders-agenda__calendar { padding: 14px 16px; border-radius: 16px; background: var(--color-surface, #fff); box-shadow: 0 10px 26px rgba(24, 75, 118, 0.05); }
+.orders-agenda__calendar .has-event { background: #dce9f8; font-weight: 800; }
+.orders-agenda__calendar [aria-pressed="true"] { background: var(--color-primary); color: #fff; }
+.orders-agenda__all { justify-self: start; }
+@media (min-width: 1100px) {
+  .orders-agenda { grid-template-columns: minmax(0, 640px) 320px; }
+  .orders-agenda__calendar { grid-column: 2; grid-row: 1; }
+  .orders-agenda__list { grid-column: 1; grid-row: 1; }
+}
 .orders-agenda[hidden] { display: none; }
 .orders-agenda__day { margin: 8px 0 0; font-size: 1.0625rem; color: var(--color-heading); }
 .orders-agenda__item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 16px; background: var(--color-surface, #fff); box-shadow: 0 10px 26px rgba(24, 75, 118, 0.05); }

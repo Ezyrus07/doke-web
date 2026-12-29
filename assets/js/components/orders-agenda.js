@@ -77,19 +77,48 @@
     return item;
   }
 
+  // Calendário do mês ao lado da lista: os dias com compromisso vêm marcados e tocar num dia mostra só ele.
+  function draw(box, today, events) {
+    let chosen = '';
+    const list = node('div', 'orders-agenda__list');
+    const busy = new Set(events.map((event) => event.day));
+    const soon = new Date(Date.parse(today) + 90 * 86400000).toISOString().slice(0, 10);
+    const calendar = root.KontratRentalCalendar.create({
+      first: today,
+      last: events[events.length - 1].day > soon ? events[events.length - 1].day : soon,
+      state: (value) => ({ disabled: value < today, className: busy.has(value) ? 'has-event' : '',
+        note: busy.has(value) ? 'com compromisso' : '', pressed: value === chosen }),
+      onPick: (value) => { chosen = value === chosen ? '' : value; fill(); }
+    });
+    function fill() {
+      let current = '';
+      const content = [];
+      for (const event of chosen ? events.filter((entry) => entry.day === chosen) : events) {
+        if (event.day !== current) { current = event.day; content.push(node('h2', 'orders-agenda__day', title(current, today))); }
+        content.push(card(event));
+      }
+      if (chosen) {
+        if (!content.length) content.push(node('h2', 'orders-agenda__day', title(chosen, today)), node('p', 'doke-empty-state', 'Nada marcado neste dia.'));
+        const all = node('button', 'doke-btn doke-btn--tonal orders-agenda__all', 'Ver todos os dias');
+        all.type = 'button';
+        all.addEventListener('click', () => { chosen = ''; calendar.draw(); fill(); });
+        content.push(all);
+      }
+      list.replaceChildren(...content);
+    }
+    calendar.box.classList.add('orders-agenda__calendar');
+    fill();
+    box.replaceChildren(calendar.box, list);
+  }
+
   async function render(box, api) {
     if (!box.childElementCount) box.replaceChildren(node('span', 'doke-skeleton-line orders-agenda__skeleton'), node('span', 'doke-skeleton-line orders-agenda__skeleton'));
     try {
       const viewer = (await api.auth.getSession()).data?.session?.user?.id;
       if (!viewer) { box.replaceChildren(); return; }
       const { today, events } = await load(api, viewer);
-      let current = '';
-      const content = [];
-      for (const event of events) {
-        if (event.day !== current) { current = event.day; content.push(node('h2', 'orders-agenda__day', title(current, today))); }
-        content.push(card(event));
-      }
-      box.replaceChildren(...content.length ? content : [node('p', 'doke-empty-state', 'Nada marcado por enquanto.')]);
+      if (!events.length) { box.replaceChildren(node('p', 'doke-empty-state', 'Nada marcado por enquanto.')); return; }
+      draw(box, today, events);
     } catch (error) {
       console.warn('[KontratOrdersAgenda]', error);
       box.replaceChildren(node('p', 'doke-error-state', 'Não foi possível carregar a agenda. Atualize a página.'));

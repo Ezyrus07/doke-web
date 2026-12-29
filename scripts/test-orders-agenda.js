@@ -72,7 +72,7 @@ function fake({ data, fail }) {
     await tab.route((u) => !u.href.startsWith(origin), (route) => route.abort());
     await tab.goto(origin + '/pedidos.html' + query);
     await tab.evaluate(fake, options);
-    for (const script of ['orders-agenda.js', 'orders-products.js']) await tab.addScriptTag({ url: origin + '/assets/js/components/' + script });
+    for (const script of ['rental-calendar.js', 'orders-agenda.js', 'orders-products.js']) await tab.addScriptTag({ url: origin + '/assets/js/components/' + script });
     return tab;
   };
   try {
@@ -102,6 +102,33 @@ function fake({ data, fail }) {
     assert.strictEqual(await agenda.getByRole('link', { name: 'Ver pedido' }).nth(0).getAttribute('href'), 'pedidos.html?tipo=alugueis');
     assert.strictEqual(await agenda.getByRole('link', { name: 'Ver pedido' }).nth(1).getAttribute('href'), 'pedidos.html?aba=vendas&tipo=alugueis');
     assert.strictEqual(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    // Calendário: dias com compromisso marcados; tocar num dia mostra só ele.
+    const calendar = agenda.locator('.rental-calendar');
+    const month = (value) => value.slice(0, 7);
+    const marked = (await calendar.locator('.has-event').evaluateAll((list) => list.map((node) => node.dataset.day)));
+    assert.deepStrictEqual(marked, [0, 1, 4].map(isoDay).filter((value) => month(value) === month(isoDay(0))));
+    const pick = async (ahead) => {
+      if (!await calendar.locator('[data-day="' + isoDay(ahead) + '"]').count()) await calendar.getByRole('button', { name: 'Próximo mês' }).click();
+      await calendar.locator('[data-day="' + isoDay(ahead) + '"]').click();
+    };
+    await pick(1);
+    assert.strictEqual(await agenda.locator('article').count(), 1);
+    assert.match(await agenda.locator('article').textContent(), /Retirada/);
+    assert.strictEqual(await calendar.locator('[data-day="' + isoDay(1) + '"]').getAttribute('aria-pressed'), 'true');
+    await pick(2);
+    assert.strictEqual(await agenda.locator('article').count(), 0);
+    await agenda.getByText('Nada marcado neste dia.').waitFor();
+    await agenda.getByRole('button', { name: 'Ver todos os dias' }).click();
+    assert.strictEqual(await agenda.locator('article').count(), 5);
+    assert.strictEqual(await calendar.locator('[aria-pressed="true"]').count(), 0);
+    const place = async (width) => {
+      await tab.setViewportSize({ width, height: 900 });
+      return [await calendar.boundingBox(), await agenda.locator('article').first().boundingBox()];
+    };
+    let [side, first] = await place(1280);
+    assert.ok(side.x >= first.x + first.width, 'no computador o calendário fica ao lado');
+    [side, first] = await place(390);
+    assert.ok(side.y + side.height <= first.y, 'no celular o calendário fica em cima');
     if (process.env.SHOTS) for (const [width, name] of [[390, 'celular'], [820, 'tablet'], [1280, 'computador']]) {
       await tab.setViewportSize({ width, height: 900 });
       await tab.waitForTimeout(300);
