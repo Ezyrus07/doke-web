@@ -222,6 +222,20 @@
     }
   });
 
+  // Saiu e voltou, sem o dinheiro todo ter sido devolvido; o banco usa o mesmo critério.
+  const wasUsed = (request) => Boolean(request.paid_at && (request.rent_refund_cents || 0) < request.rent_cents
+    && (request.returned_at || (request.deposit_returned_at && request.received_at && !request.problem_at)));
+
+  // As notas que quem está vendo já deu aos aluguéis que pediu.
+  const withRatings = async (api, requests, viewer) => {
+    const used = requests.filter((request) => request.renter_id === viewer && wasUsed(request));
+    if (!used.length) return requests;
+    const { data, error } = await api.rpc('list_my_rental_reviews', { p_rental_ids: used.map((request) => request.id) });
+    // Sem a resposta não se oferece "Avaliar": poderia já ter sido avaliado.
+    used.forEach((request) => { request.my_rating = error ? -1 : data.find((entry) => entry.rental_id === request.id)?.rating || 0; });
+    return requests;
+  };
+
   // As fotos são privadas: o endereço é pedido na hora de ver.
   async function showPhotos(api, request) {
     const taken = [['Na retirada', request.pickup_photo, request.renter_id], ['Na devolução', request.return_photo, request.renter_id],
@@ -329,6 +343,11 @@
         if (request.team_decision_reason) note('Decisão da equipe: ' + request.team_decision_reason);
       }
     }
+    if (!owner && request.my_rating === 0) {
+      actions.append(button('primary doke-btn--sm', 'Avaliar', async () => {
+        if (await root.DokeReview.askRental(api, request.id, request.item_name)) await reload();
+      }));
+    } else if (!owner && request.my_rating > 0) note('Sua avaliação: ' + root.DokeReview.starsText(request.my_rating));
     const late = request.returned_at && Date.now() - Date.parse(request.returned_at) > 48 * 3600000;
     const report = ['paid', 'in_use', 'returned'].includes(current) && started && !late && problemOptions(request, owner).length > 0;
     if (request.pickup_photo || request.return_photo || request.problem_photo) actions.append(button('tonal doke-btn--sm', 'Ver fotos', () => showPhotos(api, request)));
@@ -439,6 +458,7 @@
     const covers = await root.KontratProductOrders.photos(api, [request]);
     const viewer = (await api.auth.getSession()).data?.session?.user?.id;
     const owner = request.owner_id === viewer;
+    await withRatings(api, [request], viewer);
     const other = await api.from('user_profiles').select('user_id,username').eq('user_id', request.renter_id);
     // A tela da conversa se redesenha; os botões são montados uma vez para o calendário não fechar sozinho.
     let nodes = null;
@@ -503,6 +523,7 @@
         return data || [];
       };
       const [asked, received] = await Promise.all([read('asked'), read('received')]);
+      await withRatings(api, asked, viewer);
       const people = received.length
         ? await api.from('user_profiles').select('user_id,username').in('user_id', received.map((r) => r.renter_id)) : { data: [] };
       const names = new Map((people.data || []).map((p) => [p.user_id, p.username]));
@@ -635,7 +656,10 @@
           .eq('product_id', row.id).in('status', ['requested', 'accepted']).order('starts_on', { ascending: true });
         if (found.error) throw found.error;
         // Aluguel que já terminou sai da lista.
-        requests = (found.data || []).filter((request) => request.ends_on >= today() || (request.paid_at && !request.deposit_returned_at));
+        const all = await withRatings(api, found.data || [], viewer);
+        requests = all.filter((request) => request.ends_on >= today() || (request.paid_at && !request.deposit_returned_at)
+          // Para avaliar; a nota dada continua à vista por uma semana.
+          || request.my_rating === 0 || (request.my_rating > 0 && addDays(request.ends_on, 7) >= today()));
       }
       // Os botões usam o nome do item na janela de pagamento.
       if (owner && requests.length) {
@@ -654,6 +678,8 @@
       }
       // Com um pedido esperando, não há outro a fazer.
       else if (!requests.some((request) => request.status === 'requested')) content.push(form());
+      const times = (await api.rpc('rental_times', { p_product_id: row.id })).data;
+      if (times > 0) content.unshift(node('p', 'rental-box__note', 'Alugado ' + times + (times > 1 ? ' vezes' : ' vez')));
       box.replaceChildren(...content, status);
     }
 

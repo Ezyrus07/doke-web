@@ -167,7 +167,7 @@
         rating.setAttribute('role', 'img');
         rating.setAttribute('aria-label', review.rating + ' de 5');
         const head = node('div', 'product-view__review-head');
-        head.append(node('strong', '', name ? '@' + name : 'Comprador'), rating);
+        head.append(node('strong', '', name ? '@' + name : 'Cliente'), rating);
         item.append(head);
         if (review.comment) item.append(node('p', '', review.comment));
         const photos = (review.photos || []).map((id) => url.get(review.reviewer_id + '/' + id)).filter(Boolean);
@@ -180,7 +180,7 @@
             link.rel = 'noopener';
             const image = node('img');
             image.src = source;
-            image.alt = 'Foto de quem comprou';
+            image.alt = 'Foto de quem avaliou';
             image.loading = 'lazy';
             link.append(image);
             strip.append(link);
@@ -224,11 +224,10 @@
       const questions = node('div');
       questions.dataset.profileQuestions = '';
       section('perguntas', 'Perguntas e respostas', questions);
-      // Avaliação é de compra recebida; item de aluguel ainda não tem.
-      if (row.mode !== 'rent') {
-        const rated = section('avaliacoes', 'Avaliações', node('p', '', 'Ainda sem avaliações. Só quem comprou e recebeu pode avaliar.'));
-        reviews(api, row, rated).catch((error) => console.warn('[KontratProduct:reviews]', error));
-      }
+      // Na compra avalia quem recebeu; no aluguel, quem usou e devolveu.
+      const rented = row.mode === 'rent';
+      const rated = section('avaliacoes', 'Avaliações', node('p', '', 'Ainda sem avaliações. Só quem ' + (rented ? 'alugou e devolveu' : 'comprou e recebeu') + ' pode avaliar.'));
+      reviews(api, row, rated).catch((error) => console.warn('[KontratProduct:reviews]', error));
       root.KontratProfileQuestions?.mount(row.seller_id, row.id);
     }
 

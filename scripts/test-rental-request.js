@@ -14,7 +14,7 @@ const SCRIPTS = ['components/profile-products.js', 'components/store-card.js', '
 
 const isoDay = (ahead) => new Date(Date.now() + ahead * 86400000).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
 
-function fake({ viewer, requests = [], busy = [], error = null, week = null }) {
+function fake({ viewer, requests = [], busy = [], error = null, week = null, times = 0 }) {
   const db = {
     products: [{ id: 'Furadeira', seller_id: 'dono', category_id: 'ferramentas', name: 'Furadeira', description: 'Com maleta.', city: 'Salvador',
       state: 'BA', offers_pickup: true, mode: 'rent', rental_day_cents: 3500, rental_deposit_cents: 15000, rental_week_cents: week, review_status: 'approved',
@@ -24,6 +24,7 @@ function fake({ viewer, requests = [], busy = [], error = null, week = null }) {
     rental_blocked_days: []
   };
   window.log = [];
+  const ratings = [];
   const query = (table) => {
     const tests = [];
     const q = { select: () => q, order: () => q, limit: () => q,
@@ -39,6 +40,8 @@ function fake({ viewer, requests = [], busy = [], error = null, week = null }) {
     rpc: async (name, args) => {
       if (name === 'rental_busy_dates') return { data: busy, error: null };
       if (name === 'sync_rentals') return { data: null, error: null };
+      if (name === 'rental_times') return { data: times, error: null };
+      if (name === 'list_my_rental_reviews') return { data: ratings.filter((entry) => args.p_rental_ids.includes(entry.rental_id)), error: null };
       window.log.push([name, args]);
       if (error) return { data: null, error: { message: error } };
       if (name === 'open_rental_conversation') return { data: null, error: { message: 'fora do ar' } };
@@ -70,7 +73,8 @@ function fake({ viewer, requests = [], busy = [], error = null, week = null }) {
   }) };
   // A janela e o envio de fotos têm teste próprio: aqui ela confirma na hora, sem foto.
   window.DokeChatDialog = { chooseOne: async ({ options }) => { window.offered = options.map((item) => item.label); return window.pick || options[0].id; }, open: async (options) => { window.asked = options.title; await options.submit(window.answers || { files: [] }); return true; } };
-  window.DokeReview = { withPhotos: async (api, bucket, files, save) => { window.bucket = bucket; return save([]); } };
+  window.DokeReview = { withPhotos: async (api, bucket, files, save) => { window.bucket = bucket; return save([]); },
+    starsText: (rating) => '★'.repeat(rating), askRental: async (api, id, name) => { window.rated = [id, name]; ratings.push({ rental_id: id, rating: 5 }); return true; } };
   // A janela de pagamento tem teste próprio: aqui só se confere o que o aluguel pede a ela.
   window.DokeTestPayment = { open: (options) => { window.paying = options; } };
   window.DokeDialog = { confirm: async () => true };
@@ -142,7 +146,7 @@ for (const name of fs.readdirSync(root).filter((file) => file.endsWith('.html'))
     assert.strictEqual(await (await day(box, 21)).isDisabled(), true);
     assert.strictEqual(await (await day(box, -1)).count() ? await box.locator('[data-day="' + isoDay(-1) + '"]').isDisabled() : true, true);
     assert.match(await (await day(box, 21)).getAttribute('aria-label'), /ocupado/);
-    assert.strictEqual(await tab.locator('#avaliacoes').count(), 0);
+    assert.match(await tab.locator('#avaliacoes').textContent(), /Só quem alugou e devolveu pode avaliar/);
     await ask.click();
     assert.match(await box.getByRole('status').textContent(), /dia de retirar e o de devolver/);
     // Um período que passa por cima de dias ocupados não é aceito.
@@ -385,6 +389,22 @@ for (const name of fs.readdirSync(root).filter((file) => file.endsWith('.html'))
     await box.getByText('Problema informado', { exact: true }).waitFor();
     assert.deepStrictEqual(await log(tab), [['open_rental_problem', { p_id: 'r7', p_kind: 'other', p_reason: 'Ninguém responde', p_owner_cents: null, p_photo: null }]]);
     assert.match(await box.textContent(), /A caução volta inteira e as diárias ficam com o dono\./);
+    await tab.close();
+
+    // Depois de devolvido, quem alugou avalia uma vez e o anúncio conta a saída.
+    const used = paid({ starts_on: isoDay(-5), ends_on: isoDay(-3), item_name: 'Furadeira', rent_cents: 7000, received_at: new Date().toISOString(),
+      returned_at: new Date().toISOString(), deposit_returned_at: new Date().toISOString(), problem_at: null });
+    tab = await open({ viewer: 'ana', requests: [used], times: 2 });
+    box = tab.locator('#aluguel');
+    await box.getByText('Alugado 2 vezes', { exact: true }).waitFor();
+    await box.getByRole('button', { name: 'Avaliar', exact: true }).click();
+    await box.getByText('Sua avaliação: ★★★★★').waitFor();
+    assert.deepStrictEqual(await tab.evaluate(() => window.rated), ['r7', 'Furadeira']);
+    assert.strictEqual(await box.getByRole('button', { name: 'Avaliar', exact: true }).count(), 0);
+    await tab.close();
+    tab = await open({ viewer: 'dono', requests: [used] });
+    assert.strictEqual(await tab.locator('#aluguel').getByRole('button', { name: 'Avaliar', exact: true }).count(), 0);
+    assert.strictEqual(await tab.locator('#aluguel').getByText(/Alugado/).count(), 0);
     await tab.close();
 
     // Prazo vencido: não há o que pagar.

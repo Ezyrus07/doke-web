@@ -194,23 +194,22 @@
       throw failure;
     }
   };
-  const saveProduct = async (api, orderId, productId, form) => {
-    await withPhotos(api, PHOTO_BUCKET, form.files, (ids) => api.rpc('rate_product', { p_order_id: orderId, p_product_id: productId, p_rating: form.rating, p_comment: form.comment, p_photos: ids }));
-    return true;
-  };
-
-  const askProduct = (api, orderId, item) => window.DokeChatDialog.open({
-    title: 'Como chegou o produto?',
+  // Produto comprado e item alugado usam a mesma janela; muda o texto e a função que grava.
+  const askItem = (api, { title, name, photosLabel, repeated, rpc, ids }) => window.DokeChatDialog.open({
+    title,
     confirmText: 'Enviar avaliação',
     cancelText: 'Avaliar depois',
-    bodyHtml: `<p class="doke-chat-dialog__empty">${escapeText(item.name)}</p>${stars('rating', 'Nota')}
+    bodyHtml: `<p class="doke-chat-dialog__empty">${escapeText(name)}</p>${stars('rating', 'Nota')}
       <textarea class="doke-chat-dialog__text" rows="3" maxlength="1000" aria-label="Comentário (opcional)" placeholder="O que achou? (opcional)"></textarea>
-      <label class="doke-upload-card doke-chat-dialog__upload" data-upload-idle="Toque para escolher"><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-review-photos><span>Fotos de como chegou (até 3)</span><small data-upload-status aria-live="polite">Toque para escolher</small></label>
+      <label class="doke-upload-card doke-chat-dialog__upload" data-upload-idle="Toque para escolher"><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-review-photos><span>${photosLabel} (até 3)</span><small data-upload-status aria-live="polite">Toque para escolher</small></label>
       <p class="doke-chat-dialog__empty">A avaliação é pública e não dá para editar.</p>`,
     busyText: 'Enviando...',
-    errorText: (failure) => String(failure?.message).includes('REVIEW_EXISTS') ? 'Você já avaliou este produto.'
+    errorText: (failure) => String(failure?.message).includes('REVIEW_EXISTS') ? repeated
       : 'Não foi possível enviar a avaliação. Confira a internet e tente novamente.',
-    submit: (form) => saveProduct(api, orderId, item.product_id, form),
+    submit: async (form) => {
+      await withPhotos(api, PHOTO_BUCKET, form.files, (photos) => api.rpc(rpc, { ...ids, p_rating: form.rating, p_comment: form.comment, p_photos: photos }));
+      return true;
+    },
     collect: (dialog) => ({
       rating: score(dialog, 'rating'),
       comment: dialog.querySelector('textarea').value.trim(),
@@ -229,18 +228,34 @@
     }
   });
 
+  const askProduct = (api, orderId, item) => askItem(api, { title: 'Como chegou o produto?', name: item.name, photosLabel: 'Fotos de como chegou',
+    repeated: 'Você já avaliou este produto.', rpc: 'rate_product', ids: { p_order_id: orderId, p_product_id: item.product_id } });
+  const askRental = (api, rentalId, name) => askItem(api, { title: 'Como foi o aluguel?', name, photosLabel: 'Fotos do item',
+    repeated: 'Você já avaliou este aluguel.', rpc: 'rate_rental', ids: { p_rental_id: rentalId } });
+
   // Toque no lembrete "Conte como foi": abre a avaliação do pedido que veio no endereço.
   async function openFromAddress() {
     const url = new URL(window.location.href);
     const service = url.searchParams.get('avaliar');
     const product = url.searchParams.get('avaliar_produto');
     const api = client();
-    if (!(service || product) || !api || !window.DokeChatDialog) return;
+    const rental = url.searchParams.get('avaliar_aluguel');
+    if (!(service || product || rental) || !api || !window.DokeChatDialog) return;
     // Sai do endereço antes de abrir: recarregar a página não pergunta de novo.
     url.searchParams.delete('avaliar');
     url.searchParams.delete('avaliar_produto');
+    url.searchParams.delete('avaliar_aluguel');
     window.history.replaceState(window.history.state, '', url.href);
     if (service) return void await ask(service);
+    if (rental) {
+      const [request, done] = await Promise.all([
+        api.from('rental_requests').select('item_name').eq('id', rental).limit(1),
+        api.rpc('list_my_rental_reviews', { p_rental_ids: [rental] })
+      ]);
+      if (request.error || done.error) return console.warn('[KontratReview]', request.error || done.error);
+      if (request.data[0] && !done.data.length) await askRental(api, rental, request.data[0].item_name);
+      return;
+    }
     const [items, reviews] = await Promise.all([
       api.from('product_order_items').select('product_id,name').eq('order_id', product),
       api.rpc('list_my_product_order_reviews', { p_order_ids: [product] })
@@ -259,5 +274,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fromAddress);
   else fromAddress();
 
-  window.DokeReview = Object.freeze({ load, ask, askProduct, openFromAddress, withPhotos, starsText, serviceDidNotHappen, SKILLS });
+  window.DokeReview = Object.freeze({ load, ask, askProduct, askRental, openFromAddress, withPhotos, starsText, serviceDidNotHappen, SKILLS });
 })();

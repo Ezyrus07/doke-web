@@ -31,7 +31,7 @@
     "activeHtmlPages": 34,
     "repositories": 31,
     "backendModules": 15,
-    "migrations": 353,
+    "migrations": 354,
     "packageScripts": 1022,
     "staging": {
       "publicTotal": 45,
@@ -3152,7 +3152,7 @@
       "id": "SEC-001",
       "name": "Segurança, RLS, grants e autoridade dos dados",
       "maturity": 4,
-      "filesMatched": 512,
+      "filesMatched": 514,
       "sampleFiles": [
         "backend/shared/auth/supabase-actor-resolver.js",
         "backend/shared/security/audit-event-contract.js",
@@ -3187,7 +3187,7 @@
         "mock": 0,
         "network": 5,
         "directSupabase": 5,
-        "todo": 11
+        "todo": 13
       },
       "signalFiles": {
         "localStorage": [],
@@ -3240,6 +3240,14 @@
           },
           {
             "file": "supabase/migrations/20261227160000_proposal_details.sql",
+            "count": 1
+          },
+          {
+            "file": "supabase/migrations/20261230210000_rental_reviews.sql",
+            "count": 1
+          },
+          {
+            "file": "supabase/tests/150_rental_reviews_validation.sql",
             "count": 1
           }
         ]
@@ -3882,7 +3890,7 @@
       "id": "SEARCH-001",
       "name": "Busca, descoberta, favoritos e ranking",
       "maturity": 4,
-      "filesMatched": 517,
+      "filesMatched": 519,
       "sampleFiles": [
         "assets/js/components/service-favorites-controller.js",
         "assets/js/pages/resultados-data-controller.js",
@@ -3917,7 +3925,7 @@
         "mock": 3,
         "network": 23,
         "directSupabase": 22,
-        "todo": 12
+        "todo": 14
       },
       "signalFiles": {
         "localStorage": [],
@@ -4011,6 +4019,14 @@
           },
           {
             "file": "supabase/migrations/20261227160000_proposal_details.sql",
+            "count": 1
+          },
+          {
+            "file": "supabase/migrations/20261230210000_rental_reviews.sql",
+            "count": 1
+          },
+          {
+            "file": "supabase/tests/150_rental_reviews_validation.sql",
             "count": 1
           }
         ]
@@ -4290,7 +4306,7 @@
       "id": "SCHED-001",
       "name": "Agenda, disponibilidade e execução do serviço",
       "maturity": 3,
-      "filesMatched": 1535,
+      "filesMatched": 1536,
       "sampleFiles": [
         "assets/js/pages/anunciar-servico.js",
         "assets/js/pages/pedidos/orders-action-panels.js",
@@ -4325,7 +4341,7 @@
         "mock": 341,
         "network": 298,
         "directSupabase": 233,
-        "todo": 25
+        "todo": 26
       },
       "signalFiles": {
         "localStorage": [
@@ -6762,6 +6778,10 @@
           {
             "file": "supabase/migrations/20261227160000_proposal_details.sql",
             "count": 1
+          },
+          {
+            "file": "supabase/migrations/20261230210000_rental_reviews.sql",
+            "count": 1
           }
         ]
       },
@@ -8677,9 +8697,9 @@
         "localStorage": 278,
         "sessionStorage": 101,
         "mock": 238,
-        "network": 539,
-        "directSupabase": 511,
-        "todo": 8
+        "network": 543,
+        "directSupabase": 515,
+        "todo": 9
       },
       "signalFiles": {
         "localStorage": [
@@ -9391,11 +9411,11 @@
           },
           {
             "file": "assets/js/components/rental-box.js",
-            "count": 24
+            "count": 26
           },
           {
             "file": "assets/js/components/review-dialog.js",
-            "count": 14
+            "count": 16
           },
           {
             "file": "assets/js/components/service-favorites-controller.js",
@@ -9941,11 +9961,11 @@
           },
           {
             "file": "assets/js/components/rental-box.js",
-            "count": 24
+            "count": 26
           },
           {
             "file": "assets/js/components/review-dialog.js",
-            "count": 14
+            "count": 16
           },
           {
             "file": "assets/js/components/service-favorites-controller.js",
@@ -10382,6 +10402,10 @@
             "count": 1
           },
           {
+            "file": "assets/js/components/rental-box.js",
+            "count": 1
+          },
+          {
             "file": "assets/js/pages/admin-order-operations.js",
             "count": 3
           },
@@ -10433,7 +10457,7 @@
       "id": "APP-001",
       "name": "Aplicativos Android e iOS",
       "maturity": 0,
-      "filesMatched": 3440,
+      "filesMatched": 3442,
       "sampleFiles": [
         ".agents/skills/animation-vocabulary/SKILL.md",
         ".agents/skills/apple-design/SKILL.md",
@@ -10466,9 +10490,9 @@
         "localStorage": 719,
         "sessionStorage": 210,
         "mock": 939,
-        "network": 1072,
-        "directSupabase": 943,
-        "todo": 99
+        "network": 1076,
+        "directSupabase": 947,
+        "todo": 102
       },
       "signalFiles": {
         "localStorage": [
@@ -12964,11 +12988,11 @@
           },
           {
             "file": "assets/js/components/rental-box.js",
-            "count": 24
+            "count": 26
           },
           {
             "file": "assets/js/components/review-dialog.js",
-            "count": 14
+            "count": 16
           },
           {
             "file": "assets/js/components/service-favorites-controller.js",
@@ -14414,11 +14438,11 @@
           },
           {
             "file": "assets/js/components/rental-box.js",
-            "count": 24
+            "count": 26
           },
           {
             "file": "assets/js/components/review-dialog.js",
-            "count": 14
+            "count": 16
           },
           {
             "file": "assets/js/components/service-favorites-controller.js",
@@ -15527,6 +15551,10 @@
             "count": 1
           },
           {
+            "file": "assets/js/components/rental-box.js",
+            "count": 1
+          },
+          {
             "file": "assets/js/pages/admin-order-operations.js",
             "count": 3
           },
@@ -15780,6 +15808,14 @@
           },
           {
             "file": "supabase/migrations/20261227160000_proposal_details.sql",
+            "count": 1
+          },
+          {
+            "file": "supabase/migrations/20261230210000_rental_reviews.sql",
+            "count": 1
+          },
+          {
+            "file": "supabase/tests/150_rental_reviews_validation.sql",
             "count": 1
           }
         ]
