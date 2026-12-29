@@ -16,7 +16,7 @@
   />
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2" defer></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
-  <link rel="stylesheet" href="assets/css/pages/pedidos-foundation.css?v=20261229-fim-v1">
+  <link rel="stylesheet" href="assets/css/pages/pedidos-foundation.css?v=20261229-cartao-3">
   <link rel="stylesheet" href="assets/css/components/compare-proposals.css?v=20261229-comparar-v1">
   <link rel="stylesheet" href="assets/css/components/product-orders.css?v=20261229-fim-v1">
   <link rel="stylesheet" href="assets/css/components/rental-box.css?v=20261229-atalho-1">
@@ -276,63 +276,17 @@
         <p class="doke-empty-state" data-orders-products-empty hidden></p>
        </section>
        <section class="orders-card-skeleton-grid doke-page-section" data-orders-hydration-skeleton="list" aria-label="Carregando pedidos">
-        <article class="orders-card-skeleton doke-order-card" aria-hidden="true">
-         <div class="orders-card-skeleton__top">
-          <span class="orders-card-skeleton__statusline">
-           <span class="orders-card-skeleton__status-dot"></span>
-           <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--status"></span>
-          </span>
-          <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--date"></span>
-          <span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--menu"></span>
-         </div>
-         <div class="orders-card-skeleton__body">
-          <span class="orders-card-skeleton__service">
-           <span class="orders-card-skeleton__copy">
-            <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--order-title"></span>
-            <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--chip"></span>
-           </span>
-          </span>
-          <span class="orders-card-skeleton__identity">
-           <span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--avatar"></span>
-           <span class="orders-card-skeleton__copy">
-            <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--name"></span>
-            <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--location"></span>
-           </span>
-          </span>
-         </div>
-         <div class="orders-card-skeleton__actions">
-          <span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--button orders-skeleton-block--button-secondary"></span>
-          <span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--button"></span>
-         </div>
+        <article class="orders-card-skeleton orders-product__card doke-order-card" aria-hidden="true">
+         <span class="doke-skeleton-line orders-skeleton__chip"></span>
+         <div class="orders-skeleton__item"><span class="doke-skeleton-line orders-skeleton__photo"></span><span><span class="doke-skeleton-line orders-skeleton__name"></span><span class="doke-skeleton-line orders-skeleton__text"></span></span></div>
+         <span class="doke-skeleton-line orders-skeleton__total"></span>
+         <span class="doke-skeleton-line orders-skeleton__button"></span>
         </article>
-        <article class="orders-card-skeleton doke-order-card" aria-hidden="true">
-         <div class="orders-card-skeleton__top">
-          <span class="orders-card-skeleton__statusline">
-           <span class="orders-card-skeleton__status-dot"></span>
-           <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--status"></span>
-          </span>
-          <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--date"></span>
-          <span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--menu"></span>
-         </div>
-         <div class="orders-card-skeleton__body">
-          <span class="orders-card-skeleton__service">
-           <span class="orders-card-skeleton__copy">
-            <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--order-title"></span>
-            <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--chip"></span>
-           </span>
-          </span>
-          <span class="orders-card-skeleton__identity">
-           <span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--avatar"></span>
-           <span class="orders-card-skeleton__copy">
-            <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--name"></span>
-            <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--location"></span>
-           </span>
-          </span>
-         </div>
-         <div class="orders-card-skeleton__actions">
-          <span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--button orders-skeleton-block--button-secondary"></span>
-          <span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--button"></span>
-         </div>
+        <article class="orders-card-skeleton orders-product__card doke-order-card" aria-hidden="true">
+         <span class="doke-skeleton-line orders-skeleton__chip"></span>
+         <div class="orders-skeleton__item"><span class="doke-skeleton-line orders-skeleton__photo"></span><span><span class="doke-skeleton-line orders-skeleton__name"></span><span class="doke-skeleton-line orders-skeleton__text"></span></span></div>
+         <span class="doke-skeleton-line orders-skeleton__total"></span>
+         <span class="doke-skeleton-line orders-skeleton__button"></span>
         </article>
        </section>
 
@@ -456,7 +410,7 @@
   <script src="assets/js/pages/order-visit.js?v=20261227-hora-v1" defer></script>
   <script src="assets/js/repositories/professional-portfolio-repository.js?v=20261227-foto-v1" defer></script>
   <script src="assets/js/pages/order-showcase.js?v=20261225-foto-v1" defer></script>
-  <script src="assets/js/pages/pedidos-local-orders.js?v=20261229-vendas-v2" defer></script>
+  <script src="assets/js/pages/pedidos-local-orders.js?v=20261229-cartao-3" defer></script>
   <script src="assets/js/services/auth-service.js?v=20261228-inicio-v1" defer></script>
   <script src="assets/js/pages/pedidos.js?v=20261229-um-pedidos-1" defer></script>
   <script defer src="assets/js/components/profile-products.js?v=20261229-semana-v1"></script>
@@ -471,7 +425,7 @@
  <script src="assets/js/pages/pedidos/orders-data.js?v=20261217-tres-visuais-v1" defer></script>
 <script src="assets/js/pages/pedidos/orders-intelligence.js?v=20261217-tres-visuais-v1" defer></script>
 <script src="assets/js/pages/pedidos/orders-state.js?v=20260506-orders-state-v2" defer></script>
-<script src="assets/js/pages/pedidos/orders-render.js?v=20261213-pedidos-espera-v1" defer></script>
+<script src="assets/js/pages/pedidos/orders-render.js?v=20261229-cartao-3" defer></script>
 <script src="assets/js/pages/pedidos/orders-filters.js?v=20261213-pedidos-limpo-v1" defer></script>
 <script src="assets/js/pages/pedidos/orders-bootstrap.js?v=20260625-page-hydration-v2" defer></script>
 <script src="assets/js/pages/pedidos/orders-route-context.js?v=20261214-detalhes-janela-v1" defer></script>

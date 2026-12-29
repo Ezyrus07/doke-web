@@ -68,7 +68,8 @@
 
   const ensureNextAction = (order) => {
     const card = order.card;
-    if (!card || data.qs('.order-card__next-action', card)) return;
+    // O cartão do pedido de verdade já diz a situação no selo e a frase quando é a vez da pessoa.
+    if (!card || card.dataset.localOrder === 'true' || data.qs('.order-card__next-action', card)) return;
 
     const top = data.qs('.order-card__top', card);
     if (top && !data.qs('.order-card__smart-badge', top)) {
@@ -84,15 +85,6 @@
     const block = document.createElement('section');
     block.className = 'order-card__next-action';
     block.setAttribute('aria-label', 'Próxima ação recomendada');
-    if (card.dataset.localOrder === 'true') {
-      block.innerHTML = `
-        <span class="order-card__next-action-icon" aria-hidden="true"></span>
-        <strong class="order-card__next-action-title"></strong>
-      `;
-      body.appendChild(block);
-      return;
-    }
-
     block.innerHTML = `
       <span class="order-card__next-action-icon" aria-hidden="true"></span>
       <span class="order-card__next-action-copy">
@@ -142,9 +134,6 @@
     }
     if (aiInsight) aiInsight.textContent = getAiInsight(order);
     if (title) title.textContent = order.nextAction.title;
-    // Pending and quoted client cards already say it in the status line and buttons.
-    const nextActionBlock = data.qs('.order-card__next-action', card);
-    if (nextActionBlock && card.dataset.localOrder === 'true') nextActionBlock.hidden = order.status === 'pending' || (order.status === 'quoted' && card.dataset.viewerRole === 'client');
     if (note) note.textContent = order.nextAction.note;
     if (button) button.setAttribute('aria-label', order.nextAction.cta);
   };

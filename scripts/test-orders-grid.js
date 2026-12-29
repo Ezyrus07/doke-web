@@ -11,7 +11,7 @@ const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascrip
 const id = (n) => `aaaaaaa${n}-1111-4111-8111-111111111111`;
 const CLIENT = id(1), PRO = id(2);
 const at = (minute) => new Date(Date.UTC(2026, 11, 23, 15, minute)).toISOString();
-const orders = ['requested', 'quoted', 'in_progress', 'completed', 'cancelled'].map((status, n) => ({ id: `aaaaaaa3-1111-4111-8111-${String(n).padStart(12, '0')}`, external_id: `p${n}`, client_id: CLIENT, professional_id: PRO, title: 'Pintura de residências', description: 'Pintar a sala e dois quartos, com massa corrida.', status, city: 'Salvador', state: 'BA', metadata: {}, created_at: at(n), updated_at: at(n) }));
+const orders = ['requested', 'quoted', 'in_progress', 'completed', 'cancelled'].map((status, n) => ({ id: `aaaaaaa3-1111-4111-8111-${String(n).padStart(12, '0')}`, external_id: `p${n}`, client_id: CLIENT, professional_id: PRO, title: 'Pintura de residências', description: 'Pintar a sala e dois quartos, com massa corrida.', status, city: 'Salvador', state: 'BA', metadata: { serviceImage: '/assets/img/kontrat-favicon.png' }, created_at: at(n), updated_at: at(n) }));
 const tables = {
   orders,
   user_profiles: [{ user_id: CLIENT, username: 'ana' }, { user_id: PRO, username: 'carlos' }],
@@ -78,6 +78,25 @@ const fake = ({ me, tables }) => {
       check(state.columns === columns, `${size}: ${state.columns} coluna(s), esperado ${columns}`);
       check(!state.overflow, `${size}: passa da largura`);
       if (width > 560) for (const name of ['Suporte', 'Notificações']) check(state.alerts.includes(name), `${size}: sem o ícone ${name}`);
+      // O cartão de serviço tem o mesmo desenho do de produto e aluguel.
+      const wrong = await page.evaluate(() => [...document.querySelectorAll('.orders-list .order-card')].filter((card) => card.getClientRects().length).flatMap((card) => {
+        const seen = (selector) => [...card.querySelectorAll(selector)].filter((node) => node.getClientRects().length);
+        const text = (selector) => seen(selector).map((node) => node.textContent.trim()).join('|');
+        const status = card.dataset.status;
+        return [
+          text('.order-card__top .orders-product__chip') ? '' : 'sem selo',
+          text('.order-card__top .orders-product__muted') ? '' : 'sem a pessoa no canto',
+          seen('.orders-product__photo').length === 1 ? '' : 'sem a foto',
+          seen('.orders-product__photo').some((node) => Math.round(node.getBoundingClientRect().width) !== 56 || Math.round(node.getBoundingClientRect().height) !== 56) ? 'foto ' + seen('.orders-product__photo').map((node) => Math.round(node.getBoundingClientRect().width)).join() + ' em vez de 56' : '',
+          /^Total(R\$|A combinar)/.test(seen('.orders-product__total').map((node) => node.textContent.replace(/\s+(?=R|A)|^\s+|\s+$/g, '')).join('').replace(/\s*(R\$|A combinar)/, '$1')) ? '' : 'sem total: ' + text('.orders-product__total'),
+          seen('.order-card__identity').length ? 'bolinha com inicial' : '',
+          card.dataset.needsYou !== 'true' && seen('.order-card__note, .order-card__next-action').length ? 'aviso repetido' : '',
+          seen('.order-card__actions .doke-btn--primary').length <= 1 ? '' : 'mais de um botão principal',
+          seen('.order-card__actions .doke-btn--tonal, .order-card__actions .doke-btn--primary').length === seen('.order-card__actions .doke-btn').length ? '' : 'botão fora do padrão',
+          seen('.order-card__actions .doke-btn--ghost').length ? 'botão com contorno' : ''
+        ].filter(Boolean).map((problem) => status + ': ' + problem);
+      }));
+      check(!wrong.length, `${size}: ${[...new Set(wrong)].join('; ')}`);
       // No detalhe, "O que fazer" continua ocupando a linha inteira.
       await page.locator('.orders-list .order-card:visible [data-order-open="details"]').first().click();
       await page.waitForTimeout(400);

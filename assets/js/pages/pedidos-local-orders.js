@@ -612,7 +612,6 @@
     var cardValue = /\d/.test(String(order.budget || '')) ? escapeHtml(order.budget) : '';
     var viewerTurn = !disputePresentation && window.KontratOrderTurn(normalizedOrderStatus, professionalView, completion, normalizeStatusToken(order.completionStatus || ''));
     var nextStep = disputePresentation ? '' : getNextStepText(normalizedOrderStatus, professionalView, completion, normalizeStatusToken(order.completionStatus || ''));
-    var dotClass = 'order-card__status-dot--' + getDisputeStatusClass(disputePresentation, order.status);
     var showcase = window.KontratOrderShowcase && !disputePresentation && normalizedOrderStatus === 'completed'
       ? window.KontratOrderShowcase.view(window.KontratOrderShowcase.get(order.remoteId || order.id), escapeHtml(order.remoteId || order.id), professionalView) : null;
     if (showcase && showcase.note) nextStep = showcase.note;
@@ -629,6 +628,11 @@
       if (visit.waitingViewer) nextStep = 'Responda o horário sugerido.';
     }
 
+    // Cor do selo, como nos pedidos de produto: vermelho parou, amarelo pede atenção.
+    var chipKind = normalizedOrderStatus === 'cancelled' ? 'cancelled'
+      : disputePresentation && disputePresentation.state !== 'resolvida' ? 'problem'
+      : viewerTurn ? 'requested' : 'accepted';
+
     // Ver detalhes sempre aparece; os outros botões só quando há algo a fazer.
     // Decidida a favor do profissional, o serviço segue como concluído: o cliente ainda pode avaliar.
     var actions = (disputePresentation && disputePresentation.state !== 'resolvida'
@@ -643,6 +647,11 @@
           showcase ? showcase.actions : ''
         ].join('')) +
       '<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-open="details"><span>Ver detalhes</span></button>';
+
+    // Fica também o que o selo não conta: foto a autorizar, conclusão enviada e cobrança em aberto.
+    var more = (showcase && showcase.note) || (completion && (completion.completion || completion.openCharge))
+      || normalizeStatusToken(order.completionStatus || '') === 'requested';
+    if (!viewerTurn && !more) nextStep = '';
 
     var article = document.createElement('article');
     article.className = 'order-card doke-selectable-card doke-card doke-order-card';
@@ -709,29 +718,22 @@
     article.tabIndex = 0;
     article.innerHTML = `
       <button class="order-card__select doke-selection-check" type="button" aria-label="Selecionar pedido" aria-pressed="false"><span></span></button>
-      <div class="order-card__top">
-        <div class="order-card__statusline">
-          <span class="order-card__status-dot ${dotClass}"></span>
-          <span class="order-card__status-text">${statusLabel}</span>
-        </div>
+      <div class="order-card__top orders-product__head">
+        <span class="orders-product__chip orders-product__chip--${chipKind}"><span class="order-card__status-text">${statusLabel}</span></span>
         <span class="order-card__smart-badge doke-badge">${cardBadge}</span>
+        <small class="order-card__subtitle orders-product__muted"><strong>${provider}</strong></small>
+        <span class="order-card__avatar" hidden>${avatarContent}</span>
       </div>
       <div class="order-card__body">
-        <div class="order-card__service">
-          ${serviceImage ? `<a class="order-card__service-media" href="${escapeHtml(serviceHref || '#')}" ${serviceHref ? '' : 'aria-disabled="true"'}><img src="${escapeHtml(serviceImage)}" alt="Imagem de ${title}"></a>` : `<span class="order-card__service-media order-card__service-media--empty" aria-hidden="true">${initials}</span>`}
-          <div class="order-card__service-copy">
+        <ul class="orders-product__items"><li>
+          ${serviceImage ? `<a class="order-card__service-media" href="${escapeHtml(serviceHref || '#')}" ${serviceHref ? '' : 'aria-disabled="true"'}><img class="orders-product__photo" src="${escapeHtml(serviceImage)}" alt="Imagem de ${title}"></a>` : '<span class="orders-product__photo" aria-hidden="true"></span>'}
+          <div class="order-card__copy">
             <h2><button class="order-card__title" type="button" data-order-open="details">${title}</button></h2>
-            ${cardValue ? `<p class="order-card__value">${cardValue}</p>` : ''}
-            ${showSchedule ? `<div class="order-card__facts" aria-label="Resumo do pedido"><span data-order-schedule-authority="${escapeHtml(schedulePresentation.authority)}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M7 3v4m10-4v4M3 10h18"></path></svg>${serviceSchedule}</span></div>` : ''}
+            ${showSchedule ? `<small class="orders-product__muted" data-order-schedule-authority="${escapeHtml(schedulePresentation.authority)}">${serviceSchedule}</small>` : ''}
+            ${location ? `<small class="order-card__location orders-product__muted">${location}</small>` : ''}
           </div>
-        </div>
-          <div class="order-card__identity">
-            <span class="order-card__avatar doke-avatar">${avatarContent}</span>
-            <span class="order-card__identity-copy">
-              <p class="order-card__subtitle"><strong>${provider}</strong></p>
-              ${location ? `<span class="order-card__location">${location}</span>` : ''}
-            </span>
-          </div>
+        </li></ul>
+        <p class="orders-product__total"><span>Total</span><strong class="order-card__value">${cardValue || 'A combinar'}</strong></p>
       </div>
       ${nextStep ? `<p class="order-card__note">${nextStep}</p>` : ''}
       ${order.refusalReason ? `<p class="order-card__note">Motivo da recusa: ${escapeHtml(order.refusalReason)}</p>` : ``}
@@ -753,6 +755,14 @@
 ` : ``}
       </div>` : ``}
 `;
+
+    var buttons = Array.prototype.slice.call(article.querySelectorAll('.order-card__actions .doke-btn'));
+    var mainButton = buttons.filter(function (button) { return button.classList.contains('doke-btn--primary'); })[0]
+      || buttons.filter(function (button) { return !button.matches('[data-order-open="details"], [data-order-help], [data-order-problem], [data-order-decline], [data-order-reject-proposal]'); })[0];
+    buttons.forEach(function (button) {
+      button.classList.remove('doke-btn--ghost', 'doke-btn--primary', 'order-card__button--primary', 'order-card__button--secondary');
+      button.classList.add(button === mainButton ? 'doke-btn--primary' : 'doke-btn--tonal');
+    });
 
     article.dataset.detailScope = scope;
     article.dataset.detailTimeline = timeline;
