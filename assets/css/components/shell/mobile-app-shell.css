@@ -16,7 +16,8 @@
   --doke-mobile-shell-gap: 12px;
   --doke-mobile-shell-topbar-height: 40px;
   --doke-mobile-shell-search-height: 56px;
-  --doke-mobile-shell-nav-height: 64px;
+  /* Altura ocupada pela barra de baixo: 64px da barra e 10px de folga até a borda. */
+  --doke-mobile-shell-nav-height: 74px;
   --doke-mobile-shell-bottom-reserve: calc(
     var(--doke-mobile-shell-nav-height) + env(safe-area-inset-bottom, 0px) + 14px
   );
@@ -484,29 +485,31 @@
 
   body.doke-mobile-shell-mounted:not(.chat-room-mobile-open) .doke-mobile-bottom-nav {
     position: fixed;
-    inset: auto 0 0 0;
+    inset: auto max(12px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom, 0px))
+      max(12px, env(safe-area-inset-left));
     z-index: 1200;
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    width: 100%;
-    min-height: var(--doke-mobile-shell-nav-height);
-    padding: 0 max(10px, env(safe-area-inset-right)) env(safe-area-inset-bottom)
-      max(10px, env(safe-area-inset-left));
-    border-top: 1px solid var(--doke-mobile-chrome-border);
-    background: var(--doke-mobile-chrome-surface);
-    box-shadow: var(--doke-mobile-chrome-shadow);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: calc(var(--doke-mobile-shell-nav-height) - 10px);
+    padding: 0 6px;
+    border: 0;
+    border-radius: 26px;
+    background: var(--color-white, #fff);
+    box-shadow: 0 4px 18px rgba(20, 50, 90, 0.12);
     box-sizing: border-box;
   }
 
   body.doke-mobile-shell-mounted .doke-mobile-bottom-nav__item {
     position: relative;
     display: inline-flex;
-    flex-direction: column;
+    flex: 0 0 46px;
     align-items: center;
     justify-content: center;
-    gap: 3px;
+    gap: 8px;
     min-width: 0;
-    min-height: var(--doke-mobile-shell-nav-height);
+    min-height: 50px;
+    border-radius: 20px;
     color: var(--doke-mobile-chrome-muted);
     text-decoration: none;
     font-family:
@@ -517,8 +520,7 @@
       BlinkMacSystemFont,
       "Segoe UI",
       sans-serif;
-    /* Na tela de 320px "Mensagens" só cabe um pouco menor. */
-    font-size: min(0.75rem, 3.4vw);
+    font-size: 0.8125rem;
     font-weight: var(--doke-mobile-chrome-font-weight-strong);
     line-height: 1;
     background: transparent;
@@ -526,20 +528,8 @@
 
   body.doke-mobile-shell-mounted
     .doke-mobile-bottom-nav__item[aria-current="page"] {
-    color: var(--border-color-selected);
-  }
-
-  body.doke-mobile-shell-mounted
-    .doke-mobile-bottom-nav__item[aria-current="page"]::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 50%;
-    width: 34px;
-    height: 3px;
-    border-radius: 0 0 var(--radius-pill) var(--radius-pill);
-    background: var(--border-color-selected);
-    transform: translateX(-50%);
+    flex: 0 1 auto;
+    padding: 0 14px;
   }
 
   body.doke-mobile-shell-mounted .doke-mobile-bottom-nav__icon {
@@ -551,11 +541,16 @@
 
   body.doke-mobile-shell-mounted .doke-mobile-bottom-nav__label {
     display: block;
-    margin-inline: -4px;
-    max-width: calc(100% + 8px);
     overflow: hidden;
-    text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  /* Só o destino atual mostra o nome; nos outros ele continua lido por leitor de tela. */
+  body.doke-mobile-shell-mounted .doke-mobile-bottom-nav__item:not([aria-current="page"]) .doke-mobile-bottom-nav__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
   }
 
   /* Neutralização dos wrappers antigos que geravam offsets diferentes entre páginas. */
@@ -963,11 +958,10 @@
     color: var(--color-secondary, #14b8a6);
   }
 
-  body.doke-mobile-shell-mounted
-    .doke-mobile-bottom-nav__item[aria-current="page"]::before,
-  body.doke-mobile-shell-mounted
-    .doke-mobile-bottom-nav__link[aria-current="page"]::before {
-    background: var(--color-secondary, #14b8a6);
+  /* Verde mais escuro no atual, para o nome ser lido sobre o fundo claro. */
+  body.doke-mobile-shell-mounted .doke-mobile-bottom-nav__item[aria-current="page"] {
+    background: color-mix(in srgb, var(--color-secondary, #14b8a6) 13%, #fff);
+    color: color-mix(in srgb, var(--color-secondary, #14b8a6) 60%, #06302b);
   }
 }
 

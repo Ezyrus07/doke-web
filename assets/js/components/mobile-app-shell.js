@@ -16,6 +16,8 @@
     'detalhe-anuncio.html': { key: 'detalhe-anuncio', active: 'home', search: false, title: 'Anúncio', compactSearchButton: true, hideSearchBar: true, hideLocation: true },
     'pedidos.html': { key: 'pedidos', active: 'orders', search: false, title: 'Pedidos', hideSearchBar: true },
     'mensagens.html': { key: 'mensagens', active: 'messages', search: false, title: 'Mensagens' },
+    'produtos.html': { key: 'produtos', active: 'products', search: false, title: 'Produtos' },
+    'produto.html': { key: 'produto', active: 'products', search: false, title: 'Produto' },
     'comunidade.html': { key: 'comunidade', active: 'communities', search: false, title: 'Comunidade' },
     'comunidade-interna.html': { key: 'comunidade-interna', active: 'communities', search: false, title: 'Comunidade' },
     'perfil.html': { key: 'perfil', active: 'profile', search: false, title: 'Perfil' },
@@ -71,6 +73,7 @@
     home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5.5 9.5V20h13V9.5"></path></svg>',
     orders: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5h10"></path><path d="M7 9.5h10"></path><path d="M7 13.5h6"></path><path d="M5 4h14v16H5z"></path></svg>',
     messages: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v10H8l-4 4V6z"></path><path d="M8 10h8"></path><path d="M8 13h5"></path></svg>',
+    products: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6z"></path><path d="M9 9V7a3 3 0 0 1 6 0v2"></path></svg>',
     communities: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="10" r="2.5"></circle><circle cx="16" cy="9" r="2.5"></circle><path d="M3.5 18c.8-2.4 2.8-3.8 5.5-3.8S13.7 15.6 14.5 18"></path><path d="M12.5 18c.6-1.9 2.1-3.1 4.3-3.1 2 0 3.6 1.1 4.2 3.1"></path></svg>',
     profile: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 19c1.2-3.2 3.7-4.8 7-4.8s5.8 1.6 7 4.8"></path></svg>'
   };
@@ -907,9 +910,9 @@
 
     return [
       ['home', 'inicio.html', 'Início', ICONS.home],
+      ['products', 'produtos.html', 'Produtos', ICONS.products],
       ['orders', 'pedidos.html', 'Pedidos', ICONS.orders],
       ['messages', 'mensagens.html', 'Mensagens', ICONS.messages],
-      ['communities', 'comunidade.html', 'Comun.', ICONS.communities],
       ['profile', ownerProfileHref(), 'Perfil', ICONS.profile]
     ];
   }

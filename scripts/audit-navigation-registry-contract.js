@@ -70,7 +70,7 @@ if (registry) {
   assert(!drawerIds.includes('sales') && !bottomIds.includes('sales'), 'menu não deveria ter um item separado de vendas.');
   assert(registry.getActiveId('/pedidos.html?aba=vendas') === 'orders', 'o lado de recebidos deveria ativar Pedidos.');
   assert(!drawerIds.includes('wallet'), 'mobile-drawer não deveria incluir wallet.');
-  ['home', 'orders', 'messages', 'communities', 'profile'].forEach((id) => {
+  ['home', 'products', 'orders', 'messages', 'profile'].forEach((id) => {
     assert(bottomIds.includes(id), `mobile-bottom não inclui ${id}.`);
   });
   ['notifications', 'wallet', 'settings'].forEach((id) => {

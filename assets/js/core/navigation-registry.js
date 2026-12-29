@@ -68,7 +68,7 @@
       drawerIcon: 'community',
       sidebarClass: 'communities',
       group: 'principal',
-      surfaces: ['desktop-sidebar', 'mobile-drawer', 'mobile-bottom'],
+      surfaces: ['desktop-sidebar', 'mobile-drawer'],
       activePaths: ['/comunidade.html', '/comunidade-interna.html']
     },
     {
@@ -80,7 +80,7 @@
       drawerIcon: 'products',
       sidebarClass: 'products',
       group: 'principal',
-      surfaces: ['desktop-sidebar', 'mobile-drawer'],
+      surfaces: ['desktop-sidebar', 'mobile-drawer', 'mobile-bottom'],
       activePaths: ['/produtos.html', '/produto.html']
     },
     {
@@ -356,11 +356,18 @@
     return next;
   }
 
+  // A barra do celular tem ordem própria: Produtos vem logo depois do Início.
+  var MOBILE_BOTTOM_ORDER = ['home', 'products', 'orders', 'messages', 'profile'];
+
   function getItemsForSurface(surface) {
     var user = currentUser();
-    return NAV_ITEMS.filter(function (item) {
+    var items = NAV_ITEMS.filter(function (item) {
       return item.surfaces.indexOf(surface) !== -1 && canAccessItem(item, user);
-    }).map(function (item) {
+    });
+    if (surface === 'mobile-bottom') {
+      items.sort(function (a, b) { return MOBILE_BOTTOM_ORDER.indexOf(a.id) - MOBILE_BOTTOM_ORDER.indexOf(b.id); });
+    }
+    return items.map(function (item) {
       return resolveItemForUser(item, user);
     });
   }
