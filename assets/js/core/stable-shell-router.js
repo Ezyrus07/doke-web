@@ -206,6 +206,8 @@
     '/ajuda.html'
   ];
 
+  var MENU_WARM_ROUTES = ['/pedidos.html', '/mensagens.html'];
+
   function isEnabled() {
     try {
       if (Doke.flags && typeof Doke.flags.isEnabled === 'function') {
@@ -1286,17 +1288,33 @@ function replaceShell(nextDoc, path) {
     return preparation;
   }
 
+  // Quem entrou usa Pedidos e Mensagens o tempo todo: com a tela parada, os estilos delas já chegam,
+  // uma de cada vez, e o clique não precisa esperar. Visitante não baixa nada a mais.
+  async function warmMenuRoutes(current) {
+    var client = window.DokeSupabase && window.DokeSupabase.getClient();
+    var session = client && (await client.auth.getSession()).data;
+    if (!session || !session.session) return;
+    var routes = MENU_WARM_ROUTES.filter(function (route) {
+      return route !== current && isSafeUrl(projectRouteUrl(route));
+    });
+    for (var index = 0; index < routes.length; index += 1) {
+      if (navigating || currentPath() !== current || document.visibilityState === 'hidden') return;
+      await warm(projectRouteUrl(routes[index]));
+    }
+  }
+
   function warmPriorityRoutes() {
     if (!isEnabled() || navigating || document.visibilityState === 'hidden') return;
     var connection = window.navigator && window.navigator.connection;
-    if (connection && (connection.saveData || /(^|\\s)(slow-2g|2g)(\\s|$)/i.test(connection.effectiveType || ''))) return;
+    if (connection && (connection.saveData || /(^|\\s)(slow-2g|2g|3g)(\\s|$)/i.test(connection.effectiveType || ''))) return;
     var current = currentPath();
+    warmMenuRoutes(current).catch(function () {});
     PRIORITY_WARM_ROUTES.filter(function (route) {
-      return route !== current && isSafeUrl(projectRouteUrl(route));
+      return route !== current && MENU_WARM_ROUTES.indexOf(route) === -1 && isSafeUrl(projectRouteUrl(route));
     }).slice(0, 2).forEach(function (route, index) {
       window.setTimeout(function () {
         if (!isEnabled() || navigating || currentPath() !== current || document.visibilityState === 'hidden') return;
-        // Idle warm-up is document-only. User intent retains full route preparation via warm().
+        // Idle warm-up of these is document-only. User intent retains full route preparation via warm().
         fetchDocument(projectRouteUrl(route)).catch(function () {});
       }, index * 250);
     });
