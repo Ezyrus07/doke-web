@@ -56,12 +56,23 @@ const fake = ({ me, tables, slow }) => {
   localStorage.setItem('doke.auth.session.v1', JSON.stringify({ user: { id: me.id, name: me.name, role: me.role }, token: 'x', expiresAt: Date.now() + 9e9 }));
   const user = { id: me.id, email: 'x@exemplo.test', app_metadata: { role: me.role }, user_metadata: { name: me.name }, created_at: '2026-01-01' };
   const session = { access_token: 'x.y.z', refresh_token: 'r', token_type: 'bearer', expires_in: 36000, expires_at: Math.floor(Date.now() / 1000) + 36000, user };
+  window.__reads = [];
   const query = (name) => {
+    let participantLookup = false;
     let rows = (tables[name] || []).slice(); let one = false;
     const proxy = new Proxy({}, { get: (_t, key) => {
-      if (key === 'then') return (ok, no) => new Promise((done) => setTimeout(done, name === slow ? 1500 : 0)).then(() => ({ data: one ? rows[0] || null : JSON.parse(JSON.stringify(rows)), error: null, count: rows.length })).then(ok, no);
+      if (key === 'then') return (ok, no) => {
+        const label = participantLookup ? 'participant-handles' : name;
+        window.__reads.push([label, 'start']);
+        const delay = name === slow ? 1500 : name === 'messages' && slow === 'product_order_items' ? 120 : 0;
+        return new Promise((done) => setTimeout(done, delay)).then(() => {
+          window.__reads.push([label, 'end']);
+          return { data: one ? rows[0] || null : JSON.parse(JSON.stringify(rows)), error: null, count: rows.length };
+        }).then(ok, no);
+      };
       return (column, value) => {
         if (key === 'eq' && rows.length && column in rows[0]) rows = rows.filter((row) => String(row[column]) === String(value));
+        if (key === 'in' && name === 'user_profiles' && column === 'user_id') participantLookup = true;
         if (key === 'in' && rows.length && column in rows[0]) rows = rows.filter((row) => value.includes(row[column]));
         if (key === 'single' || key === 'maybeSingle') one = true;
         return proxy;
@@ -72,7 +83,7 @@ const fake = ({ me, tables, slow }) => {
   const channel = { on: () => channel, subscribe: () => channel, unsubscribe() {}, track() {}, send() {} };
   const client = {
     auth: { getSession: async () => ({ data: { session }, error: null }), getUser: async () => ({ data: { user }, error: null }), refreshSession: async () => ({ data: { session, user }, error: null }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) },
-    from: query, rpc: () => query('_'), channel: () => channel, removeChannel() {}, functions: { invoke: async () => ({ data: null, error: null }) },
+    from: query, rpc: (name) => query(name), channel: () => channel, removeChannel() {}, functions: { invoke: async () => ({ data: null, error: null }) },
     storage: { from: () => ({ createSignedUrl: async () => ({ data: null, error: null }) }) }
   };
   window.supabase = { createClient: () => client };
@@ -129,6 +140,16 @@ const fake = ({ me, tables, slow }) => {
     if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `chat_${phase}_${role}.png`) });
     const seen = await page.evaluate(() => window.__seen);
     const bare = await page.evaluate(() => window.__bare);
+    if (phase === 'produto' || phase === 'aluguel') {
+      const reads = await page.evaluate(() => window.__reads);
+      const marker = (table, stage) => reads.findIndex(([name, action]) => name === table && action === stage);
+      const messagesEnd = marker('messages', 'end');
+      assert.ok(messagesEnd >= 0, phase + ': mensagens foram consultadas');
+      for (const table of ['participant-handles', phase === 'produto' ? 'product_orders' : 'sync_rentals']) {
+        const start = marker(table, 'start');
+        assert.ok(start >= 0 && start < messagesEnd, phase + ': ' + table + ' inicia antes de as mensagens terminarem');
+      }
+    }
     results[`${phase}/${role}`] = await page.evaluate(() => {
       const body = document.querySelector('[data-thread-body]');
       const text = (node) => node.innerText.replace(/\s*\n\s*/g, ' | ').trim();
