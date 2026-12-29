@@ -22,6 +22,7 @@ function fake({ viewer, fail = false, empty = false }) {
     user_profiles: [{ user_id: 'ana', username: 'ana' }, { user_id: 'bia', username: 'bia' }],
     product_reviews: [],
     products: [],
+    rental_hidden: [],
     rental_requests: empty ? [] : [{ id: 'r1', product_id: 'p1', item_name: 'Furadeira', renter_id: 'ana', owner_id: 'bia',
       starts_on: '2099-01-05', ends_on: '2099-01-07', rent_cents: 7000, deposit_cents: 15000, status: 'requested' }],
     product_order_addresses: [{ order_id: 'o1', recipient: 'Ana Souza', street: 'Rua das Flores', number: '10', complement: null, postal_code: '41810000' }] };
@@ -31,6 +32,7 @@ function fake({ viewer, fail = false, empty = false }) {
   window.log = [];
   window.reviewReads = [];
   window.DokeDialog = { confirm: async () => true };
+  window.DokeDeclineReasonDialog = { SKIP: 'Prefiro não explicar', request: async (o) => { window.confirmed = o.message; window.kind = o.kind; return window.reason ?? 'Imprevisto'; } };
   const query = (table) => {
     const tests = [];
     const q = { select: () => q, order: () => q, limit: () => q,
@@ -111,7 +113,7 @@ function fake({ viewer, fail = false, empty = false }) {
       assert.strictEqual(await tab.getByRole('button', { name: 'Cancelar pedido' }).count(), 1);
       await tab.getByRole('button', { name: 'Cancelar pedido' }).click();
       await tab.waitForFunction(() => !document.querySelector('.orders-product__card button'));
-      assert.deepStrictEqual(await tab.evaluate(() => window.log), [['cancel_product_order', { p_order_id: 'o1' }]]);
+      assert.deepStrictEqual(await tab.evaluate(() => window.log), [['cancel_product_order', { p_order_id: 'o1', p_reason: 'Imprevisto' }]]);
       await tab.close();
     }
     // Endereço: rua e CEP vêm da linha protegida; sem ela, quem vende fica só com o bairro e a cidade.
@@ -264,6 +266,7 @@ function fake({ viewer, fail = false, empty = false }) {
       await tab.evaluate(() => { window.stage = 'paid'; window.asked = true; });
       const show = () => tab.evaluate(fake, { viewer: 'ana' }).then(() => tab.evaluate(() => {
         window.DokeDialog = { confirm: async () => true };
+  window.DokeDeclineReasonDialog = { SKIP: 'Prefiro não explicar', request: async (o) => { window.confirmed = o.message; window.kind = o.kind; return window.reason ?? 'Imprevisto'; } };
         return window.KontratProductOrders.render(document.querySelector('#box'), window.api);
       }));
       await tab.evaluate(() => { window.asked = false; });

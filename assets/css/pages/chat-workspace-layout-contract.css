@@ -268,6 +268,8 @@ body[data-page="comunidade-interna"] .community-room-layout {
 .community-room-message__avatar {
   display: grid;
   place-items: center;
+  /* Linha e coluna do tamanho do círculo: sem isto uma foto alta sobrava e era cortada, parecendo um ovo. */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   width: 44px;
   height: 44px;
   min-width: 44px;

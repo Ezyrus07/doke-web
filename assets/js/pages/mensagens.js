@@ -2452,11 +2452,14 @@
 
     // Conversa de um pedido de produto ou de aluguel: o cartão mostra o item. null = carregando ou não é de item.
     const productOrders = new Map();
+    // Enquanto se procura o item, a conversa não se declara vazia.
+    const productOrderSearches = new Set();
     const getProductOrder = (id) => {
       if (productOrders.has(id)) return productOrders.get(id);
       const api = window.DokeSupabase?.getClient();
       if (!api || !window.KontratProductOrders) return null;
       productOrders.set(id, null);
+      productOrderSearches.add(id);
       const find = async () => {
         for (const source of itemSources()) {
           const found = await source.forConversation(api, id);
@@ -2466,8 +2469,9 @@
       };
       find().then((found) => {
         productOrders.set(id, found);
-        if (found && activeId === id) renderThread(id, { scrollTo: "preserve" });
-      }).catch((error) => { productOrders.delete(id); console.warn("[DokeMessages:productOrder]", error); });
+        productOrderSearches.delete(id);
+        if (activeId === id) renderThread(id, { scrollTo: "preserve" });
+      }).catch((error) => { productOrderSearches.delete(id); productOrders.delete(id); console.warn("[DokeMessages:productOrder]", error); });
       return null;
     };
 
@@ -3871,7 +3875,7 @@
         }).catch((error) => console.warn("[DokeMessages:administrativeReview]", error));
       }
       if (threadEmpty) {
-        threadEmpty.hidden = hasOrderContext || Boolean(productOrder) || conversation.messages.length !== 0;
+        threadEmpty.hidden = hasOrderContext || Boolean(productOrder) || productOrderSearches.has(id) || conversation.messages.length !== 0;
         if (!threadEmpty.hidden) setThreadEmptyCopy("Nenhuma mensagem", "Envie a primeira mensagem.");
       }
       if (threadBody) threadBody.hidden = !hasOrderContext && !productOrder && conversation.messages.length === 0;

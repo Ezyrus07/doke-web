@@ -30,6 +30,7 @@ function fake({ viewer, admin = false, more = false, queue = 0, rentals = [] }) 
   db.rental_requests = rentals;
   db.product_orders = [];
   db.product_order_items = [];
+  db.rental_hidden = [];
   if (more) db.products.push(row('Torta', 'approved', false));
   for (let index = 0; index < queue; index += 1) db.products.push(row('Fila ' + index, 'pending', false));
   window.log = [];
@@ -57,6 +58,7 @@ function fake({ viewer, admin = false, more = false, queue = 0, rentals = [] }) 
       if (name === 'can_review_products') return { data: admin };
       if (name === 'sync_rentals') return { error: null };
       window.log.push([name, args]);
+      if (name === 'hide_rental') { db.rental_hidden.push({ rental_id: args.p_id, state: 'declined' }); return { error: null }; }
       const found = db.products.find((r) => r.id === args.p_id);
       // Como o banco: não aprova versão diferente da que foi aberta.
       if (args.p_decision === 'approved' && args.p_seen !== found.updated_at) return { error: { message: 'DOKE_PRODUCT_CHANGED' } };
@@ -125,6 +127,16 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
     await rent.waitForTimeout(400);
     if (shots) await rent.screenshot({ path: shots + '/aba-aluguel.png' });
     await rent.close();
+
+    // Pedido recusado mostra o motivo e pode sair da lista de quem olha.
+    const refused = await open('/produtos.html?ver=pedidos', { viewer: 'outro', rentals: [{ id: 'r9', product_id: 'Furadeira', item_name: 'Furadeira', renter_id: 'outro', owner_id: 'dono',
+      starts_on: '2099-01-05', ends_on: '2099-01-07', rent_cents: 7000, deposit_cents: 15000, status: 'declined', close_reason: 'Item com defeito' }] },
+      ['components/profile-products.js', 'components/store-card.js', 'components/product-orders.js', 'components/rental-box.js', 'pages/produtos.js'], 390);
+    await refused.getByText('Motivo: Item com defeito').waitFor();
+    await refused.getByRole('button', { name: 'Tirar da lista' }).click();
+    await refused.getByText('Motivo: Item com defeito').waitFor({ state: 'detached' });
+    assert.deepStrictEqual(await refused.evaluate(() => window.log.filter((entry) => entry[0] === 'hide_rental').map((entry) => entry[1])), [{ p_id: 'r9' }]);
+    await refused.close();
 
     // Quem pediu e quem é dono acham o pedido em "Compras e aluguéis".
     const request = { id: 'r1', product_id: 'Furadeira', item_name: 'Furadeira', renter_id: 'outro', owner_id: 'dono', starts_on: '2099-01-05',

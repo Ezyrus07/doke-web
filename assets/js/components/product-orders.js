@@ -61,7 +61,7 @@
   // O CEP fica de fora: ele vem junto do endereço, que quem vende só lê enquanto precisa entregar.
   const COLUMNS = 'id,buyer_id,seller_id,method,status,items_cents,shipping_cents,district,city,state,cancelled_by,created_at,updated_at,'
     + 'paid_at,payment_method,received_at,refund_requested_at,refund_reason,refund_declined_at,refund_declined_reason,refunded_at,'
-    + 'team_requested_at,team_decided_at,team_decision_reason,problem_photo,conversation_id';
+    + 'team_requested_at,team_decided_at,team_decision_reason,problem_photo,conversation_id,cancel_reason';
 
   async function read(api, viewer) {
     const orders = rows(await api.from('product_orders').select(COLUMNS).order('created_at', { ascending: false }).limit(60));
@@ -270,6 +270,7 @@
     label.append(node('small', 'orders-product__muted', shipping));
     total.append(label, node('strong', '', money(order.items_cents + (order.shipping_cents || 0))));
     box.append(head, ...(['cancelled', 'refunded'].includes(order.status) || order.received_at ? [] : [steps(order)]), list, total);
+    if (order.status === 'cancelled' && order.cancel_reason) box.append(node('p', 'orders-product__muted', 'Motivo: ' + order.cancel_reason));
     if (!order.bought && order.method === 'delivery' && order.status !== 'cancelled') {
       const street = order.address ? [order.address.recipient, order.address.street + ', ' + order.address.number, order.address.complement]
         .filter(Boolean).join(' · ') + ' · ' : '';
@@ -325,8 +326,10 @@
       })));
     }
     const cancel = button('tonal doke-btn--sm', 'Cancelar pedido', async () => {
-      if (!await root.DokeDialog.confirm('A outra pessoa verá o pedido como cancelado.', { title: 'Cancelar pedido?', confirmText: 'Cancelar pedido', cancelText: 'Voltar', danger: true })) return;
-      await run(cancel, 'cancel_product_order', { p_order_id: order.id });
+      const dialog = root.DokeDeclineReasonDialog;
+      const reason = await dialog.request({ kind: order.bought ? 'productCancelBuyer' : 'productCancelSeller' });
+      if (reason === null) return;
+      await run(cancel, 'cancel_product_order', { p_order_id: order.id, p_reason: reason === dialog.SKIP ? null : reason });
     });
     box.append(error, cancel);
     return box;
@@ -375,6 +378,7 @@
       container.replaceChildren(listOf(orders.filter((order) => !done(order))),
         ...(past.length ? [node('h2', 'orders-product__history', 'Histórico de pedidos'), listOf(past)] : []));
       changed(orders.length);
+      root.KontratLiveReload?.watch(container.firstElementChild, /^product_order/, refresh);
     }
     await refresh();
   }

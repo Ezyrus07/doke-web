@@ -52,7 +52,8 @@ function fake({ viewer, requests = [], busy = [], error = null, week = null, tim
         db.rental_blocked_days = db.rental_blocked_days.filter((r) => r.day !== args.p_day);
         if (args.p_blocked) db.rental_blocked_days.push({ product_id: args.p_product_id, day: args.p_day });
       }
-      if (name === 'cancel_rental') requests.find((r) => r.id === args.p_id).status = 'cancelled';
+      if (name === 'cancel_rental') Object.assign(requests.find((r) => r.id === args.p_id), { status: 'cancelled', close_reason: args.p_reason });
+      if (name === 'hide_rental') db.rental_hidden.push({ rental_id: args.p_id, state: window.hideAs });
       const found = () => requests.find((r) => r.id === args.p_id);
       if (name === 'pay_rental_test') found().paid_at = '2026-12-28T12:00:00Z';
       if (name === 'ask_rental_change') Object.assign(found(), { new_starts_on: args.p_starts_on, new_ends_on: args.p_ends_on, new_rent_cents: 10500 });
@@ -78,6 +79,7 @@ function fake({ viewer, requests = [], busy = [], error = null, week = null, tim
   // A janela de pagamento tem teste próprio: aqui só se confere o que o aluguel pede a ela.
   window.DokeTestPayment = { open: (options) => { window.paying = options; } };
   window.DokeDialog = { confirm: async (text) => { window.confirmed = text; return true; } };
+  window.DokeDeclineReasonDialog = { SKIP: 'Prefiro não explicar', request: async (o) => { window.confirmed = o.message; window.kind = o.kind; return window.reason ?? 'Imprevisto'; } };
 }
 
 // Toda página que mostra o aluguel carrega o calendário e o estilo dele, senão "Mudar data" não abre.
@@ -418,6 +420,25 @@ for (const name of fs.readdirSync(root).filter((file) => file.endsWith('.html'))
     }
     tab = await open({ viewer: 'ana', requests: [paid({ problem_at: null })] });
     assert.strictEqual(await tab.locator('#aluguel').getByRole('button', { name: 'Cancelar aluguel' }).count(), 0);
+    await tab.close();
+
+    // Recusar pede o motivo, como nos serviços; quem prefere não explicar não grava nada.
+    for (const [chosen, stored] of [['Item com defeito', 'Item com defeito'], ['Prefiro não explicar', null], [null, undefined]]) {
+      tab = await open({ viewer: 'dono', requests: [{ ...accepted(), status: 'requested' }] });
+      await tab.evaluate((value) => { window.reason = value === null ? undefined : value; window.DokeDeclineReasonDialog.request = async (o) => { window.kind = o.kind; return value; }; }, chosen);
+      await tab.locator('#aluguel').getByRole('button', { name: 'Recusar' }).click();
+      assert.strictEqual(await tab.evaluate(() => window.kind), 'rentalDecline');
+      if (chosen) await tab.waitForFunction(() => window.log.some((entry) => entry[0] === 'decide_rental'));
+      else await tab.waitForTimeout(150);
+      const sent = (await log(tab)).find((entry) => entry[0] === 'decide_rental');
+      assert.strictEqual(sent ? sent[1].p_reason : undefined, stored, 'Voltar não recusa');
+      await tab.close();
+    }
+
+    // Pedido em andamento não tem como ser tirado da lista.
+    tab = await open({ viewer: 'ana', requests: [accepted()] });
+    await tab.locator('#aluguel').getByRole('button', { name: /^Pagar/ }).waitFor();
+    assert.strictEqual(await tab.locator('#aluguel').getByRole('button', { name: 'Tirar da lista' }).count(), 0);
     await tab.close();
 
     // Prazo vencido: não há o que pagar.
