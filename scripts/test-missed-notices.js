@@ -10,7 +10,9 @@ const file = (name) => path.join(__dirname, '..', name);
   const contract = { window: {} };
   require('node:vm').runInNewContext(require('node:fs').readFileSync(file('assets/js/core/notification-event.js'), 'utf8'), contract);
   const events = contract.window.Doke.notificationEvent;
-  for (const type of ['product_order', 'product_question', 'community_report']) {
+  // Todo aviso que o banco cria precisa ser aceito; o que o filtro não conhece some sem aparecer.
+  for (const type of ['product_order', 'product_question', 'community_report', 'rental_request', 'rental_decision',
+    'review_reminder', 'certificate_review', 'service_review_approved', 'support_reply']) {
     assert.equal(events.normalize({ type, category: 'system', remoteId: 'r1' }).accepted, true, type);
   }
   const browser = await chromium.launch();

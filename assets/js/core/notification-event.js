@@ -91,6 +91,11 @@
     follow: 'SOCIAL',
     social: 'SOCIAL',
     product: 'PRODUCT',
+    rental: 'ORDERS',
+    review: 'ORDERS',
+    service: 'PRODUCT',
+    certificate: 'ACCOUNT',
+    support: 'ACCOUNT',
     announcement: 'PRODUCT'
   });
 
