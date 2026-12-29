@@ -103,7 +103,7 @@ begin
   select * into v_row from public.rental_requests where id = v_id;
   if v_row.deposit_returned_at is null then raise exception 'Caução não voltou em 48h.'; end if;
 
-  -- O dono também pode encerrar sem esperar, mesmo que ninguém tenha marcado a retirada.
+  -- Se ninguém marcou a devolução, o dono encerra só depois de dois dias do fim.
   v_other := public.request_rental(v_item, v_day + 5, v_day + 6);
   perform set_config('request.jwt.claims', json_build_object('sub', v_owner, 'role', 'authenticated')::text, true);
   perform public.decide_rental(v_other, true);
@@ -119,7 +119,7 @@ begin
     raise exception 'Encerrou antes do dia da retirada.';
   exception when raise_exception then if sqlerrm <> 'DOKE_RENTAL_CHANGED' then raise; end if; end;
   reset role;
-  update public.rental_requests set starts_on = v_day - 2, ends_on = v_day - 1 where id = v_other;
+  update public.rental_requests set starts_on = v_day - 4, ends_on = v_day - 3 where id = v_other;
   set local role authenticated;
   perform public.finish_rental(v_other);
   perform public.finish_rental(v_other);

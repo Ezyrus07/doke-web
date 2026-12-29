@@ -290,6 +290,8 @@ function fake({ viewer, fail = false, empty = false }) {
         window.DokeSupabase = { getClient: () => ({ rpc: async (name, args) => {
           if (name === 'list_product_refund_cases') return !isAdmin ? { data: null, error: { code: '42501' } } : { data: open ? [{ order_id: 'o1', buyer_username: 'ana', seller_username: 'bia', items: '1 × Bolo', total_cents: 1600, reason: 'Chegou quebrado', declined_reason: 'Saiu inteiro', received: false }] : [], error: null };
           if (name === 'decide_product_refund_case' && !args.p_accept && !args.p_reason) return { data: null, error: new Error('DOKE_REASON_REQUIRED') };
+          if (name === 'list_rental_cases') return !isAdmin ? { data: null, error: { code: '42501' } } : { data: window.judged ? [] : [{ rental_id: 'r1', item_name: 'Furadeira', renter_username: 'ana', owner_username: 'bia', rent_cents: 3500, deposit_cents: 15000, opened_by_owner: true, asked_cents: 5000, reason: 'Voltou quebrada', answer: 'Já veio assim', received: true, returned: true, photo_paths: [null, null, null] }], error: null };
+          if (name === 'decide_rental_case') window.judged = true;
           if (name === 'list_seller_penalties') return !isAdmin ? { data: null, error: { code: '42501' } } : { data: [
             { user_id: 'u1', username: 'bia', warnings: 3, suspended_at: window.lifted ? null : '2026-12-27T12:00:00Z' }, { user_id: 'u2', username: 'caio', warnings: 1, suspended_at: null }], error: null };
           if (name === 'lift_seller_suspension') window.lifted = true;
@@ -309,8 +311,8 @@ function fake({ viewer, fail = false, empty = false }) {
         // Um tipo por vez, cada um com o seu número; a aba soma os dois.
         await page.locator('[data-admin-kind-tab="products"]').click();
         assert.strictEqual(await page.locator('[data-admin-disputes]').isHidden(), true);
-        assert.strictEqual(await page.locator('[data-admin-stat="product-cases"]').textContent(), '1');
-        assert.strictEqual(await page.locator('[data-admin-stat="disputes"]').textContent(), '3');
+        assert.strictEqual(await page.locator('[data-admin-stat="product-cases"]').textContent(), '2');
+        assert.strictEqual(await page.locator('[data-admin-stat="disputes"]').textContent(), '4');
         await page.getByRole('button', { name: 'Contatar vendedor' }).click();
         await page.waitForFunction(() => window.log.length === 2);
         await page.getByRole('button', { name: 'Manter recusa' }).click();
@@ -318,10 +320,22 @@ function fake({ viewer, fail = false, empty = false }) {
         await page.getByText('Escreva o motivo.').waitFor();
         await page.getByLabel('Motivo').fill('Foto mostra inteiro');
         await page.locator('[data-dialog-confirm]').click();
-        await page.waitForFunction(() => !document.querySelector('[data-admin-product-cases] article'));
+        await page.waitForFunction(() => document.querySelectorAll('[data-admin-product-cases] article').length === 1);
         assert.deepStrictEqual(await page.evaluate(() => window.log.filter((entry) => entry[0] !== 'decide_product_refund_case' || entry[1].p_reason)), [
           ['open_product_support_ticket', { p_order_id: 'o1', p_party: 'seller' }], ['ticket', 't1'],
           ['decide_product_refund_case', { p_order_id: 'o1', p_accept: false, p_reason: 'Foto mostra inteiro' }]]);
+        // Problema de aluguel na mesma fila: a equipe escolhe os valores e diz por quê.
+        const rental = box.locator('article');
+        assert.match(await rental.textContent(), /Furadeira.*@ana.*@bia.*O dono informou: Voltou quebrada.*R\$\s50,00.*Resposta: Já veio assim/s);
+        assert.strictEqual(await rental.getByRole('button', { name: 'Ver fotos' }).count(), 0);
+        await rental.getByRole('button', { name: 'Decidir' }).click();
+        await page.getByLabel('Caução para o dono').fill('30,00');
+        await page.getByLabel('Diárias devolvidas').fill('0');
+        await page.getByLabel('Motivo').fill('A foto mostra o estrago');
+        await page.locator('[data-dialog-confirm]').click();
+        await page.waitForFunction(() => !document.querySelector('[data-admin-product-cases] article'));
+        assert.deepStrictEqual(await page.evaluate(() => window.log.filter((entry) => entry[0] === 'decide_rental_case')),
+          [['decide_rental_case', { p_id: 'r1', p_owner_cents: 3000, p_refund_cents: 0, p_reason: 'A foto mostra o estrago' }]]);
         // Vendedores: aviso sem botão; pausado pode ser liberado.
         await page.locator('[data-admin-kind-tab="sellers"]').click();
         const sellers = page.locator('[data-admin-sellers]');

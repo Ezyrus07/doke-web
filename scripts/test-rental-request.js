@@ -61,11 +61,15 @@ function fake({ viewer, requests = [], busy = [], error = null, week = null }) {
       if (name === 'receive_rental') found().received_at = new Date().toISOString();
       if (name === 'return_rental') found().returned_at = new Date().toISOString();
       if (name === 'finish_rental') found().deposit_returned_at = new Date().toISOString();
+      if (name === 'open_rental_problem') Object.assign(found(), { problem_by: viewer, problem_at: new Date().toISOString(), problem_reason: args.p_reason, problem_owner_cents: args.p_owner_cents });
+      if (name === 'answer_rental_problem') Object.assign(found(), args.p_accept
+        ? { deposit_to_owner_cents: found().problem_owner_cents || 0, rent_refund_cents: 0, deposit_returned_at: new Date().toISOString() }
+        : { problem_answer: args.p_reason, team_requested_at: new Date().toISOString() });
       return { data: null, error: null };
     }
   }) };
   // A janela e o envio de fotos têm teste próprio: aqui ela confirma na hora, sem foto.
-  window.DokeChatDialog = { open: async (options) => { window.asked = options.title; await options.submit({ files: [] }); return true; } };
+  window.DokeChatDialog = { chooseOne: async ({ options }) => { window.offered = options.map((item) => item.label); return window.pick || options[0].id; }, open: async (options) => { window.asked = options.title; await options.submit(window.answers || { files: [] }); return true; } };
   window.DokeReview = { withPhotos: async (api, bucket, files, save) => { window.bucket = bucket; return save([]); } };
   // A janela de pagamento tem teste próprio: aqui só se confere o que o aluguel pede a ela.
   window.DokeTestPayment = { open: (options) => { window.paying = options; } };
@@ -289,6 +293,52 @@ for (const name of fs.readdirSync(root).filter((file) => file.endsWith('.html'))
     tab = await open({ viewer: 'ana', requests: [paid({ starts_on: isoDay(5), ends_on: isoDay(7) })] });
     await tab.locator('#aluguel').getByText(/Retirada em \d\d\/\d\d/).waitFor();
     assert.strictEqual(await tab.locator('#aluguel').getByRole('button', { name: 'Recebi o item' }).count(), 0);
+    await tab.close();
+
+    // Problema: o dono diz o que houve e quanto da caução quer; o outro lado concorda ou não.
+    const back = (extra) => paid({ starts_on: isoDay(-2), ends_on: isoDay(0), received_at: new Date().toISOString(), returned_at: new Date().toISOString(),
+      problem_by: null, problem_at: null, ...extra });
+    tab = await open({ viewer: 'dono', requests: [back()] });
+    box = tab.locator('#aluguel');
+    await tab.evaluate(() => { window.pick = 'Voltou quebrado'; window.answers = { files: [], reason: 'A broca partiu', amount: '50,00' }; });
+    await box.getByRole('button', { name: 'Informar um problema' }).click();
+    await box.getByText('Problema informado', { exact: true }).waitFor();
+    assert.deepStrictEqual(await log(tab), [['open_rental_problem', { p_id: 'r7', p_reason: 'Voltou quebrado. A broca partiu', p_owner_cents: 5000, p_photo: null }]]);
+    // Primeiro as opções; "não devolvido" some quando a devolução já foi marcada.
+    assert.deepStrictEqual(await tab.evaluate(() => window.offered), ['Voltou quebrado', 'Faltou peça ou acessório', 'Voltou sujo ou mal cuidado', 'Outro motivo']);
+    for (const name of ['Informar um problema', 'Voltou tudo certo', 'Concordo']) assert.strictEqual(await box.getByRole('button', { name, exact: true }).count(), 0);
+    await tab.close();
+
+    const claimed = () => back({ problem_by: 'dono', problem_at: new Date().toISOString(), problem_reason: 'Voltou com a broca quebrada', problem_owner_cents: 5000 });
+    tab = await open({ viewer: 'ana', requests: [claimed()] });
+    box = tab.locator('#aluguel');
+    await box.getByText(/Voltou com a broca quebrada/).waitFor();
+    if (process.env.SHOTS) await tab.screenshot({ path: process.env.SHOTS + '/problema.png', fullPage: true });
+    assert.match(await box.textContent(), /broca quebrada\. Pede R\$\s50,00 da caução/);
+    await box.getByRole('button', { name: 'Concordo', exact: true }).click();
+    await box.getByText('Concluído', { exact: true }).waitFor();
+    assert.match(await box.textContent(), /R\$\s50,00 para o dono.*R\$\s100,00 de volta/s);
+    assert.deepStrictEqual(await log(tab), [['answer_rental_problem', { p_id: 'r7', p_accept: true, p_reason: '' }]]);
+    await tab.close();
+
+    tab = await open({ viewer: 'ana', requests: [claimed()] });
+    box = tab.locator('#aluguel');
+    await tab.evaluate(() => { window.answers = { files: [], reason: 'A broca já veio assim' }; });
+    await box.getByRole('button', { name: 'Não concordo' }).click();
+    await box.getByText('Com a equipe', { exact: true }).waitFor();
+    assert.deepStrictEqual(await log(tab), [['answer_rental_problem', { p_id: 'r7', p_accept: false, p_reason: 'A broca já veio assim' }]]);
+    assert.strictEqual(await box.getByRole('button', { name: 'Concordo', exact: true }).count(), 0);
+    await tab.close();
+
+    // Quem alugou também informa (não recebeu), sem pedir valor.
+    tab = await open({ viewer: 'ana', requests: [paid({ problem_at: null })] });
+    box = tab.locator('#aluguel');
+    await tab.evaluate(() => { window.answers = { files: [], reason: 'Marquei e ninguém veio' }; });
+    await box.getByRole('button', { name: 'Informar um problema' }).click();
+    await box.getByText('Problema informado', { exact: true }).waitFor();
+    assert.deepStrictEqual(await log(tab), [['open_rental_problem', { p_id: 'r7', p_reason: 'Não recebi o item. Marquei e ninguém veio', p_owner_cents: null, p_photo: null }]]);
+    assert.deepStrictEqual(await tab.evaluate(() => window.offered), ['Não recebi o item', 'Veio com defeito', 'Veio diferente do anunciado', 'Outro motivo']);
+    assert.strictEqual(await box.getByRole('button', { name: 'Recebi o item' }).count(), 0);
     await tab.close();
 
     // Prazo vencido: não há o que pagar.

@@ -1,4 +1,4 @@
-// Filas da equipe: denúncias e problemas de pedidos de produto. Quem decide o que a pessoa pode ver e fazer é o banco.
+// Filas da equipe: denúncias e problemas de pedidos de produto e de aluguel. Quem decide o que a pessoa pode ver e fazer é o banco.
 (function (root) {
   'use strict';
   if (root.KontratAdminPublicationReports) return;
@@ -128,14 +128,17 @@
       const { data, error } = await client.rpc('list_product_refund_cases');
       if (error?.code === '42501') return list.replaceChildren();
       if (error) throw error;
-      list.replaceChildren(...data.map((item) => productCaseCard(client, item)));
-      if (!data.length) empty(list, 'Nenhum problema de produto para decidir.');
+      const rentals = await client.rpc('list_rental_cases');
+      if (rentals.error) throw rentals.error;
+      const total = data.length + rentals.data.length;
+      list.replaceChildren(...data.map((item) => productCaseCard(client, item)), ...rentals.data.map((item) => rentalCaseCard(client, item)));
+      if (!total) empty(list, 'Nenhum problema de produto ou aluguel para decidir.');
       const bar = document.querySelector('[data-admin-kind]');
       if (!bar) return;
       bar.hidden = false;
       const services = Number(document.querySelector('[data-admin-stat="dispute-services"]')?.textContent) || 0;
-      count('product-cases', data.length);
-      count('disputes', services + data.length);
+      count('product-cases', total);
+      count('disputes', services + total);
     } catch {
       empty(list, 'Não foi possível carregar os problemas de produtos.');
     }
@@ -245,6 +248,68 @@
         await root.KontratSupportTickets.open(data, { staff: true });
       });
     }
+    card.append(actions);
+    return card;
+  }
+
+  const money = (cents) => (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const toCents = (value) => {
+    const text = String(value || '').replace(/R\$|\s/g, '');
+    return Math.round(Number(text.includes(',') ? text.replace(/\./g, '').replace(',', '.') : text || NaN) * 100);
+  };
+
+  function rentalCaseCard(client, item) {
+    const card = node('article', 'admin-list-item');
+    card.append(
+      node('h3', 'admin-list-item__title', item.item_name),
+      node('p', 'admin-list-item__copy', 'Aluguel · quem alugou @' + item.renter_username + ' · dono @' + item.owner_username
+        + ' · diárias ' + money(item.rent_cents) + ' · caução ' + money(item.deposit_cents)),
+      node('p', 'admin-list-item__copy', (item.opened_by_owner ? 'O dono informou: ' : 'Quem alugou informou: ') + item.reason
+        + (item.opened_by_owner ? ' · pede ' + money(item.asked_cents) + ' da caução' : ' · pede o dinheiro de volta')),
+      node('p', 'admin-list-item__copy', item.answer ? 'Resposta: ' + item.answer : 'A outra pessoa não respondeu.'),
+      node('p', 'admin-list-item__copy', (item.received ? 'Retirada confirmada' : 'Retirada não confirmada') + ' · ' + (item.returned ? 'devolução marcada' : 'devolução não marcada'))
+    );
+    const actions = node('div', 'admin-list-item__actions');
+    const add = (label, style, action) => {
+      const button = node('button', 'doke-btn doke-btn--sm doke-btn--' + style, label);
+      button.type = 'button';
+      button.addEventListener('click', async () => {
+        button.disabled = true;
+        try { await action(); } catch { root.DokeDialog?.alert?.('Não foi possível concluir. Atualize e confira.', { title: 'Problema no aluguel' }); }
+        button.disabled = false;
+      });
+      actions.append(button);
+    };
+    add('Decidir', 'primary', async () => {
+      const field = (label, hint) => '<input class="doke-chat-dialog__text" inputmode="decimal" aria-label="' + label + '" placeholder="' + label + ' (' + hint + ')">';
+      const done = await root.DokeChatDialog.open({
+        title: 'Decidir o aluguel',
+        confirmText: 'Decidir',
+        bodyHtml: field('Caução para o dono', 'até ' + money(item.deposit_cents)) + field('Diárias devolvidas', 'até ' + money(item.rent_cents))
+          + '<textarea class="doke-chat-dialog__text" rows="3" maxlength="500" aria-label="Motivo" placeholder="Os dois lados vão ler"></textarea>',
+        collect: (dialog) => ({ owner: toCents(dialog.querySelectorAll('input')[0].value), refund: toCents(dialog.querySelectorAll('input')[1].value),
+          reason: dialog.querySelector('textarea').value.trim() }),
+        errorText: 'Confira os dois valores e escreva o motivo.',
+        submit: async ({ owner, refund, reason }) => {
+          if (!(owner >= 0 && owner <= item.deposit_cents && refund >= 0 && refund <= item.rent_cents) || reason.length < 3) throw new Error('DOKE_RENTAL_AMOUNT');
+          const { error } = await client.rpc('decide_rental_case', { p_id: item.rental_id, p_owner_cents: owner, p_refund_cents: refund, p_reason: reason });
+          if (error) throw error;
+          return true;
+        }
+      });
+      if (done) await renderProductCases();
+    });
+    const paths = (item.photo_paths || []).filter(Boolean);
+    if (paths.length) add('Ver fotos', 'ghost', async () => {
+      const signed = await Promise.all(paths.map((path) => client.storage.from('rental-photos').createSignedUrl(path, 3600)));
+      const body = node('div', 'admin-list-item__actions');
+      signed.forEach((photo, index) => {
+        const link = node('a', 'doke-btn doke-btn--ghost doke-btn--sm', 'Abrir foto ' + (index + 1));
+        Object.assign(link, { href: photo.data?.signedUrl || '#', target: '_blank', rel: 'noopener' });
+        body.append(link);
+      });
+      root.DokeChatDialog.open({ title: 'Fotos do aluguel', bodyHtml: body.outerHTML, confirmText: 'Fechar', cancelText: '' });
+    });
     card.append(actions);
     return card;
   }

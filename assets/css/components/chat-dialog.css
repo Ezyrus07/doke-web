@@ -311,6 +311,12 @@
   resize: vertical;
 }
 
+/* Valor em uma linha só: a altura é a de um campo comum. */
+.doke-chat-dialog .doke-chat-dialog__text:where(input) {
+  --doke-modal-visual-control-h: var(--k-touch);
+  min-block-size: var(--k-touch);
+}
+
 /* Campo de foto: o cartão tracejado padrão, com o título e a dica empilhados. */
 .doke-chat-dialog .doke-chat-dialog__upload {
   display: grid;

@@ -219,7 +219,7 @@ const fake = ({ me, tables }) => {
       'Proposta de R$ 260,00 paga', 'O profissional terminou o serviço', 'Você relatou um problema', 'O profissional respondeu', 'A Kontrat decidiu: cliente reembolsado'
     ]);
     for (const [phase, role] of [['produto', 'client'], ['produto', 'professional'], ['aluguel', 'client'], ['aluguel', 'professional'], ['direta', 'client'], ['retirada', 'client'], ['retirada', 'professional']]) await open(phase, role);
-    assert.deepEqual(results['retirada/client'].buttons, ['Recebi o item']);
+    assert.deepEqual(results['retirada/client'].buttons, ['Informar um problema', 'Recebi o item']);
     assert.deepEqual(results['retirada/client'].errors, []);
     assert.match(results['retirada/client'].window, /Recebi o item.*Foto do item \(opcional\)/);
     assert.equal(results['retirada/client'].fileInput, 'hidden', 'campo de foto com o estilo padrão');
