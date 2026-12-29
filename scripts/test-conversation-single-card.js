@@ -40,14 +40,22 @@ const PHASES = {
 // Conversas sem pedido de serviço: a de produto ou de aluguel mostra o item; a comum, nenhum cartão.
 const DIRECT = { produto: { product: true, messages: [hello] }, aluguel: { rental: true, messages: [hello] }, retirada: { rental: true, paid: true, messages: [hello] }, direta: { product: false, messages: [hello] } };
 
-const fake = ({ me, tables }) => {
+const fake = ({ me, tables, slow }) => {
+  // O que a conversa mostrou pela metade enquanto carregava.
+  window.__seen = { half: false, skeleton: false };
+  new MutationObserver(() => {
+    const body = document.querySelector('[data-thread-body]');
+    if (!body || !body.offsetParent) return;
+    if (body.querySelector('.messages-hydration-skeleton__thread-body')) window.__seen.skeleton = true;
+    else if (/Carregando\.\.\./.test(body.innerText)) window.__seen.half = true;
+  }).observe(document, { subtree: true, childList: true });
   localStorage.setItem('doke.auth.session.v1', JSON.stringify({ user: { id: me.id, name: me.name, role: me.role }, token: 'x', expiresAt: Date.now() + 9e9 }));
   const user = { id: me.id, email: 'x@exemplo.test', app_metadata: { role: me.role }, user_metadata: { name: me.name }, created_at: '2026-01-01' };
   const session = { access_token: 'x.y.z', refresh_token: 'r', token_type: 'bearer', expires_in: 36000, expires_at: Math.floor(Date.now() / 1000) + 36000, user };
   const query = (name) => {
     let rows = (tables[name] || []).slice(); let one = false;
     const proxy = new Proxy({}, { get: (_t, key) => {
-      if (key === 'then') return (ok, no) => Promise.resolve({ data: one ? rows[0] || null : JSON.parse(JSON.stringify(rows)), error: null, count: rows.length }).then(ok, no);
+      if (key === 'then') return (ok, no) => new Promise((done) => setTimeout(done, name === slow ? 1500 : 0)).then(() => ({ data: one ? rows[0] || null : JSON.parse(JSON.stringify(rows)), error: null, count: rows.length })).then(ok, no);
       return (column, value) => {
         if (key === 'eq' && rows.length && column in rows[0]) rows = rows.filter((row) => String(row[column]) === String(value));
         if (key === 'in' && rows.length && column in rows[0]) rows = rows.filter((row) => value.includes(row[column]));
@@ -104,7 +112,7 @@ const fake = ({ me, tables }) => {
     }
     const context = await browser.newContext({ viewport: { width: Number(process.env.WIDTH) || 390, height: 844 }, hasTouch: true, isMobile: !process.env.WIDTH, timezoneId: 'America/Sao_Paulo', locale: 'pt-BR' });
     await context.route('**/*', (route) => route.request().url().startsWith(base) ? route.continue() : route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
-    await context.addInitScript(fake, { me: { id: client ? CLIENT : PRO, name: client ? 'Ana' : 'Carlos', role }, tables });
+    await context.addInitScript(fake, { me: { id: client ? CLIENT : PRO, name: client ? 'Ana' : 'Carlos', role }, tables, slow: phase === 'pago' && client ? 'payments' : '' });
     const page = await context.newPage();
     // Sem a leitura de 8 em 8 segundos, só o aviso ao vivo pode trazer a mensagem nova.
     if (phase === 'direta') await page.addInitScript(() => { const every = window.setInterval.bind(window); window.setInterval = (run, ms, ...rest) => (ms === 8000 ? 0 : every(run, ms, ...rest)); });
@@ -115,6 +123,7 @@ const fake = ({ me, tables }) => {
     await page.waitForFunction(() => !/Carregando/.test(document.querySelector('[data-thread-body]')?.innerText || 'Carregando'), null, { timeout: 8000 }).catch(() => {});
     await page.waitForTimeout(700);
     if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `chat_${phase}_${role}.png`) });
+    const seen = await page.evaluate(() => window.__seen);
     results[`${phase}/${role}`] = await page.evaluate(() => {
       const body = document.querySelector('[data-thread-body]');
       const text = (node) => node.innerText.replace(/\s*\n\s*/g, ' | ').trim();
@@ -154,6 +163,7 @@ const fake = ({ me, tables }) => {
       }, CONV);
     }
     results[`${phase}/${role}`].errors = errors;
+    results[`${phase}/${role}`].seen = seen;
     if (DIRECT[phase]) Object.assign(results[`${phase}/${role}`], {
       product: await page.locator('[data-messages-product-context]').allInnerTexts(),
       serviceCard: await page.locator('[data-messages-order-context]').count(),
@@ -208,6 +218,8 @@ const fake = ({ me, tables }) => {
       assert.equal(result.overflow, false, `${name}: nada passa da largura`);
     }
     const expectButtons = (name, expected) => assert.deepEqual(results[name].buttons, expected, `${name}: botões`);
+    // Valor que demora: esqueleto até chegar, e tudo aparece junto.
+    assert.deepEqual(results['pago/client'].seen, { half: false, skeleton: true }, 'pago/client: esqueleto em vez de meia conversa');
     expectButtons('pago/client', ['Informar um problema']);
     expectButtons('pago/professional', ['Marcar como concluído']);
     expectButtons('cobranca/client', ['Informar um problema', 'Pagar']);

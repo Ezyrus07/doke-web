@@ -3144,6 +3144,7 @@
       }
     };
 
+    const threadSkeleton = () => root.querySelector(".messages-hydration-skeleton__thread-body")?.outerHTML || "";
     const renderEmptyThread = ({ requested = false } = {}) => {
       root.dataset.messagesThreadState = "empty";
       activeId = "";
@@ -3171,6 +3172,12 @@
           requested ? "Conversa indisponível" : opening ? "Abrindo conversa…" : "Selecione uma conversa",
           requested ? "Confira o pedido ou volte para a lista." : ""
         );
+      }
+      // Enquanto a conversa do link não chega, o desenho dela fica no lugar do aviso.
+      if (opening && threadBody && threadSkeleton()) {
+        threadBody.innerHTML = threadSkeleton();
+        threadBody.hidden = false;
+        if (threadEmpty) threadEmpty.hidden = true;
       }
       if (composer) {
         if (!composer.hidden) composer.hidden = true;
@@ -3799,6 +3806,15 @@
       }, "Resposta enviada ao cliente.");
     };
 
+    // Na abertura, a conversa só aparece quando valores e item chegaram: nada de um pedaço de cada vez.
+    const revealedThreads = new Set();
+    const revealTimers = new Map();
+    const isThreadSettling = (id, conversation) => {
+      const orderId = String(conversation.order?.id || conversation.orderId || "");
+      return chargeReads.size > 0 || completionReads.size > 0 || productOrderSearches.has(id)
+        || Boolean(orderId) && [...proposalOrders].some(([key, known]) => key.startsWith(orderId + ":") && !known.resolved);
+    };
+
     const renderThread = (id, options = {}) => {
       const conversation = conversations[id];
       syncThreadDispute(id, conversation);
@@ -3815,7 +3831,7 @@
       ensureAttachmentUrls(id);
       const previousScrollTop = threadBody.scrollTop;
       const { openOnMobile = false } = options;
-      const scrollTo = resolveThreadScroll(options.scrollTo, isSameThread, isThreadAtEnd());
+      let scrollTo = resolveThreadScroll(options.scrollTo, isSameThread, isThreadAtEnd());
       if (contactPanel && contactPanel.dataset.contactConversation !== String(id)) closeContactPanel();
       activeId = id;
       // No celular, a conversa só conta como lida quando a tela dela está aberta; só aparecer na lista não basta.
@@ -3948,6 +3964,23 @@
         if (activeId === id) renderThread(id, { scrollTo: "preserve" });
       });
       threadBody.dataset.openOrder = String(conversation.order?.id || conversation.orderId || '');
+      if (!revealedThreads.has(id)) {
+        if (isThreadSettling(id, conversation) && threadSkeleton()) {
+          threadBody.hidden = false;
+          if (threadEmpty) threadEmpty.hidden = true;
+          threadBody.innerHTML = threadSkeleton();
+          // Se uma leitura falhar, a conversa aparece do jeito que der.
+          if (!revealTimers.has(id)) revealTimers.set(id, window.setTimeout(() => {
+            revealedThreads.add(id);
+            if (activeId === id && root.isConnected) renderThread(id, { scrollTo: "end" });
+          }, 6000));
+          if (isCompactThreadViewport()) setCompactThreadOpen(openOnMobile || root.dataset.messagesMode === "thread");
+          return;
+        }
+        revealedThreads.add(id);
+        window.clearTimeout(revealTimers.get(id));
+        scrollTo = "end";
+      }
       threadBody.innerHTML = (hasOrderContext ? renderLinkedOrderContext(conversation, Boolean(currentMessage)) : productOrder ? renderProductOrderContext(productOrder) : "") + (lockMessage && !currentMessage ? `
         <section class="messages-thread-lock${isOrderDeclined(conversation) ? " messages-thread-lock--declined" : ""}" data-messages-thread-lock aria-live="polite">
           <strong>${escapeHtml(lockTitle)}</strong>
