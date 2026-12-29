@@ -9,6 +9,8 @@
     window.DokeHomeDrawer?.create({ signal: drawerController.signal })?.();
 
     const filterSelect = root.querySelector('[data-orders-filter-select]');
+    // Vindo de outra página, a lista suspensa carregou antes desta tela entrar: é preciso aplicá-la aqui.
+    if (filterSelect) window.DokeLiteSelect?.enhance(filterSelect);
     const filterNames = new Map(Array.from(filterSelect?.options || [], (option) => [option.value, option.textContent]));
     let cards = [];
     const ordersList = root.querySelector('.orders-list');

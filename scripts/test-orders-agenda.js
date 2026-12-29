@@ -129,7 +129,11 @@ function fake({ data, fail }) {
         '<article class="order-card" data-status="' + status + '" data-needs-you="' + (status === 'quoted') + '">' + status + '</article>').join('');
       window.DokeInitOrdersActionPanels = () => {};
     });
-    for (const script of ['core/order-turn.js', 'components/doke-lite-select.js', 'pages/pedidos.js']) await tab.addScriptTag({ url: origin + '/assets/js/' + script });
+    // Navegação interna: a lista suspensa carrega antes de a tela de Pedidos entrar na página.
+    await tab.evaluate(() => { window.filterBox = document.querySelector('[data-orders-quick-filters]'); window.filterMark = document.createComment('filtro'); window.filterBox.replaceWith(window.filterMark); });
+    for (const script of ['core/order-turn.js', 'components/doke-lite-select.js']) await tab.addScriptTag({ url: origin + '/assets/js/' + script });
+    await tab.evaluate(() => window.filterMark.replaceWith(window.filterBox));
+    await tab.addScriptTag({ url: origin + '/assets/js/pages/pedidos.js' });
     const filter = tab.locator('[data-orders-quick-filters] .doke-select__trigger');
     await filter.waitFor();
     assert.match(await filter.textContent(), /Todos/);
