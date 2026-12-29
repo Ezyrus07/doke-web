@@ -386,6 +386,12 @@
     }
     if (open && current === 'requested' && !owner) cancel('Cancelar pedido', 'O dono é avisado.');
     else if (current === 'awaiting_payment' && request.starts_on > today()) cancel('Cancelar aluguel', 'A outra pessoa é avisada e as datas ficam livres.');
+    else if (current === 'paid' && request.starts_on > today()) {
+      const back = money(request.rent_cents + request.deposit_cents) + ' de volta (teste)';
+      cancel('Cancelar aluguel', owner ? 'Quem alugou recebe ' + back + ' e é avisado.' : 'Você recebe ' + back + ' e o dono é avisado.');
+    } else if (current === 'cancelled' && request.paid_at) {
+      note('Cancelado. ' + money(request.rent_cents + request.deposit_cents) + ' devolvidos para quem alugou (teste).');
+    }
     // Na conversa, os botões são os mesmos do cartão dela.
     if (!canTalk) actions.querySelectorAll('button').forEach((control) => { control.classList.add('messages-order-card__button'); control.classList.remove('doke-btn--sm'); });
     return [...notes, ...(actions.children.length ? [actions] : []), ...(change ? [change.panel] : [])];

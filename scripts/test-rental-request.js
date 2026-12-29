@@ -77,7 +77,7 @@ function fake({ viewer, requests = [], busy = [], error = null, week = null, tim
     starsText: (rating) => '★'.repeat(rating), askRental: async (api, id, name) => { window.rated = [id, name]; ratings.push({ rental_id: id, rating: 5 }); return true; } };
   // A janela de pagamento tem teste próprio: aqui só se confere o que o aluguel pede a ela.
   window.DokeTestPayment = { open: (options) => { window.paying = options; } };
-  window.DokeDialog = { confirm: async () => true };
+  window.DokeDialog = { confirm: async (text) => { window.confirmed = text; return true; } };
 }
 
 // Toda página que mostra o aluguel carrega o calendário e o estilo dele, senão "Mudar data" não abre.
@@ -249,12 +249,12 @@ for (const name of fs.readdirSync(root).filter((file) => file.endsWith('.html'))
     await box.getByRole('button', { name: 'Desistir da mudança' }).click();
     await box.getByRole('button', { name: 'Mudar data' }).waitFor();
 
-    // Pagar de verdade (no teste): o cartão vira Pago e não oferece cancelar.
+    // Pagar de verdade (no teste): o cartão vira Pago e não oferece mais pagar nem mudar a data.
     await box.getByRole('button', { name: /^Pagar/ }).click();
     await tab.evaluate(async () => { await window.paying.pay('pix', window.paying.cents); window.paying.onPaid(); });
     await box.getByText('Pago', { exact: true }).waitFor();
     assert.deepStrictEqual((await log(tab)).pop(), ['pay_rental_test', { p_id: 'r7', p_expected_cents: 22000, p_method: 'pix' }]);
-    for (const name of [/^Pagar/, 'Mudar data', 'Cancelar aluguel']) assert.strictEqual(await box.getByRole('button', { name }).count(), 0);
+    for (const name of [/^Pagar/, 'Mudar data']) assert.strictEqual(await box.getByRole('button', { name }).count(), 0);
     await tab.close();
 
     // O dono vê o que falta e responde à data nova com as datas que está vendo.
@@ -405,6 +405,19 @@ for (const name of fs.readdirSync(root).filter((file) => file.endsWith('.html'))
     tab = await open({ viewer: 'dono', requests: [used] });
     assert.strictEqual(await tab.locator('#aluguel').getByRole('button', { name: 'Avaliar', exact: true }).count(), 0);
     assert.strictEqual(await tab.locator('#aluguel').getByText(/Alugado/).count(), 0);
+    await tab.close();
+
+    // Pago e ainda não chegou o dia: os dois podem cancelar, e o dinheiro volta.
+    for (const viewer of ['ana', 'dono']) {
+      tab = await open({ viewer, requests: [paid({ starts_on: isoDay(3), ends_on: isoDay(4), rent_cents: 7000, problem_at: null })] });
+      box = tab.locator('#aluguel');
+      await box.getByRole('button', { name: 'Cancelar aluguel' }).click();
+      await tab.waitForFunction(() => window.log.some((entry) => entry[0] === 'cancel_rental'));
+      assert.match(await tab.evaluate(() => window.confirmed), /R\$\s220,00 de volta/);
+      await tab.close();
+    }
+    tab = await open({ viewer: 'ana', requests: [paid({ problem_at: null })] });
+    assert.strictEqual(await tab.locator('#aluguel').getByRole('button', { name: 'Cancelar aluguel' }).count(), 0);
     await tab.close();
 
     // Prazo vencido: não há o que pagar.

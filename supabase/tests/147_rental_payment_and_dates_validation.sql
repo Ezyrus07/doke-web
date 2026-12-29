@@ -119,10 +119,6 @@ begin
     perform public.ask_rental_change(v_id, v_day + 7, v_day + 8);
     raise exception 'Mudou a data depois de pago.';
   exception when raise_exception then if sqlerrm <> 'DOKE_RENTAL_CHANGED' then raise; end if; end;
-  begin
-    perform public.cancel_rental(v_id);
-    raise exception 'Cancelou aluguel pago sem devolver o valor.';
-  exception when raise_exception then if sqlerrm <> 'DOKE_RENTAL_PAID' then raise; end if; end;
   select count(*) into v_count from public.rental_busy_dates(v_item);
   if v_count <> 1 then raise exception 'Aluguel pago não ocupa os dias.'; end if;
 
