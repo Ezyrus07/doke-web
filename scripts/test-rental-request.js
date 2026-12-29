@@ -61,7 +61,7 @@ function fake({ viewer, requests = [], busy = [], error = null, week = null }) {
       if (name === 'receive_rental') found().received_at = new Date().toISOString();
       if (name === 'return_rental') found().returned_at = new Date().toISOString();
       if (name === 'finish_rental') found().deposit_returned_at = new Date().toISOString();
-      if (name === 'open_rental_problem') Object.assign(found(), { problem_by: viewer, problem_at: new Date().toISOString(), problem_reason: args.p_reason, problem_owner_cents: args.p_owner_cents });
+      if (name === 'open_rental_problem') Object.assign(found(), { problem_by: viewer, problem_at: new Date().toISOString(), problem_reason: args.p_reason, problem_owner_cents: args.p_owner_cents || 0, problem_kind: args.p_kind });
       if (name === 'answer_rental_problem') Object.assign(found(), args.p_accept
         ? { deposit_to_owner_cents: found().problem_owner_cents || 0, rent_refund_cents: 0, deposit_returned_at: new Date().toISOString() }
         : { problem_answer: args.p_reason, team_requested_at: new Date().toISOString() });
@@ -300,10 +300,10 @@ for (const name of fs.readdirSync(root).filter((file) => file.endsWith('.html'))
       problem_by: null, problem_at: null, ...extra });
     tab = await open({ viewer: 'dono', requests: [back()] });
     box = tab.locator('#aluguel');
-    await tab.evaluate(() => { window.pick = 'Voltou quebrado'; window.answers = { files: [], reason: 'A broca partiu', amount: '50,00' }; });
+    await tab.evaluate(() => { window.pick = 'damaged'; window.answers = { files: [], reason: 'A broca partiu', amount: '50,00' }; });
     await box.getByRole('button', { name: 'Informar um problema' }).click();
     await box.getByText('Problema informado', { exact: true }).waitFor();
-    assert.deepStrictEqual(await log(tab), [['open_rental_problem', { p_id: 'r7', p_reason: 'Voltou quebrado. A broca partiu', p_owner_cents: 5000, p_photo: null }]]);
+    assert.deepStrictEqual(await log(tab), [['open_rental_problem', { p_id: 'r7', p_kind: 'damaged', p_reason: 'Voltou quebrado. A broca partiu', p_owner_cents: 5000, p_photo: null }]]);
     // Primeiro as opções; "não devolvido" some quando a devolução já foi marcada.
     assert.deepStrictEqual(await tab.evaluate(() => window.offered), ['Voltou quebrado', 'Faltou peça ou acessório', 'Voltou sujo ou mal cuidado', 'Outro motivo']);
     for (const name of ['Informar um problema', 'Voltou tudo certo', 'Concordo']) assert.strictEqual(await box.getByRole('button', { name, exact: true }).count(), 0);
@@ -336,9 +336,55 @@ for (const name of fs.readdirSync(root).filter((file) => file.endsWith('.html'))
     await tab.evaluate(() => { window.answers = { files: [], reason: 'Marquei e ninguém veio' }; });
     await box.getByRole('button', { name: 'Informar um problema' }).click();
     await box.getByText('Problema informado', { exact: true }).waitFor();
-    assert.deepStrictEqual(await log(tab), [['open_rental_problem', { p_id: 'r7', p_reason: 'Não recebi o item. Marquei e ninguém veio', p_owner_cents: null, p_photo: null }]]);
+    assert.deepStrictEqual(await log(tab), [['open_rental_problem', { p_id: 'r7', p_kind: 'not_received', p_reason: 'Não recebi o item. Marquei e ninguém veio', p_owner_cents: null, p_photo: null }]]);
     assert.deepStrictEqual(await tab.evaluate(() => window.offered), ['Não recebi o item', 'Veio com defeito', 'Veio diferente do anunciado', 'Outro motivo']);
     assert.strictEqual(await box.getByRole('button', { name: 'Recebi o item' }).count(), 0);
+    await tab.close();
+
+    // Cada lado só vê o que já poderia ter acontecido.
+    const moment = (start, end, extra) => paid({ starts_on: isoDay(start), ends_on: isoDay(end), problem_at: null, ...extra });
+    const report = { name: 'Informar um problema' };
+    const offered = async (viewer, request) => {
+      const view = await open({ viewer, requests: [request] });
+      await view.locator('#aluguel .rental-box__dates, #aluguel').first().waitFor();
+      await view.waitForTimeout(400);
+      const control = view.locator('#aluguel').getByRole('button', report);
+      let options = [];
+      if (await control.count()) {
+        await view.evaluate(() => { window.answers = { files: [], reason: 'Esperei na porta', amount: '10' }; window.offered = null; });
+        await control.click();
+        await view.waitForFunction(() => window.offered);
+        options = await view.evaluate(() => window.offered);
+      }
+      await view.close();
+      return options;
+    };
+    const taken = { received_at: new Date().toISOString() };
+    assert.deepStrictEqual(await offered('dono', moment(0, 2)), []);
+    assert.deepStrictEqual(await offered('dono', moment(-1, 1)), ['Não veio buscar', 'Outro motivo']);
+    assert.deepStrictEqual(await offered('dono', moment(-1, 1, taken)), []);
+    assert.deepStrictEqual(await offered('dono', moment(-4, -2, taken)), ['Não foi devolvido', 'Voltou quebrado', 'Faltou peça ou acessório', 'Voltou sujo ou mal cuidado', 'Outro motivo']);
+    assert.deepStrictEqual(await offered('ana', moment(-1, 1, taken)), ['Veio com defeito', 'Veio diferente do anunciado', 'Outro motivo']);
+    assert.deepStrictEqual(await offered('ana', moment(-4, -2, taken)), []);
+
+    // Não veio buscar não pede caução: as diárias ficam com o dono.
+    tab = await open({ viewer: 'dono', requests: [moment(-1, 1)] });
+    box = tab.locator('#aluguel');
+    await tab.evaluate(() => { window.answers = { files: [], reason: 'Esperei na porta' }; });
+    await box.getByRole('button', report).click();
+    await box.getByText('Problema informado', { exact: true }).waitFor();
+    assert.deepStrictEqual(await log(tab), [['open_rental_problem', { p_id: 'r7', p_kind: 'no_show', p_reason: 'Não veio buscar. Esperei na porta', p_owner_cents: null, p_photo: null }]]);
+    assert.match(await box.textContent(), /A caução volta inteira e as diárias ficam com o dono\./);
+    await tab.close();
+
+    // "Outro motivo" antes de poder cobrar dano: sem campo de valor e sem pedir caução.
+    tab = await open({ viewer: 'dono', requests: [moment(-1, 1)] });
+    box = tab.locator('#aluguel');
+    await tab.evaluate(() => { window.pick = 'other'; window.answers = { files: [], reason: 'Ninguém responde' }; });
+    await box.getByRole('button', report).click();
+    await box.getByText('Problema informado', { exact: true }).waitFor();
+    assert.deepStrictEqual(await log(tab), [['open_rental_problem', { p_id: 'r7', p_kind: 'other', p_reason: 'Ninguém responde', p_owner_cents: null, p_photo: null }]]);
+    assert.match(await box.textContent(), /A caução volta inteira e as diárias ficam com o dono\./);
     await tab.close();
 
     // Prazo vencido: não há o que pagar.

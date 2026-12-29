@@ -265,7 +265,8 @@
       node('p', 'admin-list-item__copy', 'Aluguel · quem alugou @' + item.renter_username + ' · dono @' + item.owner_username
         + ' · diárias ' + money(item.rent_cents) + ' · caução ' + money(item.deposit_cents)),
       node('p', 'admin-list-item__copy', (item.opened_by_owner ? 'O dono informou: ' : 'Quem alugou informou: ') + item.reason
-        + (item.opened_by_owner ? ' · pede ' + money(item.asked_cents) + ' da caução' : ' · pede o dinheiro de volta')),
+        + (!item.opened_by_owner ? ' · pede o dinheiro de volta'
+        : item.asked_cents ? ' · pede ' + money(item.asked_cents) + ' da caução' : ' · pede ficar com as diárias; a caução volta')),
       node('p', 'admin-list-item__copy', item.answer ? 'Resposta: ' + item.answer : 'A outra pessoa não respondeu.'),
       node('p', 'admin-list-item__copy', (item.received ? 'Retirada confirmada' : 'Retirada não confirmada') + ' · ' + (item.returned ? 'devolução marcada' : 'devolução não marcada'))
     );

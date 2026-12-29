@@ -19,7 +19,7 @@
   };
   const STATUS = { requested: ['Esperando resposta', 'warning'], awaiting_payment: ['Aguardando pagamento', 'warning'],
     paid: ['Pago', 'success'], in_use: ['Em uso', 'success'], returned: ['Devolvido', 'warning'], problem: ['Problema informado', 'warning'], team: ['Com a equipe', 'warning'], finished: ['Concluído', 'neutral'], expired: ['Prazo vencido', 'neutral'], declined: ['Recusado', 'neutral'], cancelled: ['Cancelado', 'neutral'] };
-  const FIELDS = 'id,product_id,item_name,renter_id,owner_id,starts_on,ends_on,rent_cents,deposit_cents,status,pay_by,paid_at,new_starts_on,new_ends_on,new_rent_cents,received_at,returned_at,deposit_returned_at,pickup_photo,return_photo,problem_by,problem_at,problem_reason,problem_photo,problem_owner_cents,team_requested_at,team_decision_reason,deposit_to_owner_cents,rent_refund_cents,created_at';
+  const FIELDS = 'id,product_id,item_name,renter_id,owner_id,starts_on,ends_on,rent_cents,deposit_cents,status,pay_by,paid_at,new_starts_on,new_ends_on,new_rent_cents,received_at,returned_at,deposit_returned_at,pickup_photo,return_photo,problem_by,problem_at,problem_reason,problem_photo,problem_kind,problem_owner_cents,team_requested_at,team_decision_reason,deposit_to_owner_cents,rent_refund_cents,created_at';
   const PHOTOS = 'rental-photos';
 
   // Aceito e sem pagar ainda espera o pagamento; passado o prazo, o banco cancela na próxima leitura.
@@ -154,17 +154,36 @@
   };
 
   // Primeiro as opções, como no serviço. O que já foi confirmado não é oferecido como problema.
-  const problemOptions = (request, owner) => (owner
-    ? ['Voltou quebrado', 'Faltou peça ou acessório', 'Voltou sujo ou mal cuidado', !request.returned_at && 'Não foi devolvido']
-    : [!request.received_at && 'Não recebi o item', 'Veio com defeito', 'Veio diferente do anunciado'])
-    .filter(Boolean).concat('Outro motivo').map((label) => ({ id: label, label }));
+  // Cada lado só vê o que já poderia ter acontecido; o banco confere o mesmo.
+  const PROBLEMS = { no_show: 'Não veio buscar', not_returned: 'Não foi devolvido', damaged: 'Voltou quebrado',
+    missing: 'Faltou peça ou acessório', dirty: 'Voltou sujo ou mal cuidado', not_received: 'Não recebi o item',
+    defect: 'Veio com defeito', different: 'Veio diferente do anunciado', other: 'Outro motivo' };
+  const problemOptions = (request, owner) => {
+    const day = today();
+    const back = ['damaged', 'missing', 'dirty'];
+    let kinds = [];
+    if (owner) {
+      if (request.returned_at) kinds = back;
+      else {
+        if (!request.received_at && day > request.starts_on) kinds = ['no_show'];
+        if (day > request.ends_on) kinds = kinds.concat('not_returned', back);
+      }
+    } else if (!request.returned_at) {
+      if (!request.received_at) kinds = ['not_received', 'defect', 'different'];
+      else if (day <= request.ends_on) kinds = ['defect', 'different'];
+    }
+    return (kinds.length ? kinds.concat('other') : kinds).map((id) => ({ id, label: PROBLEMS[id] }));
+  };
 
   // O dono diz quanto da caução quer; quem alugou pede o dinheiro de volta.
-  const problemForm = (api, reload, request, owner, picked) => root.DokeChatDialog.open({
-    title: picked,
+  const problemForm = (api, reload, request, owner, kind) => {
+    // O mesmo critério do banco: só pede caução quando já dá para cobrar dano.
+    const asks = owner && kind !== 'no_show' && Boolean(request.returned_at || today() > request.ends_on);
+    return root.DokeChatDialog.open({
+    title: PROBLEMS[kind],
     confirmText: 'Enviar',
     bodyHtml: textField('O que houve', 'Conte o que aconteceu')
-      + (owner ? '<input class="doke-chat-dialog__text" inputmode="decimal" data-amount aria-label="Quanto da caução você quer ficar" placeholder="Quanto da caução quer ficar? (até ' + money(request.deposit_cents) + ')">' : '')
+      + (asks ? '<input class="doke-chat-dialog__text" inputmode="decimal" data-amount aria-label="Quanto da caução você quer ficar" placeholder="Quanto da caução quer ficar? (até ' + money(request.deposit_cents) + ')">' : '')
       + photoField('Foto (opcional)'),
     collect: (dialog) => ({ reason: dialog.querySelector('textarea').value.trim(), amount: dialog.querySelector('[data-amount]')?.value,
       files: Array.from(dialog.querySelector('input[type="file"]')?.files || []) }),
@@ -172,15 +191,16 @@
       : String(failure?.message).includes('REASON') ? 'Conte em pelo menos 3 letras.' : 'Não foi possível. Atualize a página e confira.',
     submit: async ({ reason, amount, files }) => {
       if (reason.length < 3) throw new Error('DOKE_REASON_REQUIRED');
-      const cents = owner ? toCents(amount) : null;
-      if (owner && !(cents >= 1 && cents <= request.deposit_cents)) throw new Error('DOKE_RENTAL_AMOUNT');
-      const full = picked === 'Outro motivo' ? reason : (picked + '. ' + reason).slice(0, 500);
+      const cents = asks ? toCents(amount) : null;
+      if (asks && !(cents >= 1 && cents <= request.deposit_cents)) throw new Error('DOKE_RENTAL_AMOUNT');
+      const full = kind === 'other' ? reason : (PROBLEMS[kind] + '. ' + reason).slice(0, 500);
       await root.DokeReview.withPhotos(api, PHOTOS, files, ([photo]) => api.rpc('open_rental_problem',
-        { p_id: request.id, p_reason: full, p_owner_cents: cents, p_photo: photo || null }));
+        { p_id: request.id, p_kind: kind, p_reason: full, p_owner_cents: cents, p_photo: photo || null }));
       await reload();
       return true;
     }
   });
+  };
 
   const openProblem = async (api, reload, request, owner) => {
     const picked = await root.DokeChatDialog.chooseOne({ title: 'O que aconteceu?', options: problemOptions(request, owner) });
@@ -281,7 +301,8 @@
       const byOwner = request.problem_by === request.owner_id;
       const mine = byOwner === owner;
       note((mine ? 'Você informou: ' : byOwner ? 'O dono informou: ' : 'Quem alugou informou: ') + request.problem_reason.replace(/([^.!?])$/, '$1.')
-        + (byOwner ? ' Pede ' + money(request.problem_owner_cents) + ' da caução.' : ' Pede o dinheiro de volta.'));
+        + (byOwner && !request.problem_owner_cents ? ' A caução volta inteira e as diárias ficam com o dono.'
+          : byOwner ? ' Pede ' + money(request.problem_owner_cents) + ' da caução.' : ' Pede o dinheiro de volta.'));
       if (current === 'team') note('A equipe vai decidir.');
       else {
         const until = deadline(Date.parse(request.problem_at) + 48 * 3600000);
@@ -289,7 +310,8 @@
         else {
           note('Sem resposta até ' + until + ', a equipe decide.');
           const agree = button('primary doke-btn--sm', 'Concordo', async () => {
-            const what = byOwner ? money(request.problem_owner_cents) + ' da caução fica com o dono e o resto volta.'
+            const what = byOwner && !request.problem_owner_cents ? 'A caução volta inteira e as diárias ficam com o dono.'
+              : byOwner ? money(request.problem_owner_cents) + ' da caução fica com o dono e o resto volta.'
               : 'A caução e as diárias voltam para quem alugou.';
             if (await root.DokeDialog.confirm(what + ' É um teste: nenhum valor é movimentado.', { title: 'Concordar?', confirmText: 'Concordo', cancelText: 'Voltar' })) {
               run('answer_rental_problem', { p_id: request.id, p_accept: true, p_reason: '' }, agree);
@@ -308,7 +330,7 @@
       }
     }
     const late = request.returned_at && Date.now() - Date.parse(request.returned_at) > 48 * 3600000;
-    const report = ['paid', 'in_use', 'returned'].includes(current) && started && !late;
+    const report = ['paid', 'in_use', 'returned'].includes(current) && started && !late && problemOptions(request, owner).length > 0;
     if (request.pickup_photo || request.return_photo || request.problem_photo) actions.append(button('tonal doke-btn--sm', 'Ver fotos', () => showPhotos(api, request)));
     if (report) {
       const problem = button('tonal doke-btn--sm', 'Informar um problema', () => openProblem(api, reload, request, owner));
