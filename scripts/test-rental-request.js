@@ -356,7 +356,7 @@ for (const name of fs.readdirSync(root).filter((file) => file.endsWith('.html'))
     assert.deepStrictEqual(await log(tab), [['open_rental_problem', { p_id: 'r7', p_kind: 'damaged', p_reason: 'Voltou quebrado. A broca partiu', p_owner_cents: 5000, p_photo: null }]]);
     // Primeiro as opções; "não devolvido" some quando a devolução já foi marcada.
     assert.deepStrictEqual(await tab.evaluate(() => window.offered), ['Voltou quebrado', 'Faltou peça ou acessório', 'Voltou sujo ou mal cuidado', 'Outro motivo']);
-    for (const name of ['Informar um problema', 'Voltou tudo certo', 'Concordo']) assert.strictEqual(await box.getByRole('button', { name, exact: true }).count(), 0);
+    for (const name of ['Informar um problema', 'Voltou tudo certo', 'Aceitar']) assert.strictEqual(await box.getByRole('button', { name, exact: true }).count(), 0);
     await tab.close();
 
     const claimed = () => back({ problem_by: 'dono', problem_at: new Date().toISOString(), problem_reason: 'Voltou com a broca quebrada', problem_owner_cents: 5000 });
@@ -365,7 +365,7 @@ for (const name of fs.readdirSync(root).filter((file) => file.endsWith('.html'))
     await box.getByText(/Voltou com a broca quebrada/).waitFor();
     if (process.env.SHOTS) await tab.screenshot({ path: process.env.SHOTS + '/problema.png', fullPage: true });
     assert.match(await box.textContent(), /broca quebrada\. Pede R\$\s50,00 da caução/);
-    await box.getByRole('button', { name: 'Concordo', exact: true }).click();
+    await box.getByRole('button', { name: 'Aceitar', exact: true }).click();
     await box.getByText('Concluído', { exact: true }).waitFor();
     assert.match(await box.textContent(), /R\$\s50,00 para o dono.*R\$\s100,00 de volta/s);
     assert.deepStrictEqual(await log(tab), [['answer_rental_problem', { p_id: 'r7', p_accept: true, p_reason: '' }]]);
@@ -374,10 +374,10 @@ for (const name of fs.readdirSync(root).filter((file) => file.endsWith('.html'))
     tab = await open({ viewer: 'ana', requests: [claimed()] });
     box = tab.locator('#aluguel');
     await tab.evaluate(() => { window.answers = { files: [], reason: 'A broca já veio assim' }; });
-    await box.getByRole('button', { name: 'Não concordo' }).click();
+    await box.getByRole('button', { name: 'Não aceitar' }).click();
     await box.getByText('Com a equipe', { exact: true }).waitFor();
     assert.deepStrictEqual(await log(tab), [['answer_rental_problem', { p_id: 'r7', p_accept: false, p_reason: 'A broca já veio assim' }]]);
-    assert.strictEqual(await box.getByRole('button', { name: 'Concordo', exact: true }).count(), 0);
+    assert.strictEqual(await box.getByRole('button', { name: 'Aceitar', exact: true }).count(), 0);
     await tab.close();
 
     // Quem alugou também informa (não recebeu), sem pedir valor.

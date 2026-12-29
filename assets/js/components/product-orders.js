@@ -231,12 +231,12 @@
     if (teamPending(order)) box.append(node('p', 'orders-product__muted', 'O cliente pediu ajuda da equipe.'));
     else if (order.team_decided_at) box.append(node('p', 'orders-product__muted', 'A equipe manteve a recusa.'));
     if (refundOpen(order)) {
-      box.append(...(inChat ? [] : [node('p', '', 'Informou um problema: ' + order.refund_reason)]), button('tonal doke-btn--sm', 'Recusar reembolso', async () => {
-        if (await askReason('Por que vai recusar?', 'Recusar', (reason) => answer(false, reason), ['Resposta enviada', 'O cliente já foi avisado.'])) await changed();
+      box.append(...(inChat ? [] : [node('p', '', 'Informou um problema: ' + order.refund_reason)]), button('tonal doke-btn--sm', 'Não aceitar', async () => {
+        if (await askReason('Por que não aceita?', 'Não aceitar', (reason) => answer(false, reason), ['Resposta enviada', 'O cliente já foi avisado.'])) await changed();
       }));
     }
-    const give = button(refundOpen(order) ? 'primary' : 'tonal doke-btn--sm', 'Reembolsar', async () => {
-      if (!await root.DokeDialog.confirm('O pedido é desfeito. É um teste: nenhum valor é movimentado.', { title: 'Reembolsar o pedido?', confirmText: 'Reembolsar', cancelText: 'Voltar' })) return;
+    const give = button(refundOpen(order) ? 'primary' : 'tonal doke-btn--sm', refundOpen(order) ? 'Aceitar' : 'Reembolsar', async () => {
+      if (!await root.DokeDialog.confirm('O pedido é desfeito. É um teste: nenhum valor é movimentado.', { title: 'Reembolsar o pedido?', confirmText: refundOpen(order) ? 'Aceitar' : 'Reembolsar', cancelText: 'Voltar' })) return;
       give.disabled = true;
       const result = await answer(true, '');
       if (!result.error) { await changed(); return; }

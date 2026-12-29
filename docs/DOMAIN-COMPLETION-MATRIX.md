@@ -125,7 +125,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 4/6; UI hybrid; servidor canonical; staging staging operational; segurança partial; produção candidate.
 
-**Evidência estática observada:** 1470 arquivos no escopo; 378 referências a localStorage; 91 a sessionStorage; 615 referências mock; 297 referências de rede/Supabase; 47 marcadores de implementação pendente.
+**Evidência estática observada:** 1471 arquivos no escopo; 378 referências a localStorage; 91 a sessionStorage; 615 referências mock; 297 referências de rede/Supabase; 47 marcadores de implementação pendente.
 
 **Evidências:**
 - The machine-readable domain completion matrix and generated living document are active and drift-audited.
@@ -1087,7 +1087,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 1/6; UI local; servidor none; staging absent; segurança blocked; produção blocked.
 
-**Evidência estática observada:** 306 arquivos no escopo; 75 referências a localStorage; 10 a sessionStorage; 274 referências mock; 8 referências de rede/Supabase; 32 marcadores de implementação pendente.
+**Evidência estática observada:** 307 arquivos no escopo; 75 referências a localStorage; 10 a sessionStorage; 274 referências mock; 8 referências de rede/Supabase; 32 marcadores de implementação pendente.
 
 **Evidências:**
 - The master plan identifies legal, privacy and commercial decisions as mandatory.
@@ -1147,7 +1147,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 0/6; UI local; servidor none; staging absent; segurança blocked; produção blocked.
 
-**Evidência estática observada:** 3455 arquivos no escopo; 720 referências a localStorage; 210 a sessionStorage; 939 referências mock; 1077 referências de rede/Supabase; 103 marcadores de implementação pendente.
+**Evidência estática observada:** 3456 arquivos no escopo; 720 referências a localStorage; 210 a sessionStorage; 939 referências mock; 1077 referências de rede/Supabase; 103 marcadores de implementação pendente.
 
 **Evidências:**
 - The repository contains responsive web and mobile shell work, but no native/cross-platform app project.

@@ -247,14 +247,14 @@ function fake({ viewer, fail = false, empty = false }) {
       await show('bia');
       assert.match(await tab.locator('#box').textContent(), /Informou um problema: Comprei por engano/);
       // Recusar envia o motivo e a janela de envio termina.
-      await tab.getByRole('button', { name: 'Recusar reembolso' }).click();
+      await tab.getByRole('button', { name: 'Não aceitar' }).click();
       await tab.getByLabel('Motivo').fill('Saiu daqui inteiro');
       await tab.locator('[data-dialog-confirm]').click();
       await tab.getByRole('heading', { name: 'Resposta enviada' }).waitFor({ timeout: 10000 });
       assert.deepStrictEqual(await tab.evaluate(() => window.log), [['answer_product_refund', { p_order_id: 'o1', p_accept: false, p_reason: 'Saiu daqui inteiro' }]]);
       await tab.getByRole('link', { name: 'Entendi' }).click();
       await tab.evaluate(() => { window.log = []; });
-      await tab.getByRole('button', { name: 'Reembolsar' }).click();
+      await tab.getByRole('button', { name: 'Aceitar', exact: true }).click();
       await tab.locator('#box h2 + ul').getByText('Reembolsado').waitFor();
       assert.deepStrictEqual(await tab.evaluate(() => window.log), [['answer_product_refund', { p_order_id: 'o1', p_accept: true, p_reason: '' }]]);
       await tab.close();

@@ -208,8 +208,8 @@
   };
 
   const refuseProblem = (api, reload, request) => root.DokeChatDialog.open({
-    title: 'Por que não concorda?',
-    confirmText: 'Não concordo',
+    title: 'Por que não aceita?',
+    confirmText: 'Não aceitar',
     bodyHtml: textField('Sua resposta', 'A equipe vai ler os dois lados'),
     collect: (dialog) => ({ reason: dialog.querySelector('textarea').value.trim() }),
     errorText: (failure) => String(failure?.message).includes('REASON') ? 'Conte em pelo menos 3 letras.' : 'Não foi possível. Atualize a página e confira.',
@@ -330,15 +330,15 @@
         if (mine) note('Esperando resposta até ' + until + '. Depois a equipe decide.');
         else {
           note('Sem resposta até ' + until + ', a equipe decide.');
-          const agree = button('primary doke-btn--sm', 'Concordo', async () => {
+          const agree = button('primary doke-btn--sm', 'Aceitar', async () => {
             const what = byOwner && !request.problem_owner_cents ? 'A caução volta inteira e as diárias ficam com o dono.'
               : byOwner ? money(request.problem_owner_cents) + ' da caução fica com o dono e o resto volta.'
               : 'A caução e as diárias voltam para quem alugou.';
-            if (await root.DokeDialog.confirm(what + ' É um teste: nenhum valor é movimentado.', { title: 'Concordar?', confirmText: 'Concordo', cancelText: 'Voltar' })) {
+            if (await root.DokeDialog.confirm(what + ' É um teste: nenhum valor é movimentado.', { title: 'Aceitar?', confirmText: 'Aceitar', cancelText: 'Voltar' })) {
               run('answer_rental_problem', { p_id: request.id, p_accept: true, p_reason: '' }, agree);
             }
           });
-          actions.append(agree, button('tonal doke-btn--sm', 'Não concordo', () => refuseProblem(api, reload, request)));
+          actions.append(agree, button('tonal doke-btn--sm', 'Não aceitar', () => refuseProblem(api, reload, request)));
         }
       }
     } else if (current === 'finished') {
