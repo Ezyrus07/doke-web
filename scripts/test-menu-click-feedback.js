@@ -1,4 +1,4 @@
-// Ao clicar no menu, o destino é marcado na hora, mesmo com a página nova ainda chegando.
+// Ao clicar no menu, o destino é marcado e a tela mostra o esqueleto, mesmo com a página nova ainda chegando.
 const assert = require('node:assert'), fs = require('node:fs'), http = require('node:http'), path = require('node:path');
 const { chromium } = require('playwright');
 
@@ -19,21 +19,38 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
   const origin = 'http://127.0.0.1:' + server.address().port;
   const browser = await chromium.launch();
   try {
-    for (const [name, width, menu] of [['computador', 1280, '.sidebar .nav-link'], ['celular', 390, '.doke-mobile-bottom-nav__item']]) {
+    for (const [name, width, menu] of [['computador', 1280, '.sidebar .nav-link'], ['tablet', 820, null], ['celular', 390, '.doke-mobile-bottom-nav__item']]) {
       slow = false;
       const page = await browser.newPage({ viewport: { width, height: 844 } });
       await page.route((url) => !url.href.startsWith(origin), (route) => route.abort());
       await page.goto(origin + '/inicio.html', { waitUntil: 'load' });
       await page.waitForTimeout(2500);
-      const link = page.locator(menu + '[href*="mensagens.html"]').first();
-      await link.waitFor();
+      // No tablet o menu fica na gaveta: a troca é pedida direto ao roteador.
+      const link = menu && page.locator(menu + '[href*="mensagens.html"]').first();
+      if (link) await link.waitFor();
       slow = true;
-      await link.click({ noWaitAfter: true });
+      if (link) await link.click({ noWaitAfter: true });
+      else await page.evaluate((address) => { window.DokeNavigate(address, { source: 'link' }); }, origin + '/mensagens.html');
       await page.waitForTimeout(300);
       const state = await page.evaluate((menu) => ({ path: location.pathname,
         current: [...document.querySelectorAll(menu + '[aria-current="page"]')].map((item) => item.getAttribute('href').split('?')[0].split('/').pop()) }), menu);
       assert.strictEqual(state.path, '/inicio.html', name + ': a página nova ainda não entrou');
-      assert.deepStrictEqual(state.current, ['mensagens.html'], name + ': o destino fica marcado no clique');
+      if (menu) assert.deepStrictEqual(state.current, ['mensagens.html'], name + ': o destino fica marcado no clique');
+      const screen = () => page.evaluate(() => {
+        const content = document.querySelector('.page > .page__content');
+        const shown = [...content.children].filter((node) => node.getClientRects().length);
+        const skeleton = content.querySelector('.doke-route-waiting');
+        return { old: shown.filter((node) => node !== skeleton).length, cards: skeleton ? skeleton.children.length : 0,
+          width: skeleton ? Math.round(skeleton.getBoundingClientRect().width) : 0,
+          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+      });
+      const waiting = await screen();
+      assert.strictEqual(waiting.old, 0, name + ': a página antiga sai da tela');
+      assert.ok(waiting.cards >= 3 && waiting.width > width / 2, name + ': o esqueleto ocupa o lugar dela: ' + JSON.stringify(waiting));
+      assert.ok(waiting.overflow <= 0, name + ': sem rolagem para o lado');
+      if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/esqueleto-' + width + '.png' });
+      slow = false;
+      await page.waitForFunction(() => location.pathname.endsWith('/mensagens.html') && !document.querySelector('.doke-route-waiting'), null, { timeout: 30000 });
       await page.close();
     }
     console.log('menu click feedback: ok');
