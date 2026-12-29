@@ -2479,7 +2479,8 @@
           && [...next].every(([id, entry]) => itemConversations.get(id)?.status === entry.status);
         if (same) return;
         itemConversations = next;
-        syncVisibility();
+        next.forEach((_entry, id) => checkedConversations.add(id));
+        if (root.dataset.messagesReady === 'true') syncVisibility();
       }).catch((error) => console.warn("[DokeMessages:productConversations]", error)).finally(() => {
         if (itemRead === request) itemRead = null;
       });
