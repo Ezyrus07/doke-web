@@ -627,11 +627,17 @@
     async function send(range, control) {
       status.textContent = '';
       control.disabled = true;
+      // Envio e confirmação na mesma janela do carrinho, com o visto que se desenha.
+      const orders = 'pedidos.html?tipo=alugueis';
+      const sending = root.KontratSubmitDialog?.create(document.body, { href: orders, action: 'Ver em Pedidos' });
+      sending?.pending('Enviando o pedido…', 'Não feche a página.');
       try {
         const { error } = await api.rpc('request_rental', { p_product_id: row.id, p_starts_on: range[0], p_ends_on: range[1] });
         if (error) throw error;
+        sending?.success('Pedido enviado! 🎉', 'Agora é esperar a resposta. Avisamos quando chegar.');
         await load();
       } catch (error) {
+        sending?.hide();
         console.warn('[KontratRental]', error);
         status.textContent = MESSAGES[error?.message] || 'Não foi possível concluir. Tente novamente.';
         control.disabled = false;

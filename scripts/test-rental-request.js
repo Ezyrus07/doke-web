@@ -10,7 +10,7 @@ const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/wo
 const html = fs.readFileSync(path.join(root, 'produto.html'), 'utf8').replace(/<script[\s\S]*?<\/script>/g, '')
   .replace(/<section class="doke-document-preloader"[\s\S]*?<\/section>/, '');
 const SCRIPTS = ['components/profile-products.js', 'components/store-card.js', 'components/product-view.js', 'components/product-orders.js',
-  'components/rental-calendar.js', 'components/rental-box.js', 'pages/produto.js'];
+  'components/rental-calendar.js', 'components/submit-dialog.js', 'components/rental-box.js', 'pages/produto.js'];
 
 const isoDay = (ahead) => new Date(Date.now() + ahead * 86400000).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
 
@@ -90,6 +90,8 @@ for (const name of fs.readdirSync(root).filter((file) => file.endsWith('.html'))
   assert.ok(html.includes('components/rental-box.css'), name + ': estilo do aluguel');
   // As fotos de retirada e devolução usam o envio de fotos que já existe.
   for (const part of ['chat-dialog.js', 'review-dialog.js', 'portfolio-composer.js']) assert.ok(html.includes(part), name + ': ' + part);
+  // Quem tem o formulário de pedir mostra o visto de enviado.
+  if (html.includes('pages/produto.js')) assert.ok(html.includes('components/submit-dialog.js'), name + ': janela de enviado');
 }
 
 (async () => {
@@ -171,6 +173,13 @@ for (const name of fs.readdirSync(root).filter((file) => file.endsWith('.html'))
     assert.match(await box.textContent(), /2 diárias.*70,00.*Caução.*150,00.*220,00/s);
     if (process.env.SHOTS) await tab.screenshot({ path: process.env.SHOTS + '/pedido.png', fullPage: true });
     await ask.click();
+    // Deu certo: janela com o visto que se desenha.
+    const sent = tab.getByRole('dialog');
+    await sent.getByRole('heading', { name: 'Pedido enviado! 🎉' }).waitFor();
+    assert.notStrictEqual(await sent.locator('.doke-success-check circle').evaluate((node) => getComputedStyle(node).animationName), 'none', 'o visto se desenha');
+    assert.strictEqual(await sent.getByRole('link', { name: 'Ver em Pedidos' }).getAttribute('href'), 'pedidos.html?tipo=alugueis');
+    if (process.env.SHOTS) { await tab.waitForTimeout(900); await tab.screenshot({ path: process.env.SHOTS + '/enviado.png' }); }
+    await sent.getByRole('button', { name: 'Fechar' }).click();
     await box.getByText('Você já pediu este item.').waitFor();
     assert.deepStrictEqual(await log(tab), [['request_rental', { p_product_id: 'Furadeira', p_starts_on: isoDay(5), p_ends_on: isoDay(7) }]]);
     assert.strictEqual(await box.getByRole('button', { name: 'Pedir para alugar' }).count(), 0);
