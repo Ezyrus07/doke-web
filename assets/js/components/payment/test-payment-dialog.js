@@ -12,6 +12,8 @@
 
   function errorText(error) {
     var code = String(error && (error.message || error.code) || '');
+    if (code.indexOf('RENTAL_EXPIRED') >= 0) return 'O prazo para pagar acabou.';
+    if (code.indexOf('RENTAL_CHANGED') >= 0 || code.indexOf('RENTAL_NOT_AVAILABLE') >= 0) return 'O pedido mudou. Feche e confira de novo.';
     if (code.indexOf('ORDER_OUT_OF_STOCK') >= 0) return 'O produto acabou antes do pagamento.';
     if (code.indexOf('ORDER_CHANGED') >= 0 || code.indexOf('ORDER_NOT_PAYABLE') >= 0) return 'O pedido mudou. Feche e confira de novo.';
     if (code.indexOf('CLIENT_REQUIRED') >= 0) return 'Só o cliente deste pedido pode pagar.';
@@ -55,11 +57,11 @@
   }
 
   // request: { kind: 'quote' | 'charge', orderId, chargeId, provider, service, onPaid }
-  // ou, para produto: { kind: 'product', cents, provider, service, pay(method, cents), onPaid }
+  // ou, para produto e aluguel: { kind: 'product' | 'rental', cents, provider, service, pay(method, cents), onPaid }
   function open(request) {
     if (current) current.close(true);
     var isCharge = request.kind === 'charge';
-    var isProduct = request.kind === 'product';
+    var isProduct = request.kind === 'product' || request.kind === 'rental';
     var root = document.createElement('div');
     root.className = 'doke-system-dialog doke-test-payment';
     root.dataset.testPaymentDialog = '';

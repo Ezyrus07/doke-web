@@ -142,7 +142,7 @@ const fake = ({ me, tables }) => {
           button.click();
         }
         // Se a leitura dos pedidos de produto falhar, a lista continua funcionando.
-        window.KontratProductOrders = { conversationIds: async () => { throw new Error('sem conexão'); } };
+        window.KontratProductOrders = { conversations: async () => { throw new Error('sem conexão'); } };
         document.querySelector('[data-messages-filter="all"]').click();
         await new Promise((done) => setTimeout(done, 300));
         return { shown, afterFailure: !document.querySelector(`[data-message-id="${conversation}"]`).hidden };
@@ -152,7 +152,8 @@ const fake = ({ me, tables }) => {
     if (DIRECT[phase]) Object.assign(results[`${phase}/${role}`], {
       product: await page.locator('[data-messages-product-context]').allInnerTexts(),
       serviceCard: await page.locator('[data-messages-order-context]').count(),
-      buttons: await page.locator('[data-messages-product-actions] button').allInnerTexts(),
+      buttons: (await page.locator('[data-messages-product-actions] button').allInnerTexts()).map((label) => label.replace(/\s+/g, ' ')),
+      row: (await page.locator(`[data-message-id="${CONV}"]`).first().textContent()).replace(/\s+/g, ' '),
       canWrite: await page.locator('[data-messages-composer] textarea, [data-messages-composer] input[type="text"], .messages-composer textarea, .messages-composer input[type="text"]').first().isEnabled()
     });
     await context.close();
@@ -197,14 +198,18 @@ const fake = ({ me, tables }) => {
     for (const [phase, role] of [['produto', 'client'], ['produto', 'professional'], ['aluguel', 'client'], ['aluguel', 'professional'], ['direta', 'client']]) await open(phase, role);
     for (const name of ['aluguel/client', 'aluguel/professional']) {
       assert.equal(results[name].product.length, 1, `${name}: cartão do aluguel`);
-      assert.match(results[name].product[0].replace(/\s+/g, ' '), /Furadeira.*Aceito.*05\/01 a 07\/01.*R\$ 70,00.*R\$ 150,00/);
+      assert.match(results[name].product[0].replace(/\s+/g, ' '), /Furadeira.*Aguardando pagamento.*05\/01 a 07\/01.*R\$ 70,00.*R\$ 150,00/);
       assert.equal(results[name].serviceCard, 0, `${name}: sem cartão de serviço`);
-      assert.deepEqual(results[name].buttons, []);
+      // Na lista, a conversa diz qual é o item e como está.
+      assert.match(results[name].row, /Furadeira.*Aguardando pagamento/, `${name}: item na lista`);
     }
+    assert.deepEqual(results['aluguel/client'].buttons, ['Pagar R$ 220,00', 'Mudar data', 'Cancelar aluguel']);
+    assert.deepEqual(results['aluguel/professional'].buttons, ['Cancelar aluguel']);
     for (const name of ['produto/client', 'produto/professional']) {
       assert.equal(results[name].product.length, 1, `${name}: cartão do produto`);
       assert.match(results[name].product[0].replace(/\s+/g, ' '), /Bolo de pote.*Problema informado.*R\$ 23,00.*Chegou quebrado/);
       assert.equal(results[name].serviceCard, 0, `${name}: sem cartão de serviço`);
+      assert.match(results[name].row, /Bolo de pote.*Problema informado/, `${name}: item na lista`);
     }
     assert.deepEqual(results['produto/professional'].buttons, ['Recusar reembolso', 'Reembolsar']);
     assert.deepEqual(results['produto/client'].buttons, ['Pedir ajuda da equipe'], 'sem resposta há mais de 3 dias');

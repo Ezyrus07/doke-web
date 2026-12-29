@@ -13,10 +13,23 @@
     DOKE_RENTAL_ALREADY_ASKED: 'Você já pediu este item. Espere a resposta.',
     DOKE_RENTAL_LIMIT: 'Você fez muitos pedidos. Espere as respostas.',
     DOKE_RENTAL_NOT_AVAILABLE: 'Este item não está disponível agora.',
-    DOKE_RENTAL_CHANGED: 'Este pedido mudou. Atualize a página.'
+    DOKE_RENTAL_CHANGED: 'Este pedido mudou. Atualize a página.',
+    DOKE_RENTAL_CHANGE_PENDING: 'Já há uma nova data esperando resposta.'
   };
-  const STATUS = { requested: ['Esperando resposta', 'warning'], accepted: ['Aceito', 'success'],
-    declined: ['Recusado', 'neutral'], cancelled: ['Cancelado', 'neutral'] };
+  const STATUS = { requested: ['Esperando resposta', 'warning'], awaiting_payment: ['Aguardando pagamento', 'warning'],
+    paid: ['Pago', 'success'], expired: ['Prazo vencido', 'neutral'], declined: ['Recusado', 'neutral'], cancelled: ['Cancelado', 'neutral'] };
+  const FIELDS = 'id,product_id,item_name,renter_id,owner_id,starts_on,ends_on,rent_cents,deposit_cents,status,pay_by,paid_at,new_starts_on,new_ends_on,new_rent_cents,created_at';
+
+  // Aceito e sem pagar ainda espera o pagamento; passado o prazo, o banco cancela na próxima leitura.
+  const state = (request) => request.status !== 'accepted' ? request.status
+    : request.paid_at ? 'paid' : request.pay_by && Date.parse(request.pay_by) < Date.now() ? 'expired' : 'awaiting_payment';
+  const deadline = (value) => new Date(value).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(', ', ' às ');
+
+  // O que venceu o prazo é cancelado antes de listar.
+  async function sync(api) {
+    const { error } = await api.rpc('sync_rentals');
+    if (error) console.warn('[KontratRental:sync]', error);
+  }
 
   function node(tag, className, text) {
     const element = document.createElement(tag);
@@ -39,11 +52,93 @@
   const short = (value) => value.slice(8, 10) + '/' + value.slice(5, 7);
   const count = (days) => days + (days === 1 ? ' diária' : ' diárias');
 
-  // Os botões que cabem a quem está vendo, iguais na página do item e na lista.
-  function requestActions(request, { api, owner, run }) {
+  // Escolher retirada e devolução no calendário, com o total. Igual para pedir e para mudar a data.
+  function datePicker({ busy, prices, deposit, status }) {
+    // Primeiro toque: retirar. Segundo, num dia depois: devolver.
+    let from = '';
+    let to = '';
+    const first = today();
+    const startLimit = addDays(first, 90);
+    const taken = (day) => busy.some((range) => day >= range.starts_on && day <= range.ends_on);
+    const hint = node('p', 'rental-box__chosen');
+    const calendar = root.KontratRentalCalendar.create({
+      first,
+      last: addDays(startLimit, 30),
+      state: (day) => {
+        const choosingEnd = from && !to && day > from;
+        if (taken(day)) return { disabled: true, note: 'ocupado', className: 'is-busy' };
+        if (day < first || day > (choosingEnd ? addDays(from, 30) : startLimit)) return { disabled: true };
+        if (day === from || day === to) return { pressed: true, className: 'is-chosen', note: day === from ? 'retirada' : 'devolução' };
+        return { className: to && day > from && day < to ? 'is-between' : '' };
+      },
+      onPick: (day) => {
+        if (!from || to || day <= from) { from = day; to = ''; update(); return; }
+        // O dia da devolução ainda é de quem alugou: nada ocupado no meio.
+        if (busy.some((range) => from <= range.ends_on && day >= range.starts_on)) {
+          from = day; to = ''; update(); status.textContent = MESSAGES.DOKE_RENTAL_BUSY; return;
+        }
+        to = day;
+        update();
+      }
+    });
+    const total = node('dl', 'rental-box__total');
+    const line = (label, value) => total.append(node('dt', '', label), node('dd', '', value));
+    function update() {
+      hint.textContent = !from ? 'Toque no dia de retirar.' : !to ? 'Retirar ' + short(from) + '. Agora toque no dia de devolver.'
+        : 'Retirar ' + short(from) + ' e devolver ' + short(to) + '.';
+      total.replaceChildren();
+      status.textContent = '';
+      const chosen = from && to ? daysBetween(from, to) : 0;
+      total.hidden = chosen < 1;
+      if (total.hidden) return;
+      const rent = rentalPrice(chosen, prices.rental_day_cents, prices.rental_week_cents, prices.rental_month_cents);
+      line(count(chosen), money(rent));
+      line('Caução (volta para você)', money(deposit));
+      line('Total', money(rent + deposit));
+    }
+    update();
+    return { nodes: [calendar.box, hint, total], range: () => from && to ? [from, to] : null };
+  }
+
+  // O calendário da mudança só abre no toque.
+  function changeDates(request, { api, run }) {
+    const status = node('p', 'rental-box__note');
+    status.setAttribute('role', 'status');
+    const panel = node('div', 'rental-box__form rental-box__change');
+    panel.hidden = true;
+    const toggle = button('tonal doke-btn--sm', 'Mudar data', async () => {
+      if (panel.childElementCount) { panel.hidden = !panel.hidden; return; }
+      toggle.disabled = true;
+      const [item, reserved] = await Promise.all([
+        api.from('products').select('rental_day_cents,rental_week_cents,rental_month_cents').eq('id', request.product_id).limit(1),
+        api.rpc('rental_busy_dates', { p_product_id: request.product_id })]);
+      toggle.disabled = false;
+      panel.hidden = false;
+      if (item.error || reserved.error || !item.data?.length) { panel.replaceChildren(node('p', 'rental-box__note', MESSAGES.DOKE_RENTAL_NOT_AVAILABLE)); return; }
+      // Os dias deste aluguel ficam livres para a escolha.
+      const busy = (reserved.data || []).filter((range) => range.starts_on !== request.starts_on || range.ends_on !== request.ends_on);
+      const picker = datePicker({ busy, prices: item.data[0], deposit: request.deposit_cents, status });
+      const send = button('primary', 'Enviar nova data', () => {
+        const range = picker.range();
+        if (!range) { status.textContent = 'Escolha o dia de retirar e o de devolver.'; return; }
+        run('ask_rental_change', { p_id: request.id, p_starts_on: range[0], p_ends_on: range[1] }, send);
+      });
+      panel.replaceChildren(...picker.nodes, send, status, node('p', 'rental-box__note', 'A data só muda se o dono aceitar.'));
+    });
+    return { toggle, panel };
+  }
+
+  // Os botões que cabem a quem está vendo, iguais na página do item, na lista e na conversa.
+  function requestActions(request, options) {
+    const { api, owner, run, reload, name, talk: canTalk = true } = options;
     const actions = node('div', 'rental-box__actions');
+    const notes = [];
+    const note = (text) => notes.push(node('p', 'rental-box__note', text));
+    const current = state(request);
+    const open = request.ends_on >= today() && ['requested', 'awaiting_payment'].includes(current);
+    const changing = open && Boolean(request.new_starts_on);
     // Aceito, os dois combinam a retirada por mensagem.
-    if (request.status === 'accepted') {
+    if (canTalk && ['awaiting_payment', 'paid'].includes(current)) {
       const talk = button('tonal doke-btn--sm', 'Conversar', async () => {
         talk.disabled = true;
         const { data, error } = await api.rpc('open_rental_conversation', { p_id: request.id });
@@ -64,18 +159,43 @@
       });
       actions.append(control);
     };
-    if (request.ends_on < today() || !['requested', 'accepted'].includes(request.status)) {
-      // Encerrado: só o registro.
-    } else if (request.status === 'requested' && owner) {
+    const answer = (kind, text, accept) => {
+      const control = button(kind, text, () => run('decide_rental_change',
+        { p_id: request.id, p_accept: accept, p_starts_on: request.new_starts_on, p_ends_on: request.new_ends_on }, control));
+      actions.append(control);
+    };
+    let change = null;
+    if (current === 'awaiting_payment' && open) {
+      if (owner) note('Aguardando o pagamento' + (name ? ' de @' + name : '') + (request.pay_by ? ' até ' + deadline(request.pay_by) : '') + '.');
+      else {
+        const cents = request.rent_cents + request.deposit_cents;
+        if (request.pay_by) note('Pague até ' + deadline(request.pay_by) + '.' + (changing ? ' Pagar mantém as datas atuais.' : ''));
+        actions.prepend(button('primary doke-btn--sm', 'Pagar ' + money(cents), () => root.DokeTestPayment.open({
+          kind: 'rental', cents, provider: '', onPaid: reload,
+          service: request.item_name + '\nDiárias ' + money(request.rent_cents) + ' + caução ' + money(request.deposit_cents),
+          pay: async (method, value) => {
+            const result = await api.rpc('pay_rental_test', { p_id: request.id, p_expected_cents: value, p_method: method });
+            if (result.error) throw result.error;
+          }
+        })));
+      }
+    }
+    if (changing) {
+      const asked = short(request.new_starts_on) + ' a ' + short(request.new_ends_on) + ', diárias ' + money(request.new_rent_cents) + '.';
+      note(owner ? 'Quer mudar para ' + asked : 'Nova data pedida: ' + asked + ' Esperando o dono.');
+      if (owner) { answer('primary doke-btn--sm', 'Aceitar nova data', true); answer('tonal doke-btn--sm', 'Recusar data', false); }
+      else answer('tonal doke-btn--sm', 'Desistir da mudança', false);
+    } else if (open && current === 'requested' && owner) {
       const accept = button('primary doke-btn--sm', 'Aceitar', () => run('decide_rental', { p_id: request.id, p_accept: true }, accept));
       const decline = button('tonal doke-btn--sm', 'Recusar', () => run('decide_rental', { p_id: request.id, p_accept: false }, decline));
       actions.append(accept, decline);
-    } else if (request.status === 'requested') {
-      cancel('Cancelar pedido', 'O dono é avisado.');
-    } else if (request.starts_on > today()) {
-      cancel('Cancelar aluguel', 'A outra pessoa é avisada e as datas ficam livres.');
+    } else if (open && !owner) {
+      change = changeDates(request, options);
+      actions.append(change.toggle);
     }
-    return actions.children.length ? [actions] : [];
+    if (open && current === 'requested' && !owner) cancel('Cancelar pedido', 'O dono é avisado.');
+    else if (current === 'awaiting_payment' && request.starts_on > today()) cancel('Cancelar aluguel', 'A outra pessoa é avisada e as datas ficam livres.');
+    return [...notes, ...(actions.children.length ? [actions] : []), ...(change ? [change.panel] : [])];
   }
 
   const period = (request) => short(request.starts_on) + ' a ' + short(request.ends_on);
@@ -84,10 +204,11 @@
   // Na página do item, o nome e a foto já estão na tela.
   function requestCard(request, options) {
     const item = node('article', 'rental-box__request');
-    const state = node('small', 'profile-products__state', STATUS[request.status][0]);
-    state.dataset.tone = STATUS[request.status][1];
+    const [label, tone] = STATUS[state(request)];
+    const chip = node('small', 'profile-products__state', label);
+    chip.dataset.tone = tone;
     const person = options.owner ? '@' + (options.name || 'usuário') + ' · ' : '';
-    item.append(state, node('strong', '', person + period(request)),
+    item.append(chip, node('strong', '', person + period(request)),
       node('small', '', days(request) + ' · ' + money(request.rent_cents) + ' · caução ' + money(request.deposit_cents)),
       ...requestActions(request, options));
     return item;
@@ -98,12 +219,15 @@
     const orders = root.KontratProductOrders;
     // As mesmas marcas dos pedidos de produto: os filtros de Pedidos e Vendas valem aqui.
     const open = request.ends_on >= today();
-    const mark = ['cancelled', 'declined'].includes(request.status) ? ' orders-product__card--cancelled'
-      : request.status === 'requested' && options.owner && open ? ' orders-product__card--action'
-        : request.status === 'accepted' && !open ? ' orders-product__card--done' : '';
+    const current = state(request);
+    // Espera por quem está vendo: o dono responde; quem aluga paga.
+    const waiting = options.owner ? current === 'requested' || Boolean(request.new_starts_on) : current === 'awaiting_payment';
+    const mark = ['cancelled', 'declined', 'expired'].includes(current) ? ' orders-product__card--cancelled'
+      : waiting && open ? ' orders-product__card--action'
+        : current === 'paid' && !open ? ' orders-product__card--done' : '';
     const box = node('li', 'orders-product__card' + mark);
     const head = node('div', 'orders-product__head');
-    head.append(node('span', 'orders-product__chip orders-product__chip--' + request.status, STATUS[request.status][0]),
+    head.append(node('span', 'orders-product__chip orders-product__chip--' + current, STATUS[current][0]),
       node('small', 'orders-product__muted', options.owner ? '@' + (options.name || 'usuário') : 'Aluguel'));
     const line = node('li');
     const copy = node('span');
@@ -121,30 +245,54 @@
     return box;
   }
 
-  // Quais conversas são de aluguel, para o filtro de Mensagens. O banco só entrega as de quem participa.
-  async function conversationIds(api) {
-    const { data, error } = await api.from('rental_requests').select('conversation_id').not('conversation_id', 'is', null);
+  // As conversas de aluguel, com o item e a situação, para a lista de Mensagens. O banco só entrega as de quem participa.
+  async function conversations(api) {
+    await sync(api);
+    const { data, error } = await api.from('rental_requests').select(FIELDS + ',conversation_id').not('conversation_id', 'is', null);
     if (error) throw error;
-    return (data || []).map((request) => request.conversation_id);
+    return (data || []).map((request) => ({ id: request.conversation_id, name: request.item_name, status: STATUS[state(request)][0] }));
   }
 
   // O aluguel de uma conversa de Mensagens, no formato do cartão que Mensagens mostra.
   async function forConversation(api, conversationId) {
-    const { data, error } = await api.from('rental_requests')
-      .select('id,product_id,item_name,owner_id,starts_on,ends_on,rent_cents,deposit_cents,status').eq('conversation_id', conversationId).limit(1);
+    await sync(api);
+    const { data, error } = await api.from('rental_requests').select(FIELDS).eq('conversation_id', conversationId).limit(1);
     if (error) throw error;
     const request = data?.[0];
     if (!request) return null;
     const covers = await root.KontratProductOrders.photos(api, [request]);
     const viewer = (await api.auth.getSession()).data?.session?.user?.id;
+    const owner = request.owner_id === viewer;
+    const other = await api.from('user_profiles').select('user_id,username').eq('user_id', request.renter_id);
+    // A tela da conversa se redesenha; os botões são montados uma vez para o calendário não fechar sozinho.
+    let nodes = null;
     return {
-      // Os botões do aluguel ficam no pedido; a conversa mostra o que foi combinado.
-      actions: () => {},
+      actions: (box, changed) => {
+        if (!box) return;
+        if (!nodes) {
+          const status = node('p', 'rental-box__note');
+          status.setAttribute('role', 'status');
+          const run = async (name, args, control) => {
+            status.textContent = '';
+            control.disabled = true;
+            const result = await api.rpc(name, args);
+            if (result.error) {
+              console.warn('[KontratRental:conversation]', result.error);
+              status.textContent = MESSAGES[result.error.message] || 'Não foi possível concluir. Tente novamente.';
+              control.disabled = false;
+            } else changed();
+          };
+          const content = node('div', 'rental-box');
+          content.append(...requestActions(request, { api, owner, run, reload: changed, name: other.data?.[0]?.username, talk: false }), status);
+          nodes = content;
+        }
+        box.replaceChildren(nodes);
+      },
       name: request.item_name,
-      status: STATUS[request.status][0],
+      status: STATUS[state(request)][0],
       facts: [['Datas', period(request)], ['Diárias', money(request.rent_cents)], ['Caução', money(request.deposit_cents)]],
       cover: covers.get(request.product_id) || '',
-      href: request.owner_id === viewer ? 'pedidos.html?aba=vendas&tipo=alugueis' : 'pedidos.html?tipo=alugueis'
+      href: owner ? 'pedidos.html?aba=vendas&tipo=alugueis' : 'pedidos.html?tipo=alugueis'
     };
   }
 
@@ -167,11 +315,12 @@
         control.disabled = false;
       }
     }
+    const reload = async () => changed(await load());
     async function load() {
-      const fields = 'id,product_id,item_name,renter_id,owner_id,starts_on,ends_on,rent_cents,deposit_cents,status,created_at';
+      await sync(api);
       const read = async (side) => {
         if (!sides.includes(side)) return [];
-        const { data, error } = await api.from('rental_requests').select(fields)
+        const { data, error } = await api.from('rental_requests').select(FIELDS)
           .eq(side === 'asked' ? 'renter_id' : 'owner_id', viewer).order('created_at', { ascending: false }).limit(30);
         if (error) throw error;
         return data || [];
@@ -185,7 +334,7 @@
         if (!requests.length) return [];
         const cards = node('ul', 'orders-product__list');
         cards.append(...requests.map((request) =>
-          listCard(request, { api, owner, name: names.get(request.renter_id), photo: photos.get(request.product_id), run })));
+          listCard(request, { api, owner, name: names.get(request.renter_id), photo: photos.get(request.product_id), run, reload })));
         // Com um lado só, a aba já diz o que é.
         return sides.length > 1 ? [node('h2', 'orders-product__history', title), cards] : [cards];
       };
@@ -272,60 +421,18 @@
       api,
       owner,
       name: names.get(request.renter_id),
-      run
+      run,
+      reload: load
     });
 
     function form() {
       const wrap = node('div', 'rental-box__form');
-      // Primeiro toque: retirar. Segundo, num dia depois: devolver.
-      let from = '';
-      let to = '';
-      const first = today();
-      const startLimit = addDays(first, 90);
-      const taken = (day) => busy.some((range) => day >= range.starts_on && day <= range.ends_on);
-      const hint = node('p', 'rental-box__chosen');
-      const calendar = root.KontratRentalCalendar.create({
-        first,
-        last: addDays(startLimit, 30),
-        state: (day) => {
-          const choosingEnd = from && !to && day > from;
-          if (taken(day)) return { disabled: true, note: 'ocupado', className: 'is-busy' };
-          if (day < first || day > (choosingEnd ? addDays(from, 30) : startLimit)) return { disabled: true };
-          if (day === from || day === to) return { pressed: true, className: 'is-chosen', note: day === from ? 'retirada' : 'devolução' };
-          return { className: to && day > from && day < to ? 'is-between' : '' };
-        },
-        onPick: (day) => {
-          if (!from || to || day <= from) { from = day; to = ''; update(); return; }
-          // O dia da devolução ainda é de quem alugou: nada ocupado no meio.
-          if (busy.some((range) => from <= range.ends_on && day >= range.starts_on)) {
-            from = day; to = ''; update(); status.textContent = MESSAGES.DOKE_RENTAL_BUSY; return;
-          }
-          to = day;
-          update();
-        }
-      });
-      const total = node('dl', 'rental-box__total');
-      const line = (label, value) => total.append(node('dt', '', label), node('dd', '', value));
-      const chosen = () => from && to ? daysBetween(from, to) : 0;
-      function update() {
-        hint.textContent = !from ? 'Toque no dia de retirar.' : !to ? 'Retirar ' + short(from) + '. Agora toque no dia de devolver.'
-          : 'Retirar ' + short(from) + ' e devolver ' + short(to) + '.';
-        total.replaceChildren();
-        status.textContent = '';
-        const days = chosen();
-        total.hidden = days < 1;
-        if (total.hidden) return;
-        const rent = rentalPrice(days, row.rental_day_cents, row.rental_week_cents, row.rental_month_cents);
-        line(count(days), money(rent));
-        line('Caução (volta para você)', money(row.rental_deposit_cents));
-        line('Total', money(rent + row.rental_deposit_cents));
-      }
-      update();
-      total.hidden = true;
+      const picker = datePicker({ busy, prices: row, deposit: row.rental_deposit_cents, status });
       const ask = button('primary', 'Enviar pedido', () => {
         if (!viewer) { root.location.assign('auth/login.html?next=' + encodeURIComponent(root.location.pathname + root.location.search)); return; }
-        if (!chosen()) { status.textContent = 'Escolha o dia de retirar e o de devolver.'; return; }
-        run('request_rental', { p_product_id: row.id, p_starts_on: from, p_ends_on: to }, ask);
+        const range = picker.range();
+        if (!range) { status.textContent = 'Escolha o dia de retirar e o de devolver.'; return; }
+        run('request_rental', { p_product_id: row.id, p_starts_on: range[0], p_ends_on: range[1] }, ask);
       });
       // O anúncio fica curto: o calendário só abre quando a pessoa quer alugar.
       const panel = node('div', 'rental-box__form');
@@ -335,23 +442,25 @@
         start.setAttribute('aria-expanded', String(open));
       };
       const start = button('primary', 'Pedir para alugar', () => show(true));
-      panel.append(calendar.box, hint, total, ask, button('tonal', 'Fechar', () => { show(false); status.textContent = ''; start.focus(); }),
-        node('p', 'rental-box__note', 'O dono precisa aceitar. Nada é cobrado: o pagamento ainda não abriu.'));
+      panel.append(...picker.nodes, ask, button('tonal', 'Fechar', () => { show(false); status.textContent = ''; start.focus(); }),
+        node('p', 'rental-box__note', 'O dono precisa aceitar. Depois você paga em até 24 horas (teste, nada é cobrado).'));
       show(false);
       wrap.append(start, panel);
       return wrap;
     }
 
     async function load() {
+      if (viewer) await sync(api);
       const reserved = await api.rpc('rental_busy_dates', { p_product_id: row.id });
       busy = reserved.data || [];
       if (viewer) {
-        const found = await api.from('rental_requests').select('id,renter_id,starts_on,ends_on,rent_cents,deposit_cents,status,created_at')
+        const found = await api.from('rental_requests').select(FIELDS)
           .eq('product_id', row.id).in('status', ['requested', 'accepted']).order('starts_on', { ascending: true });
         if (found.error) throw found.error;
         // Aluguel que já terminou sai da lista.
         requests = (found.data || []).filter((request) => request.ends_on >= today());
       }
+      // Os botões usam o nome do item na janela de pagamento.
       if (owner && requests.length) {
         const people = await api.from('user_profiles').select('user_id,username').in('user_id', requests.map((r) => r.renter_id));
         names = new Map((people.data || []).map((p) => [p.user_id, p.username]));
@@ -374,5 +483,5 @@
     return { box, load };
   }
 
-  root.KontratRentalBox = Object.freeze({ create, renderList, conversationIds, forConversation });
+  root.KontratRentalBox = Object.freeze({ create, renderList, conversations, forConversation });
 })(window);

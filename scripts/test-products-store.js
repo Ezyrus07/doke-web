@@ -55,6 +55,7 @@ function fake({ viewer, admin = false, more = false, queue = 0, rentals = [] }) 
     from: query,
     rpc: async (name, args) => {
       if (name === 'can_review_products') return { data: admin };
+      if (name === 'sync_rentals') return { error: null };
       window.log.push([name, args]);
       const found = db.products.find((r) => r.id === args.p_id);
       // Como o banco: não aprova versão diferente da que foi aberta.

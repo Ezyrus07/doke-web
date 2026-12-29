@@ -2419,18 +2419,35 @@
       return status === 'pending' || status === 'quoted' ? 'wait' : 'info';
     };
 
-    let productConversationIds = new Set();
+    // Conversas de item (produto ou aluguel): id -> nome do item e situação.
+    let itemConversations = new Map();
+    const checkedConversations = new Set();
     // Produto e aluguel mostram o mesmo cartão e ficam no mesmo filtro.
     const itemSources = () => [window.KontratProductOrders, window.KontratRentalBox].filter(Boolean);
     const syncProductConversations = () => {
       const api = window.DokeSupabase?.getClient();
       if (!api || !window.KontratProductOrders) return;
-      Promise.all(itemSources().map((source) => source.conversationIds(api))).then((found) => {
-        const ids = found.flat();
-        if (ids.length === productConversationIds.size && ids.every((id) => productConversationIds.has(id))) return;
-        productConversationIds = new Set(ids);
+      Promise.all(itemSources().map((source) => source.conversations(api))).then((found) => {
+        const next = new Map(found.flat().map((entry) => [entry.id, entry]));
+        const same = next.size === itemConversations.size
+          && [...next].every(([id, entry]) => itemConversations.get(id)?.status === entry.status);
+        if (same) return;
+        itemConversations = next;
         syncVisibility();
       }).catch((error) => console.warn("[DokeMessages:productConversations]", error));
+    };
+
+    // Na lista, a conversa de um item diz qual é e como está, como a de um serviço.
+    const labelItemConversation = (item) => {
+      const entry = itemConversations.get(item.dataset.messageId);
+      const preview = item.querySelector(".message-item__preview");
+      if (!entry || !preview) return;
+      const ensure = (className) => item.querySelector("." + className) || preview.parentElement.insertBefore(
+        Object.assign(document.createElement("span"), { className: className === "message-item__deal-status" ? className + " doke-badge" : className }), preview);
+      ensure("message-item__service").textContent = entry.name;
+      const status = ensure("message-item__deal-status");
+      status.textContent = entry.status;
+      status.dataset.statusTone = getListStatusTone(entry.status);
     };
 
     // Conversa de um pedido de produto ou de aluguel: o cartão mostra o item. null = carregando ou não é de item.
@@ -2976,7 +2993,7 @@
       if (selectedFilterKeys.size === 0) return true;
       // Cada conversa é de um tipo só: produto, pedido de serviço ou conversa comum.
       const scopeKeys = ["orders", "products", "contacts"].filter((key) => selectedFilterKeys.has(key));
-      const kind = productConversationIds.has(conversationId) ? "products" : conversation.group === "orders" ? "orders" : "contacts";
+      const kind = itemConversations.has(conversationId) ? "products" : conversation.group === "orders" ? "orders" : "contacts";
       if (scopeKeys.length && !scopeKeys.includes(kind)) return false;
       if (selectedFilterKeys.has("unread") && Number(conversation.unread || 0) <= 0 && prefs.unread !== true) {
         return false;
@@ -3924,6 +3941,7 @@
       threadBody.dataset.openConversation = String(id || '');
       const attachProductActions = () => productOrder?.actions(threadBody.querySelector('[data-messages-product-actions]'), () => {
         productOrders.delete(id);
+        syncProductConversations();
         if (activeId === id) renderThread(id, { scrollTo: "preserve" });
       });
       threadBody.dataset.openOrder = String(conversation.order?.id || conversation.orderId || '');
@@ -4601,7 +4619,16 @@
     const syncVisibility = () => {
       const query = getSearchQuery();
       let visibleCount = 0;
-      refreshConversationItems().forEach((item) => {
+      const items = refreshConversationItems();
+      // Conversa sem pedido de serviço que apareceu agora pode ser de um produto ou aluguel.
+      const unknown = items.map((item) => item.dataset.messageId)
+        .filter((id) => !checkedConversations.has(id) && conversations[id] && conversations[id].group !== "orders");
+      if (unknown.length && window.DokeSupabase?.getClient() && window.KontratProductOrders) {
+        unknown.forEach((id) => checkedConversations.add(id));
+        syncProductConversations();
+      }
+      items.forEach((item) => {
+        labelItemConversation(item);
         const conversation = conversations[item.dataset.messageId];
         // Arquivada volta para a lista quando chega mensagem nova, salvo se estiver silenciada.
         const itemPrefs = conversation ? getConversationPrefs(item.dataset.messageId) : {};

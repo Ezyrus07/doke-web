@@ -49,6 +49,8 @@ function fake({ viewer, fail = false, empty = false }) {
         const owned = db.product_orders.filter((row) => row.buyer_id === viewer && args.p_order_ids.includes(row.id));
         return { data: db.product_reviews.filter((review) => owned.some((order) => order.id === review.order_id)), error: null };
       }
+      // A atualização dos aluguéis vencidos não é um comando da pessoa.
+      if (name === 'sync_rentals') return { error: null };
       window.log.push([name, args]);
       if (fail) return { error: { message: 'fora do ar' } };
       const found = db.product_orders.find((r) => r.id === args.p_order_id);
@@ -419,7 +421,7 @@ function fake({ viewer, fail = false, empty = false }) {
         else {
           const card = rentals.locator('.orders-product__card');
           assert.match(await card.textContent(), /Esperando resposta.*Furadeira.*05\/01 a 07\/01.*70,00/s);
-          assert.deepStrictEqual(await card.locator('button').allTextContents(), query ? ['Aceitar', 'Recusar'] : ['Cancelar pedido']);
+          assert.deepStrictEqual(await card.locator('button').allTextContents(), query ? ['Aceitar', 'Recusar'] : ['Mudar data', 'Cancelar pedido']);
           assert.strictEqual(await card.evaluate((element) => element.classList.contains('orders-product__card--action')), Boolean(query));
           assert.strictEqual(await tabs.locator('[data-orders-kind-rentals]').isVisible(), Boolean(query));
           // Trocar de lado mantém a aba em que a pessoa está.

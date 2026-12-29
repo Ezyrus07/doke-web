@@ -38,6 +38,7 @@ function fake({ viewer, requests = [], busy = [], error = null, week = null }) {
     storage: { from: () => ({ createSignedUrls: async () => ({ data: [] }) }) },
     rpc: async (name, args) => {
       if (name === 'rental_busy_dates') return { data: busy, error: null };
+      if (name === 'sync_rentals') return { data: null, error: null };
       window.log.push([name, args]);
       if (error) return { data: null, error: { message: error } };
       if (name === 'open_rental_conversation') return { data: null, error: { message: 'fora do ar' } };
@@ -49,9 +50,19 @@ function fake({ viewer, requests = [], busy = [], error = null, week = null }) {
         if (args.p_blocked) db.rental_blocked_days.push({ product_id: args.p_product_id, day: args.p_day });
       }
       if (name === 'cancel_rental') requests.find((r) => r.id === args.p_id).status = 'cancelled';
+      const found = () => requests.find((r) => r.id === args.p_id);
+      if (name === 'pay_rental_test') found().paid_at = '2026-12-28T12:00:00Z';
+      if (name === 'ask_rental_change') Object.assign(found(), { new_starts_on: args.p_starts_on, new_ends_on: args.p_ends_on, new_rent_cents: 10500 });
+      if (name === 'decide_rental_change') {
+        const request = found();
+        if (args.p_accept) Object.assign(request, { starts_on: request.new_starts_on, ends_on: request.new_ends_on, rent_cents: request.new_rent_cents, status: 'accepted' });
+        Object.assign(request, { new_starts_on: null, new_ends_on: null, new_rent_cents: null });
+      }
       return { data: null, error: null };
     }
   }) };
+  // A janela de pagamento tem teste próprio: aqui só se confere o que o aluguel pede a ela.
+  window.DokeTestPayment = { open: (options) => { window.paying = options; } };
   window.DokeDialog = { confirm: async () => true };
 }
 
@@ -170,7 +181,7 @@ function fake({ viewer, requests = [], busy = [], error = null, week = null }) {
     assert.match(await box.textContent(), /@ana.*2 diárias.*60,00/s);
     assert.strictEqual(await box.getByRole('button', { name: 'Pedir para alugar' }).count(), 0);
     await box.getByRole('button', { name: 'Aceitar' }).click();
-    await box.getByText('Aceito', { exact: true }).waitFor();
+    await box.getByText('Aguardando pagamento', { exact: true }).waitFor();
     // Aceito, os dois combinam a retirada por mensagem.
     await box.getByRole('button', { name: 'Conversar' }).click();
     await box.getByText('Não foi possível abrir a conversa.').waitFor();
@@ -188,6 +199,56 @@ function fake({ viewer, requests = [], busy = [], error = null, week = null }) {
     await box.getByRole('button', { name: 'Cancelar aluguel' }).click();
     await box.getByText('Nenhum pedido ainda.').waitFor();
     assert.deepStrictEqual((await log(tab)).map((e) => e[0]), ['decide_rental', 'open_rental_conversation', 'set_rental_blocked', 'set_rental_blocked', 'cancel_rental']);
+    await tab.close();
+    // Aceito e sem pagar: quem aluga paga diárias e caução, dentro do prazo.
+    const accepted = () => ({ id: 'r7', product_id: 'Furadeira', item_name: 'Furadeira', renter_id: 'ana', owner_id: 'dono', starts_on: isoDay(5), ends_on: isoDay(7),
+      day_cents: 3500, rent_cents: 7000, deposit_cents: 15000, status: 'accepted', pay_by: new Date(Date.now() + 86400000).toISOString(),
+      paid_at: null, new_starts_on: null, new_ends_on: null, new_rent_cents: null });
+    tab = await open({ viewer: 'ana', requests: [accepted()], busy: [{ starts_on: isoDay(5), ends_on: isoDay(7) }] });
+    box = tab.locator('#aluguel');
+    await box.getByText('Aguardando pagamento', { exact: true }).waitFor();
+    assert.match(await box.textContent(), /Pague até \d\d\/\d\d às \d\d:\d\d/);
+    await box.getByRole('button', { name: /^Pagar R\$\s220,00$/ }).click();
+    assert.deepStrictEqual(await tab.evaluate(() => [window.paying.kind, window.paying.cents, window.paying.service.split('\n')[0]]), ['rental', 22000, 'Furadeira']);
+
+    // Mudar a data: os próprios dias voltam a ficar livres no calendário.
+    await box.getByRole('button', { name: 'Mudar data' }).click();
+    const change = box.locator('.rental-box__change');
+    assert.strictEqual(await (await day(change, 6)).isDisabled(), false);
+    await change.getByRole('button', { name: 'Enviar nova data' }).click();
+    await change.getByText(/dia de retirar e o de devolver/).waitFor();
+    await dates(change, 9, 12);
+    await change.getByRole('button', { name: 'Enviar nova data' }).click();
+    await box.getByText(/Nova data pedida/).waitFor();
+    assert.deepStrictEqual(await log(tab), [['ask_rental_change', { p_id: 'r7', p_starts_on: isoDay(9), p_ends_on: isoDay(12) }]]);
+    assert.strictEqual(await box.getByRole('button', { name: 'Mudar data' }).count(), 0);
+    await box.getByRole('button', { name: 'Desistir da mudança' }).click();
+    await box.getByRole('button', { name: 'Mudar data' }).waitFor();
+
+    // Pagar de verdade (no teste): o cartão vira Pago e não oferece cancelar.
+    await box.getByRole('button', { name: /^Pagar/ }).click();
+    await tab.evaluate(async () => { await window.paying.pay('pix', window.paying.cents); window.paying.onPaid(); });
+    await box.getByText('Pago', { exact: true }).waitFor();
+    assert.deepStrictEqual((await log(tab)).pop(), ['pay_rental_test', { p_id: 'r7', p_expected_cents: 22000, p_method: 'pix' }]);
+    for (const name of [/^Pagar/, 'Mudar data', 'Cancelar aluguel']) assert.strictEqual(await box.getByRole('button', { name }).count(), 0);
+    await tab.close();
+
+    // O dono vê o que falta e responde à data nova com as datas que está vendo.
+    tab = await open({ viewer: 'dono', requests: [{ ...accepted(), new_starts_on: isoDay(9), new_ends_on: isoDay(12), new_rent_cents: 10500 }] }, 1280);
+    box = tab.locator('#aluguel');
+    await box.getByText(/Aguardando o pagamento de @ana/).waitFor();
+    assert.match(await box.textContent(), /Quer mudar para.*105,00/s);
+    assert.strictEqual(await box.getByRole('button', { name: /^Pagar/ }).count(), 0);
+    if (process.env.SHOTS) await tab.screenshot({ path: process.env.SHOTS + '/mudanca-dono.png', fullPage: true });
+    await box.getByRole('button', { name: 'Aceitar nova data' }).click();
+    await box.getByRole('button', { name: 'Aceitar nova data' }).waitFor({ state: 'detached' });
+    assert.deepStrictEqual(await log(tab), [['decide_rental_change', { p_id: 'r7', p_accept: true, p_starts_on: isoDay(9), p_ends_on: isoDay(12) }]]);
+    await tab.close();
+
+    // Prazo vencido: não há o que pagar.
+    tab = await open({ viewer: 'ana', requests: [{ ...accepted(), pay_by: new Date(Date.now() - 60000).toISOString() }] });
+    await tab.locator('#aluguel').getByText('Prazo vencido').waitFor();
+    assert.strictEqual(await tab.locator('#aluguel').getByRole('button', { name: /^Pagar/ }).count(), 0);
     await tab.close();
     console.log('Rental request: PASS');
   } finally {

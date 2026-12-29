@@ -398,10 +398,18 @@
     return link;
   }
 
-  // Quais conversas são de pedido de produto, para o filtro de Mensagens. Só vêm as de quem participa.
-  async function conversationIds(api) {
-    const list = rows(await api.from('product_orders').select('conversation_id').not('conversation_id', 'is', null));
-    return list.map((order) => order.conversation_id);
+  const problemStatus = (order) => order.status === 'paid' ? 'Problema informado' : 'Pedido encerrado';
+
+  // As conversas de pedido de produto, com o item e a situação, para a lista de Mensagens. Só vêm as de quem participa.
+  async function conversations(api) {
+    const list = rows(await api.from('product_orders').select('id,conversation_id,status').not('conversation_id', 'is', null));
+    if (!list.length) return [];
+    const items = rows(await api.from('product_order_items').select('order_id,name').in('order_id', list.map((order) => order.id)));
+    return list.map((order) => ({
+      id: order.conversation_id,
+      name: items.filter((item) => item.order_id === order.id).map((item) => item.name).join(', '),
+      status: problemStatus(order)
+    }));
   }
 
   // O pedido de produto de uma conversa de Mensagens; só quem participa dele recebe algo.
@@ -423,11 +431,11 @@
       // [rótulo, valor, linha inteira]
       facts: [['Total', money(order.items_cents + (order.shipping_cents || 0))],
         ['Quantidade', items.reduce((total, item) => total + item.quantity, 0)], ['Problema', order.refund_reason || '', true]],
-      status: order.status === 'paid' ? 'Problema informado' : 'Pedido encerrado',
+      status: problemStatus(order),
       cover: covers.get(items[0]?.product_id) || '',
       href: bought ? 'produtos.html?ver=pedidos' : 'pedidos.html?aba=vendas&tipo=produtos'
     };
   }
 
-  root.KontratProductOrders = Object.freeze({ render, latest, skeleton, forConversation, conversationIds, photos, photo });
+  root.KontratProductOrders = Object.freeze({ render, latest, skeleton, forConversation, conversations, photos, photo });
 })(window);
