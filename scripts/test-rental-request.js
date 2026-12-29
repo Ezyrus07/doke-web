@@ -88,6 +88,8 @@ for (const name of fs.readdirSync(root).filter((file) => file.endsWith('.html'))
   if (!html.includes('components/rental-box.js')) continue;
   assert.ok(html.includes('components/rental-calendar.js'), name + ': calendário');
   assert.ok(html.includes('components/rental-box.css'), name + ': estilo do aluguel');
+  // O perfil só usa a agenda de Meus itens: sem janelas de foto e avaliação.
+  if (name === 'perfil-profissional.html') continue;
   // As fotos de retirada e devolução usam o envio de fotos que já existe.
   for (const part of ['chat-dialog.js', 'review-dialog.js', 'portfolio-composer.js']) assert.ok(html.includes(part), name + ': ' + part);
   // Quem tem o formulário de pedir mostra o visto de enviado.

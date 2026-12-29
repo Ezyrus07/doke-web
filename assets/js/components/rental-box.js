@@ -569,6 +569,105 @@
     root.KontratLiveReload?.watch(list, /^rental_/, reload);
   }
 
+  // O dono fecha os dias em que o item não pode sair; um toque fecha, outro abre. Igual no anúncio e em Meus itens.
+  // onOpen lê os dias fechados quando a agenda só carrega no toque.
+  function ownerDays({ api, productId, rentals, blocked, status, label, onOpen }) {
+    const wrap = node('div', 'rental-box__days');
+    const rented = (day) => rentals().some((r) => r.product_id === productId && r.status === 'accepted' && day >= r.starts_on && day <= r.ends_on);
+    const first = today();
+    const last = addDays(first, 120);
+    let saving = false;
+    const calendar = root.KontratRentalCalendar.create({
+      first,
+      last,
+      state: (day) => {
+        if (rented(day)) return { disabled: true, note: 'alugado', className: 'is-busy' };
+        if (day < first || day > last) return { disabled: true };
+        return blocked().has(day) ? { pressed: true, note: 'fechado por você', className: 'is-blocked' } : {};
+      },
+      onPick: async (day) => {
+        if (saving) return;
+        saving = true;
+        status.textContent = '';
+        const close = !blocked().has(day);
+        try {
+          const { error } = await api.rpc('set_rental_blocked', { p_product_id: productId, p_day: day, p_blocked: close });
+          if (error) throw error;
+          if (close) blocked().add(day); else blocked().delete(day);
+          calendar.draw(day);
+        } catch (error) {
+          console.warn('[KontratRental:days]', error);
+          status.textContent = MESSAGES[error?.message] || 'Não foi possível salvar o dia. Tente novamente.';
+        }
+        saving = false;
+      }
+    });
+    const panel = node('div', 'rental-box__form');
+    panel.append(node('p', 'rental-box__note', 'Toque no dia para fechar ou abrir. Aluguel aceito já fica fechado.'), calendar.box);
+    panel.hidden = true;
+    const toggle = button('tonal doke-btn--sm', label, async () => {
+      if (panel.hidden && onOpen) {
+        toggle.disabled = true;
+        const opened = await onOpen();
+        toggle.disabled = false;
+        if (!opened) return;
+        calendar.draw();
+      }
+      panel.hidden = !panel.hidden;
+      toggle.setAttribute('aria-expanded', String(!panel.hidden));
+    });
+    toggle.setAttribute('aria-expanded', 'false');
+    wrap.append(toggle, panel);
+    return { box: wrap, toggle, panel, draw: calendar.draw };
+  }
+
+  async function blockedDays(api, productId) {
+    const { data, error } = await api.from('rental_blocked_days').select('day').eq('product_id', productId);
+    if (error) throw error;
+    return new Set((data || []).map((entry) => entry.day));
+  }
+
+  // Meus itens: a agenda de um item, para o botão e o painel ficarem onde o cartão quiser.
+  function agenda(api, productId, rentals) {
+    let blocked = new Set();
+    const status = node('p', 'rental-box__note');
+    status.setAttribute('role', 'status');
+    const days = ownerDays({ api, productId, rentals, blocked: () => blocked, status, label: 'Agenda', onOpen: async () => {
+      status.textContent = '';
+      try { blocked = await blockedDays(api, productId); return true; } catch (error) {
+        console.warn('[KontratRental:agenda]', error);
+        status.textContent = 'Não foi possível abrir a agenda. Tente novamente.';
+        return false;
+      }
+    } });
+    const panel = node('div', 'rental-box rental-box__agenda');
+    panel.append(days.panel, status);
+    return { toggle: days.toggle, panel, draw: days.draw };
+  }
+
+  // Aluguéis em aberto dos itens de quem vende.
+  async function ownerRentals(api, ownerId) {
+    await sync(api);
+    const { data, error } = await api.from('rental_requests').select(FIELDS)
+      .eq('owner_id', ownerId).in('status', ['requested', 'accepted']).order('starts_on', { ascending: true });
+    if (error) throw error;
+    return data || [];
+  }
+
+  // A situação de um item, em uma frase, e quantos pedidos esperam resposta.
+  function situation(requests, productId) {
+    const mine = requests.filter((request) => request.product_id === productId);
+    const current = mine.find((request) => request.status === 'accepted' && !['finished', 'expired'].includes(state(request)));
+    const step = current && state(current);
+    const text = !current ? 'Sem aluguel no momento'
+      : step === 'problem' || step === 'team' ? 'Problema em andamento'
+        : step === 'returned' ? 'Devolvido: confira o item'
+          : step === 'awaiting_payment' ? 'Aguardando pagamento'
+            : current.received_at || current.starts_on <= today() ? 'Alugado até ' + short(current.ends_on)
+              : 'Reservado a partir de ' + short(current.starts_on);
+    return { text, busy: Boolean(current), waiting: mine.filter((request) => request.status === 'requested').length };
+  }
+
   function create(api, row, viewer) {
     const box = node('div', 'rental-box');
     box.id = 'aluguel';
@@ -579,50 +678,6 @@
     let requests = [];
     let blocked = new Set();
     let days = null;
-
-    // O dono fecha os dias em que o item não pode sair; um toque fecha, outro abre.
-    function ownerDays() {
-      const wrap = node('div', 'rental-box__days');
-      const rented = (day) => requests.some((r) => r.status === 'accepted' && day >= r.starts_on && day <= r.ends_on);
-      const first = today();
-      const last = addDays(first, 120);
-      let saving = false;
-      const calendar = root.KontratRentalCalendar.create({
-        first,
-        last,
-        state: (day) => {
-          if (rented(day)) return { disabled: true, note: 'alugado', className: 'is-busy' };
-          if (day < first || day > last) return { disabled: true };
-          return blocked.has(day) ? { pressed: true, note: 'fechado por você', className: 'is-blocked' } : {};
-        },
-        onPick: async (day) => {
-          if (saving) return;
-          saving = true;
-          status.textContent = '';
-          const close = !blocked.has(day);
-          try {
-            const { error } = await api.rpc('set_rental_blocked', { p_product_id: row.id, p_day: day, p_blocked: close });
-            if (error) throw error;
-            if (close) blocked.add(day); else blocked.delete(day);
-            calendar.draw(day);
-          } catch (error) {
-            console.warn('[KontratRental:days]', error);
-            status.textContent = MESSAGES[error?.message] || 'Não foi possível salvar o dia. Tente novamente.';
-          }
-          saving = false;
-        }
-      });
-      const panel = node('div', 'rental-box__form');
-      panel.append(node('p', 'rental-box__note', 'Toque no dia para fechar ou abrir. Aluguel aceito já fica fechado.'), calendar.box);
-      panel.hidden = true;
-      const toggle = button('tonal doke-btn--sm', 'Marcar dias que não posso', () => {
-        panel.hidden = !panel.hidden;
-        toggle.setAttribute('aria-expanded', String(!panel.hidden));
-      });
-      toggle.setAttribute('aria-expanded', 'false');
-      wrap.append(toggle, panel);
-      return { box: wrap, draw: calendar.draw };
-    }
 
     async function send(range, control) {
       status.textContent = '';
@@ -697,11 +752,10 @@
       const open = requests.filter((request) => !['finished', 'expired'].includes(state(request)) || request.my_rating === 0);
       const content = open.length ? [shortcut(open)] : [];
       if (owner) {
-        const closed = await api.from('rental_blocked_days').select('day').eq('product_id', row.id);
-        if (closed.error) throw closed.error;
-        blocked = new Set((closed.data || []).map((entry) => entry.day));
+        blocked = await blockedDays(api, row.id);
         // O calendário é o mesmo entre atualizações: continua aberto e no mês escolhido.
-        if (days) days.draw(); else days = ownerDays();
+        if (days) days.draw(); else days = ownerDays({ api, productId: row.id, rentals: () => requests,
+          blocked: () => blocked, status, label: 'Marcar dias que não posso' });
         content.push(days.box);
       }
       // Com um pedido esperando, não há outro a fazer.
@@ -715,5 +769,5 @@
     return { box, load };
   }
 
-  root.KontratRentalBox = Object.freeze({ create, renderList, conversations, forConversation });
+  root.KontratRentalBox = Object.freeze({ create, renderList, conversations, forConversation, agenda, ownerRentals, situation });
 })(window);

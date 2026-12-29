@@ -18,6 +18,12 @@
 .profile-products__state[data-tone="warning"] { color: #8a5a00; }
 .profile-products__state[data-tone="danger"] { color: #9b1c1c; }
 .profile-products__note { color: var(--color-text-muted); }
+.profile-products__sides { display: flex; flex-wrap: wrap; gap: 8px; }
+.profile-products__sides[hidden], .profile-products__item[hidden] { display: none; }
+.profile-products__rental { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; color: var(--color-heading); font-weight: 600; }
+.profile-products__rental > a { color: var(--color-primary); font-weight: 700; }
+.profile-products__item > .rental-box__agenda:not(:has(> :not([hidden]):not(:empty))) { display: none; }
+.profile-products__item > .rental-box__agenda { padding: 0 12px 12px; }
 .profile-products__actions { position: relative; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; white-space: nowrap; padding: 10px 12px 10px 16px; border-top: 1px solid var(--color-border-subtle, #edf1f7); }
 .profile-products__stock { display: flex; align-items: center; gap: 8px; margin-inline-end: auto; }
 .profile-products__stock > strong { min-width: 2ch; text-align: center; }

@@ -1,4 +1,4 @@
-// "Meus produtos" no perfil; publicar e editar ficam em vender-produto.html. Quem pode publicar, ver e apagar é o banco que decide.
+// "Meus itens" no perfil (à venda e para alugar); publicar e editar ficam em vender-produto.html. Quem pode publicar, ver e apagar é o banco que decide.
 (function (root) {
   'use strict';
   if (root.KontratProfileProducts) return;
@@ -163,9 +163,32 @@
     const status = node('p', 'profile-products__status');
     status.setAttribute('role', 'status');
     const list = node('div', 'profile-products__list');
+    const sides = node('div', 'profile-products__sides');
+    sides.setAttribute('role', 'group');
+    sides.setAttribute('aria-label', 'Tipo de item');
+    sides.hidden = true;
+    let side = '';
+    const kindOf = (row) => row.mode === 'rent' ? 'rent' : 'sale';
+    const sideButtons = [['sale', 'À venda'], ['rent', 'Para alugar']].map(([kind, label]) => {
+      const chip = button('doke-btn doke-filter-chip', label, () => showSide(kind));
+      chip.dataset.kind = kind;
+      return chip;
+    });
+    sides.append(...sideButtons);
+    function showSide(kind) {
+      side = kind;
+      sideButtons.forEach((chip) => {
+        chip.setAttribute('aria-pressed', String(chip.dataset.kind === kind));
+        chip.classList.toggle('is-active', chip.dataset.kind === kind);
+      });
+      [...list.children].forEach((item) => { item.hidden = !sides.hidden && item.dataset.kind !== kind; });
+    }
+    // A agenda aberta continua aberta, no mesmo mês, quando a lista se atualiza.
+    const agendas = new Map();
+    let requests = null;
     const empty = node('div', 'profile-surface-card doke-empty-state');
     empty.hidden = true;
-    box.replaceChildren(status, list, empty);
+    box.replaceChildren(sides, status, list, empty);
 
     const api = root.DokeSupabase?.getClient();
     if (!api) { status.textContent = 'Produtos indisponíveis agora.'; return; }
@@ -223,6 +246,7 @@
 
     function card(row) {
       const item = node('article', 'profile-products__item');
+      item.dataset.kind = kindOf(row);
       const cover = coverOf(row);
       const link = summary(row, cover && urls.get(pathOf(ownerId, cover.id)));
       const top = node('div', 'profile-products__top');
@@ -247,6 +271,19 @@
       info.append(state, link, node('small', 'profile-products__note',
         [waysOf(row, ' e '), row.district || row.city].filter(Boolean).join(' · ')));
       if (owner && row.review_reason && row.review_status !== 'pending') info.append(node('small', 'profile-products__note', 'Motivo: ' + row.review_reason));
+      const rental = owner && row.mode === 'rent' && row.review_status !== 'removed' && requests
+        ? root.KontratRentalBox.situation(requests, row.id) : null;
+      if (rental) {
+        const line = node('p', 'profile-products__rental');
+        // Item pausado ou em análise sem aluguel: o aviso de cima já diz tudo.
+        if (rental.busy || !stateOf(row)) line.append(node('span', '', rental.text));
+        if (rental.waiting) {
+          const link = node('a', '', rental.waiting + (rental.waiting === 1 ? ' pedido esperando' : ' pedidos esperando'));
+          link.href = 'pedidos.html?aba=vendas&tipo=alugueis';
+          line.append(link);
+        }
+        info.append(line);
+      }
       top.append(info);
       item.append(top);
 
@@ -264,6 +301,13 @@
             }]
           ]));
         item.append(foot);
+        if (rental) {
+          if (!agendas.has(row.id)) agendas.set(row.id, root.KontratRentalBox.agenda(api, row.id, () => requests || []));
+          const agenda = agendas.get(row.id);
+          agenda.draw();
+          foot.prepend(agenda.toggle);
+          item.append(agenda.panel);
+        }
       }
       return item;
     }
@@ -275,10 +319,20 @@
       // O admin enxerga tudo no banco; no perfil dos outros aparece só o que está à venda.
       const rows = owner ? data : data.filter((row) => row.review_status === 'approved' && !row.paused);
       urls = await signedUrls(api, rows);
+      requests = null;
+      if (owner && root.KontratRentalBox && rows.some((row) => row.mode === 'rent')) {
+        try { requests = await root.KontratRentalBox.ownerRentals(api, ownerId); } catch (error) {
+          console.warn('[KontratProducts:rentals]', error);
+          status.textContent = 'Não foi possível carregar os aluguéis.';
+        }
+      }
       list.replaceChildren(...rows.map(card));
+      const kinds = new Set(rows.map(kindOf));
+      sides.hidden = kinds.size < 2;
+      showSide(kinds.has(side) ? side : kinds.has('sale') ? 'sale' : 'rent');
       empty.hidden = rows.length > 0;
-      empty.replaceChildren(node('h3', '', owner ? 'Nenhum produto à venda' : 'Nenhum produto informado'),
-        node('p', '', owner ? 'Publique o primeiro: a foto, o preço e quanto você tem.'
+      empty.replaceChildren(node('h3', '', owner ? 'Nenhum item anunciado' : 'Nenhum produto informado'),
+        node('p', '', owner ? 'Publique o primeiro: um produto para vender ou um item para alugar.'
           : 'Os produtos deste profissional aparecem aqui.'));
     }
 
@@ -288,6 +342,7 @@
     }
     await load();
     if (owner) {
+      root.KontratLiveReload?.watch(list, /^rental_/, load);
       const { suspended, warnings } = await standing(api, ownerId);
       if (suspended || warnings) list.before(node('p', 'profile-products__note', suspended
         ? 'Seus produtos e anúncios estão pausados. Eles voltam depois da análise da equipe.'
