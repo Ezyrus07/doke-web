@@ -13,6 +13,8 @@ const ordersJs = read('assets/js/pages/pedidos.js');
 const localOrdersJs = read('assets/js/pages/pedidos-local-orders.js');
 const messagesHtml = read('mensagens.html');
 const messagesJs = read('assets/js/pages/mensagens.js');
+const messagesOpeningPath = 'assets/js/pages/messages-opening.js';
+const messagesOpeningJs = read(messagesOpeningPath);
 const paymentHtml = read('pagamento-profissional.html');
 const paymentJs = read('assets/js/pages/pagamento-profissional.js');
 const paymentCss = read('assets/css/pages/pagamento-profissional.css');
@@ -40,7 +42,14 @@ assert(/data-messages-hydration-skeleton(?![^>]*hidden)/.test(messagesHtml), 'sk
 assert(/data-messages-hydration-ready hidden/.test(messagesHtml), 'conteúdo real de mensagens deve iniciar oculto.');
 assert(scriptIndex(messagesHtml, 'assets/js/core/session.js') < scriptIndex(messagesHtml, 'assets/js/services/account-access-service.js'), 'session deve carregar antes do guard em mensagens.');
 assert(scriptIndex(messagesHtml, 'assets/js/services/account-access-service.js') < scriptIndex(messagesHtml, 'assets/js/pages/mensagens.js'), 'guard deve carregar antes do controller de mensagens.');
-assert(/hydrateAuthorizedMessages/.test(messagesJs) && /access\.guardPage/.test(messagesJs), 'mensagens deve usar guard autenticado antes da hidratação local.');
+const messagesOpeningIndex = scriptIndex(messagesHtml, messagesOpeningPath);
+assert(messagesOpeningIndex > scriptIndex(messagesHtml, 'assets/js/services/account-access-service.js')
+  && messagesOpeningIndex < scriptIndex(messagesHtml, 'assets/js/pages/mensagens.js'), 'a abertura de mensagens deve carregar entre o guard e o controller.');
+assert(/access\.guardPage/.test(messagesOpeningJs)
+  && /then\(guard\)[\s\S]*if \(!result\?\.allowed[^\n]*result\.user\?\.id !== user\.id\) return \{ result \};[\s\S]*service\.listConversations\(/.test(messagesOpeningJs),
+  'a leitura antecipada de mensagens deve esperar a autorização da conta atual.');
+assert(/hydrateAuthorizedMessages[\s\S]*await withMessagesAccessTimeout\(opening\.guard\(\)\)[\s\S]*if \(!result\?\.allowed/.test(messagesJs),
+  'mensagens deve consultar o guard antes da hidratação quando não há leitura de abertura válida.');
 assert(/accountAuthorized = true;\s*hydration\?\.mark\('auth'\);\s*await refreshAuthorizedConversationSurface/.test(messagesJs), 'mensagens só deve hidratar conversas depois do allow.');
 assert(!/window\.DokeHomeDrawer[^;]+;\s*hydrateLocalConversations\(root\)/s.test(messagesJs), 'mensagens não pode hidratar conversas antes do guard.');
 assert(/bindDocumentLifecycle/.test(messagesJs), 'listeners transacionais de mensagens devem possuir cleanup de rota.');
