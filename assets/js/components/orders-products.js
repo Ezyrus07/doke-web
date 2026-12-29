@@ -25,6 +25,7 @@
     // Serviço tem aba própria; produto e aluguel dividem a outra, como em Compras e aluguéis da página de Produtos.
     const rentals = page.querySelector('[data-orders-rentals]');
     const bar = page.querySelector('[data-orders-kind]');
+    const head = page.querySelector('.orders-head');
     bar.querySelector('[data-orders-kind-label]').textContent = sales ? 'Vendas e aluguéis' : 'Compras e aluguéis';
     const agenda = page.querySelector('[data-orders-agenda]');
     const show = (kind) => {
@@ -38,13 +39,13 @@
         const query = [link.dataset.side === 'sales' ? 'aba=vendas' : '', kind === 'services' ? '' : 'tipo=' + (kind === 'items' ? 'itens' : 'agenda')].filter(Boolean).join('&');
         link.setAttribute('href', 'pedidos.html' + (query ? '?' + query : ''));
       });
-      bar.querySelectorAll('button').forEach((button) => {
+      head.querySelectorAll('button[data-kind]').forEach((button) => {
         const active = button.dataset.kind === kind;
         button.classList.toggle('is-active', active);
         button.setAttribute('aria-pressed', String(active));
       });
     };
-    bar.onclick = (event) => { const button = event.target.closest('[data-kind]'); if (button) show(button.dataset.kind); };
+    head.onclick = (event) => { const button = event.target.closest('button[data-kind]'); if (button) show(button.dataset.kind); };
     // Os avisos antigos pedem produtos ou aluguéis pelo nome.
     const asked = new URLSearchParams(root.location.search).get('tipo');
     show(asked === 'agenda' ? 'agenda' : ['itens', 'produtos', 'alugueis'].includes(asked) ? 'items' : 'services');

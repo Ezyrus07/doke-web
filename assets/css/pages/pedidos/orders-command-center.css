@@ -3008,21 +3008,3 @@ body[data-page="pedidos"] [data-orders-planner] :is([data-orders-agenda-empty], 
     line-height: 1.3;
   }
 }
-
-/* Filtros rápidos: os números que importam, tocáveis. */
-body.orders-page-shell .orders-quick-filters {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-body.orders-page-shell .orders-quick-filters[hidden] {
-  display: none;
-}
-
-body.orders-page-shell .orders-quick-filters__skeleton {
-  --doke-skeleton-line-width: 112px;
-  --doke-skeleton-line-height: var(--k-touch);
-  border-radius: var(--k-radius-pill);
-}

@@ -1975,7 +1975,7 @@
         script.addEventListener('error', () => resolve(null), { once: true });
 
         if (!existingScript) {
-          script.src = 'assets/js/components/doke-lite-select.js?v=20261219-avisos-v2';
+          script.src = 'assets/js/components/doke-lite-select.js?v=20261229-topo-1';
           script.defer = true;
           document.body.appendChild(script);
           return;

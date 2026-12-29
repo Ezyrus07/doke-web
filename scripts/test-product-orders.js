@@ -426,7 +426,7 @@ function fake({ viewer, fail = false, empty = false }) {
         }
         // Produto e aluguel dividem uma aba, como em Compras e aluguéis da página de Produtos.
         assert.deepStrictEqual((await tabs.locator('button').allTextContents()).map((text) => text.replace(/\d+/g, '').trim()),
-          ['Serviços', query ? 'Vendas e aluguéis' : 'Compras e aluguéis', 'Agenda']);
+          ['Serviços', query ? 'Vendas e aluguéis' : 'Compras e aluguéis']);
         await tabs.getByRole('button', { name: /e aluguéis/ }).click();
         const rentals = page.locator('[data-orders-rentals]');
         // Em nenhuma largura os serviços aparecem junto de outra aba.

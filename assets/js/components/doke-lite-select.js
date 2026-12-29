@@ -118,6 +118,7 @@
     menuNode.innerHTML = "";
 
     [...select.options].forEach((nativeOption, index) => {
+      if (nativeOption.hidden) return;
       const item = document.createElement("button");
       item.type = "button";
       item.className = "doke-select-menu__option";

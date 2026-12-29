@@ -1,5 +1,5 @@
 /* Agenda em Pedidos: um compromisso por cartão, agrupados por dia. Na agenda, lados e filtros não se aplicam. */
-.orders-page[data-kind="agenda"] :is(.orders-side, .orders-wallet, .orders-quick-filters, .orders-list, .orders-empty, .compare-slot, [data-orders-hydration-skeleton], [data-state-region], .doke-selection-bar) { display: none; }
+.orders-page[data-kind="agenda"] :is(.orders-side, .orders-filter, .orders-list, .orders-empty, .compare-slot, [data-orders-hydration-skeleton], [data-state-region], .doke-selection-bar) { display: none; }
 .orders-agenda { display: grid; gap: 10px; max-inline-size: 640px; }
 .orders-agenda[hidden] { display: none; }
 .orders-agenda__day { margin: 8px 0 0; font-size: 1.0625rem; color: var(--color-heading); }

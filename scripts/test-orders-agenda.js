@@ -121,6 +121,33 @@ function fake({ data, fail }) {
     await tab.getByText('Não foi possível carregar a agenda. Atualize a página.').waitFor();
     assert.strictEqual(await tab.getByText('Nada marcado por enquanto.').count(), 0);
     await tab.close();
+    // O filtro é uma lista só, com os números; o botão mostra quantos esperam você.
+    tab = await open({ data: {} });
+    await tab.evaluate(() => {
+      document.querySelectorAll('[data-orders-quick-filters], .orders-list').forEach((node) => { node.hidden = false; });
+      document.querySelector('.orders-list').innerHTML = ['quoted', 'completed', 'completed'].map((status) =>
+        '<article class="order-card" data-status="' + status + '" data-needs-you="' + (status === 'quoted') + '">' + status + '</article>').join('');
+      window.DokeInitOrdersActionPanels = () => {};
+    });
+    for (const script of ['core/order-turn.js', 'components/doke-lite-select.js', 'pages/pedidos.js']) await tab.addScriptTag({ url: origin + '/assets/js/' + script });
+    const filter = tab.locator('[data-orders-quick-filters] .doke-select__trigger');
+    await filter.waitFor();
+    assert.match(await filter.textContent(), /Todos/);
+    assert.strictEqual((await tab.locator('[data-orders-quick-count]').textContent()).trim(), '1');
+    await filter.click();
+    const options = tab.locator('.doke-select-menu [role="option"]');
+    assert.deepStrictEqual(await options.allTextContents(), ['Todos', 'Aguardando você (1)', 'Concluídos (2)']);
+    await options.nth(2).click();
+    assert.match(await filter.textContent(), /Concluídos \(2\)/);
+    assert.strictEqual(await tab.locator('.order-card:visible').count(), 2);
+    assert.strictEqual(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    if (process.env.SHOTS) for (const [width, name] of [[390, 'celular'], [820, 'tablet'], [1280, 'computador']]) {
+      await tab.setViewportSize({ width, height: 700 });
+      await tab.waitForTimeout(300);
+      await tab.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); document.querySelectorAll('[data-orders-hydration-skeleton]').forEach((node) => { node.hidden = true; }); });
+      await tab.screenshot({ path: process.env.SHOTS + '/topo-' + name + '.png' });
+    }
+    await tab.close();
     console.log('orders agenda: ok');
   } finally {
     await browser.close();

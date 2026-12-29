@@ -8,8 +8,8 @@
     const drawerController = new AbortController();
     window.DokeHomeDrawer?.create({ signal: drawerController.signal })?.();
 
-    const filterButtons = Array.from(root.querySelectorAll('[data-orders-quick-filters] [data-filter]'));
-    const quickFilterButtons = filterButtons.filter((button) => button.closest('[data-orders-quick-filters]'));
+    const filterSelect = root.querySelector('[data-orders-filter-select]');
+    const filterNames = new Map(Array.from(filterSelect?.options || [], (option) => [option.value, option.textContent]));
     let cards = [];
     const ordersList = root.querySelector('.orders-list');
     const refreshCards = () => {
@@ -144,28 +144,27 @@
 
       syncQuickFilters();
 
-      filterButtons.forEach((button) => {
-        const filter = button.dataset.filter;
-        const labelNode = button.childNodes[0];
-        if (labelNode && labelNode.nodeType === Node.TEXT_NODE) {
-          labelNode.textContent = `${labels[filter]} `;
-        }
-      });
     };
 
     const syncQuickFilters = () => {
+      if (!filterSelect) return;
       const active = root.dataset.activeFilter || 'all';
-      quickFilterButtons.forEach((button) => {
-        const filter = button.dataset.filter;
+      Array.from(filterSelect.options).forEach((option) => {
+        const filter = option.value;
         const count = counts[filter] ?? 0;
-        const countNode = button.querySelector('[data-orders-quick-count]');
-        if (countNode) countNode.textContent = count ? String(count) : '';
-        button.disabled = filter !== 'all' && filter !== active && !count;
-        button.title = button.disabled ? 'Nenhum pedido aqui por enquanto' : '';
-        button.setAttribute('aria-pressed', String(filter === active));
-        // Cancelados só ocupa espaço quando existe algum.
-        if (filter === 'cancelled') button.hidden = !count && filter !== active;
+        option.textContent = filterNames.get(filter) + (filter !== 'all' && count ? ` (${count})` : '');
+        option.disabled = filter !== 'all' && filter !== active && !count;
+        // Cancelados só aparece quando existe algum.
+        if (filter === 'cancelled') option.hidden = !count && filter !== active;
       });
+      filterSelect.value = active;
+      window.DokeLiteSelect?.sync(filterSelect);
+      // Fora do filtro dele, o número de quem espera você continua à vista.
+      const waiting = root.querySelector('[data-orders-quick-count]');
+      if (waiting) {
+        waiting.textContent = counts.action ? String(counts.action) : '';
+        waiting.hidden = !counts.action || active === 'action';
+      }
     };
 
     const syncOrdersEmptyState = (visibleCount = 0, hasQuery = false) => {
@@ -466,14 +465,12 @@
       agendaToggles.forEach((toggle) => toggle.setAttribute('aria-expanded', String(expanded)));
     };
 
-    filterButtons.forEach((button) => {
-      button.addEventListener('click', () => {
-        root.dataset.activeFilter = button.dataset.filter || 'all';
-        filterButtons.forEach((item) => item.classList.toggle('is-active', item.dataset.filter === root.dataset.activeFilter));
-        syncQuickFilters();
-        applyFilters();
-      });
-    });
+    const chooseFilter = (filter) => {
+      root.dataset.activeFilter = filter || 'all';
+      syncQuickFilters();
+      applyFilters();
+    };
+    filterSelect?.addEventListener('change', () => chooseFilter(filterSelect.value));
 
     document.addEventListener('click', (event) => {
       const target = event.target;
@@ -507,9 +504,7 @@
 
     resetEmptyButton?.addEventListener('click', () => {
       if (searchInput) searchInput.value = '';
-      const allButton = filterButtons.find((button) => button.dataset.filter === 'all');
-      allButton?.click();
-      applyFilters();
+      chooseFilter('all');
     });
 
     searchInput?.addEventListener('input', applyFilters);
