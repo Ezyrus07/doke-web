@@ -1140,6 +1140,8 @@
     };
 
     const loadWalletState = () => {
+      window.KontratWalletRentals?.render(document.querySelector('[data-wallet-rentals]'), window.DokeSupabase?.getClient?.())
+        .catch((error) => console.warn('[DokeWallet:rentals]', error));
       const service = getWalletService();
       if (!service?.getWallet) return Promise.resolve(null);
       return service.getWallet({ currentUser: true })
