@@ -173,9 +173,9 @@
   });
   const refundOpen = (order) => order.status === 'paid' && Boolean(order.refund_requested_at) && !order.refund_declined_at && !order.team_decided_at;
   const teamPending = (order) => order.status === 'paid' && Boolean(order.team_requested_at) && !order.team_decided_at;
-  // A equipe entra depois da recusa, ou se quem vende não responder em 3 dias.
-  const canAskTeam = (order) => !order.team_requested_at
-    && Boolean(order.refund_declined_at || Date.now() - new Date(order.refund_requested_at) >= 3 * 86400000);
+  // A equipe entra sozinha: na recusa, ou em 48 horas sem resposta (sync_product_refunds grava isso no banco).
+  const answerBy = (order) => new Date(Date.parse(order.refund_requested_at) + 48 * 3600000)
+    .toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }).replace(',', ' às');
 
   // Foto e conversa do problema, para os dois lados.
   function evidence(api, order, box, inChat) {
@@ -201,20 +201,8 @@
     if (order.bought) {
       if (order.refund_requested_at) {
         box.append(node('p', 'orders-product__muted', order.team_decided_at ? 'A equipe manteve a recusa: ' + order.team_decision_reason
-          : teamPending(order) ? 'A equipe vai analisar.'
-            : order.refund_declined_at ? 'Reembolso recusado: ' + order.refund_declined_reason : 'Problema informado. Aguardando quem vende.'));
-        if (canAskTeam(order)) {
-          const help = button('tonal doke-btn--sm', 'Pedir ajuda da equipe', async () => {
-            if (!await root.DokeDialog.confirm('A equipe vê o seu relato e a resposta de quem vende.', { title: 'Pedir ajuda da equipe?', confirmText: 'Pedir ajuda', cancelText: 'Voltar' })) return;
-            help.disabled = true;
-            const result = await deliver(() => api.rpc('request_product_refund_help', { p_order_id: order.id }), ['Ajuda pedida', 'A equipe vai analisar.']);
-            if (!result.error) { await changed(); return; }
-            console.warn('[KontratOrders:help]', result.error);
-            help.disabled = false;
-            box.append(node('p', 'orders-product__error', 'Não foi possível. Atualize a página e confira.'));
-          });
-          box.append(help);
-        }
+          : teamPending(order) || order.refund_declined_at ? (order.refund_declined_at ? 'Reembolso recusado: ' + order.refund_declined_reason.replace(/([^.!?])$/, '$1.') + ' ' : '') + 'A equipe vai decidir.'
+            : 'Problema informado. Sem resposta até ' + answerBy(order) + ', a equipe decide.'));
       } else if (!order.received_at || Date.now() - new Date(order.received_at) < 7 * 86400000) {
         box.append(button('tonal doke-btn--sm', 'Tive um problema', async () => {
           // Quem já confirmou o recebimento não escolhe "Não recebi".
@@ -365,6 +353,7 @@
     const viewer = (await api.auth.getSession()).data?.session?.user?.id;
     if (!viewer) { container.replaceChildren(); changed(0); return; }
     async function refresh() {
+      await api.rpc('sync_product_refunds');
       const orders = (await read(api, viewer)).filter((order) => order.bought !== sales)
         .sort((first, second) => rank(first) - rank(second));
       // O que já foi recebido desce para o histórico; em cima fica o que ainda está andando.
@@ -418,6 +407,7 @@
 
   // O pedido de produto de uma conversa de Mensagens; só quem participa dele recebe algo.
   async function forConversation(api, conversationId) {
+    await api.rpc('sync_product_refunds');
     const [order] = rows(await api.from('product_orders').select(COLUMNS).eq('conversation_id', conversationId).limit(1));
     if (!order) return null;
     const items = rows(await api.from('product_order_items').select('*').eq('order_id', order.id).order('line'));

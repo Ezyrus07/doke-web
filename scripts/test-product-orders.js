@@ -52,7 +52,7 @@ function fake({ viewer, fail = false, empty = false }) {
         return { data: db.product_reviews.filter((review) => owned.some((order) => order.id === review.order_id)), error: null };
       }
       // A atualização dos aluguéis vencidos não é um comando da pessoa.
-      if (name === 'sync_rentals') return { error: null };
+      if (name === 'sync_rentals' || name === 'sync_product_refunds') return { error: null };
       window.log.push([name, args]);
       if (fail) return { error: { message: 'fora do ar' } };
       const found = db.product_orders.find((r) => r.id === args.p_order_id);
@@ -259,7 +259,7 @@ function fake({ viewer, fail = false, empty = false }) {
       assert.deepStrictEqual(await tab.evaluate(() => window.log), [['answer_product_refund', { p_order_id: 'o1', p_accept: true, p_reason: '' }]]);
       await tab.close();
     }
-    // Sem acordo: depois da recusa, quem comprou chama a equipe.
+    // Sem acordo: a equipe entra sozinha.
     {
       const tab = await open({ viewer: 'ana' }, 390);
       for (const script of ['chat-dialog', 'submit-dialog']) await tab.addScriptTag({ url: origin + '/assets/js/components/' + script + '.js' });
@@ -269,15 +269,13 @@ function fake({ viewer, fail = false, empty = false }) {
   window.DokeDeclineReasonDialog = { SKIP: 'Prefiro não explicar', request: async (o) => { window.confirmed = o.message; window.kind = o.kind; return window.reason ?? 'Imprevisto'; } };
         return window.KontratProductOrders.render(document.querySelector('#box'), window.api);
       }));
-      await tab.evaluate(() => { window.asked = false; });
+      // Sem resposta: diz até quando e que a equipe entra sozinha. Não há botão para chamar.
       await show();
+      assert.match(await tab.locator('#box').textContent(), /Sem resposta até .+, a equipe decide\./);
+      await tab.evaluate(() => { window.declined = true; });
+      await show();
+      assert.match(await tab.locator('#box').textContent(), /A equipe vai decidir\./);
       assert.strictEqual(await tab.getByRole('button', { name: 'Pedir ajuda da equipe' }).count(), 0);
-      await tab.evaluate(() => { window.declined = true; window.asked = true; });
-      await show();
-      await tab.getByRole('button', { name: 'Pedir ajuda da equipe' }).click();
-      await tab.waitForFunction(() => window.log.length === 1);
-      assert.deepStrictEqual(await tab.evaluate(() => window.log[0]), ['request_product_refund_help', { p_order_id: 'o1' }]);
-      await tab.getByRole('heading', { name: 'Ajuda pedida' }).waitFor({ timeout: 10000 });
       await tab.close();
     }
     // Fila da equipe: decidir, contatar cada lado e não mostrar nada a quem não é administrador.
@@ -291,6 +289,7 @@ function fake({ viewer, fail = false, empty = false }) {
         window.DokeDialog = { confirm: async () => true, alert: () => window.log.push('alerta') };
         window.KontratSupportTickets = { open: async (id) => window.log.push(['ticket', id]) };
         window.DokeSupabase = { getClient: () => ({ rpc: async (name, args) => {
+          if (name === 'sync_product_refunds') return { error: null };
           if (name === 'list_product_refund_cases') return !isAdmin ? { data: null, error: { code: '42501' } } : { data: open ? [{ order_id: 'o1', buyer_username: 'ana', seller_username: 'bia', items: '1 × Bolo', total_cents: 1600, reason: 'Chegou quebrado', declined_reason: 'Saiu inteiro', received: false }] : [], error: null };
           if (name === 'decide_product_refund_case' && !args.p_accept && !args.p_reason) return { data: null, error: new Error('DOKE_REASON_REQUIRED') };
           if (name === 'list_rental_cases') return !isAdmin ? { data: null, error: { code: '42501' } } : { data: window.judged ? [] : [{ rental_id: 'r1', item_name: 'Furadeira', renter_username: 'ana', owner_username: 'bia', rent_cents: 3500, deposit_cents: 15000, opened_by_owner: true, asked_cents: 5000, reason: 'Voltou quebrada', answer: 'Já veio assim', received: true, returned: true, photo_paths: [null, null, null] }], error: null };

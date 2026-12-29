@@ -125,6 +125,8 @@
     if (!list) return;
     try {
       const client = await supabase();
+      // Antes de listar, traz para a fila o que passou do prazo. Quem não é da equipe recebe erro na lista.
+      await client.rpc('sync_product_refunds');
       const { data, error } = await client.rpc('list_product_refund_cases');
       if (error?.code === '42501') return list.replaceChildren();
       if (error) throw error;

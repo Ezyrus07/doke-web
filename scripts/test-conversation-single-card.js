@@ -279,7 +279,7 @@ const fake = ({ me, tables, slow }) => {
       assert.match(results[name].row, /Bolo de pote.*Problema informado/, `${name}: item na lista`);
     }
     assert.deepEqual(results['produto/professional'].buttons, ['Não aceitar', 'Aceitar']);
-    assert.deepEqual(results['produto/client'].buttons, ['Pedir ajuda da equipe'], 'sem resposta há mais de 3 dias');
+    assert.deepEqual(results['produto/client'].buttons, [], 'a equipe entra sozinha, sem botão');
     assert.deepEqual(results['direta/client'].product, [], 'sem pedido visível, sem cartão');
     assert.equal(results['direta/client'].serviceCard, 0);
     assert.equal(results['direta/client'].live, true, 'mensagem nova aparece com o aviso, sem esperar a leitura periódica');

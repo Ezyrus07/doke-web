@@ -151,7 +151,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 4/6; UI hybrid; servidor canonical; staging staging operational; segurança partial; produção blocked.
 
-**Evidência estática observada:** 520 arquivos no escopo; 0 referências a localStorage; 0 a sessionStorage; 0 referências mock; 5 referências de rede/Supabase; 13 marcadores de implementação pendente.
+**Evidência estática observada:** 522 arquivos no escopo; 0 referências a localStorage; 0 a sessionStorage; 0 referências mock; 5 referências de rede/Supabase; 13 marcadores de implementação pendente.
 
 **Tabelas/autoridades de dados:** `users`, `user_profiles`, `client_profiles`, `audit_logs`, `availability_slots`, `budgets`, `communities`, `community_members`, `community_posts`, `favorites`, `message_attachments`, `reports`, `reviews`, `service_categories`, `verification_events`.
 
@@ -351,7 +351,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 4/6; UI hybrid; servidor canonical; staging staging operational; segurança partial; produção blocked.
 
-**Evidência estática observada:** 525 arquivos no escopo; 0 referências a localStorage; 0 a sessionStorage; 3 referências mock; 23 referências de rede/Supabase; 14 marcadores de implementação pendente.
+**Evidência estática observada:** 527 arquivos no escopo; 0 referências a localStorage; 0 a sessionStorage; 3 referências mock; 23 referências de rede/Supabase; 14 marcadores de implementação pendente.
 
 **Páginas:** `inicio.html`, `resultados.html`, `detalhe-anuncio.html`.
 
@@ -558,7 +558,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 3/6; UI local; servidor partial; staging staging canary; segurança partial; produção blocked.
 
-**Evidência estática observada:** 1544 arquivos no escopo; 305 referências a localStorage; 81 a sessionStorage; 341 referências mock; 298 referências de rede/Supabase; 27 marcadores de implementação pendente.
+**Evidência estática observada:** 1545 arquivos no escopo; 305 referências a localStorage; 81 a sessionStorage; 341 referências mock; 298 referências de rede/Supabase; 27 marcadores de implementação pendente.
 
 **Páginas:** `anunciar-servico.html`, `pedidos.html`, `orcamento.html`.
 
@@ -983,7 +983,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 4/6; UI hybrid; servidor canonical; staging staging operational; segurança partial; produção blocked.
 
-**Evidência estática observada:** 15 arquivos no escopo; 0 referências a localStorage; 0 a sessionStorage; 3 referências mock; 33 referências de rede/Supabase; 5 marcadores de implementação pendente.
+**Evidência estática observada:** 15 arquivos no escopo; 0 referências a localStorage; 0 a sessionStorage; 3 referências mock; 34 referências de rede/Supabase; 5 marcadores de implementação pendente.
 
 **Páginas:** `admin.html`, `admin-verificacao.html`, `admin-anuncio-revisao.html`, `admin-pedidos-operacao.html`.
 
@@ -1116,7 +1116,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 3/6; UI hybrid; servidor partial; staging local e2e; segurança partial; produção blocked.
 
-**Evidência estática observada:** 1009 arquivos no escopo; 278 referências a localStorage; 101 a sessionStorage; 238 referências mock; 544 referências de rede/Supabase; 9 marcadores de implementação pendente.
+**Evidência estática observada:** 1009 arquivos no escopo; 278 referências a localStorage; 101 a sessionStorage; 238 referências mock; 546 referências de rede/Supabase; 9 marcadores de implementação pendente.
 
 **Páginas:** `inicio.html`, `resultados.html`, `detalhe-anuncio.html`, `pedidos.html`, `mensagens.html`, `notificacoes.html`, `carteira.html`, `perfil.html`, `comunidade.html`.
 
@@ -1147,7 +1147,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 0/6; UI local; servidor none; staging absent; segurança blocked; produção blocked.
 
-**Evidência estática observada:** 3456 arquivos no escopo; 720 referências a localStorage; 210 a sessionStorage; 939 referências mock; 1077 referências de rede/Supabase; 103 marcadores de implementação pendente.
+**Evidência estática observada:** 3458 arquivos no escopo; 720 referências a localStorage; 210 a sessionStorage; 939 referências mock; 1079 referências de rede/Supabase; 103 marcadores de implementação pendente.
 
 **Evidências:**
 - The repository contains responsive web and mobile shell work, but no native/cross-platform app project.
