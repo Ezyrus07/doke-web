@@ -24,7 +24,9 @@
         ${submit ? '<p class="doke-chat-dialog__error" role="alert" hidden></p>' : ''}
         ${confirmText ? `<footer class="doke-overlay__actions doke-modal-actions${cancelText ? '' : ' doke-modal-actions--single'}">${cancelText ? `<button class="doke-btn doke-btn--ghost" type="button" data-dialog-close>${escapeHtml(cancelText)}</button>` : ''}<button class="doke-btn doke-btn--primary" type="button" data-dialog-confirm>${escapeHtml(confirmText)}</button></footer>` : ''}
       </section>`;
-    document.body.appendChild(dialog);
+    // Um <dialog> modal aberto fica acima de tudo: a janela precisa entrar nele.
+    const modals = document.querySelectorAll('dialog:modal');
+    (modals[modals.length - 1] || document.body).appendChild(dialog);
 
     let busy = false;
     const finish = (value) => {
@@ -76,7 +78,7 @@
       card.querySelector('[data-upload-status]').textContent = file ? file.name : card.dataset.uploadIdle;
     });
     dialog.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') { event.stopPropagation(); if (!busy) finish(null); return; }
+      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); if (!busy) finish(null); return; }
       if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && collect) { event.preventDefault(); if (!busy) confirmValue(); return; }
       if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.target.matches('[data-dialog-enter]')) { event.preventDefault(); if (!busy) confirmValue(); return; }
       if (event.key !== 'Tab') return;

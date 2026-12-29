@@ -10,8 +10,8 @@ assert.match(cards, /data-order-open="details"><span>Ver detalhes<\/span>/);
 assert.match(cards, /<h2><button class="order-card__title" type="button" data-order-open="details">/);
 assert.doesNotMatch(cards, /renderOrderPath|Materiais a alinhar|Escopo enviado pelo orçamento/);
 assert.match(cards, /article\.dataset\.pathStep = String\(pathStep\)/);
-assert.match(detail, /const payNow = /);
-assert.match(detail, /payNow \? 'Pagar proposta' : 'Abrir conversa'/);
+assert.match(detail, /const renderTurn = /);
+assert.match(detail, /data-detail-turn-title>Sua vez</);
 assert.match(detail, /event\.target\.closest\('\.orders-is-selecting'\)/);
 
 const money = repo.match(/  function toCurrencyLabel[\s\S]*?\n  }\n/);

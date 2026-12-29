@@ -112,6 +112,12 @@
             <ol class="orders-detail-path" data-detail-timeline aria-label="Etapas do pedido"></ol>
           </section>
 
+          <section class="orders-detail-section orders-detail-turn" data-detail-turn hidden>
+            <strong data-detail-turn-title>Sua vez</strong>
+            <p data-detail-turn-note hidden>O dinheiro fica guardado até você confirmar o serviço.</p>
+            <div class="orders-detail-turn__actions" data-detail-turn-actions></div>
+          </section>
+
           <section class="orders-detail-section orders-detail-dispute" data-detail-dispute-section hidden>
             <div class="orders-detail-dispute__header">
               <span class="orders-detail-section__eyebrow">Contestação</span>
@@ -174,7 +180,10 @@
               <span class="orders-detail-peer__avatar doke-avatar" data-detail-peer-avatar aria-hidden="true"></span>
               <span><strong data-detail-company></strong><small data-detail-peer-label></small></span>
             </div>
+            <h3 class="orders-detail-agreed" data-detail-agreed hidden>O que foi combinado</h3>
             <dl class="orders-detail-list">
+              <div class="orders-detail-row" data-detail-proposal hidden><dt>Inclui</dt><dd data-detail-included></dd></div>
+              <div class="orders-detail-row" data-detail-proposal hidden><dt>Não inclui</dt><dd data-detail-excluded></dd></div>
               <div class="orders-detail-row"><dt>Local</dt><dd data-detail-address></dd></div>
               <div class="orders-detail-row" data-detail-schedule-row hidden><dt data-detail-schedule-label>Agenda do serviço</dt><dd data-detail-schedule></dd></div>
               <div class="orders-detail-row"><dt>Prazo</dt><dd data-detail-deadline></dd></div>
@@ -503,15 +512,76 @@
     }
   };
 
+  // As mesmas ações do cartão, sem criar outro caminho: quem responde ao toque continua o mesmo.
+  const renderTurn = (layer, order) => {
+    const block = layer.querySelector('[data-detail-turn]');
+    const target = layer.querySelector('[data-detail-turn-actions]');
+    const buttons = [...order.card.querySelectorAll('.order-card__actions > .doke-btn:not([data-order-open="details"])')]
+      // A conversa sozinha já tem o botão no rodapé.
+      .filter((button) => clean(button.textContent) !== 'Conversa')
+      .map((button) => {
+        const copy = button.cloneNode(true);
+        copy.classList.remove('order-card__button', 'order-card__button--primary', 'order-card__button--secondary');
+        if (copy.dataset.orderOpen === 'chat') {
+          delete copy.dataset.orderOpen;
+          copy.setAttribute('data-detail-chat', '');
+        } else if (copy.tagName === 'BUTTON') {
+          // Quem responde é o botão do cartão: os dados do pedido e da proposta estão lá.
+          [...copy.attributes].filter((item) => item.name.startsWith('data-')).forEach((item) => copy.removeAttribute(item.name));
+          copy.addEventListener('click', () => button.click());
+        }
+        return copy;
+      });
+    target.replaceChildren(...buttons);
+    block.hidden = !buttons.length;
+    // Com uma ação na vez, a conversa do rodapé deixa de disputar atenção.
+    const chat = layer.querySelector('[data-detail-actions] [data-detail-chat]');
+    chat.classList.toggle('doke-btn--primary', !buttons.length);
+    chat.classList.toggle('doke-btn--tonal', Boolean(buttons.length));
+    layer.querySelector('[data-detail-turn-title]').hidden = order.card.dataset.needsYou !== 'true';
+    layer.querySelector('[data-detail-turn-note]').hidden = !buttons.some((button) => clean(button.textContent) === 'Pagar proposta');
+  };
+
+  // O que a proposta mais nova diz; o banco só devolve a quem participa do pedido.
+  const proposals = new Map();
+  const showProposal = (layer, proposal) => {
+    const details = proposal?.details || {};
+    const days = Number(details.days);
+    layer.querySelectorAll('[data-detail-proposal]').forEach((row) => {
+      const value = row.querySelector('dd');
+      value.textContent = clean(value.hasAttribute('data-detail-included') ? details.included : details.excluded);
+      row.hidden = !value.textContent;
+    });
+    const fill = (selector, text) => {
+      if (!text) return;
+      const value = layer.querySelector(selector);
+      value.textContent = text;
+      value.parentElement.hidden = false;
+    };
+    fill('[data-detail-materials]', details.material && (details.material === 'incluso' ? 'Incluso' : 'Por sua conta'));
+    fill('[data-detail-deadline]', days > 0 ? days + (days === 1 ? ' dia' : ' dias') : '');
+    layer.querySelector('[data-detail-agreed]').hidden = !proposal;
+  };
+
+  const renderProposal = (layer, order) => {
+    const id = clean(order.card.dataset.remoteOrderId);
+    showProposal(layer, proposals.get(id));
+    const api = window.DokeSupabase?.getClient?.();
+    if (!api || !id) return;
+    api.from('budgets').select('amount_cents,details,status,declined_at,created_at').eq('order_id', id)
+      .order('created_at', { ascending: false }).then(({ data }) => {
+        const latest = (data || [])[0];
+        proposals.set(id, latest && !latest.declined_at ? latest : null);
+        if (activeOrder === order && layer.isConnected) showProposal(layer, proposals.get(id));
+      }, () => {});
+  };
+
   const render = (layer, order) => {
     activeOrder = order;
     setText(layer, '[data-detail-title]', order.title);
     const peerLabel = order.peerRoleLabel || (order.viewerRole === 'professional' ? 'Cliente' : 'Profissional');
     setText(layer, '[data-detail-subtitle]', '', '\u00a0');
     layer.querySelector('[data-detail-subtitle]').hidden = true;
-    const payNow = order.viewerRole === 'client' && order.status === 'quoted' && !isActiveDispute(order.dispute);
-    const mainAction = layer.querySelector('[data-detail-chat] > span');
-    if (mainAction) mainAction.textContent = payNow ? 'Pagar proposta' : 'Abrir conversa';
     setText(layer, '[data-detail-action-title]', order.nextAction.title);
     const waiting = order.nextAction.waiting === true;
     const spinner = layer.querySelector('[data-detail-action-spinner]');
@@ -555,6 +625,8 @@
       if (empty) row.hidden = true;
       else if (!row.hasAttribute('data-detail-schedule-row')) row.hidden = false;
     });
+    renderTurn(layer, order);
+    renderProposal(layer, order);
     renderDispute(layer, order);
     const wallet = window.Doke?.services?.wallet;
     if ((['disputed', 'completed', 'cancelled'].includes(order.status) || order.dispute?.status) && wallet?.getWalletProviderStatus?.()?.walletApiActive) {

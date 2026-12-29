@@ -146,7 +146,7 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-row dd {
 }
 
 /* Só no detalhe: os cartões da lista também carregam data-detail-scope. */
-body:is(.orders-page-shell, .messages-page-shell) .orders-detail-row :is([data-detail-scope], [data-detail-materials]) {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-row [data-detail-scope] {
   grid-column: 1 / -1;
   white-space: pre-line;
 }
@@ -406,6 +406,37 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-glance {
   padding: var(--space-4);
   border-radius: var(--k-radius-card);
   background: var(--color-surface-muted);
+}
+
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-turn:not([hidden]) {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  border-top: 0;
+  padding: var(--space-4);
+  border-radius: var(--k-radius-card);
+  background: color-mix(in srgb, var(--color-primary) 8%, var(--color-white));
+}
+
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-turn p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-turn__actions {
+  display: grid;
+  gap: var(--space-2);
+}
+
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-turn__actions .doke-btn {
+  inline-size: 100%;
+  min-block-size: 48px;
+  justify-content: center;
+}
+
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-agreed {
+  margin: var(--space-3) 0 0;
+  font-size: 1rem;
 }
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-row + .orders-detail-row {
