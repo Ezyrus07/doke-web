@@ -900,7 +900,10 @@
 
   // Só o que o servidor sabe: enviada ou vista. "Entregue" não é registrado, então não aparece.
   const renderMessageReceipt = (message) => {
-    if (!message.mine || (message.deliveryState && message.deliveryState !== "confirmed")) return "";
+    if (!message.mine) return "";
+    // Enviando: um relógio no lugar dos traços, para o balão ter o mesmo tamanho do enviado.
+    if (message.deliveryState === "pending") return '<span class="message-receipt" role="img" aria-label="Enviando" data-message-delivery="pending"><svg viewBox="0 0 18 12" aria-hidden="true"><circle cx="9" cy="6" r="5"></circle><path d="M9 3.5V6l2 1.2"></path></svg></span>';
+    if (message.deliveryState && message.deliveryState !== "confirmed") return "";
     if (!message.deliveryState && !message.id) return "";
     const seen = message.read === true;
     return `<span class="message-receipt${seen ? " message-receipt--seen" : ""}" role="img" aria-label="${seen ? "Vista" : "Enviada"}"${message.deliveryState ? ' data-message-delivery="confirmed"' : ""}><svg viewBox="0 0 18 12" aria-hidden="true">${seen ? '<path d="m1 6.5 3.5 3.5L12 2"></path><path d="m7.5 9 1 1L17 2"></path>' : '<path d="m4 6.5 3.5 3.5L15 2"></path>'}</svg></span>`;
@@ -908,9 +911,9 @@
 
   const renderMessageDelivery = (message) => {
     // A confirmada vai na linha do horário, para o balão não crescer.
-    if (!message.deliveryState || message.deliveryState === 'confirmed') return '';
+    if (!message.deliveryState || ['pending', 'confirmed'].includes(message.deliveryState)) return '';
     const key = escapeHtml(message.deliveryCommandId);
-    // Enquanto envia, só o aviso curto; as ações aparecem se o envio não for confirmado.
+    // As ações aparecem só se o envio não for confirmado.
     const canCancel = message.deliveryState === 'recoverable';
     return `<div class="message-delivery" data-message-delivery="${escapeHtml(message.deliveryState)}">
       <span class="message-delivery__status">${deliveryLabels[message.deliveryState] || ''}</span>
@@ -2426,8 +2429,8 @@
     const itemSources = () => [window.KontratProductOrders, window.KontratRentalBox].filter(Boolean);
     const syncProductConversations = () => {
       const api = window.DokeSupabase?.getClient();
-      if (!api || !window.KontratProductOrders) return;
-      Promise.all(itemSources().map((source) => source.conversations(api))).then((found) => {
+      if (!api || !window.KontratProductOrders) return Promise.resolve();
+      return Promise.all(itemSources().map((source) => source.conversations(api))).then((found) => {
         const next = new Map(found.flat().map((entry) => [entry.id, entry]));
         const same = next.size === itemConversations.size
           && [...next].every(([id, entry]) => itemConversations.get(id)?.status === entry.status);
@@ -5148,9 +5151,11 @@
         if (accountAuthorized && version === conversationRefreshVersion) {
           sourceConversations = await withRequestedOrderConversation(service, sourceConversations);
         }
+        // A primeira lista já sai com o item de cada conversa; se demorar, aparece sem esperar mais.
+        const items = syncProductConversations();
+        if (root.dataset.messagesReady !== 'true') await Promise.race([items, new Promise((done) => window.setTimeout(done, 4000))]);
         if (!accountAuthorized || version !== conversationRefreshVersion || scope !== getConversationScopeKey() || !root.isConnected) return;
         refreshLocalConversationSurface({ ...options, sourceConversations });
-        syncProductConversations();
         conversationPollSignature = conversationSignature(sourceConversations);
         root.dataset.messagesReady = 'true';
         // Terminou de ler: mesmo sem a conversa pedida, o aviso precisa aparecer.

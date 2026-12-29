@@ -79,7 +79,7 @@
       typing.setAttribute('data-realtime-typing', '');
       typing.setAttribute('aria-live', 'polite');
       typing.hidden = true;
-      composer.parentNode.insertBefore(typing, composer);
+      composer.appendChild(typing);
     }
   }
 

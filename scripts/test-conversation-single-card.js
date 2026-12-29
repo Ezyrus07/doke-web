@@ -43,6 +43,9 @@ const DIRECT = { produto: { product: true, messages: [hello] }, aluguel: { renta
 const fake = ({ me, tables, slow }) => {
   // O que a conversa mostrou pela metade enquanto carregava.
   window.__seen = { half: false, skeleton: false };
+  // Cartão da lista que apareceu sem o nome do item.
+  window.__bare = false;
+  new MutationObserver(() => { window.__bare ||= Boolean(document.querySelector('.message-item[data-message-id]:not(:has(.message-item__service))')); }).observe(document, { subtree: true, childList: true });
   new MutationObserver(() => {
     const body = document.querySelector('[data-thread-body]');
     if (!body || !body.offsetParent) return;
@@ -112,7 +115,7 @@ const fake = ({ me, tables, slow }) => {
     }
     const context = await browser.newContext({ viewport: { width: Number(process.env.WIDTH) || 390, height: 844 }, hasTouch: true, isMobile: !process.env.WIDTH, timezoneId: 'America/Sao_Paulo', locale: 'pt-BR' });
     await context.route('**/*', (route) => route.request().url().startsWith(base) ? route.continue() : route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
-    await context.addInitScript(fake, { me: { id: client ? CLIENT : PRO, name: client ? 'Ana' : 'Carlos', role }, tables, slow: phase === 'pago' && client ? 'payments' : '' });
+    await context.addInitScript(fake, { me: { id: client ? CLIENT : PRO, name: client ? 'Ana' : 'Carlos', role }, tables, slow: phase === 'pago' && client ? 'payments' : ['produto', 'aluguel'].includes(phase) ? 'product_order_items' : '' });
     const page = await context.newPage();
     // Sem a leitura de 8 em 8 segundos, só o aviso ao vivo pode trazer a mensagem nova.
     if (phase === 'direta') await page.addInitScript(() => { const every = window.setInterval.bind(window); window.setInterval = (run, ms, ...rest) => (ms === 8000 ? 0 : every(run, ms, ...rest)); });
@@ -124,6 +127,7 @@ const fake = ({ me, tables, slow }) => {
     await page.waitForTimeout(700);
     if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `chat_${phase}_${role}.png`) });
     const seen = await page.evaluate(() => window.__seen);
+    const bare = await page.evaluate(() => window.__bare);
     results[`${phase}/${role}`] = await page.evaluate(() => {
       const body = document.querySelector('[data-thread-body]');
       const text = (node) => node.innerText.replace(/\s*\n\s*/g, ' | ').trim();
@@ -164,6 +168,7 @@ const fake = ({ me, tables, slow }) => {
     }
     results[`${phase}/${role}`].errors = errors;
     results[`${phase}/${role}`].seen = seen;
+    results[`${phase}/${role}`].bare = bare;
     if (DIRECT[phase]) Object.assign(results[`${phase}/${role}`], {
       product: await page.locator('[data-messages-product-context]').allInnerTexts(),
       serviceCard: await page.locator('[data-messages-order-context]').count(),
@@ -278,6 +283,8 @@ const fake = ({ me, tables, slow }) => {
     assert.deepEqual(results['direta/client'].product, [], 'sem pedido visível, sem cartão');
     assert.equal(results['direta/client'].serviceCard, 0);
     assert.equal(results['direta/client'].live, true, 'mensagem nova aparece com o aviso, sem esperar a leitura periódica');
+    // A lista já nasce com o nome do item e a etiqueta, sem completar depois.
+    for (const name of ['produto/client', 'aluguel/client']) assert.equal(results[name].bare, false, name + ': cartão completo desde a primeira vez');
     for (const name of ['produto/client', 'produto/professional', 'aluguel/client', 'aluguel/professional', 'direta/client']) {
       assert.equal(results[name].canWrite, true, `${name}: dá para escrever`);
       assert.equal(results[name].overflow, false, `${name}: nada passa da largura`);

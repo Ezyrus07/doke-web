@@ -84,8 +84,15 @@ const fake = ({ me, tables }) => {
       await line.waitFor({ state: 'visible' });
       assert.equal((await line.textContent()).trim(), 'online agora');
 
+      const places = () => page.evaluate(() => ['[data-messages-composer]', '[data-thread-body]'].map((selector) => {
+        const box = document.querySelector(selector).getBoundingClientRect();
+        return [Math.round(box.top), Math.round(box.bottom)];
+      }));
+      const before = await places();
       await page.evaluate((conversationId) => window.__emit('broadcast:typing', { conversationId, connectionId: 'b', active: true, expiresAt: Date.now() + 5000 }), CONV);
       await typing.waitFor({ state: 'visible' });
+      assert.deepEqual(await places(), before, width + ': o aviso não empurra nada ' + JSON.stringify([before, await places()]));
+      assert.equal(await typing.evaluate((node) => getComputedStyle(node).backgroundColor), 'rgba(0, 0, 0, 0)', width + ': sem fundo próprio');
       assert.equal((await typing.textContent()).trim(), '@carlos está digitando…');
       const fits = await page.evaluate(() => {
         const box = (selector) => document.querySelector(selector).getBoundingClientRect();

@@ -1140,7 +1140,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/search-results.js?v=20261228-match-v5"
   ],
   "/pedidos.html": ["assets/js/components/decline-reason-dialog.js?v=20261229-motivo-1", "assets/js/components/live-reload.js?v=20261229-motivo-1", "assets/js/components/profile-products.js?v=20261229-semana-v1", "assets/js/components/payment/test-payment-dialog.js?v=20261229-pagar-aluguel-1", "assets/js/components/product-orders.js?v=20261229-motivo-1", "assets/js/components/orders-products.js?v=20261229-aovivo-1", "assets/js/components/compare-proposals.js?v=20261229-revisao-v1", "assets/js/pages/pedidos.js"],
-  "/mensagens.html": ["assets/js/components/chat-composer-tools.js?v=20261219-mais-v1", "assets/js/pages/mensagens.js?v=20261229-junto-1"],
+  "/mensagens.html": ["assets/js/components/chat-composer-tools.js?v=20261219-mais-v1", "assets/js/pages/mensagens.js?v=20261229-enviar-1"],
   "/notificacoes.html": ["assets/js/pages/notificacoes.js"],
   "/novidades.html": ["assets/js/components/platform-news.js?v=20261219-novidades-v1", "assets/js/pages/novidades.js?v=20261219-novidades-v1"],
   "/ajuda.html": ["assets/js/ui/system-dialog.js?v=20261225-entrar-v3", "assets/js/components/support-tickets.js?v=20261219-aviso-v1", "assets/js/pages/ajuda.js?v=20261225-entrar-v3"],

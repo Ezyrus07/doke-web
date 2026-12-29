@@ -24,12 +24,17 @@
 .chat-presence-dot.is-away { background: #d79a32; box-shadow: 0 0 0 3px rgba(215, 154, 50, 0.12); }
 .chat-presence-dot.is-offline { background: #a7b3c2; }
 
+/* Flutua logo acima do campo, por cima do fim da conversa: nada se mexe quando aparece. */
 .chat-typing-indicator {
+  position: absolute;
+  inset: auto 0 100%;
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 24px;
-  padding: 2px 18px 5px;
+  box-sizing: border-box;
+  height: 24px;
+  padding-inline: 18px;
+  pointer-events: none;
   color: var(--color-text-muted, #657895);
   font-size: 0.78rem;
   font-weight: 750;
