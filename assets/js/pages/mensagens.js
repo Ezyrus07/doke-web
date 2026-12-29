@@ -1438,6 +1438,32 @@
   window.addEventListener("pagehide", clearMessagesRouteState);
   window.addEventListener("beforeunload", clearMessagesRouteState);
 
+  const withMessagesAccessTimeout = (task, timeoutMs = 3500) => new Promise((resolve, reject) => {
+    let settled = false;
+    const timer = window.setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      reject(new Error('A sessão demorou demais para liberar as mensagens.'));
+    }, timeoutMs);
+
+    Promise.resolve(task).then((value) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      resolve(value);
+    }, (error) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      reject(error);
+    });
+  });
+
+  const readAuthorizedConversations = (service, fresh) => {
+    if (!service?.listConversations) throw new Error('O serviço de mensagens não está disponível.');
+    return service.listConversations({ currentUser: true, fresh });
+  };
+
   const initMessagesPage = (options = {}) => {
     const root = document.querySelector("[data-messages-page]");
     if (!root) return Promise.resolve(null);
@@ -1445,6 +1471,7 @@
       return window.DokeMessagesInitTask || Promise.resolve(root);
     }
 
+    const opening = window.DokeMessagesOpening?.take(root);
     clearMessagesRouteState();
     root.dataset.messagesReady = "initializing";
     let hydration = null;
@@ -2434,20 +2461,30 @@
 
     // Conversas de item (produto ou aluguel): id -> nome do item e situação.
     let itemConversations = new Map();
+    let itemRead = null;
     const checkedConversations = new Set();
     // Produto e aluguel mostram o mesmo cartão e ficam no mesmo filtro.
     const itemSources = () => [window.KontratProductOrders, window.KontratRentalBox].filter(Boolean);
     const syncProductConversations = () => {
       const api = window.DokeSupabase?.getClient();
       if (!api || !window.KontratProductOrders) return Promise.resolve();
-      return Promise.all(itemSources().map((source) => source.conversations(api))).then((found) => {
+      const scope = getConversationScopeKey();
+      if (itemRead?.scope === scope) return itemRead.promise;
+      const request = { scope };
+      itemRead = request;
+      request.promise = Promise.all(itemSources().map((source) => source.conversations(api))).then((found) => {
+        if (itemRead !== request || !accountAuthorized || !root.isConnected || scope !== getConversationScopeKey()) return;
         const next = new Map(found.flat().map((entry) => [entry.id, entry]));
         const same = next.size === itemConversations.size
           && [...next].every(([id, entry]) => itemConversations.get(id)?.status === entry.status);
         if (same) return;
         itemConversations = next;
-        syncVisibility();
-      }).catch((error) => console.warn("[DokeMessages:productConversations]", error));
+        next.forEach((_entry, id) => checkedConversations.add(id));
+        if (root.dataset.messagesReady === 'true') syncVisibility();
+      }).catch((error) => console.warn("[DokeMessages:productConversations]", error)).finally(() => {
+        if (itemRead === request) itemRead = null;
+      });
+      return request.promise;
     };
 
     // Na lista, a conversa de um item diz qual é e como está, como a de um serviço.
@@ -5158,25 +5195,29 @@
         return sourceConversations;
       }
     };
-    const refreshAuthorizedConversationSurface = async (options = {}) => {
+    const refreshAuthorizedConversationSurface = async (options = {}, openingRead = null) => {
       if (!accountAuthorized) return;
       const version = ++conversationRefreshVersion;
       const scope = getConversationScopeKey();
       if (scope !== hydratedConversationScope) {
+        itemConversations.clear();
+        checkedConversations.clear();
         clearHydratedConversationScope(root);
         activeId = '';
         renderEmptyThread();
       }
       try {
         const service = window.Doke?.services?.messages;
-        if (!service?.listConversations) throw new Error('O serviço de mensagens não está disponível.');
-        let sourceConversations = await service.listConversations({ currentUser: true });
-        if (accountAuthorized && version === conversationRefreshVersion) {
+        const read = openingRead || readAuthorizedConversations(service, root.dataset.messagesReady !== 'true');
+        // Nomes de produto e aluguel não dependem da resposta de conversas.
+        const items = syncProductConversations();
+        let sourceConversations = await read;
+        if (accountAuthorized && version === conversationRefreshVersion && scope === getConversationScopeKey() && root.isConnected) {
           sourceConversations = await withRequestedOrderConversation(service, sourceConversations);
         }
-        // A primeira lista já sai com o item de cada conversa; se demorar, aparece sem esperar mais.
-        const items = syncProductConversations();
-        if (root.dataset.messagesReady !== 'true') await Promise.race([items, new Promise((done) => window.setTimeout(done, 4000))]);
+        if (root.dataset.messagesReady !== 'true') {
+          await Promise.race([items, new Promise((done) => window.setTimeout(done, 4000))]);
+        }
         if (!accountAuthorized || version !== conversationRefreshVersion || scope !== getConversationScopeKey() || !root.isConnected) return;
         refreshLocalConversationSurface({ ...options, sourceConversations });
         conversationPollSignature = conversationSignature(sourceConversations);
@@ -5277,57 +5318,40 @@
     const conversationPollTimer = window.setInterval(pollConversations, CONVERSATION_POLL_MS);
     addRouteCleanup(() => window.clearInterval(conversationPollTimer));
     bindDocumentLifecycle("visibilitychange", () => { if (!document.hidden) pollConversations(); });
-    const withMessagesAccessTimeout = (task, timeoutMs = 3500) => new Promise((resolve, reject) => {
-      let settled = false;
-      const timer = window.setTimeout(() => {
-        if (settled) return;
-        settled = true;
-        reject(new Error('A sessão demorou demais para liberar as mensagens.'));
-      }, timeoutMs);
-
-      Promise.resolve(task).then((value) => {
-        if (settled) return;
-        settled = true;
-        window.clearTimeout(timer);
-        resolve(value);
-      }, (error) => {
-        if (settled) return;
-        settled = true;
-        window.clearTimeout(timer);
-        reject(error);
-      });
-    });
-
-    const hydrateAuthorizedMessages = () => {
-      const access = window.Doke?.services?.accountAccess;
-      if (!access?.guardPage) {
+    const hydrateAuthorizedMessages = async (earlyRead) => {
+      const opening = window.DokeMessagesOpening;
+      if (!opening?.guard) {
         const error = new Error('Não foi possível confirmar seu acesso. Recarregue a página e tente de novo.');
         showMessagesInitializationError(root, error, hydration);
-        return Promise.resolve(null);
+        return null;
       }
 
       accountAuthorized = false;
-      return withMessagesAccessTimeout(access.guardPage({
-        name: 'messages-account-access',
-        source: 'mensagens.html',
-        next: window.location.pathname + window.location.search
-      })).then(async (result) => {
-        if (!result?.allowed) return result;
+      try {
+        let prepared = earlyRead ? await withMessagesAccessTimeout(earlyRead) : null;
+        if (!prepared || (prepared.result?.allowed && prepared.scope !== getConversationScopeKey())) {
+          prepared = { result: await withMessagesAccessTimeout(opening.guard()) };
+        }
+        const { result, read } = prepared;
+        if (!result?.allowed || !root.isConnected || drawerController.signal.aborted) return result;
+        if (result.user?.id !== getCurrentUserId()) return null;
         accountAuthorized = true;
         hydration?.mark('auth');
-        await refreshAuthorizedConversationSurface({ preferRequested: true });
+        await refreshAuthorizedConversationSurface({ preferRequested: true }, read);
         return result;
-      }).catch((error) => {
+      } catch (error) {
         accountAuthorized = false;
-        showMessagesInitializationError(root, error, hydration);
+        if (root.isConnected && !drawerController.signal.aborted) showMessagesInitializationError(root, error, hydration);
         return null;
-      });
+      }
     };
 
+    let openingAccess = opening;
     let accessTask = null;
     const ensureAuthorizedMessages = () => {
       if (!accessTask) {
-        accessTask = hydrateAuthorizedMessages().finally(() => { accessTask = null; });
+        accessTask = hydrateAuthorizedMessages(openingAccess).finally(() => { accessTask = null; });
+        openingAccess = null;
       }
       return accessTask;
     };

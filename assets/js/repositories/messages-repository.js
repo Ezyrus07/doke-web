@@ -525,18 +525,21 @@
         var rows = result.data || [];
         var ids = rows.map(function (row) { return row.id; });
         if (!ids.length) return [];
-        return client.from(REMOTE_MESSAGES_TABLE).select('*').in('conversation_id', ids).order('created_at', { ascending: true }).then(function (messagesResult) {
+        return Promise.all([
+          client.from(REMOTE_MESSAGES_TABLE).select('*').in('conversation_id', ids).order('created_at', { ascending: true }),
+          fetchParticipantHandles(client, rows)
+        ]).then(function (parts) {
+          var messagesResult = parts[0];
+          var handles = parts[1];
           if (messagesResult.error) throw messagesResult.error;
           var grouped = Object.create(null);
           (messagesResult.data || []).forEach(function (message) {
             (grouped[message.conversation_id] || (grouped[message.conversation_id] = [])).push(message);
           });
           setProviderState('supabase');
-          return fetchParticipantHandles(client, rows).then(function (handles) {
-            return Promise.all(rows.map(function (row) {
-              return hydrateConversationAttachmentUrls(mapRemoteConversation(row, grouped[row.id] || [], handles));
-            }));
-          });
+          return Promise.all(rows.map(function (row) {
+            return hydrateConversationAttachmentUrls(mapRemoteConversation(row, grouped[row.id] || [], handles));
+          }));
         });
       });
     });

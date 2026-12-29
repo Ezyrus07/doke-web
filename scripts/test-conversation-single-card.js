@@ -41,7 +41,7 @@ const PHASES = {
 // Conversas sem pedido de serviço: a de produto ou de aluguel mostra o item; a comum, nenhum cartão.
 const DIRECT = { produto: { product: true, messages: [hello] }, aluguel: { rental: true, messages: [hello] }, retirada: { rental: true, paid: true, messages: [hello] }, direta: { product: false, messages: [hello] } };
 
-const fake = ({ me, tables, slow }) => {
+const fake = ({ me, tables, slow, itemRead }) => {
   // O que a conversa mostrou pela metade enquanto carregava.
   window.__seen = { half: false, skeleton: false };
   // Cartão da lista que apareceu sem o nome do item.
@@ -56,12 +56,33 @@ const fake = ({ me, tables, slow }) => {
   localStorage.setItem('doke.auth.session.v1', JSON.stringify({ user: { id: me.id, name: me.name, role: me.role }, token: 'x', expiresAt: Date.now() + 9e9 }));
   const user = { id: me.id, email: 'x@exemplo.test', app_metadata: { role: me.role }, user_metadata: { name: me.name }, created_at: '2026-01-01' };
   const session = { access_token: 'x.y.z', refresh_token: 'r', token_type: 'bearer', expires_in: 36000, expires_at: Math.floor(Date.now() / 1000) + 36000, user };
+  window.__reads = [];
+  const expectedParallelReads = itemRead ? new Set(['participant-handles', itemRead]) : null;
+  let finishParallelReads;
+  const parallelReads = new Promise((resolve) => { finishParallelReads = resolve; });
   const query = (name) => {
+    let participantLookup = false;
     let rows = (tables[name] || []).slice(); let one = false;
     const proxy = new Proxy({}, { get: (_t, key) => {
-      if (key === 'then') return (ok, no) => new Promise((done) => setTimeout(done, name === slow ? 1500 : 0)).then(() => ({ data: one ? rows[0] || null : JSON.parse(JSON.stringify(rows)), error: null, count: rows.length })).then(ok, no);
+      if (key === 'then') return (ok, no) => {
+        const label = participantLookup ? 'participant-handles' : name;
+        window.__reads.push([label, 'start']);
+        if (expectedParallelReads?.delete(label) && !expectedParallelReads.size) finishParallelReads();
+        // Simula uma leitura em andamento até as consultas independentes começarem.
+        const pending = name === 'messages' && expectedParallelReads?.size
+          ? new Promise((resolve) => {
+            const timer = setTimeout(resolve, 5000);
+            parallelReads.then(() => { clearTimeout(timer); resolve(); });
+          })
+          : new Promise((resolve) => setTimeout(resolve, name === slow ? 1500 : 0));
+        return pending.then(() => {
+          window.__reads.push([label, 'end']);
+          return { data: one ? rows[0] || null : JSON.parse(JSON.stringify(rows)), error: null, count: rows.length };
+        }).then(ok, no);
+      };
       return (column, value) => {
         if (key === 'eq' && rows.length && column in rows[0]) rows = rows.filter((row) => String(row[column]) === String(value));
+        if (key === 'in' && name === 'user_profiles' && column === 'user_id') participantLookup = true;
         if (key === 'in' && rows.length && column in rows[0]) rows = rows.filter((row) => value.includes(row[column]));
         if (key === 'single' || key === 'maybeSingle') one = true;
         return proxy;
@@ -72,7 +93,7 @@ const fake = ({ me, tables, slow }) => {
   const channel = { on: () => channel, subscribe: () => channel, unsubscribe() {}, track() {}, send() {} };
   const client = {
     auth: { getSession: async () => ({ data: { session }, error: null }), getUser: async () => ({ data: { user }, error: null }), refreshSession: async () => ({ data: { session, user }, error: null }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) },
-    from: query, rpc: () => query('_'), channel: () => channel, removeChannel() {}, functions: { invoke: async () => ({ data: null, error: null }) },
+    from: query, rpc: (name) => query(name), channel: () => channel, removeChannel() {}, functions: { invoke: async () => ({ data: null, error: null }) },
     storage: { from: () => ({ createSignedUrl: async () => ({ data: null, error: null }) }) }
   };
   window.supabase = { createClient: () => client };
@@ -116,7 +137,13 @@ const fake = ({ me, tables, slow }) => {
     }
     const context = await browser.newContext({ viewport: { width: Number(process.env.WIDTH) || 390, height: 844 }, hasTouch: true, isMobile: !process.env.WIDTH, timezoneId: 'America/Sao_Paulo', locale: 'pt-BR' });
     await context.route('**/*', (route) => route.request().url().startsWith(base) ? route.continue() : route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
-    await context.addInitScript(fake, { me: { id: client ? CLIENT : PRO, name: client ? 'Ana' : 'Carlos', role }, tables, slow: phase === 'pago' && client ? 'payments' : ['produto', 'aluguel'].includes(phase) ? 'product_order_items' : '' });
+    const itemRead = { produto: 'product_orders', aluguel: 'sync_rentals' }[phase];
+    await context.addInitScript(fake, {
+      me: { id: client ? CLIENT : PRO, name: client ? 'Ana' : 'Carlos', role },
+      tables,
+      slow: phase === 'pago' && client ? 'payments' : itemRead ? 'product_order_items' : '',
+      itemRead
+    });
     const page = await context.newPage();
     // Sem a leitura de 8 em 8 segundos, só o aviso ao vivo pode trazer a mensagem nova.
     if (phase === 'direta') await page.addInitScript(() => { const every = window.setInterval.bind(window); window.setInterval = (run, ms, ...rest) => (ms === 8000 ? 0 : every(run, ms, ...rest)); });
@@ -129,6 +156,16 @@ const fake = ({ me, tables, slow }) => {
     if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `chat_${phase}_${role}.png`) });
     const seen = await page.evaluate(() => window.__seen);
     const bare = await page.evaluate(() => window.__bare);
+    if (phase === 'produto' || phase === 'aluguel') {
+      const reads = await page.evaluate(() => window.__reads);
+      const marker = (table, stage) => reads.findIndex(([name, action]) => name === table && action === stage);
+      const messagesEnd = marker('messages', 'end');
+      assert.ok(messagesEnd >= 0, phase + ': mensagens foram consultadas');
+      for (const table of ['participant-handles', phase === 'produto' ? 'product_orders' : 'sync_rentals']) {
+        const start = marker(table, 'start');
+        assert.ok(start >= 0 && start < messagesEnd, phase + ': ' + table + ' inicia antes de as mensagens terminarem');
+      }
+    }
     results[`${phase}/${role}`] = await page.evaluate(() => {
       const body = document.querySelector('[data-thread-body]');
       const text = (node) => node.innerText.replace(/\s*\n\s*/g, ' | ').trim();
