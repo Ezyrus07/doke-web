@@ -84,6 +84,7 @@ const context = vm.createContext({ window, localStorage, console, setTimeout, cl
   assert(page.includes('finance.contestOrderCompletion(orderId, reason, description, photoPath)'), 'Contest must go through the server.');
   assert(page.includes('finance.uploadOrderEvidence(orderId, file)'), 'Photo must be uploaded to the private bucket.');
   assert(page.includes('finance.respondContest(orderId, response, photoPath)'), 'The professional answer must go through the server.');
+  assert(page.includes('finance.acceptContest(orderId)'), 'Accepting the problem must go through the server.');
   assert(!page.includes('finance.withdrawContest'), 'Only the Admin may resolve an active contest.');
 
   // O identificador apresentado acompanha o valor e a modalidade.

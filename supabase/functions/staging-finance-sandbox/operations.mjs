@@ -2,7 +2,7 @@ export const STAGING_PROJECT_REF = 'zwkczgewzbsorbrjuzpb';
 
 export const normalizeAction = (value) => {
   const action = String(value || '').trim().toLowerCase().replace(/-/g, '_');
-  return ['request_order_completion', 'approve_order_completion', 'contest_order_completion', 'respond_contest', 'withdraw_contest', 'create_charge', 'pay_charge', 'pay_quote', 'hold_payment', 'request_completion', 'release_payment'].includes(action) ? action : '';
+  return ['request_order_completion', 'approve_order_completion', 'contest_order_completion', 'respond_contest', 'accept_contest', 'withdraw_contest', 'create_charge', 'pay_charge', 'pay_quote', 'hold_payment', 'request_completion', 'release_payment'].includes(action) ? action : '';
 };
 
 export const normalizePayload = (value) => value && typeof value === 'object' && !Array.isArray(value)

@@ -266,10 +266,12 @@
         text: message.text, details: [], note: "", actionHtml: "", passive: true
       };
     }
-    if (outcome && (verified?.completion || verified?.paid)) {
-      const refunded = outcome.state === "reembolsado";
+    // Quando o próprio profissional aceita, quem fecha a contestação é ele: não é decisão da Kontrat.
+    const accepted = verified?.dispute?.status === "refunded" && verified.dispute.resolved_by === verified.dispute.professional_id;
+    if (accepted || outcome && (verified?.completion || verified?.paid)) {
+      const refunded = accepted || outcome.state === "reembolsado";
       return {
-        label: "Decisão da Kontrat",
+        label: accepted ? "O profissional aceitou" : "Decisão da Kontrat",
         status: refunded ? (professionalView ? "Cliente reembolsado" : "Dinheiro devolvido") : "Pagamento liberado",
         state: "completed",
         text: refunded
@@ -302,8 +304,15 @@
         ? `<a class="message-bubble__charge-meta" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`
         : "";
       const photoLink = link(photoUrl, contested ? "Foto do cliente" : "Ver foto enviada") + link(responsePhotoUrl, "Foto do profissional");
-      const contestButton = contested && professionalView && dispute?.status === "open"
-        ? '<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-respond-contest>Responder</button>'
+      // Mesmo padrão de produto e aluguel: 48h para "Aceitar" ou "Não aceitar"; serviço não realizado vai direto para a equipe.
+      const open = contested && dispute?.status === "open";
+      const answerBy = Date.parse(dispute?.created_at) + 48 * 3600000;
+      const waitingAnswer = open && dispute.reason !== "Serviço não realizado" && dispute.description !== "professional_absent" && answerBy > Date.now();
+      const deadline = waitingAnswer
+        ? new Date(answerBy).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }).replace(",", " às")
+        : "";
+      const contestButton = open && professionalView
+        ? '<button class="message-bubble__charge-pay doke-btn doke-btn--tonal" type="button" data-message-respond-contest>Não aceitar</button><button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-accept-contest>Aceitar</button>'
         : "";
       const waiting = !approved && !contested;
       const needsAnswer = waiting && !professionalView;
@@ -318,7 +327,7 @@
       return {
         label: "",
         status: approved ? "Aprovado"
-          : contested ? (contestButton ? "Falta você responder" : "Kontrat analisando")
+          : contested ? (contestButton ? "Falta você responder" : waitingAnswer ? "Aguardando o profissional" : "Kontrat analisando")
             : needsAnswer ? "Falta você aprovar" : "Aguardando o cliente",
         state: approved ? "approved" : "pending",
         kicker: needsAnswer ? "Conclusão do serviço" : approved ? "Conclusão confirmada" : "Valor protegido",
@@ -337,7 +346,8 @@
           : contested
             ? (dispute?.professional_response
               ? `${professionalView ? "Você" : "Profissional"}: ${dispute.professional_response}`
-              : professionalView ? "Responda para contar o seu lado." : "A Kontrat vai analisar. O pagamento fica protegido até a decisão.")
+              : !deadline ? "A equipe vai decidir. O pagamento fica protegido."
+                : professionalView ? `Sem resposta até ${deadline}, a equipe decide.` : `O profissional tem até ${deadline} para responder.`)
             : professionalView
               ? "O valor é liberado quando o cliente aprovar. Pagamento de teste."
               : "Você não paga nada a mais. Ao confirmar, o valor vai para o profissional e não dá para desfazer.",
@@ -3783,6 +3793,19 @@
       }, "Problema enviado. O valor continua protegido.");
     };
 
+    const acceptContest = async (button) => {
+      const conversation = conversations[activeId];
+      const orderId = conversation?.order?.id || conversation?.orderId;
+      if (!orderId || !window.Doke?.financeRepository?.acceptContest) return;
+      if (!await window.DokeChatDialog.confirm({ title: "Aceitar?", text: "O valor volta para o cliente. Não dá para desfazer.", confirmText: "Aceitar" })) return;
+      const done = await settleCompletion(button, orderId, null, async (finance) => {
+        await finance.acceptContest(orderId);
+        return "cancelled";
+      }, "O valor voltou para o cliente.");
+      // Relê o registro: a contestação mudou de estado no servidor.
+      if (done) { completionRows.clear(); renderThread(activeId, { scrollTo: "preserve" }); }
+    };
+
     const respondContest = async (button) => {
       const conversation = conversations[activeId];
       const orderId = conversation?.order?.id || conversation?.orderId;
@@ -3791,7 +3814,7 @@
       let file = null;
       for (let warning = ""; response.length < 10; warning = "Escreva pelo menos 10 caracteres.") {
         const form = await window.DokeChatDialog.open({
-          title: "Contar o seu lado",
+          title: "Por que não aceita?",
           confirmText: "Enviar",
           bodyHtml: `<p class="doke-chat-dialog__empty">${escapeHtml(warning || "Conte o seu lado. A resposta só pode ser enviada uma vez.")}</p><textarea class="doke-chat-dialog__text" rows="4" maxlength="2000" aria-label="Sua resposta">${escapeHtml(response)}</textarea>${evidenceField("Foto do serviço")}${file ? `<p class="doke-chat-dialog__empty">Foto já escolhida: ${escapeHtml(file.name)}</p>` : ""}`,
           collect: (dialog) => ({
@@ -5672,6 +5695,12 @@
       if (respondContestButton) {
         event.preventDefault();
         respondContest(respondContestButton);
+        return;
+      }
+      const acceptContestButton = event.target.closest("[data-message-accept-contest]");
+      if (acceptContestButton) {
+        event.preventDefault();
+        acceptContest(acceptContestButton);
         return;
       }
       if (event.target.closest("[data-message-review]")) {

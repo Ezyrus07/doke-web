@@ -42,7 +42,7 @@ begin
     perform public.execute_staging_finance_sandbox_internal(v_order.professional_id, 'request_order_completion',
       jsonb_build_object('orderId', v_order.id));
     perform public.execute_staging_finance_sandbox_internal(v_order.client_id, 'contest_order_completion',
-      jsonb_build_object('orderId', v_order.id, 'reason', 'Outro motivo', 'description', 'Descrição do problema.'));
+      jsonb_build_object('orderId', v_order.id, 'reason', 'Serviço não realizado', 'description', 'Descrição do problema.'));
     select id into v_dispute from public.payment_disputes where order_id = v_order.id;
     select sum(net_amount_cents) into v_net from public.transactions where order_id = v_order.id;
 

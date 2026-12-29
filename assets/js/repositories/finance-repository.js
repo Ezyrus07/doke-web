@@ -682,7 +682,7 @@
   function loadDispute(orderId) {
     var client = getSupabaseClient();
     if (!client || !isUuid(orderId)) return Promise.resolve(null);
-    return client.from(DISPUTES_TABLE).select('status,reason,description,professional_response,metadata').eq('order_id', orderId).order('created_at', { ascending: false }).limit(1).then(function (result) {
+    return client.from(DISPUTES_TABLE).select('status,reason,description,professional_response,metadata,created_at,resolved_by,professional_id').eq('order_id', orderId).order('created_at', { ascending: false }).limit(1).then(function (result) {
       if (result.error) throw result.error;
       return result.data && result.data[0] || null;
     });
@@ -690,6 +690,10 @@
 
   function respondContest(orderId, response, photoPath) {
     return callFinanceSandbox('respond_contest', { orderId: orderId, response: response, photoPath: photoPath || '' });
+  }
+
+  function acceptContest(orderId) {
+    return callFinanceSandbox('accept_contest', { orderId: orderId });
   }
 
   // Situação dos pedidos em andamento: conclusão pedida e cobrança ainda em aberto.
@@ -1000,6 +1004,7 @@
     getOrderEvidenceUrl: getOrderEvidenceUrl,
     loadDispute: loadDispute,
     respondContest: respondContest,
+    acceptContest: acceptContest,
     loadOrderCompletionState: loadOrderCompletionState,
     confirmSandboxPayment: confirmSandboxPayment,
     requestSandboxCompletion: requestSandboxCompletion,

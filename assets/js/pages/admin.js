@@ -552,7 +552,11 @@
     ].map(function (entry) {
       return '<div><dt>' + entry[0] + '</dt><dd>' + escapeHtml(formatCurrency(entry[1] / 100)) + '</dd></div>';
     }).join('') : '';
-    var canResolve = isActiveDispute(dispute) && canDecideDispute();
+    // O profissional tem 48 horas para responder antes da equipe; serviço não realizado vem direto. O servidor também recusa.
+    var answerBy = Date.parse(dispute.createdAt) + 48 * 3600000;
+    var waiting = isActiveDispute(dispute) && !clean(dispute.responseText || dispute.professionalResponse)
+      && dispute.reason !== 'Serviço não realizado' && (dispute.description || dispute.reasonCode) !== 'professional_absent' && answerBy > Date.now();
+    var canResolve = isActiveDispute(dispute) && canDecideDispute() && !waiting;
 
     var report = clean(dispute.description);
     if (report === clean(dispute.reasonCode)) report = '';
@@ -593,6 +597,7 @@
             disputeEvidenceButton(dispute.orderId, dispute.professionalId, dispute.metadata?.responsePhotoPath, 'Abrir foto do profissional'),
           '</div>',
           decide ? '<div class="admin-dispute__decide">' + decide + '</div>' : '',
+          waiting ? '<p class="admin-list-item__copy">Aguardando o profissional responder até ' + escapeHtml(formatDate(new Date(answerBy).toISOString())) + '.</p>' : '',
         '</div>',
       '</article>'
     ].join('');

@@ -33,6 +33,7 @@ const PHASES = {
   concluido: { status: 'in_progress', messages: [hello, proposal, thanks, done, later], payments: [pay('held')], completions: [completion('requested')] },
   contestado: { status: 'disputed', messages: [hello, proposal, thanks, done, contest], payments: [pay('held')], completions: [completion('contested')], disputes: [dispute('open')] },
   respondido: { status: 'disputed', messages: [hello, proposal, thanks, done, contest, reply], payments: [pay('held')], completions: [completion('contested')], disputes: [dispute('under_review', reply.body)] },
+  aceito: { status: 'cancelled', messages: [hello, proposal, thanks, done, contest, msg(6, PRO, 'completion_contest_response', 'Aceitei. O valor voltou para o cliente.')], payments: [pay('refunded')], completions: [completion('contested')], disputes: [{ ...dispute('refunded'), resolved_by: PRO }] },
   devolvido: { status: 'cancelled', messages: [hello, proposal, thanks, done, contest, reply, decided], payments: [pay('refunded')], completions: [completion('contested')], disputes: [dispute('refunded', reply.body)] },
   aprovado: { status: 'completed', messages: [hello, proposal, thanks, done], payments: [pay('released')], completions: [completion('approved')] }
 };
@@ -232,7 +233,9 @@ const fake = ({ me, tables, slow }) => {
     expectButtons('concluido/client', ['Informar um problema', 'Confirmar conclusão']);
     expectButtons('concluido/professional', []);
     expectButtons('contestado/client', ['Ver detalhes']);
-    expectButtons('contestado/professional', ['Ver detalhes', 'Responder']);
+    expectButtons('contestado/professional', ['Ver detalhes', 'Não aceitar', 'Aceitar']);
+    assert.match(results['aceito/client'].cards[0], /O profissional aceitou.*Dinheiro devolvido|Dinheiro devolvido.*O profissional aceitou/);
+    assert.doesNotMatch(results['aceito/client'].body, /Decisão da Kontrat/);
     expectButtons('respondido/professional', ['Ver detalhes']);
     assert.match(results['concluido/client'].cards[0], /Falta você aprovar/);
     assert.match(results['respondido/client'].cards[0], /Kontrat analisando.*R\$\s260,00/);

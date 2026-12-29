@@ -37,7 +37,7 @@ begin
     perform public.execute_staging_finance_sandbox_internal(v_order.client_id, 'contest_order_completion',
       jsonb_build_object('orderId', v_order.id, 'reason', 'Outro motivo', 'description', 'Descrição do problema.'));
     -- The early report path stores its own text and code; set them as that path would.
-    update public.payment_disputes set reason = v_case.reason, description = coalesce(v_case.code, description)
+    update public.payment_disputes set reason = v_case.reason, description = coalesce(v_case.code, description), created_at = now() - interval '49 hours'
     where order_id = v_order.id returning id into v_dispute;
     perform public.resolve_wallet_dispute_internal(v_admin, v_dispute::text, 'refund', 'Teste');
 
