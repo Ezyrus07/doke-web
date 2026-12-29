@@ -58,9 +58,15 @@ function fake({ viewer, requests = [], busy = [], error = null, week = null }) {
         if (args.p_accept) Object.assign(request, { starts_on: request.new_starts_on, ends_on: request.new_ends_on, rent_cents: request.new_rent_cents, status: 'accepted' });
         Object.assign(request, { new_starts_on: null, new_ends_on: null, new_rent_cents: null });
       }
+      if (name === 'receive_rental') found().received_at = new Date().toISOString();
+      if (name === 'return_rental') found().returned_at = new Date().toISOString();
+      if (name === 'finish_rental') found().deposit_returned_at = new Date().toISOString();
       return { data: null, error: null };
     }
   }) };
+  // A janela e o envio de fotos têm teste próprio: aqui ela confirma na hora, sem foto.
+  window.DokeChatDialog = { open: async (options) => { window.asked = options.title; await options.submit({ files: [] }); return true; } };
+  window.DokeReview = { withPhotos: async (api, bucket, files, save) => { window.bucket = bucket; return save([]); } };
   // A janela de pagamento tem teste próprio: aqui só se confere o que o aluguel pede a ela.
   window.DokeTestPayment = { open: (options) => { window.paying = options; } };
   window.DokeDialog = { confirm: async () => true };
@@ -72,6 +78,8 @@ for (const name of fs.readdirSync(root).filter((file) => file.endsWith('.html'))
   if (!html.includes('components/rental-box.js')) continue;
   assert.ok(html.includes('components/rental-calendar.js'), name + ': calendário');
   assert.ok(html.includes('components/rental-box.css'), name + ': estilo do aluguel');
+  // As fotos de retirada e devolução usam o envio de fotos que já existe.
+  for (const part of ['chat-dialog.js', 'review-dialog.js', 'portfolio-composer.js']) assert.ok(html.includes(part), name + ': ' + part);
 }
 
 (async () => {
@@ -251,6 +259,36 @@ for (const name of fs.readdirSync(root).filter((file) => file.endsWith('.html'))
     await box.getByRole('button', { name: 'Aceitar nova data' }).click();
     await box.getByRole('button', { name: 'Aceitar nova data' }).waitFor({ state: 'detached' });
     assert.deepStrictEqual(await log(tab), [['decide_rental_change', { p_id: 'r7', p_accept: true, p_starts_on: isoDay(9), p_ends_on: isoDay(12) }]]);
+    await tab.close();
+
+    // Pago: retirada, devolução e a caução voltando.
+    const paid = (extra) => ({ ...accepted(), starts_on: isoDay(0), ends_on: isoDay(2), paid_at: new Date().toISOString(),
+      received_at: null, returned_at: null, deposit_returned_at: null, ...extra });
+    tab = await open({ viewer: 'ana', requests: [paid()] });
+    box = tab.locator('#aluguel');
+    await box.getByRole('button', { name: 'Recebi o item' }).click();
+    await box.getByText('Em uso', { exact: true }).waitFor();
+    assert.strictEqual(await tab.evaluate(() => window.bucket), 'rental-photos');
+    await box.getByRole('button', { name: 'Devolvi o item' }).click();
+    await box.getByText('Devolvido', { exact: true }).waitFor();
+    assert.match(await box.textContent(), /a caução volta sozinha/);
+    assert.deepStrictEqual(await log(tab), [['receive_rental', { p_id: 'r7', p_photo: null }], ['return_rental', { p_id: 'r7', p_photo: null }]]);
+    for (const name of ['Recebi o item', 'Devolvi o item', 'Voltou tudo certo']) assert.strictEqual(await box.getByRole('button', { name }).count(), 0);
+    await tab.close();
+
+    // O dono confirma a volta.
+    tab = await open({ viewer: 'dono', requests: [paid({ starts_on: isoDay(-2), ends_on: isoDay(0), received_at: new Date().toISOString(), returned_at: new Date().toISOString() })] });
+    box = tab.locator('#aluguel');
+    await box.getByRole('button', { name: 'Voltou tudo certo' }).click();
+    await box.getByText('Concluído', { exact: true }).waitFor();
+    assert.match(await box.textContent(), /Caução de R\$\s150,00 devolvida/);
+    assert.deepStrictEqual((await log(tab)).pop(), ['finish_rental', { p_id: 'r7' }]);
+    await tab.close();
+
+    // Antes do dia da retirada só se vê quando é.
+    tab = await open({ viewer: 'ana', requests: [paid({ starts_on: isoDay(5), ends_on: isoDay(7) })] });
+    await tab.locator('#aluguel').getByText(/Retirada em \d\d\/\d\d/).waitFor();
+    assert.strictEqual(await tab.locator('#aluguel').getByRole('button', { name: 'Recebi o item' }).count(), 0);
     await tab.close();
 
     // Prazo vencido: não há o que pagar.

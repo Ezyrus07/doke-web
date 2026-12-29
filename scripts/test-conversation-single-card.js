@@ -38,7 +38,7 @@ const PHASES = {
 };
 
 // Conversas sem pedido de serviço: a de produto ou de aluguel mostra o item; a comum, nenhum cartão.
-const DIRECT = { produto: { product: true, messages: [hello] }, aluguel: { rental: true, messages: [hello] }, direta: { product: false, messages: [hello] } };
+const DIRECT = { produto: { product: true, messages: [hello] }, aluguel: { rental: true, messages: [hello] }, retirada: { rental: true, paid: true, messages: [hello] }, direta: { product: false, messages: [hello] } };
 
 const fake = ({ me, tables }) => {
   localStorage.setItem('doke.auth.session.v1', JSON.stringify({ user: { id: me.id, name: me.name, role: me.role }, token: 'x', expiresAt: Date.now() + 9e9 }));
@@ -99,6 +99,8 @@ const fake = ({ me, tables }) => {
       tables.product_order_items = [{ order_id: ORDER, product_id: null, name: 'Bolo de pote', quantity: 2, line: 1 }];
       tables.rental_requests = data.rental ? [{ id: ORDER, conversation_id: CONV, renter_id: CLIENT, owner_id: PRO, product_id: null, item_name: 'Furadeira',
         status: 'accepted', starts_on: '2099-01-05', ends_on: '2099-01-07', rent_cents: 7000, deposit_cents: 15000 }] : [];
+      // Já pago e no dia: falta a retirada.
+      if (data.paid) Object.assign(tables.rental_requests[0], { starts_on: '2026-01-05', paid_at: at(30) });
     }
     const context = await browser.newContext({ viewport: { width: Number(process.env.WIDTH) || 390, height: 844 }, hasTouch: true, isMobile: !process.env.WIDTH, timezoneId: 'America/Sao_Paulo', locale: 'pt-BR' });
     await context.route('**/*', (route) => route.request().url().startsWith(base) ? route.continue() : route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
@@ -169,6 +171,14 @@ const fake = ({ me, tables }) => {
       results[`${phase}/${role}`].calendar = await box.locator('.rental-calendar__grid').evaluate((node) => getComputedStyle(node).display);
       if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `chat_${phase}_${role}_data.png`) });
     }
+    if (phase === 'retirada' && client) {
+      await page.locator('[data-messages-product-actions]').getByRole('button', { name: 'Recebi o item' }).click();
+      const dialog = page.locator('.doke-chat-dialog, dialog[open]').filter({ hasText: 'Foto do item' }).first();
+      results[`${phase}/${role}`].window = (await dialog.innerText()).replace(/\s*\n\s*/g, ' | ');
+      // O campo de arquivo cru do navegador fica escondido atrás do cartão.
+      results[`${phase}/${role}`].fileInput = await dialog.locator('input[type="file"]').evaluate((node) => getComputedStyle(node).position === 'absolute' ? 'hidden' : 'visible');
+      if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, 'chat_retirada_janela.png') });
+    }
     await context.close();
   };
   try {
@@ -208,7 +218,11 @@ const fake = ({ me, tables }) => {
     assert.deepEqual(results['devolvido/client'].lines.map((line) => line.replace(/, \d\d:\d\d$/, '').replace(/\s/g, ' ')), [
       'Proposta de R$ 260,00 paga', 'O profissional terminou o serviço', 'Você relatou um problema', 'O profissional respondeu', 'A Kontrat decidiu: cliente reembolsado'
     ]);
-    for (const [phase, role] of [['produto', 'client'], ['produto', 'professional'], ['aluguel', 'client'], ['aluguel', 'professional'], ['direta', 'client']]) await open(phase, role);
+    for (const [phase, role] of [['produto', 'client'], ['produto', 'professional'], ['aluguel', 'client'], ['aluguel', 'professional'], ['direta', 'client'], ['retirada', 'client'], ['retirada', 'professional']]) await open(phase, role);
+    assert.deepEqual(results['retirada/client'].buttons, ['Recebi o item']);
+    assert.deepEqual(results['retirada/client'].errors, []);
+    assert.match(results['retirada/client'].window, /Recebi o item.*Foto do item \(opcional\)/);
+    assert.equal(results['retirada/client'].fileInput, 'hidden', 'campo de foto com o estilo padrão');
     for (const name of ['aluguel/client', 'aluguel/professional']) {
       assert.equal(results[name].product.length, 1, `${name}: cartão do aluguel`);
       assert.match(results[name].product[0].replace(/\s+/g, ' '), /Furadeira.*Aguardando pagamento.*05\/01 a 07\/01.*R\$ 70,00.*R\$ 150,00/);

@@ -17,12 +17,14 @@
     DOKE_RENTAL_CHANGE_PENDING: 'Já há uma nova data esperando resposta.'
   };
   const STATUS = { requested: ['Esperando resposta', 'warning'], awaiting_payment: ['Aguardando pagamento', 'warning'],
-    paid: ['Pago', 'success'], expired: ['Prazo vencido', 'neutral'], declined: ['Recusado', 'neutral'], cancelled: ['Cancelado', 'neutral'] };
-  const FIELDS = 'id,product_id,item_name,renter_id,owner_id,starts_on,ends_on,rent_cents,deposit_cents,status,pay_by,paid_at,new_starts_on,new_ends_on,new_rent_cents,created_at';
+    paid: ['Pago', 'success'], in_use: ['Em uso', 'success'], returned: ['Devolvido', 'warning'], finished: ['Concluído', 'neutral'], expired: ['Prazo vencido', 'neutral'], declined: ['Recusado', 'neutral'], cancelled: ['Cancelado', 'neutral'] };
+  const FIELDS = 'id,product_id,item_name,renter_id,owner_id,starts_on,ends_on,rent_cents,deposit_cents,status,pay_by,paid_at,new_starts_on,new_ends_on,new_rent_cents,received_at,returned_at,deposit_returned_at,pickup_photo,return_photo,created_at';
+  const PHOTOS = 'rental-photos';
 
   // Aceito e sem pagar ainda espera o pagamento; passado o prazo, o banco cancela na próxima leitura.
   const state = (request) => request.status !== 'accepted' ? request.status
-    : request.paid_at ? 'paid' : request.pay_by && Date.parse(request.pay_by) < Date.now() ? 'expired' : 'awaiting_payment';
+    : request.deposit_returned_at ? 'finished' : request.returned_at ? 'returned' : request.received_at ? 'in_use'
+      : request.paid_at ? 'paid' : request.pay_by && Date.parse(request.pay_by) < Date.now() ? 'expired' : 'awaiting_payment';
   const deadline = (value) => new Date(value).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(', ', ' às ');
 
   // O que venceu o prazo é cancelado antes de listar.
@@ -128,6 +130,35 @@
     return { toggle, panel };
   }
 
+  // Retirada e devolução: uma foto opcional registra como o item estava.
+  const handOver = (api, reload, rpc, id, title) => root.DokeChatDialog.open({
+    title,
+    confirmText: title,
+    bodyHtml: '<label class="doke-upload-card doke-chat-dialog__upload" data-upload-idle="Toque para escolher"><input type="file" accept="image/jpeg,image/png,image/webp"><span>Foto do item (opcional)</span><small data-upload-status aria-live="polite">Toque para escolher</small></label>',
+    collect: (dialog) => ({ files: Array.from(dialog.querySelector('input[type="file"]')?.files || []) }),
+    errorText: () => 'Não foi possível. Atualize a página e confira.',
+    submit: async ({ files }) => {
+      await root.DokeReview.withPhotos(api, PHOTOS, files, ([photo]) => api.rpc(rpc, { p_id: id, p_photo: photo || null }));
+      await reload();
+      return true;
+    }
+  });
+
+  // As fotos são privadas: o endereço é pedido na hora de ver.
+  async function showPhotos(api, request) {
+    const taken = [['Na retirada', request.pickup_photo], ['Na devolução', request.return_photo]].filter(([, id]) => id);
+    const signed = await Promise.all(taken.map(([, id]) => api.storage.from(PHOTOS).createSignedUrl(request.renter_id + '/' + id, 3600)));
+    const body = node('div', 'rental-box__photos');
+    taken.forEach(([label], index) => {
+      const figure = node('figure');
+      const image = node('img');
+      Object.assign(image, { src: signed[index].data?.signedUrl || '', alt: 'Foto do item ' + label.toLowerCase() });
+      figure.append(image, node('figcaption', '', label));
+      body.append(figure);
+    });
+    root.DokeChatDialog.open({ title: 'Fotos do item', bodyHtml: body.outerHTML, confirmText: 'Fechar', cancelText: '' });
+  }
+
   // Os botões que cabem a quem está vendo, iguais na página do item, na lista e na conversa.
   function requestActions(request, options) {
     const { api, owner, run, reload, name, talk: canTalk = true } = options;
@@ -138,7 +169,7 @@
     const open = request.ends_on >= today() && ['requested', 'awaiting_payment'].includes(current);
     const changing = open && Boolean(request.new_starts_on);
     // Aceito, os dois combinam a retirada por mensagem.
-    if (canTalk && ['awaiting_payment', 'paid'].includes(current)) {
+    if (canTalk && ['awaiting_payment', 'paid', 'in_use', 'returned'].includes(current)) {
       const talk = button('tonal doke-btn--sm', 'Conversar', async () => {
         talk.disabled = true;
         const { data, error } = await api.rpc('open_rental_conversation', { p_id: request.id });
@@ -166,6 +197,30 @@
       actions.append(control);
     };
     let change = null;
+    const who = name ? '@' + name : 'quem alugou';
+    const started = request.starts_on <= today();
+    const finish = () => {
+      const control = button(current === 'returned' ? 'primary doke-btn--sm' : 'tonal doke-btn--sm', 'Voltou tudo certo', async () => {
+        if (await root.DokeDialog.confirm('A caução de ' + money(request.deposit_cents) + ' volta para quem alugou.', { title: 'Voltou tudo certo?', confirmText: 'Devolver a caução', cancelText: 'Voltar' })) run('finish_rental', { p_id: request.id }, control);
+      });
+      actions.append(control);
+    };
+    if (current === 'paid') {
+      if (!started) note('Retirada em ' + short(request.starts_on) + '.');
+      else if (owner) {
+        note('Aguardando ' + who + ' confirmar a retirada.');
+        // Se ninguém marcou e o prazo acabou, o dono ainda consegue encerrar.
+        if (request.ends_on <= today()) finish();
+      } else actions.prepend(button('primary doke-btn--sm', 'Recebi o item', () => handOver(api, reload, 'receive_rental', request.id, 'Recebi o item')));
+    } else if (current === 'in_use') {
+      note('Devolução em ' + short(request.ends_on) + '.');
+      if (owner) finish();
+      else actions.prepend(button('primary doke-btn--sm', 'Devolvi o item', () => handOver(api, reload, 'return_rental', request.id, 'Devolvi o item')));
+    } else if (current === 'returned') {
+      note((owner ? 'Confira o item. Sem resposta sua' : 'Sem resposta do dono') + ' até ' + deadline(Date.parse(request.returned_at) + 48 * 3600000) + ', a caução volta sozinha.');
+      if (owner) finish();
+    } else if (current === 'finished') note('Caução de ' + money(request.deposit_cents) + ' devolvida (teste).');
+    if (request.pickup_photo || request.return_photo) actions.append(button('tonal doke-btn--sm', 'Ver fotos', () => showPhotos(api, request)));
     if (current === 'awaiting_payment' && open) {
       if (owner) note('Aguardando o pagamento' + (name ? ' de @' + name : '') + (request.pay_by ? ' até ' + deadline(request.pay_by) : '') + '.');
       else {
@@ -224,10 +279,12 @@
     const open = request.ends_on >= today();
     const current = state(request);
     // Espera por quem está vendo: o dono responde; quem aluga paga.
-    const waiting = options.owner ? current === 'requested' || Boolean(request.new_starts_on) : current === 'awaiting_payment';
+    const started = request.starts_on <= today();
+    const waiting = options.owner ? (open && (current === 'requested' || Boolean(request.new_starts_on))) || current === 'returned'
+      : (open && current === 'awaiting_payment') || (current === 'paid' && started) || (current === 'in_use' && request.ends_on <= today());
     const mark = ['cancelled', 'declined', 'expired'].includes(current) ? ' orders-product__card--cancelled'
-      : waiting && open ? ' orders-product__card--action'
-        : current === 'paid' && !open ? ' orders-product__card--done' : '';
+      : waiting ? ' orders-product__card--action'
+        : current === 'finished' ? ' orders-product__card--done' : '';
     const box = node('li', 'orders-product__card' + mark);
     const head = node('div', 'orders-product__head');
     head.append(node('span', 'orders-product__chip orders-product__chip--' + current, STATUS[current][0]),
@@ -462,7 +519,7 @@
           .eq('product_id', row.id).in('status', ['requested', 'accepted']).order('starts_on', { ascending: true });
         if (found.error) throw found.error;
         // Aluguel que já terminou sai da lista.
-        requests = (found.data || []).filter((request) => request.ends_on >= today());
+        requests = (found.data || []).filter((request) => request.ends_on >= today() || (request.paid_at && !request.deposit_returned_at));
       }
       // Os botões usam o nome do item na janela de pagamento.
       if (owner && requests.length) {
