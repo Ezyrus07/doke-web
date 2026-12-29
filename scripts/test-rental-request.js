@@ -66,6 +66,14 @@ function fake({ viewer, requests = [], busy = [], error = null, week = null }) {
   window.DokeDialog = { confirm: async () => true };
 }
 
+// Toda página que mostra o aluguel carrega o calendário e o estilo dele, senão "Mudar data" não abre.
+for (const name of fs.readdirSync(root).filter((file) => file.endsWith('.html'))) {
+  const html = fs.readFileSync(path.join(root, name), 'utf8');
+  if (!html.includes('components/rental-box.js')) continue;
+  assert.ok(html.includes('components/rental-calendar.js'), name + ': calendário');
+  assert.ok(html.includes('components/rental-box.css'), name + ': estilo do aluguel');
+}
+
 (async () => {
   const server = http.createServer((request, response) => {
     const url = decodeURIComponent(request.url.split('?')[0]);

@@ -2486,8 +2486,7 @@
             <dl class="messages-order-card__facts">
               ${product.facts.map(([label, value, wide]) => `<div${wide ? ' class="messages-order-card__fact-wide"' : ''}><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(String(value))}</dd></div>`).join('')}
             </dl>
-            <div class="messages-order-card__actions doke-order-card__actions" data-messages-product-actions></div>
-            <div class="messages-order-card__actions doke-order-card__actions">
+            <div class="messages-order-card__actions doke-order-card__actions" data-messages-product-actions>
               <a class="messages-order-card__button doke-btn doke-btn--ghost" href="${escapeHtml(product.href)}">Abrir pedido</a>
             </div>
           </div>

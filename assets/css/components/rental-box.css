@@ -28,3 +28,9 @@
 .rental-box__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 6px; }
 .rental-box__note { margin: 0; color: var(--color-text-muted); }
 .rental-box__note:empty { display: none; }
+/* Na conversa: uma fileira só, com o aviso em cima e o calendário embaixo. */
+[data-messages-product-actions] > .rental-box, [data-messages-product-actions] .rental-box__actions { display: contents; }
+[data-messages-product-actions] .rental-box__note { flex: 1 0 100%; text-align: end; }
+[data-messages-product-actions] .rental-box__form { flex: 1 0 100%; order: 2; }
+[data-messages-product-actions] .rental-box__form[hidden], [data-messages-product-actions] .rental-box__note:empty { display: none; }
+[data-messages-product-actions] > a { order: 1; }

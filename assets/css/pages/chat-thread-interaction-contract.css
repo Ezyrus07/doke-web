@@ -316,7 +316,7 @@ body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__b
 body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__button.doke-btn--primary {
   background: linear-gradient(135deg, #2a6fa9 0%, var(--color-primary-deep, #103b63) 100%);
   color: #fff;
-  box-shadow: 0 10px 22px rgba(27, 75, 121, 0.18);
+  box-shadow: none;
 }
 
 body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__button.doke-btn--primary:not(:disabled):hover {
@@ -354,6 +354,14 @@ body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__b
     flex: 1 1 130px;
     min-height: 44px;
   }
+}
+
+/* Cancelar o aluguel fica por último, só o texto, para não disputar com o pagamento. */
+body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__button.rental-box__cancel {
+  order: 2;
+  flex: 1 0 100%;
+  justify-content: flex-end;
+  background: transparent;
 }
 
 /* Shared chat contract for thread, bubbles and composer.

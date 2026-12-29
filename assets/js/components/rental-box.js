@@ -157,6 +157,7 @@
       const control = button('tonal doke-btn--sm', label, async () => {
         if (await root.DokeDialog.confirm(question, { title: label + '?', confirmText: label, danger: true })) run('cancel_rental', { p_id: request.id }, control);
       });
+      control.classList.add('rental-box__cancel');
       actions.append(control);
     };
     const answer = (kind, text, accept) => {
@@ -195,6 +196,8 @@
     }
     if (open && current === 'requested' && !owner) cancel('Cancelar pedido', 'O dono é avisado.');
     else if (current === 'awaiting_payment' && request.starts_on > today()) cancel('Cancelar aluguel', 'A outra pessoa é avisada e as datas ficam livres.');
+    // Na conversa, os botões são os mesmos do cartão dela.
+    if (!canTalk) actions.querySelectorAll('button').forEach((control) => { control.classList.add('messages-order-card__button'); control.classList.remove('doke-btn--sm'); });
     return [...notes, ...(actions.children.length ? [actions] : []), ...(change ? [change.panel] : [])];
   }
 
@@ -286,7 +289,8 @@
           content.append(...requestActions(request, { api, owner, run, reload: changed, name: other.data?.[0]?.username, talk: false }), status);
           nodes = content;
         }
-        box.replaceChildren(nodes);
+        // Antes do "Abrir pedido", na mesma fileira.
+        box.prepend(nodes);
       },
       name: request.item_name,
       status: STATUS[state(request)][0],

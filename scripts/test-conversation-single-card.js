@@ -95,6 +95,7 @@ const fake = ({ me, tables }) => {
       tables.budgets = [];
       tables.conversations = [{ id: CONV, client_id: CLIENT, professional_id: PRO, order_id: null, status: 'active', metadata: {}, created_at: at(0), last_message_at: at(40) }];
       tables.product_orders = data.product ? [{ id: ORDER, conversation_id: CONV, buyer_id: CLIENT, seller_id: PRO, status: 'paid', refund_requested_at: at(20), items_cents: 1800, shipping_cents: 500, refund_reason: 'Chegou quebrado ou estragado.' }] : [];
+      tables.products = data.rental ? [{ rental_day_cents: 3500, rental_week_cents: null, rental_month_cents: null }] : [];
       tables.product_order_items = [{ order_id: ORDER, product_id: null, name: 'Bolo de pote', quantity: 2, line: 1 }];
       tables.rental_requests = data.rental ? [{ id: ORDER, conversation_id: CONV, renter_id: CLIENT, owner_id: PRO, product_id: null, item_name: 'Furadeira',
         status: 'accepted', starts_on: '2099-01-05', ends_on: '2099-01-07', rent_cents: 7000, deposit_cents: 15000 }] : [];
@@ -156,6 +157,18 @@ const fake = ({ me, tables }) => {
       row: (await page.locator(`[data-message-id="${CONV}"]`).first().textContent()).replace(/\s+/g, ' '),
       canWrite: await page.locator('[data-messages-composer] textarea, [data-messages-composer] input[type="text"], .messages-composer textarea, .messages-composer input[type="text"]').first().isEnabled()
     });
+    if (phase === 'aluguel' && client) {
+      const box = page.locator('[data-messages-product-actions]');
+      // Uma fileira só, sem sombra, com o mesmo tamanho de letra.
+      results[`${phase}/${role}`].look = await box.evaluate((element) => [...element.querySelectorAll('button, a')].filter((node) => node.offsetParent).map((node) => {
+        const style = getComputedStyle(node);
+        return { label: node.textContent.trim(), back: style.backgroundColor, top: Math.round(node.getBoundingClientRect().top), size: style.fontSize, shadow: style.boxShadow };
+      }));
+      // O calendário abre já com o estilo dele.
+      await box.getByRole('button', { name: 'Mudar data' }).click();
+      results[`${phase}/${role}`].calendar = await box.locator('.rental-calendar__grid').evaluate((node) => getComputedStyle(node).display);
+      if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `chat_${phase}_${role}_data.png`) });
+    }
     await context.close();
   };
   try {
@@ -204,6 +217,15 @@ const fake = ({ me, tables }) => {
       assert.match(results[name].row, /Furadeira.*Aguardando pagamento/, `${name}: item na lista`);
     }
     assert.deepEqual(results['aluguel/client'].buttons, ['Pagar R$ 220,00', 'Mudar data', 'Cancelar aluguel']);
+    const { look, calendar } = results['aluguel/client'];
+    assert.equal(new Set(look.map((item) => item.size)).size, 1, 'mesmo tamanho de letra');
+    assert.deepEqual(look.filter((item) => item.shadow !== 'none'), [], 'sem sombra');
+    if ((Number(process.env.WIDTH) || 390) >= 1000) assert.equal(new Set(look.filter((item) => item.label !== 'Cancelar aluguel').map((item) => item.top)).size, 1, 'os principais numa fileira só no computador');
+    // Cancelar fica discreto, embaixo dos outros.
+    const cancel = look.find((item) => item.label === 'Cancelar aluguel');
+    assert.equal(cancel.back, 'rgba(0, 0, 0, 0)', 'cancelar sem fundo');
+    assert.ok(look.every((item) => item === cancel || cancel.top > item.top), 'cancelar por último');
+    assert.equal(calendar, 'grid', 'calendário com estilo');
     assert.deepEqual(results['aluguel/professional'].buttons, ['Cancelar aluguel']);
     for (const name of ['produto/client', 'produto/professional']) {
       assert.equal(results[name].product.length, 1, `${name}: cartão do produto`);
