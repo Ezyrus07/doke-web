@@ -31,9 +31,14 @@
     if (!result?.allowed || !root.isConnected || !user?.id || result.user?.id !== user.id) return { result };
     const service = window.Doke?.services?.messages;
     if (!service?.listConversations) return { result };
+    const scope = String(user.id) + ':' + (user.role || 'guest');
+    // The API transport enriches through page services that load later.
+    const repositories = window.Doke?.repositories;
+    if (service.getMessagesProviderStatus?.().messagesApiActive
+        || !repositories?.orders?.normalize || !repositories?.attachments?.resolveUrls) return { result, scope };
     const read = service.listConversations({ currentUser: true, fresh: true });
     read.catch(() => {});
-    return { result, scope: String(user.id) + ':' + (user.role || 'guest'), read };
+    return { result, scope, read };
   });
   task.catch(() => {});
   opening = { root, task };
