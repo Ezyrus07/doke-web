@@ -1,0 +1,129 @@
+// Agenda em Pedidos: visitas combinadas e retiradas/devoluções de aluguel, por dia.
+const assert = require('node:assert');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const root = path.resolve(__dirname, '..');
+const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png' };
+const source = fs.readFileSync(path.join(root, 'pedidos.html'), 'utf8');
+for (const part of ['components/orders-agenda.js', 'components/orders-agenda.css']) assert.ok(source.includes(part), 'pedidos: ' + part);
+const html = source.replace(/<script[\s\S]*?<\/script>/g, '')
+  .replace(/<section class="doke-document-preloader"[\s\S]*?<\/section>/, '').replace(/data-auth-guard="pending"/g, '');
+
+const isoDay = (ahead) => new Date(Date.now() + ahead * 86400000).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+const at = (ahead, time) => new Date(isoDay(ahead) + 'T' + time + ':00-03:00').toISOString();
+const short = (ahead) => isoDay(ahead).slice(8, 10) + '/' + isoDay(ahead).slice(5, 7);
+
+const order = (id, client, professional, title, status = 'accepted') => ({ id, client_id: client, professional_id: professional, title, status });
+const rental = (id, owner, renter, name, from, to, extra) => ({ id, owner_id: owner, renter_id: renter, item_name: name, status: 'accepted',
+  starts_on: isoDay(from), ends_on: isoDay(to), paid_at: '2026-01-01T00:00:00Z', received_at: null, returned_at: null, ...extra });
+
+const DATA = {
+  orders: [order('o1', 'ben', 'eu', 'Pintura de parede'), order('o2', 'eu', 'pro', 'Conserto de torneira'),
+    order('o3', 'ben', 'eu', 'Cancelado', 'cancelled'), order('o4', 'ben', 'eu', 'Sem acordo'), order('o5', 'ben', 'eu', 'Já passou')],
+  order_visit_times: [
+    { order_id: 'o1', starts_at: at(0, '14:00'), accepted_at: at(-1, '10:00') },
+    { order_id: 'o2', starts_at: at(4, '09:30'), accepted_at: at(-1, '10:00') },
+    { order_id: 'o3', starts_at: at(1, '08:00'), accepted_at: at(-1, '10:00') },
+    { order_id: 'o4', starts_at: at(1, '08:00'), accepted_at: null },
+    { order_id: 'o5', starts_at: at(-2, '08:00'), accepted_at: at(-3, '10:00') }],
+  rental_requests: [
+    rental('r1', 'eu', 'ben', 'Furadeira', 1, 4),
+    rental('r2', 'pro', 'eu', 'Escada', -3, -1, { received_at: at(-3, '10:00') }),
+    rental('r3', 'eu', 'ben', 'Sem pagar', 2, 3, { paid_at: null }),
+    rental('r4', 'eu', 'ben', 'Devolvida', -3, 2, { received_at: at(-3, '10:00'), returned_at: at(-1, '10:00') }),
+    rental('r5', 'ana', 'zeca', 'De outros', 1, 2)],
+  user_profiles: [{ user_id: 'ben', username: 'benedito' }, { user_id: 'pro', username: 'profissional' }]
+};
+
+function fake({ data, fail }) {
+  const query = (table) => {
+    const tests = [];
+    const q = { select: () => q, order: () => q, limit: () => q,
+      eq: (k, v) => { tests.push((r) => r[k] === v); return q; },
+      in: (k, v) => { tests.push((r) => v.includes(r[k])); return q; },
+      gte: (k, v) => { tests.push((r) => r[k] >= v); return q; },
+      not: (k) => { tests.push((r) => r[k] !== null); return q; },
+      then: (resolve) => resolve(fail === table ? { data: null, error: { message: 'fora do ar' } }
+        : { data: (data[table] || []).filter((r) => tests.every((t) => t(r))), error: null }) };
+    return q;
+  };
+  window.DokeSupabase = { getClient: () => ({ auth: { getSession: async () => ({ data: { session: { user: { id: 'eu' } } } }) }, from: query,
+    rpc: async () => ({ data: null, error: null }) }) };
+  window.DokeNavigationRegistry = { isSalesView: () => false, isProfessionalUser: () => true };
+}
+
+(async () => {
+  const server = http.createServer((request, response) => {
+    const url = decodeURIComponent(request.url.split('?')[0]);
+    if (url === '/pedidos.html') { response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return response.end(html); }
+    const file = path.join(root, url);
+    if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { response.writeHead(404); return response.end(); }
+    response.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
+    fs.createReadStream(file).pipe(response);
+  });
+  await new Promise((done) => server.listen(0, done));
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  const browser = await chromium.launch();
+  const open = async (options, query = '', width = 390) => {
+    const tab = await browser.newPage({ viewport: { width, height: 900 } });
+    await tab.route((u) => !u.href.startsWith(origin), (route) => route.abort());
+    await tab.goto(origin + '/pedidos.html' + query);
+    await tab.evaluate(fake, options);
+    for (const script of ['orders-agenda.js', 'orders-products.js']) await tab.addScriptTag({ url: origin + '/assets/js/components/' + script });
+    return tab;
+  };
+  try {
+    let tab = await open({ data: DATA });
+    const agenda = tab.locator('[data-orders-agenda]');
+    const chip = tab.getByRole('button', { name: 'Agenda' });
+    assert.strictEqual(await agenda.isVisible(), false);
+    await chip.click();
+    assert.strictEqual(await chip.getAttribute('aria-pressed'), 'true');
+    await agenda.locator('article').first().waitFor();
+    // A agenda junta os dois lados: a troca de lado e os filtros somem.
+    assert.strictEqual(await tab.locator('[data-orders-side]').isVisible(), false);
+    assert.strictEqual(await tab.locator('[data-orders-quick-filters]').isVisible(), false);
+    assert.strictEqual(await tab.locator('[data-orders-select-toggle]:visible').count(), 0);
+    const days = await agenda.locator('h2').allTextContents();
+    assert.strictEqual(days[0], 'Hoje, ' + short(0));
+    assert.strictEqual(days[1], 'Amanhã, ' + short(1));
+    assert.ok(days[2].endsWith(', ' + short(4)) && days.length === 3, days.join(' | '));
+    const cards = (await agenda.locator('article').allTextContents()).map((text) => text.replace(/\s+/g, ' '));
+    assert.strictEqual(cards.length, 5, cards.join(' | '));
+    assert.match(cards[0], /14:00.*Pintura de parede.*Atender @benedito.*Conversar/);
+    assert.match(cards[1], /Devolução atrasada.*Escada.*Devolver para @profissional/);
+    assert.match(cards[2], /Retirada.*Furadeira.*Entregar para @benedito/);
+    assert.match(cards[3], /09:30.*Conserto de torneira.*Com @profissional/);
+    assert.match(cards[4], /Devolução.*Furadeira.*Receber de @benedito/);
+    assert.strictEqual(await agenda.getByRole('link', { name: 'Conversar' }).first().getAttribute('href'), 'mensagens.html?order=o1');
+    assert.strictEqual(await agenda.getByRole('link', { name: 'Ver pedido' }).nth(0).getAttribute('href'), 'pedidos.html?tipo=alugueis');
+    assert.strictEqual(await agenda.getByRole('link', { name: 'Ver pedido' }).nth(1).getAttribute('href'), 'pedidos.html?aba=vendas&tipo=alugueis');
+    assert.strictEqual(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    if (process.env.SHOTS) for (const [width, name] of [[390, 'celular'], [820, 'tablet'], [1280, 'computador']]) {
+      await tab.setViewportSize({ width, height: 900 });
+      await tab.waitForTimeout(300);
+      await tab.screenshot({ path: process.env.SHOTS + '/agenda-' + name + '.png', fullPage: true });
+    }
+    await tab.getByRole('button', { name: 'Serviços' }).click();
+    assert.strictEqual(await agenda.isVisible(), false);
+    await tab.close();
+
+    // Endereço direto abre a agenda; sem nada marcado, uma frase.
+    tab = await open({ data: {} }, '?tipo=agenda');
+    await tab.getByText('Nada marcado por enquanto.').waitFor();
+    await tab.close();
+
+    // Falha de leitura é dita, sem parecer agenda vazia.
+    tab = await open({ data: DATA, fail: 'rental_requests' }, '?tipo=agenda');
+    await tab.getByText('Não foi possível carregar a agenda. Atualize a página.').waitFor();
+    assert.strictEqual(await tab.getByText('Nada marcado por enquanto.').count(), 0);
+    await tab.close();
+    console.log('orders agenda: ok');
+  } finally {
+    await browser.close();
+    server.close();
+  }
+})().catch((error) => { console.error(error); process.exit(1); });

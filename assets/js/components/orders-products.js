@@ -26,12 +26,16 @@
     const rentals = page.querySelector('[data-orders-rentals]');
     const bar = page.querySelector('[data-orders-kind]');
     bar.querySelector('[data-orders-kind-label]').textContent = sales ? 'Vendas e aluguéis' : 'Compras e aluguéis';
+    const agenda = page.querySelector('[data-orders-agenda]');
     const show = (kind) => {
       page.dataset.kind = kind;
       section.hidden = rentals.hidden = kind !== 'items';
+      agenda.hidden = kind !== 'agenda';
+      const client = root.DokeSupabase?.getClient();
+      if (kind === 'agenda' && client) root.KontratOrdersAgenda?.render(agenda, client);
       // Trocar de lado mantém a aba em que a pessoa está.
       sides.querySelectorAll('a').forEach((link) => {
-        const query = [link.dataset.side === 'sales' ? 'aba=vendas' : '', kind === 'items' ? 'tipo=itens' : ''].filter(Boolean).join('&');
+        const query = [link.dataset.side === 'sales' ? 'aba=vendas' : '', kind === 'services' ? '' : 'tipo=' + (kind === 'items' ? 'itens' : 'agenda')].filter(Boolean).join('&');
         link.setAttribute('href', 'pedidos.html' + (query ? '?' + query : ''));
       });
       bar.querySelectorAll('button').forEach((button) => {
@@ -43,7 +47,7 @@
     bar.onclick = (event) => { const button = event.target.closest('[data-kind]'); if (button) show(button.dataset.kind); };
     // Os avisos antigos pedem produtos ou aluguéis pelo nome.
     const asked = new URLSearchParams(root.location.search).get('tipo');
-    show(['itens', 'produtos', 'alugueis'].includes(asked) ? 'items' : 'services');
+    show(asked === 'agenda' ? 'agenda' : ['itens', 'produtos', 'alugueis'].includes(asked) ? 'items' : 'services');
     // Os filtros da página valem também para os produtos.
     const state = root.DokeOrders?.state;
     if (state && !watching) {
