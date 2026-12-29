@@ -23,8 +23,7 @@
 .rental-box__total[hidden] { display: none; }
 .rental-box__total dd { margin: 0; text-align: end; }
 .rental-box__total dt:last-of-type, .rental-box__total dd:last-of-type { font-weight: 800; }
-.rental-box__request { display: grid; gap: 4px; padding: 12px; border-radius: 12px; background: #eef4fc; }
-.rental-box__request small { justify-self: start; }
+.rental-box__shortcut { display: grid; gap: 8px; justify-items: start; }
 .rental-box__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 6px; }
 .rental-box__note { margin: 0; color: var(--color-text-muted); }
 .rental-box__note:empty { display: none; }

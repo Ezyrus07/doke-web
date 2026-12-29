@@ -266,8 +266,12 @@
       } else if (row.mode !== 'rent') {
         actions.push(...cartActions(api, viewer, () => ad.selected()));
       }
-      // Aluguel: quem não é o dono pede com datas; o dono responde no mesmo lugar.
+      // Aluguel: aqui se pede; os pedidos são acompanhados em Pedidos, para onde os avisos levam.
       if (row.mode === 'rent') {
+        if (viewer && root.location.hash === '#aluguel') {
+          root.location.replace(viewer === row.seller_id ? 'pedidos.html?aba=vendas&tipo=alugueis' : 'pedidos.html?tipo=alugueis');
+          return;
+        }
         const rental = root.KontratRentalBox.create(api, row, viewer);
         await rental.load();
         actions.push(rental.box);

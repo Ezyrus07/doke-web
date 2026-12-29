@@ -9,7 +9,7 @@ const root = path.resolve(__dirname, '..');
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png' };
 const html = fs.readFileSync(path.join(root, 'produto.html'), 'utf8').replace(/<script[\s\S]*?<\/script>/g, '')
   .replace(/<section class="doke-document-preloader"[\s\S]*?<\/section>/, '');
-const SCRIPTS = ['components/profile-products.js', 'components/store-card.js', 'components/product-view.js',
+const SCRIPTS = ['components/profile-products.js', 'components/store-card.js', 'components/product-view.js', 'components/product-orders.js',
   'components/rental-calendar.js', 'components/rental-box.js', 'pages/produto.js'];
 
 const isoDay = (ahead) => new Date(Date.now() + ahead * 86400000).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
@@ -110,8 +110,16 @@ for (const name of fs.readdirSync(root).filter((file) => file.endsWith('.html'))
     await tab.route((u) => !u.href.startsWith(origin), (route) => route.abort());
     await tab.goto(origin + '/produto.html?id=Furadeira');
     await tab.evaluate(fake, options);
-    for (const script of SCRIPTS) await tab.addScriptTag({ url: origin + '/assets/js/' + script });
-    await tab.locator('#aluguel').waitFor();
+    // Pedidos em andamento aparecem na página de pedidos; o anúncio (ad) só leva até lá.
+    const orders = Boolean(options.requests) && !options.ad;
+    for (const script of SCRIPTS.filter((name) => !orders || name !== 'pages/produto.js')) await tab.addScriptTag({ url: origin + '/assets/js/' + script });
+    if (orders) await tab.evaluate((viewer) => {
+      const place = document.createElement('div');
+      place.id = 'aluguel';
+      document.body.replaceChildren(place);
+      return window.KontratRentalBox.renderList(place, window.DokeSupabase.getClient(), viewer);
+    }, options.viewer);
+    await tab.locator('#aluguel').first().waitFor({ state: 'attached' });
     return tab;
   };
   const log = (tab) => tab.evaluate(() => window.log);
@@ -163,11 +171,12 @@ for (const name of fs.readdirSync(root).filter((file) => file.endsWith('.html'))
     assert.match(await box.textContent(), /2 diárias.*70,00.*Caução.*150,00.*220,00/s);
     if (process.env.SHOTS) await tab.screenshot({ path: process.env.SHOTS + '/pedido.png', fullPage: true });
     await ask.click();
-    await box.getByText('Esperando resposta').waitFor();
+    await box.getByText('Você já pediu este item.').waitFor();
     assert.deepStrictEqual(await log(tab), [['request_rental', { p_product_id: 'Furadeira', p_starts_on: isoDay(5), p_ends_on: isoDay(7) }]]);
     assert.strictEqual(await box.getByRole('button', { name: 'Pedir para alugar' }).count(), 0);
-    await box.getByRole('button', { name: 'Cancelar pedido' }).click();
-    await box.getByRole('button', { name: 'Pedir para alugar' }).waitFor();
+    // Os botões do pedido ficam só em Pedidos.
+    assert.strictEqual(await box.getByRole('button', { name: 'Cancelar pedido' }).count(), 0);
+    assert.strictEqual(await box.getByRole('link', { name: 'Ver em Pedidos' }).getAttribute('href'), 'pedidos.html?tipo=alugueis');
     assert.strictEqual(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await tab.close();
 
@@ -199,33 +208,59 @@ for (const name of fs.readdirSync(root).filter((file) => file.endsWith('.html'))
     await tab.waitForURL('**/auth/login.html?next=*');
     await tab.close();
 
-    // Dono: vê quem pediu, aceita e pode cancelar antes da retirada.
-    tab = await open({ viewer: 'dono', requests: [{ id: 'r9', product_id: 'Furadeira', renter_id: 'ana', owner_id: 'dono', starts_on: isoDay(5),
-      ends_on: isoDay(7), day_cents: 3500, rent_cents: 6000, deposit_cents: 15000, status: 'requested' }] }, 1280);
+    // Dono: o anúncio avisa que há pedido esperando e leva até Pedidos; os dias fechados continuam ali.
+    const asked = (status) => ({ id: 'r9', product_id: 'Furadeira', item_name: 'Furadeira', renter_id: 'ana', owner_id: 'dono', starts_on: isoDay(5),
+      ends_on: isoDay(7), day_cents: 3500, rent_cents: 6000, deposit_cents: 15000, status });
+    tab = await open({ viewer: 'dono', ad: true, requests: [asked('requested')] }, 1280);
     box = tab.locator('#aluguel');
-    // O valor do pedido é o que o banco gravou.
-    assert.match(await box.textContent(), /@ana.*2 diárias.*60,00/s);
+    await box.getByText('1 pedido esperando a sua resposta.').waitFor();
+    assert.strictEqual(await box.getByRole('button', { name: 'Aceitar' }).count(), 0);
     assert.strictEqual(await box.getByRole('button', { name: 'Pedir para alugar' }).count(), 0);
-    await box.getByRole('button', { name: 'Aceitar' }).click();
-    await box.getByText('Aguardando pagamento', { exact: true }).waitFor();
-    // Aceito, os dois combinam a retirada por mensagem.
-    await box.getByRole('button', { name: 'Conversar' }).click();
-    await box.getByText('Não foi possível abrir a conversa.').waitFor();
+    assert.strictEqual(await box.getByRole('link', { name: 'Ver em Pedidos' }).getAttribute('href'), 'pedidos.html?aba=vendas&tipo=alugueis');
+    if (process.env.SHOTS) await tab.screenshot({ path: process.env.SHOTS + '/dono.png', fullPage: true });
+    await tab.close();
+
     // O dono fecha os dias em que não pode; o dia alugado não muda.
+    tab = await open({ viewer: 'dono', ad: true, requests: [asked('accepted')] }, 1280);
+    box = tab.locator('#aluguel');
     await box.getByRole('button', { name: 'Marcar dias que não posso' }).click();
     assert.strictEqual(await (await day(box, 6)).isDisabled(), true);
     const free = await day(box, 10);
     await free.click();
     await box.locator('[data-day="' + isoDay(10) + '"].is-blocked[aria-pressed="true"]').waitFor();
-    if (process.env.SHOTS) await tab.screenshot({ path: process.env.SHOTS + '/dono.png', fullPage: true });
     await box.locator('[data-day="' + isoDay(10) + '"]').click();
     await box.locator('[data-day="' + isoDay(10) + '"]:not(.is-blocked)').waitFor();
-    assert.deepStrictEqual((await log(tab)).slice(2).map((e) => [e[0], e[1].p_day, e[1].p_blocked]),
+    assert.deepStrictEqual((await log(tab)).map((e) => [e[0], e[1].p_day, e[1].p_blocked]),
       [['set_rental_blocked', isoDay(10), true], ['set_rental_blocked', isoDay(10), false]]);
-    await box.getByRole('button', { name: 'Cancelar aluguel' }).click();
-    await box.getByText('Nenhum pedido ainda.').waitFor();
-    assert.deepStrictEqual((await log(tab)).map((e) => e[0]), ['decide_rental', 'open_rental_conversation', 'set_rental_blocked', 'set_rental_blocked', 'cancel_rental']);
     await tab.close();
+
+    // Em Pedidos o dono vê quem pediu, aceita, conversa e pode cancelar antes da retirada.
+    tab = await open({ viewer: 'dono', requests: [asked('requested')] }, 1280);
+    box = tab.locator('#aluguel');
+    // O valor do pedido é o que o banco gravou.
+    assert.match(await box.textContent(), /@ana.*2 diárias.*60,00/s);
+    await box.getByRole('button', { name: 'Aceitar' }).click();
+    await box.getByText('Aguardando pagamento', { exact: true }).waitFor();
+    // Aceito, os dois combinam a retirada por mensagem.
+    await box.getByRole('button', { name: 'Conversar' }).click();
+    await box.getByText('Não foi possível abrir a conversa.').waitFor();
+    await box.getByRole('button', { name: 'Cancelar aluguel' }).click();
+    await box.getByText('Cancelado', { exact: true }).waitFor();
+    assert.deepStrictEqual((await log(tab)).map((e) => e[0]), ['decide_rental', 'open_rental_conversation', 'cancel_rental']);
+    await tab.close();
+    // Aviso de aluguel abre o anúncio em #aluguel: quem chega assim vai direto para Pedidos.
+    for (const [viewer, target] of [['dono', 'pedidos.html?aba=vendas&tipo=alugueis'], ['ana', 'pedidos.html?tipo=alugueis']]) {
+      tab = await browser.newPage();
+      await tab.route((u) => !u.href.startsWith(origin), (route) => route.abort());
+      await tab.goto(origin + '/produto.html?id=Furadeira#aluguel');
+      await tab.evaluate(fake, { viewer });
+      // A ida é pedida enquanto a página ainda carrega os scripts.
+      const went = tab.waitForRequest((request) => request.url() === origin + '/' + target, { timeout: 8000 });
+      for (const script of SCRIPTS) await tab.addScriptTag({ url: origin + '/assets/js/' + script }).catch(() => {});
+      await went;
+      await tab.close();
+    }
+
     // Aceito e sem pagar: quem aluga paga diárias e caução, dentro do prazo.
     const accepted = () => ({ id: 'r7', product_id: 'Furadeira', item_name: 'Furadeira', renter_id: 'ana', owner_id: 'dono', starts_on: isoDay(5), ends_on: isoDay(7),
       day_cents: 3500, rent_cents: 7000, deposit_cents: 15000, status: 'accepted', pay_by: new Date(Date.now() + 86400000).toISOString(),
@@ -396,9 +431,15 @@ for (const name of fs.readdirSync(root).filter((file) => file.endsWith('.html'))
     // Depois de devolvido, quem alugou avalia uma vez e o anúncio conta a saída.
     const used = paid({ starts_on: isoDay(-5), ends_on: isoDay(-3), item_name: 'Furadeira', rent_cents: 7000, received_at: new Date().toISOString(),
       returned_at: new Date().toISOString(), deposit_returned_at: new Date().toISOString(), problem_at: null });
-    tab = await open({ viewer: 'ana', requests: [used], times: 2 });
+    // No anúncio fica a contagem e o atalho; a nota é dada em Pedidos.
+    tab = await open({ viewer: 'ana', ad: true, requests: [used], times: 2 });
     box = tab.locator('#aluguel');
     await box.getByText('Alugado 2 vezes', { exact: true }).waitFor();
+    await box.getByText('Falta avaliar o seu aluguel.').waitFor();
+    assert.strictEqual(await box.getByRole('button', { name: 'Avaliar', exact: true }).count(), 0);
+    await tab.close();
+    tab = await open({ viewer: 'ana', requests: [used] });
+    box = tab.locator('#aluguel');
     await box.getByRole('button', { name: 'Avaliar', exact: true }).click();
     await box.getByText('Sua avaliação: ★★★★★').waitFor();
     assert.deepStrictEqual(await tab.evaluate(() => window.rated), ['r7', 'Furadeira']);

@@ -135,10 +135,8 @@ async function listConversations(context, actor) {
   const supabase = chooseMessagingSupabase(context, safeActor);
   let query = supabase.from('conversations').select(CONVERSATION_SELECT);
 
-  if (!isInternal(safeActor)) {
-    if (safeActor.role === 'client') query = query.eq('client_id', safeActor.id);
-    if (safeActor.role === 'professional') query = query.eq('professional_id', safeActor.id);
-  }
+  // Vale quem participa, seja qual for o tipo da conta: prestador que aluga ou compra é o "cliente" da conversa.
+  if (!isInternal(safeActor)) query = query.or(`client_id.eq.${safeActor.id},professional_id.eq.${safeActor.id}`);
 
   const orderId = sanitizeNullableUuid(context.query && (context.query.orderId || context.query.order_id));
   if (orderId) query = query.eq('order_id', orderId);

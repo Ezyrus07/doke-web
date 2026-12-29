@@ -124,6 +124,9 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
     assert.strictEqual(await rent.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     // Aluguel não tem carrinho.
     assert.strictEqual(await rent.locator('.store__cart').isVisible(), false);
+    // No celular a busca é o campo do Início (azul claro, 56px) e o botão de anunciar fica na mesma linha.
+    const boxes = await rent.evaluate(() => ['.store__search', '.store__sell'].map((q) => { const e = document.querySelector(q); const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.height), getComputedStyle(e).backgroundColor]; }));
+    assert.deepStrictEqual([boxes[0][0], boxes[0][1], boxes[0][2], boxes[1][1]], [boxes[1][0], 56, 'rgb(220, 233, 248)', 56]);
     await rent.waitForTimeout(400);
     if (shots) await rent.screenshot({ path: shots + '/aba-aluguel.png' });
     await rent.close();
@@ -150,7 +153,7 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
       assert.match(await card.textContent(), /Esperando resposta.*Furadeira.*05\/01 a 07\/01.*Caução de R\$\s*150,00.*70,00/s);
       assert.strictEqual(await card.locator('.orders-product__photo').count(), 1);
       assert.strictEqual(await card.locator('.orders-product__chip--requested').count(), 1);
-      assert.strictEqual(await card.getByRole('link', { name: 'Furadeira' }).getAttribute('href'), 'produto.html?id=Furadeira#aluguel');
+      assert.strictEqual(await card.getByRole('link', { name: 'Furadeira' }).getAttribute('href'), 'produto.html?id=Furadeira');
       await card.getByRole('button', { name: button }).waitFor();
       assert.strictEqual(await mine.locator('.rental-list').count(), 1);
       if (shots && viewer === 'outro') await mine.screenshot({ path: shots + '/meus-alugueis.png' });

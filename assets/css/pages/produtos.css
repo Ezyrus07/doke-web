@@ -46,14 +46,21 @@
 .product-view__related { display: grid; gap: 16px; min-width: 0; }
 @media (max-width: 760px) {
   .store { gap: 16px; }
+  /* No celular a busca segue o campo do Início, e carrinho e anunciar ficam na mesma linha. */
   .store__top { gap: 8px; }
-  .store__sell { --doke-hero-cta-padding-x: 16px; }
+  .store__search { gap: 6px; min-height: 0; padding: 0 8px 0 6px; border-radius: var(--radius-md); background: var(--color-search-bg); }
+  .store__search:has(.store__search-input:focus) { outline: 1px solid var(--color-text-muted); outline-offset: -1px; }
+  /* A altura vem do botão: a pílula de busca compartilhada zera a altura mínima no celular. */
+  .store__search-button { order: -1; width: 36px; height: 56px; background: transparent; color: var(--color-text-muted); }
+  .store__search-input { min-width: 0; font-weight: 700; text-overflow: ellipsis; }
+  .store__cart { width: 56px; height: 56px; border-radius: var(--radius-md); }
+  .store__sell { --doke-hero-cta-height: 56px; --doke-hero-cta-padding-x: 14px; border-radius: var(--radius-md); }
   .store__sell-more { display: none; }
   .store__category-icon { width: 30px; height: 30px; }
   .store .profile-products__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; }
 }
-/* Em tela estreita a busca ganha a linha inteira; pedidos, carrinho e vender ficam embaixo. */
-@media (max-width: 520px) {
+/* Em tela muito estreita a busca ganha a linha inteira. */
+@media (max-width: 359px) {
   .store__top { flex-wrap: wrap; }
   .store__search { flex-basis: 100%; }
   .store__sell { margin-inline-start: auto; }

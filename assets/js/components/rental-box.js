@@ -417,19 +417,6 @@
   const period = (request) => short(request.starts_on) + ' a ' + short(request.ends_on);
   const days = (request) => count(daysBetween(request.starts_on, request.ends_on));
 
-  // Na página do item, o nome e a foto já estão na tela.
-  function requestCard(request, options) {
-    const item = node('article', 'rental-box__request');
-    const [label, tone] = STATUS[state(request)];
-    const chip = node('small', 'profile-products__state', label);
-    chip.dataset.tone = tone;
-    const person = options.owner ? '@' + (options.name || 'usuário') + ' · ' : '';
-    item.append(chip, node('strong', '', person + period(request)),
-      node('small', '', days(request) + ' · ' + money(request.rent_cents) + ' · caução ' + money(request.deposit_cents)),
-      ...requestActions(request, options));
-    return item;
-  }
-
   // Na lista geral, o mesmo cartão dos pedidos de produto.
   function listCard(request, options) {
     const orders = root.KontratProductOrders;
@@ -450,7 +437,7 @@
     const line = node('li');
     const copy = node('span');
     const link = node('a', 'rental-box__item', request.item_name);
-    link.href = 'produto.html?id=' + request.product_id + '#aluguel';
+    link.href = 'produto.html?id=' + request.product_id;
     copy.append(link, node('small', 'orders-product__muted', period(request) + ' · ' + days(request)));
     line.append(orders.photo(options.photo), copy);
     const items = node('ul', 'orders-product__items');
@@ -590,7 +577,6 @@
     status.setAttribute('role', 'status');
     let busy = [];
     let requests = [];
-    let names = new Map();
     let blocked = new Set();
     let days = null;
 
@@ -638,11 +624,11 @@
       return { box: wrap, draw: calendar.draw };
     }
 
-    async function run(name, args, control) {
+    async function send(range, control) {
       status.textContent = '';
       control.disabled = true;
       try {
-        const { error } = await api.rpc(name, args);
+        const { error } = await api.rpc('request_rental', { p_product_id: row.id, p_starts_on: range[0], p_ends_on: range[1] });
         if (error) throw error;
         await load();
       } catch (error) {
@@ -652,13 +638,18 @@
       }
     }
 
-    const card = (request) => requestCard(request, {
-      api,
-      owner,
-      name: names.get(request.renter_id),
-      run,
-      reload: load
-    });
+    // Os pedidos e os botões deles ficam em Pedidos; o anúncio só avisa e leva até lá.
+    function shortcut(open) {
+      const waiting = open.filter((request) => request.status === 'requested').length;
+      const text = owner
+        ? (waiting ? waiting + (waiting === 1 ? ' pedido esperando' : ' pedidos esperando') + ' a sua resposta.' : 'Este item tem aluguel em andamento.')
+        : open.every((request) => state(request) === 'finished') ? 'Falta avaliar o seu aluguel.' : 'Você já pediu este item.';
+      const link = node('a', 'doke-btn doke-btn--tonal doke-btn--sm', 'Ver em Pedidos');
+      link.href = owner ? 'pedidos.html?aba=vendas&tipo=alugueis' : 'pedidos.html?tipo=alugueis';
+      const wrap = node('div', 'rental-box__shortcut');
+      wrap.append(node('p', 'rental-box__note', text), link);
+      return wrap;
+    }
 
     function form() {
       const wrap = node('div', 'rental-box__form');
@@ -667,7 +658,7 @@
         if (!viewer) { root.location.assign('auth/login.html?next=' + encodeURIComponent(root.location.pathname + root.location.search)); return; }
         const range = picker.range();
         if (!range) { status.textContent = 'Escolha o dia de retirar e o de devolver.'; return; }
-        run('request_rental', { p_product_id: row.id, p_starts_on: range[0], p_ends_on: range[1] }, ask);
+        send(range, ask);
       });
       // O anúncio fica curto: o calendário só abre quando a pessoa quer alugar.
       const panel = node('div', 'rental-box__form');
@@ -694,24 +685,17 @@
         if (found.error) throw found.error;
         // Aluguel que já terminou sai da lista.
         const all = await withRatings(api, found.data || [], viewer);
-        requests = all.filter((request) => request.ends_on >= today() || (request.paid_at && !request.deposit_returned_at)
-          // Para avaliar; a nota dada continua à vista por uma semana.
-          || request.my_rating === 0 || (request.my_rating > 0 && addDays(request.ends_on, 7) >= today()));
+        requests = all.filter((request) => request.ends_on >= today() || (request.paid_at && !request.deposit_returned_at) || request.my_rating === 0);
       }
-      // Os botões usam o nome do item na janela de pagamento.
-      if (owner && requests.length) {
-        const people = await api.from('user_profiles').select('user_id,username').in('user_id', requests.map((r) => r.renter_id));
-        names = new Map((people.data || []).map((p) => [p.user_id, p.username]));
-      }
-      const hidden = viewer ? await hiddenRentals(api) : new Map();
-      const content = requests.filter((request) => hidden.get(request.id) !== state(request)).map(card);
+      // Encerrado só conta enquanto falta avaliar.
+      const open = requests.filter((request) => !['finished', 'expired'].includes(state(request)) || request.my_rating === 0);
+      const content = open.length ? [shortcut(open)] : [];
       if (owner) {
         const closed = await api.from('rental_blocked_days').select('day').eq('product_id', row.id);
         if (closed.error) throw closed.error;
         blocked = new Set((closed.data || []).map((entry) => entry.day));
         // O calendário é o mesmo entre atualizações: continua aberto e no mês escolhido.
         if (days) days.draw(); else days = ownerDays();
-        content.unshift(node('h2', '', 'Pedidos de aluguel'), ...(requests.length ? [] : [node('p', 'rental-box__note', 'Nenhum pedido ainda.')]));
         content.push(days.box);
       }
       // Com um pedido esperando, não há outro a fazer.

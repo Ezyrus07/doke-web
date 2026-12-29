@@ -386,7 +386,7 @@ function fake({ viewer, fail = false, empty = false }) {
     // A página de verdade: um lugar só, com Recebidos e Feitos para quem vende; carteira só em Recebidos.
     const real = orders.replace(/data-auth-guard="pending"/g, '').replace(/<script\b[\s\S]*?<\/script>/g, '')
       + '<style>body { visibility: visible !important; } .orders-startup-status, .doke-document-preloader { display: none !important; }</style>';
-    for (const width of [1280, 390]) {
+    for (const width of [1280, 820, 390]) {
       for (const [viewer, query, empty] of [['ana', '', false], ['ana', '', true], ['bia', '?aba=vendas', false], ['bia', '?aba=vendas', true]]) {
         const page = await browser.newPage({ viewport: { width, height: 900 } });
         await page.route(origin + '/pedidos.html*', (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: real }));
@@ -433,6 +433,8 @@ function fake({ viewer, fail = false, empty = false }) {
         // Aluguel tem aba própria: em Pedidos o que pedi, em Vendas o que pediram a mim.
         await tabs.getByRole('button', { name: /^Aluguéis/ }).click();
         const rentals = page.locator('[data-orders-rentals]');
+        // Em nenhuma largura os serviços aparecem junto de outra aba.
+        assert.strictEqual(await page.evaluate(() => getComputedStyle(document.querySelector('.orders-list')).display), 'none', 'serviços escondidos em ' + width);
         assert.strictEqual(await products.isHidden(), true);
         if (empty) await rentals.getByText(query ? 'Ninguém pediu seus itens para alugar ainda.' : 'Você ainda não pediu nenhum aluguel.').waitFor();
         else {
