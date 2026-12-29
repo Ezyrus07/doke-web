@@ -230,9 +230,9 @@
 
   /* Gradients ----------------------------------------------------------- */
   --gradient-brand: linear-gradient(180deg, #2a6fa9 0%, var(--color-primary-strong) 100%);
-  --gradient-button-primary: linear-gradient(135deg, #2a6fa9 0%, var(--color-primary-deep) 100%);
-  --gradient-button-secondary: linear-gradient(135deg, #149b8a 0%, var(--color-secondary-strong) 100%);
-  --gradient-button-primary-angle: linear-gradient(135deg, #2a6fa9 0%, var(--color-primary-deep) 100%);
+  --gradient-button-primary: var(--color-primary, #1f5d92);
+  --gradient-button-secondary: var(--color-secondary, #168c7d);
+  --gradient-button-primary-angle: var(--color-primary, #1f5d92);
   --gradient-surface: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.88));
   --gradient-avatar: linear-gradient(135deg, #1767ad 0%, #209886 100%);
 

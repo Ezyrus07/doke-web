@@ -203,7 +203,7 @@
 
   .app-header .page-header-context__action[data-orders-agenda-toggle] {
     border-color: rgba(18, 160, 125, 0.18);
-    background: linear-gradient(135deg, #18b992, #0c8f75);
+    background: var(--color-secondary, #168c7d);
     color: #fff;
     box-shadow: 0 12px 28px rgba(18, 160, 125, 0.16);
   }
@@ -383,7 +383,7 @@
 
   .app-header.app-header--wallet .page-header-context__action.is-view-active {
     border-color: rgba(18, 160, 125, 0.18);
-    background: linear-gradient(135deg, #18b992, #0c8f75);
+    background: var(--color-secondary-strong, #0f6f64);
     color: #fff;
     box-shadow: 0 12px 28px rgba(18, 160, 125, 0.16);
   }

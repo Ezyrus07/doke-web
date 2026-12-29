@@ -229,7 +229,7 @@
 }
 
 .review-scale__option.is-active {
-  background: linear-gradient(135deg, #326ea9, #27578d);
+  background: var(--color-primary-strong, #164771);
   color: #fff;
 }
 
@@ -366,17 +366,17 @@
 }
 
 .review-row[data-score="3"] .review-scale__option.is-active {
-  background: linear-gradient(135deg, #eed59b, #e1bf71);
+  background: var(--color-secondary-strong, #0f6f64);
   color: #775515;
 }
 
 .review-row[data-score="4"] .review-scale__option.is-active {
-  background: linear-gradient(135deg, #9fd8c4, #7bc0a8);
+  background: var(--color-secondary-strong, #0f6f64);
   color: #165b49;
 }
 
 .review-row[data-score="5"] .review-scale__option.is-active {
-  background: linear-gradient(135deg, #3f79b7, #2b5f95);
+  background: var(--color-primary-strong, #164771);
   color: #fff;
 }
 

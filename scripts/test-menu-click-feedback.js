@@ -1,4 +1,5 @@
-// Ao clicar no menu, o destino é marcado e a tela mostra o esqueleto, mesmo com a página nova ainda chegando.
+// Ao clicar no menu, o destino é marcado na hora. Enquanto a página nova chega, a tela não ganha um
+// esqueleto extra: o único é o da própria página.
 const assert = require('node:assert'), fs = require('node:fs'), http = require('node:http'), path = require('node:path');
 const { chromium } = require('playwright');
 
@@ -36,21 +37,9 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
         current: [...document.querySelectorAll(menu + '[aria-current="page"]')].map((item) => item.getAttribute('href').split('?')[0].split('/').pop()) }), menu);
       assert.strictEqual(state.path, '/inicio.html', name + ': a página nova ainda não entrou');
       if (menu) assert.deepStrictEqual(state.current, ['mensagens.html'], name + ': o destino fica marcado no clique');
-      const screen = () => page.evaluate(() => {
-        const content = document.querySelector('.page > .page__content');
-        const shown = [...content.children].filter((node) => node.getClientRects().length);
-        const skeleton = content.querySelector('.doke-route-waiting');
-        return { old: shown.filter((node) => node !== skeleton).length, cards: skeleton ? skeleton.children.length : 0,
-          width: skeleton ? Math.round(skeleton.getBoundingClientRect().width) : 0,
-          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };
-      });
-      const waiting = await screen();
-      assert.strictEqual(waiting.old, 0, name + ': a página antiga sai da tela');
-      assert.ok(waiting.cards >= 3 && waiting.width > width / 2, name + ': o esqueleto ocupa o lugar dela: ' + JSON.stringify(waiting));
-      assert.ok(waiting.overflow <= 0, name + ': sem rolagem para o lado');
-      if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/esqueleto-' + width + '.png' });
+      assert.strictEqual(await page.locator('.doke-route-waiting').count(), 0, name + ': sem esqueleto extra');
       slow = false;
-      await page.waitForFunction(() => location.pathname.endsWith('/mensagens.html') && !document.querySelector('.doke-route-waiting'), null, { timeout: 30000 });
+      await page.waitForFunction(() => location.pathname.endsWith('/mensagens.html'), null, { timeout: 30000 });
       await page.close();
     }
     console.log('menu click feedback: ok');

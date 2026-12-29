@@ -481,7 +481,7 @@
   padding: 0 clamp(18px, 2vw, 28px);
   border: 0;
   border-radius: var(--radius-pill);
-  background: linear-gradient(135deg, #13aa98 0%, #078779 100%);
+  background: var(--color-secondary, #168c7d);
   color: #fff;
   box-shadow: 0 16px 30px rgba(8, 135, 121, 0.22);
   font-size: clamp(0.95rem, 1.08vw, 1.18rem);
@@ -504,12 +504,12 @@
 }
 
 .service-card__cta:hover {
-  background: linear-gradient(135deg, #0f9f8f 0%, #057668 100%);
+  background: var(--color-secondary-strong, #0f6f64);
   transform: translateY(-2px);
 }
 
 .service-card__cta:focus-visible {
-  background: linear-gradient(135deg, #0f9f8f 0%, #057668 100%);
+  background: var(--color-secondary-strong, #0f6f64);
   box-shadow: 0 20px 36px rgba(8, 135, 121, 0.28);
   transform: translateY(-2px);
 }
@@ -769,7 +769,7 @@
     padding: 0 22px;
     border: 0;
     border-radius: var(--radius-pill);
-    background: linear-gradient(135deg, #13aa98 0%, #078779 100%);
+    background: var(--color-secondary, #168c7d);
     color: #fff;
     box-shadow: 0 16px 30px rgba(8, 135, 121, 0.22);
     font-size: 1.05rem;

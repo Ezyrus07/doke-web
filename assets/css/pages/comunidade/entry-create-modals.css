@@ -1,5 +1,5 @@
 /* Community request modal compatibility and entry-dialog composition. */
-@import url("../../components/overlays/action-modal-system.css?v=20261230-foco-teclado");
+@import url("../../components/overlays/action-modal-system.css?v=20261229-liso-1");
 @import url("../../components/overlays/system-dialog.css?v=20261229-envio-v1");
 
 body.community-modal-open {
@@ -134,7 +134,7 @@ body.community-modal-open {
 
 body[data-page="comunidade"] .page-header-context__action[data-community-create],
 body[data-page="comunidade"] .orders-page-header__hero-chip[data-community-create] {
-  background: var(--gradient-button-primary, linear-gradient(135deg, #2c7bc6, #1f6fb6));
+  background: var(--gradient-button-primary, var(--color-primary, #1f5d92));
   border-color: transparent;
   color: #fff;
   box-shadow: var(--shadow-action-primary, 0 12px 28px rgba(31, 111, 182, 0.22));
@@ -158,7 +158,7 @@ body[data-page="comunidade"] .page-header-context__action[data-community-create]
 body[data-page="comunidade"] .orders-page-header__hero-chip[data-community-create]:hover,
 body[data-page="comunidade"] .orders-page-header__hero-chip[data-community-create]:focus-visible,
 body[data-page="comunidade"] .orders-page-header__hero-chip[data-community-create][aria-expanded="true"] {
-  background: linear-gradient(135deg, #266fb4, #185f9f);
+  background: var(--color-primary-strong, #164771);
   border-color: transparent;
   color: #fff;
 }

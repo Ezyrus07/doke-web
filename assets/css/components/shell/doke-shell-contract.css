@@ -893,7 +893,7 @@ body {
     .topbar-shortcut--primary
   ) {
     border-color: transparent;
-    background: linear-gradient(135deg, #2d73b7, #1f5a91);
+    background: var(--color-primary-strong, #164771);
     color: #ffffff;
     box-shadow: 0 16px 32px rgba(31, 90, 145, 0.2);
   }
@@ -903,7 +903,7 @@ body {
     .page-header-context__action[aria-label="Agenda"]
   ) {
     border-color: transparent;
-    background: linear-gradient(135deg, #21b982, #12826d);
+    background: var(--color-secondary, #168c7d);
     color: #ffffff;
     box-shadow: 0 16px 32px rgba(18, 130, 109, 0.2);
   }
@@ -4538,7 +4538,7 @@ body[data-page] .home-side-meta__tablet-menu {
   body[data-page]:not(.home-index-shell):not([data-page="home"]) .app-header.home-side-meta .page-header-context__action.is-view-active,
   body[data-page]:not(.home-index-shell):not([data-page="home"]) .app-header.home-side-meta .page-header-context__action[aria-expanded="true"] {
     border-color: rgba(34, 126, 208, 0.28);
-    background: linear-gradient(135deg, #2f7fca 0%, #195180 100%);
+    background: var(--color-primary-strong, #164771);
     color: #fff;
     box-shadow: 0 12px 28px rgba(31, 95, 159, 0.18);
   }
@@ -4658,7 +4658,7 @@ body[data-page] .home-side-meta__tablet-menu {
   body[data-page]:not([data-page="home"]) .app-header.home-side-meta .page-header-context__action.is-view-active,
   body[data-page]:not([data-page="home"]) .app-header.home-side-meta .page-header-context__action[aria-expanded="true"] {
     border-color: rgba(34, 126, 208, 0.28);
-    background: linear-gradient(135deg, #2f7fca 0%, #195180 100%);
+    background: var(--color-primary-strong, #164771);
     color: #fff;
     box-shadow: 0 12px 28px rgba(31, 95, 159, 0.18);
   }
@@ -4837,7 +4837,7 @@ body[data-page] .home-side-meta__tablet-menu {
   body[data-page]:not([data-page="home"]) .app-header.home-side-meta .page-header-context__action[aria-expanded="true"] {
     border: 0;
     border-color: transparent;
-    background: linear-gradient(135deg, #2f7fca 0%, #195180 100%);
+    background: var(--color-primary-strong, #164771);
     color: #fff;
     box-shadow: 0 12px 28px rgba(31, 95, 159, 0.18);
   }

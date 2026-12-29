@@ -18,8 +18,8 @@
   --doke-search-pill-placeholder: var(--color-text-muted);
   --doke-search-pill-button-size: 48px;
   --doke-search-pill-button-offset: 14px;
-  --doke-search-pill-button-bg: linear-gradient(135deg, #2b5f94 0%, #137d74 100%);
-  --doke-search-pill-button-bg-hover: linear-gradient(135deg, #2a5888 0%, #106961 100%);
+  --doke-search-pill-button-bg: var(--color-primary, #1f5d92);
+  --doke-search-pill-button-bg-hover: var(--color-primary-strong, #164771);
   --doke-search-pill-button-shadow: 0 10px 20px rgba(29, 104, 122, 0.14);
   --doke-search-pill-button-shadow-hover: 0 14px 28px rgba(29, 104, 122, 0.2);
 
@@ -53,9 +53,9 @@
   --doke-hero-cta-line-height: 1.15;
   --doke-hero-cta-shadow: 0 12px 24px rgba(31, 71, 110, 0.14);
   --doke-hero-cta-shadow-hover: 0 16px 30px rgba(31, 71, 110, 0.18);
-  --doke-hero-cta-primary-bg: var(--gradient-button-primary, linear-gradient(135deg, #2f73b1 0%, #173f67 100%));
-  --doke-hero-cta-success-bg: var(--gradient-button-secondary, linear-gradient(135deg, #149b8a 0%, #0f6f64 100%));
-  --doke-hero-cta-success-bg-hover: linear-gradient(135deg, #108b7d 0%, #0b5f56 100%);
+  --doke-hero-cta-primary-bg: var(--gradient-button-primary, var(--color-primary, #1f5d92));
+  --doke-hero-cta-success-bg: var(--gradient-button-secondary, var(--color-secondary, #168c7d));
+  --doke-hero-cta-success-bg-hover: var(--color-secondary-strong, #0f6f64);
 }
 
 .doke-search-pill {

@@ -1048,7 +1048,7 @@
 
   body.communities-page-shell .app-header.app-header--communities .page-header-context__action:is(.is-view-active, [aria-expanded="true"]) {
     border-color: rgba(34, 126, 208, 0.28);
-    background: linear-gradient(135deg, #2f7fca 0%, #195180 100%);
+    background: var(--color-primary-strong, #164771);
     color: #fff;
     box-shadow: 0 12px 28px rgba(31, 95, 159, 0.18);
   }
@@ -1485,7 +1485,7 @@
 
   body[data-page="comunidade"].communities-page-shell .app-header.app-header--communities .page-header-context__action:is(.is-view-active, [aria-expanded="true"]) {
     border-color: rgba(34, 126, 208, .28);
-    background: linear-gradient(135deg, #2f7fca 0%, #195180 100%);
+    background: var(--color-primary-strong, #164771);
     color: #fff;
   }
 
@@ -2440,7 +2440,7 @@ body[data-page="comunidade"].communities-page-shell .app-header.app-header--comm
 @media (min-width: 761px) {
   body[data-page="comunidade"].communities-page-shell .app-header.app-header--communities .page-header-context__action:is(.is-view-active, [aria-expanded="true"]) {
     border-color: rgba(31, 103, 159, 0.22);
-    background: linear-gradient(135deg, #2f7fca 0%, #1f679f 100%);
+    background: var(--color-primary-strong, #164771);
     color: #fff;
   }
 }
@@ -2629,7 +2629,7 @@ body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 :i
 
 /* Community create CTA contrast, after responsive header contracts. */
 body.communities-page-shell .app-header.app-header--communities .page-header-context__action[data-community-create] {
-  background: var(--gradient-button-primary, linear-gradient(135deg, #2c7bc6, #1f6fb6));
+  background: var(--gradient-button-primary, var(--color-primary, #1f5d92));
   border-color: transparent;
   color: #fff;
   box-shadow: var(--shadow-action-primary, 0 12px 28px rgba(31, 111, 182, 0.22));
@@ -2644,7 +2644,7 @@ body.communities-page-shell .app-header.app-header--communities .page-header-con
 body.communities-page-shell .app-header.app-header--communities .page-header-context__action[data-community-create]:hover,
 body.communities-page-shell .app-header.app-header--communities .page-header-context__action[data-community-create]:focus-visible,
 body.communities-page-shell .app-header.app-header--communities .page-header-context__action[data-community-create][aria-expanded="true"] {
-  background: linear-gradient(135deg, #266fb4, #185f9f);
+  background: var(--color-primary-strong, #164771);
   border-color: transparent;
   color: #fff;
 }

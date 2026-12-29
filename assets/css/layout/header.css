@@ -929,7 +929,7 @@ body[data-page].has-global-header .app-header .home-side-meta__tablet-menu {
   body:is(.orders-page-shell, .notifications-page-shell).has-global-header
   .app-header.home-side-meta .page-header-context__action.is-view-active {
     border-color: transparent;
-    background: linear-gradient(135deg, #1aa77a 0%, #137d74 100%);
+    background: var(--color-secondary-strong, #0f6f64);
     color: #ffffff;
     box-shadow: 0 12px 28px rgba(19, 125, 116, 0.18);
   }

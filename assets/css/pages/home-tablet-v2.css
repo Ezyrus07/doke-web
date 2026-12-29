@@ -622,16 +622,8 @@ body.home-index-shell .home-side-meta__tablet-menu {
     --doke-search-pill-padding-right: 82px;
     --doke-search-pill-button-size: 48px;
     --doke-search-pill-button-offset: 14px;
-    --doke-search-pill-button-bg: linear-gradient(
-      135deg,
-      #2b5f94 0%,
-      #137d74 100%
-    );
-    --doke-search-pill-button-bg-hover: linear-gradient(
-      135deg,
-      #2a5888 0%,
-      #106961 100%
-    );
+    --doke-search-pill-button-bg: var(--color-primary, #1f5d92);
+    --doke-search-pill-button-bg-hover: var(--color-primary-strong, #164771);
     --doke-search-pill-button-shadow: 0 10px 20px rgba(29, 104, 122, 0.14);
     width: 100%;
     max-width: 100%;
@@ -1467,7 +1459,7 @@ body.home-index-shell .home-side-meta__tablet-menu {
     min-height: 48px;
     border: 0;
     border-radius: var(--radius-pill);
-    background: linear-gradient(135deg, #2b5f94 0%, #137d74 100%);
+    background: var(--color-primary, #1f5d92);
     color: #fff;
     box-shadow: 0 10px 20px rgba(29, 104, 122, 0.14);
     pointer-events: auto;

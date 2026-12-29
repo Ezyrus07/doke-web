@@ -506,7 +506,7 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-actions__button
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-actions__button--primary {
   border: 1px solid #2475bd;
-  background: linear-gradient(135deg, #2475bd 0%, #145fa7 100%);
+  background: var(--color-primary, #1f5d92);
   color: var(--color-white);
   box-shadow: 0 12px 24px rgba(20, 95, 167, 0.18);
 }

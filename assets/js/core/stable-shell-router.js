@@ -369,45 +369,11 @@
     if (shell) shell.setAttribute('aria-busy', value ? 'true' : 'false');
   }
 
-  // Enquanto a página nova não chega, a antiga dá lugar a um esqueleto. Quando ela chega, o conteúdo
-  // inteiro é trocado e o esqueleto vai junto. Página que já está pronta não chega a mostrá-lo.
-  function showRouteWaiting() {
-    var content = document.querySelector('.app-shell > .page > .page__content');
-    if (!content || content.querySelector(':scope > .doke-route-waiting')) return;
-    // Escondido no próprio elemento: algumas páginas fixam o display do conteúdo na folha de estilo.
-    Array.prototype.forEach.call(content.children, function (child) {
-      child.setAttribute('data-doke-route-waiting-display', child.style.display);
-      child.style.display = 'none';
-    });
-    var waiting = document.createElement('div');
-    waiting.className = 'doke-route-waiting';
-    waiting.setAttribute('role', 'status');
-    waiting.setAttribute('aria-label', 'Carregando a página');
-    waiting.innerHTML = '<span></span><span></span><span></span><span></span>';
-    content.appendChild(waiting);
-  }
-
-  function hideRouteWaiting() {
-    Array.prototype.forEach.call(document.querySelectorAll('[data-doke-route-waiting-display]'), function (child) {
-      child.style.display = child.getAttribute('data-doke-route-waiting-display');
-      child.removeAttribute('data-doke-route-waiting-display');
-    });
-    Array.prototype.forEach.call(document.querySelectorAll('.doke-route-waiting'), function (waiting) { waiting.remove(); });
-  }
-
   function injectStyleGuard() {
     if (document.getElementById('doke-stable-shell-router-style')) return;
     var style = document.createElement('style');
     style.id = 'doke-stable-shell-router-style';
-    // As regras vivem aqui porque precisam valer na página de saída, seja qual for.
-    style.textContent = [
-      'html.is-stable-shell-routing, body.is-stable-shell-routing { cursor: inherit; }',
-      '.doke-route-waiting { display: grid; gap: 16px; box-sizing: border-box; width: 100%; max-width: 960px; margin: 0 auto; padding: 24px 16px; align-content: start; }',
-      '.doke-route-waiting > span { height: 112px; border-radius: var(--k-radius-card, 16px); background: linear-gradient(90deg, var(--state-loading-surface, #e4eef6) 30%, var(--state-loading-sheen, rgba(255,255,255,.72)) 50%, var(--state-loading-surface, #e4eef6) 70%) 0 0 / 220% 100%, var(--state-loading-surface, #e4eef6); animation: dokeRouteWaiting var(--state-loading-duration, 1.25s) ease-in-out infinite; }',
-      '.doke-route-waiting > span:first-child { height: 32px; width: 45%; }',
-      '@keyframes dokeRouteWaiting { from { background-position: 180% 0; } to { background-position: -40% 0; } }',
-      '@media (prefers-reduced-motion: reduce) { .doke-route-waiting > span { animation: none; } }'
-    ].join('\n');
+    style.textContent = '\n      html.is-stable-shell-routing, body.is-stable-shell-routing { cursor: inherit; }\n    ';
     document.head.appendChild(style);
   }
 
@@ -1130,10 +1096,6 @@ function replaceShell(nextDoc, path) {
     }
     recordTransition(id, 'route-start', { from: fromPath, to: path });
     markDestination(path);
-    // Espera um instante para não piscar quando a página já está pronta.
-    var waitingTimer = window.setTimeout(function () {
-      if (id === navigationId && !committed) showRouteWaiting();
-    }, 120);
     runRouteLeavingCleanup(fromPath, path);
     try {
       nextDoc = await fetchDocument(url.href, { force: options.force === true });
@@ -1287,8 +1249,6 @@ function replaceShell(nextDoc, path) {
         });
       }
     } finally {
-      window.clearTimeout(waitingTimer);
-      if (!committed && id === navigationId) hideRouteWaiting();
       // An older settlement may finish after the user has already started a
       // new route. Only the current navigation may clear global route state.
       if (id === navigationId) {

@@ -101,7 +101,7 @@ body.communities-page-shell .doke-chat-composer__emoji {
 
 :is(body.messages-page-shell .doke-chat-composer__send, .doke-chat-composer--comment .doke-chat-composer__send),
 body.communities-page-shell .doke-chat-composer__send {
-  background: linear-gradient(135deg, #2d6eb0 0%, #2f64b5 100%);
+  background: var(--color-primary, #1f5d92);
   border-color: transparent;
   color: #fff;
 }

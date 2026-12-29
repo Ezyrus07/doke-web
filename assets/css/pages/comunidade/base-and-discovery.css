@@ -209,7 +209,7 @@ body.communities-page-shell[data-data-state="error"] [data-community-hydration-s
   min-height: var(--control-height-xl);
   border: 0;
   border-radius: var(--radius-base);
-  background: linear-gradient(135deg, #2ca08b, #238264);
+  background: var(--color-secondary, #168c7d);
   color: #fff;
   font: inherit;
   font-weight: 700;
@@ -475,7 +475,7 @@ body.communities-page-shell[data-data-state="error"] [data-community-hydration-s
   padding: 0 18px;
   border: 0;
   border-radius: var(--radius-base);
-  background: linear-gradient(135deg, #2f76ba, #21538f);
+  background: var(--color-primary, #1f5d92);
   color: #fff;
   font: inherit;
   font-weight: 800;
@@ -644,7 +644,7 @@ body.communities-page-shell[data-data-state="error"] [data-community-hydration-s
 }
 
 .community-composer__actions button:last-child {
-  background: linear-gradient(135deg, #2f76ba, #21538f);
+  background: var(--color-primary, #1f5d92);
   color: #fff;
 }
 

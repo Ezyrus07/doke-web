@@ -818,7 +818,7 @@
 
 .ui-modal__button--primary {
   border-color: transparent;
-  background: linear-gradient(135deg, #2c6dae 0%, #165888 100%);
+  background: var(--color-primary, #1f5d92);
   color: #fff;
   box-shadow: 0 14px 28px rgba(31, 71, 110, 0.14);
 }
@@ -961,7 +961,7 @@
 }
 
 .ui-select__option.is-selected {
-  background: linear-gradient(135deg, #2c6dae 0%, #165888 100%);
+  background: var(--color-primary, #1f5d92);
   color: #fff;
 }
 

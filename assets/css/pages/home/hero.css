@@ -218,12 +218,12 @@
   right: 14px;
   width: 48px;
   height: 48px;
-  background: linear-gradient(135deg, #2b5f94 0%, #137d74 100%);
+  background: var(--color-primary, #1f5d92);
   box-shadow: 0 10px 20px rgba(29, 104, 122, 0.14);
 }
 
 .home-search-hero__button:hover {
-  background: linear-gradient(135deg, #2a5888 0%, #106961 100%);
+  background: var(--color-primary-strong, #164771);
 }
 
 .home-search-hero__dropdown {
@@ -343,7 +343,7 @@
 }
 
 .home-search-hero__cta--secondary {
-  background: var(--gradient-button-secondary, linear-gradient(135deg, #149b8a 0%, #0f6f64 100%));
+  background: var(--gradient-button-secondary, var(--color-secondary, #168c7d));
 }
 
 

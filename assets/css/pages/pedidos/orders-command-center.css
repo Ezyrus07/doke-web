@@ -1782,7 +1782,7 @@ body.orders-page-shell .orders-card-skeleton {
   body.orders-page-shell .orders-page-header__hero-chip[aria-expanded="true"],
   body.orders-page-shell .orders-page-header__hero-chip:not(.orders-page-header__hero-chip--ghost) {
     border-color: rgba(34, 126, 208, 0.28);
-    background: linear-gradient(135deg, #2f7fca 0%, #195180 100%);
+    background: var(--color-primary, #1f5d92);
     color: var(--color-white);
     box-shadow: 0 12px 28px rgba(31, 95, 159, 0.18);
   }
@@ -1993,7 +1993,7 @@ body.orders-page-shell .orders-card-skeleton {
   body.orders-page-shell .app-header--orders .page-header-context__action[aria-expanded="true"] {
     border: 0;
     border-color: transparent;
-    background: linear-gradient(135deg, #2f7fca 0%, #195180 100%);
+    background: var(--color-primary-strong, #164771);
     color: var(--color-white);
     box-shadow: 0 12px 28px rgba(31, 95, 159, 0.18);
   }
