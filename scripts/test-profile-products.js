@@ -100,6 +100,10 @@ function fake({ viewer, rows = [], failUpload = false, seller = true, penalties 
     const page = await open('/vender-produto.html' + query, options,
       ['components/profile-products.js', 'components/product-view.js', 'components/submit-dialog.js', 'components/forms/form-guided-progress.js', 'pages/vender-produto.js'], width);
     await page.evaluate(() => { window.DokePortfolioComposer = { shrink: async (file) => file }; });
+    // O que é só de vender ou só de alugar fica escondido de verdade, não só marcado.
+    await page.waitForTimeout(100);
+    assert.deepStrictEqual(await page.evaluate(() => [...document.querySelectorAll('[data-rent-only], [data-sale-only]')]
+      .filter((element) => element.hidden && getComputedStyle(element).display !== 'none').map((element) => element.tagName + ' ' + element.textContent.trim().slice(0, 40))), [], 'escondidos aparecendo');
     return page;
   };
   const next = (page) => page.locator('[data-step-next]').click();

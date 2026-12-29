@@ -270,7 +270,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-serv
   letter-spacing: -0.035em;
 }
 
-body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-section-head p {
+body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-section-head p:not([hidden]) {
   display: block;
   max-width: 720px;
   margin-top: 7px;

@@ -55,7 +55,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-serv
 
 /* Persistent labels outrank placeholders and helper counters. */
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-grid { gap: 18px; }
-body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-field { display: grid; gap: 7px; }
+body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-field:not([hidden]) { display: grid; gap: 7px; }
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-field > span,
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-availability > legend,
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-availability__toolbar label > span { color: var(--listing-ink); font-size: 0.79rem; line-height: 1.3; font-weight: 600; }

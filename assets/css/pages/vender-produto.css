@@ -1,7 +1,8 @@
 /* Vender produto: só o que a página tem a mais que o Anunciar serviço (opções, entrega e fotos). */
 .product-form__mode { display: flex; gap: 8px; margin-block-end: 16px; }
 .product-form__mode[hidden] { display: none; }
-.product-form__variants[hidden], .product-form__add[hidden], .product-form__ways[hidden] { display: none; }
+/* Os blocos têm display próprio, que venceria o atributo hidden. */
+[data-sale-only][hidden], [data-rent-only][hidden] { display: none; }
 .product-form__variants { display: grid; gap: 12px; }
 .product-form__variant { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)) auto; align-items: end; gap: 12px; }
 .product-form__variant:only-child .product-form__remove { display: none; }
