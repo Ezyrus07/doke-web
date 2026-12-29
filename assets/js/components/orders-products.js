@@ -1,4 +1,4 @@
-// Pedidos tem dois lados, Recebidos (?aba=vendas) e Feitos; nos dois, produto e aluguel têm aba própria.
+// Pedidos tem dois lados, Me pediram (?aba=vendas) e Eu pedi; nos dois, produto e aluguel têm aba própria.
 (function (root) {
   'use strict';
   if (root.KontratOrdersProducts) return;

@@ -105,7 +105,7 @@
       drawerIcon: 'wallet',
       sidebarClass: 'wallet',
       group: 'account',
-      // Entra por Pedidos (lado Recebidos) e por Configurações; não ocupa o menu.
+      // Entra por Pedidos (lado Me pediram) e por Configurações; não ocupa o menu.
       surfaces: [],
       activePaths: ['/carteira.html']
     },
@@ -351,7 +351,7 @@
       next.href = href;
       next.mobileBottomHref = href;
     }
-    // Quem vende abre Pedidos no que recebeu; o que ele mesmo pediu fica em "Feitos".
+    // Quem vende abre Pedidos no que recebeu; o que ele mesmo pediu fica em "Eu pedi".
     if (next && next.id === 'orders' && isProfessionalUser(user || currentUser())) next.href = 'pedidos.html?aba=vendas';
     return next;
   }

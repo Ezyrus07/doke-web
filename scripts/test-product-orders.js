@@ -383,7 +383,7 @@ function fake({ viewer, fail = false, empty = false }) {
     await tab.locator('.orders-product__list').waitFor({ state: 'attached' });
     assert.strictEqual(await tab.locator('.orders-product__card').count(), 0);
     await tab.close();
-    // A página de verdade: um lugar só, com Recebidos e Feitos para quem vende; carteira só em Recebidos.
+    // A página de verdade: um lugar só, com Me pediram e Eu pedi para quem vende; carteira só em Me pediram.
     const real = orders.replace(/data-auth-guard="pending"/g, '').replace(/<script\b[\s\S]*?<\/script>/g, '')
       + '<style>body { visibility: visible !important; } .orders-startup-status, .doke-document-preloader { display: none !important; }</style>';
     for (const width of [1280, 820, 390]) {
@@ -407,7 +407,7 @@ function fake({ viewer, fail = false, empty = false }) {
         const sides = page.locator('[data-orders-side]');
         assert.strictEqual(await sides.isVisible(), viewer === 'bia', 'só quem vende escolhe o lado');
         if (viewer === 'bia') {
-          assert.strictEqual(await sides.locator('[aria-current="page"]').textContent(), 'Recebidos');
+          assert.strictEqual(await sides.locator('[aria-current="page"]').textContent(), 'Me pediram');
           // O lado escolhido tem letra clara sobre o azul.
           const [text, back] = await sides.locator('[aria-current="page"]').evaluate((element) => [getComputedStyle(element).color, getComputedStyle(element).backgroundColor]);
           assert.notStrictEqual(text, back);
@@ -423,7 +423,7 @@ function fake({ viewer, fail = false, empty = false }) {
           await page.locator('[data-orders-wallet]').evaluate((element) => { element.hidden = true; });
           assert.strictEqual(await top(), withWallet, 'a barra mudou de altura em ' + width);
           await page.locator('[data-orders-wallet]').evaluate((element) => { element.hidden = false; });
-          assert.strictEqual(await sides.getByRole('link', { name: 'Feitos' }).getAttribute('href'), 'pedidos.html');
+          assert.strictEqual(await sides.getByRole('link', { name: 'Eu pedi' }).getAttribute('href'), 'pedidos.html');
         }
         // Produto e aluguel dividem uma aba, como em Compras e aluguéis da página de Produtos.
         assert.deepStrictEqual((await tabs.locator('button').allTextContents()).map((text) => text.replace(/\d+/g, '').trim()),
@@ -448,7 +448,7 @@ function fake({ viewer, fail = false, empty = false }) {
           assert.strictEqual(await badge.isVisible(), waiting > 0);
           if (waiting) assert.strictEqual(await badge.textContent(), String(waiting));
           // Trocar de lado mantém a aba em que a pessoa está.
-          if (viewer === 'bia') assert.strictEqual(await sides.getByRole('link', { name: 'Feitos' }).getAttribute('href'), 'pedidos.html?tipo=itens');
+          if (viewer === 'bia') assert.strictEqual(await sides.getByRole('link', { name: 'Eu pedi' }).getAttribute('href'), 'pedidos.html?tipo=itens');
           if (process.env.SHOTS) await page.waitForTimeout(500);
           if (process.env.SHOTS && query) await page.screenshot({ path: process.env.SHOTS + '/pedidos-' + width + '.png' });
         }

@@ -5133,6 +5133,7 @@
     const CONVERSATION_POLL_MS = 8000;
     let conversationPollBusy = false;
     let conversationPollSignature = null;
+    let conversationPollPending = false;
     const refreshActiveProposalDecision = async () => {
       const id = activeId;
       const conversation = conversations[id];
@@ -5169,7 +5170,9 @@
       const last = messages[messages.length - 1] || {};
       return [item?.id, messages.length, last.id || "", last.status || "", item?.unread || item?.unreadCount || 0, item?.status || "", item?.order?.status || "", item?.order?.budgetId || item?.order?.budget?.id || ""].join(":");
     }).join("|");
-    const pollConversations = async () => {
+    // announced: o aviso ao vivo já disse que há mensagem nova, então redesenha mesmo sem leitura anterior.
+    const pollConversations = async (announced) => {
+      if (announced === true && conversationPollBusy) conversationPollPending = true;
       if (conversationPollBusy || !accountAuthorized || !root.isConnected) return;
       if (activeId && !document.hidden) {
         ensureAttachmentUrls(activeId);
@@ -5188,7 +5191,7 @@
         if (!accountAuthorized || !root.isConnected || scope !== getConversationScopeKey() || version !== conversationRefreshVersion) return;
         const signature = conversationSignature(list);
         if (signature === conversationPollSignature) return;
-        const neverLoaded = conversationPollSignature === null;
+        const neverLoaded = conversationPollSignature === null && announced !== true;
         conversationPollSignature = signature;
         if (!neverLoaded) {
           refreshLocalConversationSurface({ sourceConversations: list });
@@ -5198,8 +5201,18 @@
         // Sem conexão agora; a próxima leitura tenta de novo.
       } finally {
         conversationPollBusy = false;
+        if (conversationPollPending) {
+          conversationPollPending = false;
+          pollConversations(true);
+        }
       }
     };
+    // O aviso de "Nova mensagem" chega ao vivo: lê a conversa na hora. A leitura periódica fica de reserva.
+    const readAnnouncedMessage = (event) => {
+      if (event.detail?.notification?.type === "message_received") pollConversations(true);
+    };
+    bindDocumentLifecycle("doke:notification-created", readAnnouncedMessage);
+    bindDocumentLifecycle("doke:notification-updated", readAnnouncedMessage);
     const conversationPollTimer = window.setInterval(pollConversations, CONVERSATION_POLL_MS);
     addRouteCleanup(() => window.clearInterval(conversationPollTimer));
     bindDocumentLifecycle("visibilitychange", () => { if (!document.hidden) pollConversations(); });

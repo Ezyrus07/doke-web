@@ -66,7 +66,7 @@ if (registry) {
   ['home', 'orders', 'messages', 'notifications', 'communities', 'profile', 'settings'].forEach((id) => {
     assert(drawerIds.includes(id), `mobile-drawer não inclui ${id}.`);
   });
-  // Recebidos e feitos ficam num item só; a Carteira entra por dentro dele e por Configurações.
+  // Me pediram e Eu pedi ficam num item só; a Carteira entra por dentro dele e por Configurações.
   assert(!drawerIds.includes('sales') && !bottomIds.includes('sales'), 'menu não deveria ter um item separado de vendas.');
   assert(registry.getActiveId('/pedidos.html?aba=vendas') === 'orders', 'o lado de recebidos deveria ativar Pedidos.');
   assert(!drawerIds.includes('wallet'), 'mobile-drawer não deveria incluir wallet.');

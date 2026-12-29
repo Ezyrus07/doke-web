@@ -106,6 +106,8 @@ const fake = ({ me, tables }) => {
     await context.route('**/*', (route) => route.request().url().startsWith(base) ? route.continue() : route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
     await context.addInitScript(fake, { me: { id: client ? CLIENT : PRO, name: client ? 'Ana' : 'Carlos', role }, tables });
     const page = await context.newPage();
+    // Sem a leitura de 8 em 8 segundos, só o aviso ao vivo pode trazer a mensagem nova.
+    if (phase === 'direta') await page.addInitScript(() => { const every = window.setInterval.bind(window); window.setInterval = (run, ms, ...rest) => (ms === 8000 ? 0 : every(run, ms, ...rest)); });
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(`${base}/mensagens.html?conversation=${CONV}`);
@@ -179,6 +181,18 @@ const fake = ({ me, tables }) => {
       results[`${phase}/${role}`].fileInput = await dialog.locator('input[type="file"]').evaluate((node) => getComputedStyle(node).position === 'absolute' ? 'hidden' : 'visible');
       if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, 'chat_retirada_janela.png') });
     }
+    if (phase === 'direta') {
+      // Como no site publicado: o serviço está ligado e a próxima leitura já traz a mensagem nova.
+      await page.evaluate((conversationId) => {
+        const real = window.Doke.services.messages;
+        window.Doke.services.messages = { ...real,
+          getMessagesProviderStatus: () => ({ ...real.getMessagesProviderStatus(), messagesApiActive: true }),
+          listConversations: async (options) => (await real.listConversations(options)).map((item) => item.id !== conversationId ? item : { ...item,
+            messages: [...item.messages, { ...item.messages[item.messages.length - 1], id: 'aaaaaaa9-1111-4111-8111-111111111119', text: 'Chego em dez minutos.', body: 'Chego em dez minutos.', createdAt: new Date().toISOString() }] }) };
+        document.dispatchEvent(new CustomEvent('doke:notification-created', { detail: { source: 'realtime', notification: { type: 'message_received', conversationId } } }));
+      }, CONV);
+      results[`${phase}/${role}`].live = await page.locator('[data-thread-body]').getByText('Chego em dez minutos.').waitFor({ timeout: 3000 }).then(() => true, () => false);
+    }
     await context.close();
   };
   try {
@@ -251,6 +265,7 @@ const fake = ({ me, tables }) => {
     assert.deepEqual(results['produto/client'].buttons, ['Pedir ajuda da equipe'], 'sem resposta há mais de 3 dias');
     assert.deepEqual(results['direta/client'].product, [], 'sem pedido visível, sem cartão');
     assert.equal(results['direta/client'].serviceCard, 0);
+    assert.equal(results['direta/client'].live, true, 'mensagem nova aparece com o aviso, sem esperar a leitura periódica');
     for (const name of ['produto/client', 'produto/professional', 'aluguel/client', 'aluguel/professional', 'direta/client']) {
       assert.equal(results[name].canWrite, true, `${name}: dá para escrever`);
       assert.equal(results[name].overflow, false, `${name}: nada passa da largura`);
