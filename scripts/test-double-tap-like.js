@@ -105,6 +105,12 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
       await page.mouse.up();
       assert.deepStrictEqual(await page.evaluate(() => window.played), ['pause', 'play']);
       assert.strictEqual(await page.evaluate(() => window.calls.length), 1);
+      const item = page.locator('.worker-preview__item.is-active');
+      const isMuted = () => page.evaluate(() => document.querySelector('.worker-preview__item.is-active video').muted);
+      await item.getByRole('button', { name: 'Desligar o som' }).click();
+      assert.strictEqual(await isMuted(), true);
+      await item.getByRole('button', { name: 'Ligar o som' }).click();
+      assert.strictEqual(await isMuted(), false);
       await page.getByRole('button', { name: 'Abrir comentários' }).locator('visible=true').first().click();
       await page.locator('.worker-preview__comments .doke-comment-panel__replies').waitFor();
       assert.strictEqual(await page.locator('.worker-preview__comments').getByRole('button', { name: 'Responder' }).count(), 2);

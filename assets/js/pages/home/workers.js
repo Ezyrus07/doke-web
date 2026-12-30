@@ -5,7 +5,9 @@ window.DokeHomeWorkers = (() => {
   const icon = paths => '<svg viewBox="0 0 24 24" aria-hidden="true">' + paths + '</svg>';
   const icons = {
     comment: icon('<path d="M21 11.5a8.4 8.4 0 0 1-8.7 8.2 9.2 9.2 0 0 1-3.7-.8L3 20l1.4-4.8A8 8 0 0 1 3.6 12a8.4 8.4 0 0 1 8.7-8.2 8.4 8.4 0 0 1 8.7 7.7Z"></path>'),
-    share: icon('<path d="M22 2 11 13"></path><path d="m22 2-7 20-4-9-9-4 20-7Z"></path>')
+    share: icon('<path d="M22 2 11 13"></path><path d="m22 2-7 20-4-9-9-4 20-7Z"></path>'),
+    soundOn: icon('<path d="M11 5 6 9H3v6h3l5 4V5Z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path>'),
+    soundOff: icon('<path d="M11 5 6 9H3v6h3l5 4V5Z"></path><path d="m16 9 5 6"></path><path d="m21 9-5 6"></path>')
   };
   let closeViewer = () => {};
 
@@ -101,6 +103,25 @@ window.DokeHomeWorkers = (() => {
     return button;
   }
 
+  // O som ligado ou desligado vale para todos os vídeos, até a pessoa trocar.
+  let muted = false;
+
+  function soundButton(video) {
+    const button = actionButton('Desligar o som', icons.soundOn);
+    button.setAttribute('data-worker-sound', '');
+    button.paint = () => {
+      video.muted = muted;
+      button.firstChild.innerHTML = muted ? icons.soundOff : icons.soundOn;
+      button.setAttribute('aria-label', muted ? 'Ligar o som' : 'Desligar o som');
+    };
+    button.addEventListener('click', () => {
+      muted = !muted;
+      document.querySelectorAll('[data-worker-sound]').forEach(other => other.paint());
+    });
+    button.paint();
+    return button;
+  }
+
   function feedItem(post, authors, onComments) {
     const item = element('article', 'worker-preview__item');
     item.dataset.workerId = post.id;
@@ -154,7 +175,7 @@ window.DokeHomeWorkers = (() => {
     send.addEventListener('click', () => window.DokePublicationModal.share(post));
     const like = element('div', 'worker-preview__like');
     window.DokePublicationModal.holdLike(like, 'worker-preview__action-icon');
-    side.append(like, comments, send);
+    side.append(like, comments, send, soundButton(video));
     item.append(reel, side);
 
     // Curtir, orçamento e denúncia são os mesmos da publicação; só chegam quando o vídeo aparece.
