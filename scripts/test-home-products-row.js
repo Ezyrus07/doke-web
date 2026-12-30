@@ -12,9 +12,9 @@ const section = home.match(/<section class="home-products[\s\S]*?<\/section>/)[0
 const page = `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/assets/css/pages/home/products-row.css">${section}`;
 
 (async () => {
-  // Profissionais antes de Produtos, Produtos antes dos vídeos.
-  const order = ['data-home-list-region="featured-services"', 'data-home-list-region="professionals"', 'data-home-products hidden',
-    'data-home-list-region="workers"', 'data-home-list-region="publications"', 'data-home-list-region="more-services"'].map((mark) => home.indexOf(mark));
+  // Anúncios em destaque, vídeos, publicações, profissionais e só então produtos.
+  const order = ['data-home-list-region="featured-services"', 'data-home-list-region="workers"', 'data-home-list-region="publications"',
+    'data-home-list-region="professionals"', 'data-home-products hidden', 'data-home-list-region="more-services"'].map((mark) => home.indexOf(mark));
   assert.ok(order.every((at, i) => at > 0 && (!i || at > order[i - 1])), 'Ordem das faixas do início mudou.');
 
   const server = http.createServer((request, response) => {
