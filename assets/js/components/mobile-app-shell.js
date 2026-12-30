@@ -440,6 +440,10 @@
     if (name === 'filters') return '<button class="doke-mobile-shell__quick-action" type="button" data-shell-filter aria-label="Abrir filtros">' + ICONS.sliders + '</button>';
     if (name === 'community-code') return '<button class="doke-mobile-shell__quick-action" type="button" data-community-code-shell aria-controls="community-code-modal" aria-expanded="false" aria-haspopup="dialog" aria-label="Entrar por código">' + ICONS.communityCode + '</button>';
     if (name === 'community-create') return '<button class="doke-mobile-shell__quick-action" type="button" data-community-create-shell aria-controls="community-create-view" aria-expanded="false" aria-haspopup="dialog" aria-label="Criar comunidade">' + ICONS.plus + '</button>';
+    // Item alugado não vai para o carrinho, e lá o anúncio já começa como aluguel.
+    var renting = new URLSearchParams(window.location.search).get('ver') === 'aluguel';
+    if (name === 'store-cart') return renting ? '' : '<a class="doke-mobile-shell__quick-action" href="produtos.html?ver=carrinho" aria-label="Carrinho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6"></path><circle cx="9.5" cy="19.5" r="1.3"></circle><circle cx="17" cy="19.5" r="1.3"></circle></svg></a>';
+    if (name === 'store-sell') return '<a class="doke-mobile-shell__sell doke-btn doke-btn--success" href="vender-produto.html' + (renting ? '?tipo=aluguel' : '') + '">Anunciar</a>';
     if (name === 'wallet-search') return '<button class="doke-mobile-shell__quick-action" type="button" data-wallet-shell-search aria-label="Buscar no extrato">' + ICONS.search + '</button>';
     if (name === 'wallet-withdraw') return '<button class="doke-mobile-shell__quick-action" type="button" data-wallet-shell-withdraw aria-label="Sacar saldo">' + ICONS.withdraw + '</button>';
     return '';

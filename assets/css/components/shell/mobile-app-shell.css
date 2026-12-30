@@ -618,7 +618,7 @@
    Scope: only pages where mobile-app-shell.js sets contextual quick actions. */
 @media (max-width: 760px) {
   body.doke-mobile-shell-mounted
-    .doke-mobile-shell__actions:has(.doke-mobile-shell__quick-action) {
+    .doke-mobile-shell__actions:has(.doke-mobile-shell__quick-action):not(:has(.doke-mobile-shell__sell)) {
     display: grid;
     grid-template-columns: repeat(4, 40px);
     justify-content: end;
@@ -642,6 +642,16 @@
     color: #1266b0;
     box-shadow: none;
     text-decoration: none;
+  }
+
+  /* Loja: o botão com texto não cabe na grade de ícones; a linha fica flexível. */
+  body.doke-mobile-shell-mounted .doke-mobile-shell__sell {
+    min-block-size: 40px;
+    padding-inline: 14px;
+    border-radius: var(--radius-sm);
+    box-shadow: none;
+    text-decoration: none;
+    white-space: nowrap;
   }
 
   body.doke-mobile-shell-mounted .doke-mobile-shell__quick-action:disabled {
@@ -856,7 +866,7 @@
   }
 
   body.doke-mobile-shell-mounted
-    .doke-mobile-shell__actions:has(.doke-mobile-shell__quick-action) {
+    .doke-mobile-shell__actions:has(.doke-mobile-shell__quick-action):not(:has(.doke-mobile-shell__sell)) {
     display: grid;
     grid-template-columns: repeat(
       var(--doke-mobile-shell-action-count, 2),

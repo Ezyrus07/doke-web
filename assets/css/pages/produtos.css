@@ -59,6 +59,8 @@
   .store__category-icon { width: 30px; height: 30px; }
   .store .profile-products__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; }
 }
+/* No celular, carrinho e anunciar vão para o topo, ao lado do título. */
+body.doke-mobile-shell-mounted .store__top > :is(.store__cart, .store__sell) { display: none; }
 /* Em tela muito estreita a busca ganha a linha inteira. */
 @media (max-width: 359px) {
   .store__top { flex-wrap: wrap; }
