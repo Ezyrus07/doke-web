@@ -75,7 +75,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
         for (let i = 0; i < 100 && !document.querySelector('[data-list-kind="workers"] article:not([aria-hidden])'); i += 1) await new Promise((done) => setTimeout(done, 50));
         document.querySelector('[data-list-kind="workers"] article:not([aria-hidden])').click();
       });
-      await page.locator('.worker-preview__like .doke-publication-modal__like').waitFor();
+      await page.locator('.worker-preview__item.is-active .worker-preview__like .doke-publication-modal__like').waitFor();
       const reel = await page.locator('.worker-preview__item.is-active .worker-preview__reel').boundingBox();
       const rx = reel.x + reel.width / 2;
       const ry = reel.y + reel.height / 3;
@@ -83,6 +83,9 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
       await page.locator('.worker-preview__reel .doke-publication-modal__burst').waitFor();
       await page.waitForFunction(() => window.calls.length === 1);
       assert.strictEqual(await page.locator('.worker-preview__item.is-active .worker-preview__creator-copy a[href*="q=%23"]').getAttribute('href'), 'resultados.html?type=workers&q=%23parede');
+      const speed = page.locator('.worker-preview__item.is-active').getByRole('button', { name: /Velocidade/ });
+      for (const next of ['1,5x', '2x', '1x', '1,5x']) { await speed.click(); assert.strictEqual(await speed.textContent(), next); }
+      assert.strictEqual(await page.evaluate(() => document.querySelector('.worker-preview__item.is-active video').playbackRate), 1.5);
       await page.getByRole('button', { name: 'Abrir comentários' }).locator('visible=true').first().click();
       await page.locator('.worker-preview__comments .doke-comment-panel__replies').waitFor();
       assert.strictEqual(await page.locator('.worker-preview__comments').getByRole('button', { name: 'Responder' }).count(), 2);
@@ -93,6 +96,27 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
       }), ['rgb(236, 237, 242)', 'rgba(0, 0, 0, 0)']);
       await page.waitForTimeout(600);
       await page.screenshot({ path: path.join(require('os').tmpdir(), 'workers-comentarios-' + (touch ? '390' : '1280') + '.png') });
+
+      // O coração aparece antes de o total chegar; a denúncia oferece motivos prontos.
+      await page.evaluate(() => {
+        window.sent = [];
+        const repository = window.DokePublicationCommentsRepository;
+        repository.likes = () => new Promise(() => {});
+        repository.report = async (id, reason) => window.sent.push(reason);
+        document.querySelector('[data-worker-preview-close]').click();
+        window.DokePublicationModal.open({ id: 'p2', description: 'Muro', video: '/nada.mp4' }, { ownerId: 'x' });
+        const holder = document.body.appendChild(document.createElement('div'));
+        holder.id = 'held';
+        window.DokePublicationModal.mountActions(holder, { id: 'p3', professional_id: 'x' }, holder);
+      });
+      assert.strictEqual(await page.locator('#held .doke-publication-modal__like').count(), 1);
+      await page.locator('dialog.doke-publication-modal').getByRole('button', { name: /Velocidade/ }).waitFor();
+      await page.evaluate(() => document.querySelector('dialog.doke-publication-modal').close());
+      await page.locator('#held .doke-publication-modal__report').dispatchEvent('click');
+      await page.getByRole('button', { name: 'Golpe ou propaganda enganosa' }).click();
+      await page.getByRole('button', { name: 'Enviar', exact: true }).click();
+      await page.waitForFunction(() => window.sent.length === 1);
+      assert.deepStrictEqual(await page.evaluate(() => window.sent), ['Golpe ou propaganda enganosa']);
       await context.close();
     }
     console.log('Double tap like: PASS');

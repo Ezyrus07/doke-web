@@ -15,6 +15,28 @@
     return node;
   }
 
+  const RATES = [1, 1.5, 2];
+  let rate = 1;
+
+  function speedButton(video, className) {
+    const button = element('button', className);
+    button.type = 'button';
+    const label = element('span');
+    button.append(label);
+    const paint = () => {
+      video.defaultPlaybackRate = video.playbackRate = rate;
+      label.textContent = String(rate).replace('.', ',') + 'x';
+      button.setAttribute('aria-label', 'Velocidade do vídeo: ' + label.textContent);
+    };
+    button.addEventListener('click', () => {
+      rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length];
+      paint();
+    });
+    video.addEventListener('play', paint);
+    paint();
+    return button;
+  }
+
   // O enquadramento escolhido é aplicado na exibição; o arquivo não é recortado.
   function player(post) {
     const video = element('video', 'doke-publication-modal__video');
@@ -100,7 +122,8 @@
 
     const media = element('figure', 'doke-publication-modal__media');
     if (post.video) {
-      media.append(player(post));
+      const video = player(post);
+      media.append(video, speedButton(video, 'doke-publication-modal__speed'));
     } else if (post.before_after && post.photos?.length === 2) {
       media.append(compare(post));
     } else if (post.photo) {
@@ -223,11 +246,11 @@
     slot.append(link);
   }
 
-  // Fica escondido até o total chegar; se o banco não responder, não aparece.
+  // O coração aparece na hora; o total chega depois.
   // iconClass: onde a curtida divide a coluna com outros botões, o coração usa o mesmo círculo deles.
-  async function showLike(slot, repository, postId, iconClass) {
-    let state;
-    try { state = await repository.likes(postId); } catch { return; }
+  function holdLike(slot, iconClass) {
+    const held = slot.querySelector('.doke-publication-modal__like');
+    if (held) return held;
     const button = element('button', 'doke-publication-modal__like');
     button.type = 'button';
     const total = element('span');
@@ -238,7 +261,20 @@
       button.classList.add('worker-preview__action');
       button.append(icon);
     }
+    // O espaço do total já fica reservado, para nada pular quando ele chega.
+    total.textContent = '\u00a0';
     button.append(total);
+    button.setAttribute('aria-pressed', 'false');
+    button.setAttribute('aria-label', 'Curtir');
+    slot.append(button);
+    return button;
+  }
+
+  // Se o banco não responder, o coração sai.
+  async function showLike(slot, repository, postId, iconClass) {
+    const button = holdLike(slot, iconClass);
+    const total = button.lastElementChild;
+    let state;
     const paint = () => {
       total.textContent = state.total;
       button.setAttribute('aria-pressed', String(state.liked));
@@ -249,17 +285,28 @@
         root.location.assign('auth/login.html?next=' + encodeURIComponent(root.location.pathname + root.location.search));
         return;
       }
+      // Lido antes de esperar: dois toques antes do total chegar continuam curtindo, sem descurtir.
+      const wanted = button.getAttribute('aria-pressed') !== 'true';
       button.disabled = true;
       try {
-        await repository.setLike(postId, !state.liked);
+        await ready;
+        await repository.setLike(postId, wanted);
         state = await repository.likes(postId);
         paint();
       } catch { /* mantém o que o banco confirmou por último */ }
       button.disabled = false;
     });
-    paint();
-    slot.append(button);
+    const ready = repository.likes(postId).then(answer => { state = answer; paint(); });
+    try { await ready; } catch { button.remove(); }
   }
+
+  const REPORT_REASONS = [
+    'Conteúdo ofensivo ou impróprio',
+    'Golpe ou propaganda enganosa',
+    'Foto ou vídeo copiado de outra pessoa',
+    'Mostra alguém sem autorização',
+    'Violência ou algo perigoso'
+  ];
 
   async function showReport(slot, repository, postId, ownerId) {
     if (await repository.viewerId().catch(() => ownerId) === ownerId) return;
@@ -271,7 +318,8 @@
         return;
       }
       const reason = await root.DokeDialog.prompt('A equipe da Kontrat vai analisar.', '', {
-        title: 'Denunciar publicação', label: 'Motivo', required: true, maxLength: 300, confirmText: 'Enviar'
+        title: 'Denunciar publicação', label: 'Conte o que aconteceu', required: true, maxLength: 300, confirmText: 'Enviar',
+        choices: REPORT_REASONS, otherChoice: 'Outro motivo'
       });
       if (!reason) return;
       if (reason.trim().length < 3) { root.DokeToast?.error?.('Escreva o motivo.'); return; }
@@ -351,22 +399,23 @@
   function mountActions(container, post, likeSlot) {
     const repository = root.DokePublicationCommentsRepository;
     const [like, quote, report] = [element('div'), element('div'), element('div')];
-    (likeSlot || container).append(like);
+    // Quem já reservou o coração no lugar dele continua com o mesmo botão.
+    const reserved = likeSlot?.querySelector('.doke-publication-modal__like');
+    if (!reserved) (likeSlot || container).append(like);
     container.append(quote, report);
-    // No vídeo, o coração e o orçamento guardam o lugar enquanto o banco não responde.
+    // No vídeo, o orçamento guarda o lugar enquanto o banco não responde.
     const held = [];
     if (likeSlot) {
-      held.push(skeleton('doke-publication-modal__skeleton-like'), skeleton('doke-publication-modal__quote doke-publication-modal__skeleton-quote'));
-      like.append(held[0]);
-      quote.append(held[1]);
-      repository.viewerId().then(id => { if (id === post.professional_id) held[1].remove(); }).catch(() => {});
+      held.push(skeleton('doke-publication-modal__quote doke-publication-modal__skeleton-quote'));
+      quote.append(held[0]);
+      repository.viewerId().then(id => { if (id === post.professional_id) held[0].remove(); }).catch(() => {});
     }
     return Promise.allSettled([
-      showLike(like, repository, post.id, likeSlot && 'worker-preview__action-icon').finally(() => held[0]?.remove()),
-      showQuote(quote, repository, post.professional_id).finally(() => held[1]?.remove()),
+      showLike(reserved ? likeSlot : like, repository, post.id, likeSlot && 'worker-preview__action-icon'),
+      showQuote(quote, repository, post.professional_id).finally(() => held[0]?.remove()),
       showReport(report, repository, post.id, post.professional_id)
     ]);
   }
 
-  root.DokePublicationModal = Object.freeze({ open, mountActions, likeOnDoubleTap, share, playRange, fillWithTags });
+  root.DokePublicationModal = Object.freeze({ open, mountActions, holdLike, speedButton, likeOnDoubleTap, share, playRange, fillWithTags });
 })(window);

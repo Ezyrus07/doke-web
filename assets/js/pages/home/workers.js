@@ -153,7 +153,10 @@ window.DokeHomeWorkers = (() => {
     const send = actionButton('Compartilhar', icons.share);
     send.addEventListener('click', () => window.DokePublicationModal.share(post));
     const like = element('div', 'worker-preview__like');
-    side.append(like, comments, send);
+    window.DokePublicationModal.holdLike(like, 'worker-preview__action-icon');
+    const speed = window.DokePublicationModal.speedButton(video, 'worker-preview__action');
+    speed.firstChild.className = 'worker-preview__action-icon';
+    side.append(like, comments, send, speed);
     item.append(reel, side);
 
     // Curtir, orçamento e denúncia são os mesmos da publicação; só chegam quando o vídeo aparece.

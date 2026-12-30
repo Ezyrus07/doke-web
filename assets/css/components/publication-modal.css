@@ -60,6 +60,24 @@
   object-fit: contain;
 }
 
+.doke-publication-modal__speed {
+  position: relative;
+  grid-area: 2 / 1;
+  align-self: start;
+  justify-self: end;
+  margin: 12px;
+  z-index: 2;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(15 23 42 / 62%);
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
 .doke-publication-modal__video[data-framed] {
   place-self: center;
   inline-size: auto;
@@ -359,16 +377,6 @@
   grid-row: 2;
   inline-size: 100%;
   block-size: 46px;
-}
-
-.doke-publication-modal__skeleton-like {
-  display: block;
-  inline-size: 46px;
-  block-size: 46px;
-  /* Embaixo do coração ainda vem o número de curtidas. */
-  margin: 0 auto 14px;
-  border-radius: 999px;
-  opacity: .35;
 }
 
 .doke-publication-modal__skeleton-quote {
