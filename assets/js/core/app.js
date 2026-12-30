@@ -1136,13 +1136,13 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/comunidade-interna-foundation.css?v=20261230-campo-2"
   ],
   "/produtos.html": [
-    "assets/css/pages/produtos-foundation.css?v=20261230-toque-1",
+    "assets/css/pages/produtos-foundation.css?v=20261230-envio-1",
     "assets/css/components/cart.css?v=20261230-cores-2",
     "assets/css/components/product-orders.css?v=20261230-cores-2",
     "assets/css/components/overlays/test-payment-dialog.css?v=20261230-uma-versao-1"
   ],
   "/perfil.html": [
-    "assets/css/pages/profile-foundation.css?v=20261230-campo-2"
+    "assets/css/pages/profile-foundation.css?v=20261230-envio-1"
   ],
   "/configuracoes.html": [
     "assets/css/pages/configuracoes-foundation.css?v=20261230-cpf-3"
@@ -1176,7 +1176,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/services/search-demand-service.js?v=20261225-registro-v1",
     "assets/js/pages/search-data.js?v=20261230-acentos-1",
     "assets/js/components/publication-viewer.js?v=20261215-modal-v1",
-    "assets/js/pages/home/workers.js?v=20261230-toque-1",
+    "assets/js/pages/home/workers.js?v=20261230-envio-1",
     "assets/js/components/cep-dialog.js?v=20261214-cep-v1",
     "assets/js/pages/search/results-match.js?v=20261228-match-v1",
     "assets/js/pages/search/results-skeleton-shape.js?v=20261228-workers-v1",

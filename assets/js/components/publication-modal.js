@@ -131,7 +131,10 @@
     const toggle = element('button', 'doke-publication-modal__open-comments', 'Comentários');
     toggle.type = 'button';
     toggle.addEventListener('click', () => dialog.toggleAttribute('data-comments'));
-    actions.append(toggle);
+    const send = element('button', 'doke-publication-modal__share', 'Compartilhar');
+    send.type = 'button';
+    send.addEventListener('click', () => share(post));
+    actions.append(toggle, send);
     const close = element('button', 'doke-publication-modal__close doke-close-button doke-icon-btn doke-icon-btn--flat');
     close.type = 'button';
     close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>';
@@ -298,6 +301,21 @@
     });
   }
 
+  // Publicação e worker mandam o mesmo link, pelo menu de compartilhar do aparelho.
+  async function share(post) {
+    const url = new URL('inicio.html?publicacao=' + encodeURIComponent(post.id), root.location.href).href;
+    try {
+      if (root.navigator.share) await root.navigator.share({ url });
+      else {
+        await root.navigator.clipboard.writeText(url);
+        root.DokeToast?.success?.('Link copiado');
+      }
+    } catch (error) {
+      // Quem cancela o compartilhamento não vê erro.
+      if (error?.name !== 'AbortError') root.DokeToast?.error?.('Não deu para compartilhar o link.');
+    }
+  }
+
   // Curtir, orçamento e denúncia, para o visualizador de vídeos.
   // Quem tem coluna de botões ao lado passa likeSlot, e o coração vai para lá.
   function mountActions(container, post, likeSlot) {
@@ -312,5 +330,5 @@
     ]);
   }
 
-  root.DokePublicationModal = Object.freeze({ open, mountActions, likeOnDoubleTap });
+  root.DokePublicationModal = Object.freeze({ open, mountActions, likeOnDoubleTap, share });
 })(window);

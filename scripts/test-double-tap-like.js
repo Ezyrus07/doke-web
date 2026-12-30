@@ -50,6 +50,11 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
       await page.waitForTimeout(300);
       assert.deepStrictEqual(await page.evaluate(() => window.calls), [true], 'repetir não descurte');
       await page.waitForFunction(() => !document.querySelector('.doke-publication-modal__burst'));
+      // Compartilhar manda o link da publicação, pelo menu do aparelho.
+      await page.evaluate(() => { window.shared = []; navigator.share = async (data) => window.shared.push(data.url); });
+      await page.getByRole('button', { name: 'Compartilhar' }).locator('visible=true').click();
+      assert.deepStrictEqual(await page.evaluate(() => window.shared.map((url) => url.split('/').pop())), ['inicio.html?publicacao=p1']);
+
       // O mesmo vale no visualizador de workers, comentários incluídos.
       await page.evaluate(async () => {
         document.querySelector('dialog[open]').close();

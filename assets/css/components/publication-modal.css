@@ -276,7 +276,7 @@
 
 .doke-publication-modal__actions {
   display: grid;
-  grid-template-columns: auto auto 1fr;
+  grid-template-columns: auto auto auto 1fr;
   grid-template-rows: 44px;
   grid-auto-rows: 46px;
   align-items: center;
@@ -332,7 +332,8 @@
 }
 
 .doke-publication-modal__like,
-.doke-publication-modal__open-comments {
+.doke-publication-modal__open-comments,
+.doke-publication-modal__share {
   padding: 6px 12px;
   border: 0;
   border-radius: 999px;
@@ -366,7 +367,7 @@
 }
 
 .doke-publication-modal__report {
-  grid-column: 3;
+  grid-column: 4;
   grid-row: 1;
   justify-self: end;
   padding: 4px 0;
@@ -376,6 +377,11 @@
   font-size: .85rem;
   text-decoration: underline;
   cursor: pointer;
+}
+
+.doke-publication-modal__share {
+  grid-column: 3;
+  grid-row: 1;
 }
 
 .doke-publication-modal__open-comments {

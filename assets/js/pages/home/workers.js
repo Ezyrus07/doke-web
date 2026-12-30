@@ -100,20 +100,6 @@ window.DokeHomeWorkers = (() => {
     return button;
   }
 
-  async function share(post) {
-    const url = new URL('inicio.html?publicacao=' + encodeURIComponent(post.id), window.location.href).href;
-    try {
-      if (navigator.share) await navigator.share({ url });
-      else {
-        await navigator.clipboard.writeText(url);
-        window.DokeToast?.success?.('Link copiado');
-      }
-    } catch (error) {
-      // Quem cancela o compartilhamento não vê erro.
-      if (error?.name !== 'AbortError') window.DokeToast?.error?.('Não deu para compartilhar o link.');
-    }
-  }
-
   function feedItem(post, authors, onComments) {
     const item = element('article', 'worker-preview__item');
     item.dataset.workerId = post.id;
@@ -163,7 +149,7 @@ window.DokeHomeWorkers = (() => {
     const comments = actionButton('Abrir comentários', icons.comment);
     comments.addEventListener('click', onComments);
     const send = actionButton('Compartilhar', icons.share);
-    send.addEventListener('click', () => share(post));
+    send.addEventListener('click', () => window.DokePublicationModal.share(post));
     const like = element('div', 'worker-preview__like');
     side.append(like, comments, send);
     item.append(reel, side);
