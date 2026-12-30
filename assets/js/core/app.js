@@ -1176,7 +1176,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/services/search-demand-service.js?v=20261225-registro-v1",
     "assets/js/pages/search-data.js?v=20261230-acentos-1",
     "assets/js/components/publication-viewer.js?v=20261215-modal-v1",
-    "assets/js/pages/home/workers.js?v=20261230-tag-2",
+    "assets/js/pages/home/workers.js?v=20261230-compartilhar-1",
     "assets/js/components/cep-dialog.js?v=20261214-cep-v1",
     "assets/js/pages/search/results-match.js?v=20261228-match-v1",
     "assets/js/pages/search/results-skeleton-shape.js?v=20261228-workers-v1",
@@ -1196,7 +1196,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
   ],
   "/mensagens.html": [
     "assets/js/components/chat-composer-tools.js?v=20261219-mais-v1",
-    "assets/js/pages/mensagens.js?v=20261230-dicas-2"
+    "assets/js/pages/mensagens.js?v=20261230-compartilhar-1"
   ],
   "/notificacoes.html": [
     "assets/js/pages/notificacoes.js?v=20261225-textos-v1"
@@ -1244,10 +1244,10 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/components/chat-audio-player.js?v=20261213-audio-button-v1",
     "assets/js/components/media-lightbox.js?v=20261230-texto-seguro-1",
     "assets/js/components/chat-message-menu.js?v=20261219-menu-reagir-v1",
-    "assets/js/pages/comunidade.js?v=20261230-tentar-1"
+    "assets/js/pages/comunidade.js?v=20261230-compartilhar-1"
   ],
   "/comunidade-interna.html": [
-    "assets/js/pages/comunidade-interna.js?v=20261230-copiar-1"
+    "assets/js/pages/comunidade-interna.js?v=20261230-compartilhar-1"
   ],
   "/perfil.html": [
     "assets/js/controllers/perfil-controller.js?v=20260501-stage31-domain-services"

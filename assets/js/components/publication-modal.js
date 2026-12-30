@@ -141,7 +141,7 @@
     send.type = 'button';
     send.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"></path><path d="m22 2-7 20-4-9-9-4 20-7Z"></path></svg>';
     send.setAttribute('aria-label', 'Compartilhar');
-    send.addEventListener('click', () => share(post));
+    send.addEventListener('click', () => share(post, send));
     actions.append(toggle, send);
     const close = element('button', 'doke-publication-modal__close doke-close-button doke-icon-btn doke-icon-btn--flat');
     close.type = 'button';
@@ -331,19 +331,9 @@
     return node;
   }
 
-  // Publicação e worker mandam o mesmo link, pelo menu de compartilhar do aparelho.
-  async function share(post) {
-    const url = new URL('inicio.html?publicacao=' + encodeURIComponent(post.id), root.location.href).href;
-    try {
-      if (root.navigator.share) await root.navigator.share({ url });
-      else {
-        await root.navigator.clipboard.writeText(url);
-        root.DokeToast?.success?.('Link copiado');
-      }
-    } catch (error) {
-      // Quem cancela o compartilhamento não vê erro.
-      if (error?.name !== 'AbortError') root.DokeToast?.error?.('Não deu para compartilhar o link.');
-    }
+  function share(post, trigger) {
+    if (!post?.id) return;
+    root.DokePublicationShare.open(root.DokePublicationLink.url(post.id), trigger);
   }
 
   // Curtir, orçamento e denúncia, para o visualizador de vídeos.

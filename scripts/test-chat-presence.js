@@ -61,7 +61,8 @@ const fake = ({ me, tables }) => {
   const tables = {
     orders: [order],
     conversations: [{ id: CONV, external_id: CONV, order_id: ORDER, client_id: CLIENT, professional_id: PRO, status: 'active', metadata: {}, created_at: at, last_message_at: at, linked_order: order }],
-    messages: [{ id: id(5), conversation_id: CONV, sender_id: PRO, message_type: 'text', body: 'Oi! Posso ir na sexta.', status: 'sent', metadata: {}, created_at: at }],
+    messages: [{ id: id(5), conversation_id: CONV, sender_id: PRO, message_type: 'text', body: 'Oi! Posso ir na sexta.', status: 'sent', metadata: {}, created_at: at },
+      { id: id(9), conversation_id: CONV, sender_id: PRO, message_type: 'text', body: 'https://staging.example/inicio.html?publicacao=publicacao-1', status: 'sent', metadata: {}, created_at: at }],
     user_profiles: [{ user_id: CLIENT, username: 'ana' }, { user_id: PRO, username: 'carlos' }],
     users: [{ id: CLIENT, name: 'Ana', role: 'client', status: 'active', account_status: 'active' }]
   };
@@ -73,6 +74,7 @@ const fake = ({ me, tables }) => {
       const page = await context.newPage();
       await page.goto(base + '/mensagens.html?conversation=' + CONV);
       await page.waitForFunction(() => window.__topic);
+      assert.equal(await page.getByRole('link', { name: 'Abrir publicação' }).getAttribute('href'), base + '/inicio.html?publicacao=publicacao-1');
       assert.equal(await page.evaluate(() => window.__topic), 'doke:conversation:' + CONV + ':ephemeral');
       assert.equal(await page.evaluate(() => window.__private), true, 'canal privado');
       const line = page.locator('[data-realtime-presence-line]');

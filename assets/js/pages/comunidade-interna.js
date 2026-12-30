@@ -4499,6 +4499,7 @@ function clearRenderedLocalMessages() {
     if (text) {
       var paragraph = document.createElement('p');
       appendMentionAwareText(paragraph, text, options.mentions);
+      if (!paragraph.children.length) window.DokePublicationLink?.render(paragraph);
       bubble.appendChild(paragraph);
     }
 

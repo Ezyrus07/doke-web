@@ -45,14 +45,20 @@
   let openedLink = '';
   async function openLinked() {
     const id = new URLSearchParams(root.location.search).get('publicacao');
-    if (!id || openedLink === id || !document.getElementById('home-publications-track')) return;
+    const track = document.getElementById('home-publications-track');
+    if (!id || !track) {
+      openedLink = '';
+      return;
+    }
+    if (openedLink === id) return;
     openedLink = id;
     try {
       const [post] = await load(1, id);
+      if (!track.isConnected || openedLink !== id) return;
       if (post) root.DokePublicationModal?.open(post, { ownerId: post.professional_id });
       else root.DokeDialog?.alert('Essa publicação não está mais disponível.', { title: 'Publicação' });
     } catch {
-      openedLink = '';
+      if (openedLink === id) openedLink = '';
     }
   }
 

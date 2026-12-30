@@ -151,7 +151,7 @@ window.DokeHomeWorkers = (() => {
     const comments = actionButton('Abrir comentários', icons.comment);
     comments.addEventListener('click', onComments);
     const send = actionButton('Compartilhar', icons.share);
-    send.addEventListener('click', () => window.DokePublicationModal.share(post));
+    send.addEventListener('click', () => window.DokePublicationModal.share(post, send));
     const like = element('div', 'worker-preview__like');
     side.append(like, comments, send);
     item.append(reel, side);

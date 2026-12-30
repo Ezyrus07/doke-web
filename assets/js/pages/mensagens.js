@@ -4061,7 +4061,7 @@
               <span>${escapeHtml(String(message.replyTo.text || "").slice(0, 72))}</span>
             </div>` : ""}
             ${message.forwardedFrom ? `<div class="message-bubble__forwarded">Encaminhada de ${escapeHtml(message.forwardedFrom)}</div>` : ""}
-            ${message.type === "audio" ? `<div class="message-bubble__voice">${renderMessageAuthorAvatar(message.resolvedAuthor, message.mine ? "" : getPeerProfileUrl(conversation))}${window.DokeChatAudio.markup({ key: message.originalIndex, hasSource: Boolean(message.attachment?.path), ready: Boolean(message.attachment?.url), url: message.attachment?.url || "", seconds: Number(message.attachment?.duration) || 0, durationLabel: message.duration || "00:00", speed: message.speed || "1x" })}</div>` : message.type === "image" ? renderMessageImageAttachment(message) : message.type === "attachment" ? renderMessageFileAttachment(message) : `<p>${escapeHtml(message.text)}</p>`}
+            ${message.type === "audio" ? `<div class="message-bubble__voice">${renderMessageAuthorAvatar(message.resolvedAuthor, message.mine ? "" : getPeerProfileUrl(conversation))}${window.DokeChatAudio.markup({ key: message.originalIndex, hasSource: Boolean(message.attachment?.path), ready: Boolean(message.attachment?.url), url: message.attachment?.url || "", seconds: Number(message.attachment?.duration) || 0, durationLabel: message.duration || "00:00", speed: message.speed || "1x" })}</div>` : message.type === "image" ? renderMessageImageAttachment(message) : message.type === "attachment" ? renderMessageFileAttachment(message) : `<p data-message-text></p>`}
             ${renderMessageDelivery(message)}
             ${(message.pinned || message.editedAt) ? `<div class="message-bubble__flags">${message.pinned ? `<span class="message-bubble__flag"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/></svg>Fixada</span>` : ""}${message.editedAt ? `<span class="message-bubble__flag">Editada</span>` : ""}</div>` : ""}
             ${renderMessageThreadLink(message, message.originalIndex)}
@@ -4070,6 +4070,11 @@
         </article>
       `;
       }).join("") + disputeCard;
+      const textByIndex = new Map(renderedMessages.map((message) => [String(message.originalIndex), message.text]));
+      threadBody.querySelectorAll('[data-message-text]').forEach((node) => {
+        node.textContent = textByIndex.get(node.closest('[data-message-index]').dataset.messageIndex) || '';
+        window.DokePublicationLink?.render(node);
+      });
       window.DokeChatAudio.restoreState(threadBody, tocandoAudio, audioPlayerOptions);
       attachProductActions();
       renderPinnedBanner(conversation);
