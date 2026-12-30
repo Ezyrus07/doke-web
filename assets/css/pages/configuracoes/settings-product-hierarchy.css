@@ -290,15 +290,15 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-field {
 body[data-page="configuracoes"].doke-settings-redesign .settings-card :is(.doke-input, .doke-select, .ui-select__trigger) {
   min-height: var(--settings-product-control);
   border-radius: 12px;
-  border: 1px solid var(--border-color-strong);
-  background: var(--doke-white-control-bg);
+  border: 1px solid transparent;
+  background: var(--color-bg);
   box-shadow: none;
 }
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-card .doke-textarea {
-  border: 1px solid var(--border-color-strong);
+  border: 1px solid transparent;
   border-radius: 12px;
-  background: var(--doke-white-control-bg);
+  background: var(--color-bg);
   box-shadow: none;
 }
 
@@ -309,7 +309,7 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-card :is(
   .ui-select__trigger
 ):is(:hover, :focus, :focus-visible),
 body[data-page="configuracoes"].doke-settings-redesign .settings-card .ui-select.is-open .ui-select__trigger {
-  background: var(--doke-white-control-bg);
+  background: var(--color-bg);
 }
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-card :is(

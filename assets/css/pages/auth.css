@@ -5,7 +5,7 @@
   --auth-text-strong: #111827;
   --auth-text: #5f6c7b;
   --auth-line: rgba(15, 23, 42, 0.1);
-  --auth-input-bg: rgba(248, 250, 252, 0.96);
+  --auth-input-bg: var(--color-bg);
   --auth-success-bg: #ecfdf3;
   --auth-success-text: #166534;
   --auth-error-bg: #fef2f2;
@@ -153,7 +153,6 @@ body.auth-page--signup .auth-card {
   border: 0;
   border-radius: var(--radius-sm);
   background: var(--auth-input-bg);
-  box-shadow: var(--doke-white-control-shadow);
   overflow: hidden;
 }
 

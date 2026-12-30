@@ -66,7 +66,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-serv
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-field :is(.doke-input, .doke-select, .doke-textarea, .ui-select__trigger):is(:focus, :focus-visible),
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-field .ui-select.is-open .ui-select__trigger,
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-availability :is(.doke-input, .doke-select, .ui-select__trigger):is(:focus, :focus-visible) { border-color: var(--border-color-focus); background-color: var(--doke-white-control-bg); box-shadow: var(--doke-form-control-focus-ring, none); }
-body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-field :is(.doke-input, .doke-textarea)::placeholder { color: var(--input-placeholder); opacity: 1; }
+body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-field :is(.doke-input, .doke-textarea)::placeholder { color: var(--color-text-muted); opacity: 1; }
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-field small,
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-field .doke-form-hint,
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-availability > .doke-form-hint { font-size: 0.71rem; line-height: 1.4; font-weight: 600; }

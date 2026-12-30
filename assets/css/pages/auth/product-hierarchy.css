@@ -120,17 +120,17 @@ body.auth-page .auth-field > span {
 body.auth-page :is(.auth-input, .auth-password) {
   border: 1px solid transparent;
   border-radius: var(--auth-product-control-radius);
-  background: var(--auth-product-soft);
+  background: var(--color-bg);
   box-shadow: none;
   transition: var(--doke-interaction-transition);
 }
 
 body.auth-page :is(.auth-input, .auth-password):hover {
-  background: var(--auth-product-surface-muted);
+  background: var(--color-bg);
 }
 
 body.auth-page :is(.auth-input, .auth-password):focus-within {
-  background: var(--k-surface);
+  background: var(--color-bg);
   outline: 2px solid var(--auth-accent);
   outline-offset: 2px;
   box-shadow: none;
@@ -151,7 +151,7 @@ body.auth-page :is(.auth-input, .auth-password) .doke-input {
 }
 
 body.auth-page :is(.auth-input, .auth-password) .doke-input::placeholder {
-  color: #94a3b4;
+  color: var(--color-text-muted);
   opacity: 1;
 }
 

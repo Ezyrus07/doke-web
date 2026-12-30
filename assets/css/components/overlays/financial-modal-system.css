@@ -938,8 +938,8 @@ html body :is(.charge-modal, .wallet-dialog) :is(.charge-modal__money-field.doke
   overflow: hidden;
   border: 0;
   border-radius: var(--doke-financial-control-radius);
-  background: var(--doke-financial-surface-soft);
-  box-shadow: var(--doke-overlay-inset-highlight);
+  background: var(--color-bg);
+  box-shadow: none;
 }
 
 html body :is(.charge-modal, .wallet-dialog) :is(.charge-modal__money-field.doke-financial-modal__money-field, .wallet-dialog-money-field.doke-financial-modal__money-field) > span {
@@ -1212,7 +1212,7 @@ html body .charge-modal .doke-financial-modal__select-menu button[aria-selected=
 html body :is(.charge-modal, .wallet-dialog) :is(.charge-modal__money-field.doke-financial-modal__money-field, .wallet-dialog-money-field.doke-financial-modal__money-field),
 html body .charge-modal .doke-financial-modal__select-button {
   border-color: transparent;
-  background: var(--doke-financial-surface-soft);
+  background: var(--color-bg);
   box-shadow: none;
 }
 

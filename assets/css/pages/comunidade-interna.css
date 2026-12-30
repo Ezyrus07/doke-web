@@ -1493,7 +1493,6 @@ body[data-page="comunidade-interna"] .community-room-select {
   appearance: none;
   -webkit-appearance: none;
   padding-right: 44px;
-  background-color: var(--k-surface);
   background-image: linear-gradient(45deg, transparent 50%, #2167ae 50%), linear-gradient(135deg, #2167ae 50%, transparent 50%);
   background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%;
   background-size: 6px 6px, 6px 6px;
@@ -3971,7 +3970,7 @@ body[data-page="comunidade-interna"] .community-message-search-filters {
   border-top: 1px solid rgba(24, 75, 118, 0.10);
 }
 body[data-page="comunidade-interna"] .community-message-search-filters label { display: grid; gap: 6px; color: #607795; font-size: .73rem; font-weight: 800; }
-body[data-page="comunidade-interna"] .community-message-search-filters :is(.doke-input, .doke-select) { min-height: 42px; border-radius: 11px; background: var(--k-surface-soft); font-size: .78rem; }
+body[data-page="comunidade-interna"] .community-message-search-filters :is(.doke-input, .doke-select) { min-height: 42px; border-radius: 11px; font-size: .78rem; }
 body[data-page="comunidade-interna"] .community-message-search-filters__check { grid-template-columns: auto 1fr; align-items: center; min-height: 34px; }
 body[data-page="comunidade-interna"] .community-message-search-filters > .doke-btn { border: 1px solid rgba(24, 75, 118, 0.10); }
   grid-column: 1 / -1;
@@ -4059,28 +4058,20 @@ body[data-page="comunidade-interna"] .community-events-panel .community-event-fo
   min-height: var(--doke-settings-control-height, 50px);
   max-height: var(--doke-settings-control-height, 50px);
   padding-inline: var(--doke-settings-control-padding-x, 16px);
-  border: 1px solid rgba(24, 75, 118, 0.14);
+  border: 1px solid transparent;
   border-radius: 13px;
-  background: var(--k-surface-soft);
 }
 
 body[data-page="comunidade-interna"] .community-events-panel .community-event-form .doke-textarea {
   min-height: var(--doke-settings-textarea-md, 132px);
   padding: 14px var(--doke-settings-control-padding-x, 16px);
-  border: 1px solid rgba(24, 75, 118, 0.14);
+  border: 1px solid transparent;
   border-radius: 13px;
-  background: var(--k-surface-soft);
   resize: vertical;
-}
-
-body[data-page="comunidade-interna"] .community-events-panel .community-event-form :is(.doke-input, .doke-select, .doke-textarea):is(:hover, :focus, :focus-visible) {
-  border-color: rgba(31, 93, 145, 0.55);
-  background: var(--k-surface);
 }
 
 body[data-page="comunidade-interna"] .community-events-panel .community-event-form :is(.doke-input, .doke-select, .doke-textarea):is(:focus, :focus-visible) {
   border-color: rgba(31, 93, 145, 0.55);
-  background: var(--k-surface);
   box-shadow: 0 0 0 4px rgba(31, 93, 145, 0.08);
 }
 
