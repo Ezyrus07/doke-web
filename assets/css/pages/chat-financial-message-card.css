@@ -21,6 +21,11 @@ body[data-page="mensagens"] .message-bubble--charge .message-bubble__charge {
   background: #fff;
 }
 
+/* Cartão não tem a ponta de balão: os quatro cantos iguais. */
+body[data-page="mensagens"] .message-bubble.message-bubble--charge {
+  border-radius: var(--radius-surface);
+}
+
 body[data-page="mensagens"] .message-bubble--charge .message-bubble__meta {
   position: absolute;
   inset: 18px 16px auto auto;
@@ -29,6 +34,8 @@ body[data-page="mensagens"] .message-bubble--charge .message-bubble__meta {
 
 body[data-page="mensagens"] .message-bubble__charge {
   display: grid;
+  /* O balão é o cartão: o bloco de dentro segue os cantos dele, sem ponta sobrando. */
+  border-radius: inherit;
   gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
 }

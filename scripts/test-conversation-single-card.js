@@ -154,6 +154,11 @@ const fake = ({ me, tables, slow, itemRead }) => {
     await page.waitForFunction(() => !/Carregando/.test(document.querySelector('[data-thread-body]')?.innerText || 'Carregando'), null, { timeout: 8000 }).catch(() => {});
     await page.waitForTimeout(700);
     if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `chat_${phase}_${role}.png`) });
+    // O balão é o próprio cartão: os cantos dos dois têm de bater, senão sobra uma ponta atrás.
+    const corners = await page.evaluate(() => [...document.querySelectorAll('[data-thread-body] .message-bubble__charge')]
+      .map((card) => [getComputedStyle(card.closest('.message-bubble--charge')).borderRadius, getComputedStyle(card).borderRadius])
+      .filter(([bubble, card]) => bubble !== card || bubble.includes(' ')));
+    assert.deepStrictEqual(corners, [], `${phase}/${role}: cartão sem os quatro cantos iguais`);
     const seen = await page.evaluate(() => window.__seen);
     const bare = await page.evaluate(() => window.__bare);
     if (phase === 'produto' || phase === 'aluguel') {
