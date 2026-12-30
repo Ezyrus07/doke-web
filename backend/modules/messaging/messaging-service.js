@@ -253,9 +253,15 @@ async function sendMessage(context, actor, conversationId) {
 
   if (conversation.order_id) {
     const order = await readOrderRow(supabase, conversation.order_id);
-    if (order.status === 'requested') {
+    if (order.status === 'draft' || order.status === 'requested') {
       const error = conflict('A conversa será liberada quando o profissional aceitar o pedido.');
       error.code = 'DOKE_CONVERSATION_ORDER_NOT_ACCEPTED';
+      throw error;
+    }
+    // A equipe ainda escreve num pedido encerrado; quem participou só consulta.
+    if (order.status === 'cancelled' && !isInternal(safeActor)) {
+      const error = conflict('Este pedido foi encerrado. A conversa fica aqui para consulta.');
+      error.code = 'DOKE_CONVERSATION_ORDER_CLOSED';
       throw error;
     }
   }
