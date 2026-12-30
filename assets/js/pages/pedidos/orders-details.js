@@ -530,6 +530,7 @@
           [...copy.attributes].filter((item) => item.name.startsWith('data-')).forEach((item) => copy.removeAttribute(item.name));
           copy.addEventListener('click', () => button.click());
         }
+        if (button.hasAttribute('data-order-pay')) copy.querySelector('span').textContent = `Pagar ${order.card.dataset.detailBudget}`;
         return copy;
       });
     target.replaceChildren(...buttons);
@@ -539,7 +540,8 @@
     chat.classList.toggle('doke-btn--primary', !buttons.length);
     chat.classList.toggle('doke-btn--tonal', Boolean(buttons.length));
     layer.querySelector('[data-detail-turn-title]').hidden = order.card.dataset.needsYou !== 'true';
-    layer.querySelector('[data-detail-turn-note]').hidden = !buttons.some((button) => clean(button.textContent) === 'Pagar proposta');
+    layer.querySelector('[data-detail-turn-note]').hidden = !order.card.querySelector('.order-card__actions > [data-order-pay]')
+      && !buttons.some((button) => clean(button.textContent) === 'Pagar proposta');
   };
 
   // O que a proposta mais nova diz; o banco só devolve a quem participa do pedido.
@@ -568,10 +570,11 @@
     showProposal(layer, proposals.get(id));
     const api = window.DokeSupabase?.getClient?.();
     if (!api || !id) return;
-    api.from('budgets').select('amount_cents,details,status,declined_at,created_at').eq('order_id', id)
+    api.from('budgets').select('id,amount_cents,details,status,declined_at,created_at').eq('order_id', id)
       .order('created_at', { ascending: false }).then(({ data }) => {
-        const latest = (data || [])[0];
-        proposals.set(id, latest && !latest.declined_at ? latest : null);
+        // A mesma versão que o botão de pagar leva; canceladas e recusadas não contam.
+        const open = (data || []).filter((row) => ['sent', 'accepted'].includes(row.status) && !row.declined_at);
+        proposals.set(id, open.find((row) => row.id === order.card.dataset.proposalBudgetId) || open[0] || null);
         if (activeOrder === order && layer.isConnected) showProposal(layer, proposals.get(id));
       }, () => {});
   };

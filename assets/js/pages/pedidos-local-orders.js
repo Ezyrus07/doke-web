@@ -505,6 +505,66 @@
     return href ? '<a class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" href="' + escapeHtml(href) + '" data-order-rehire><span>Contratar de novo</span></a>' : '';
   }
 
+  // Pagar e confirmar no próprio pedido quando a tela tem as peças; senão, pela conversa.
+  function canPayHere() {
+    return Boolean(window.DokeTestPayment && Doke.services?.orders?.canApproveProposalVersion?.());
+  }
+
+  function canReleaseHere() {
+    return Boolean(window.DokeChatDialog?.confirmRelease && Doke.financeRepository?.approveOrderCompletion);
+  }
+
+  function refreshAfterMoney(orderId) {
+    completionStates.delete(orderId);
+    ['orders:', 'messages:', 'notifications:', 'wallet:'].forEach(function (prefix) {
+      window.Doke.experience?.cache?.invalidate?.(prefix, { prefix: true });
+    });
+    scheduleRender({ force: true });
+  }
+
+  function payProposalHere(button) {
+    var orderId = button.dataset.orderPay;
+    var card = button.closest('.order-card');
+    window.DokeTestPayment.open({
+      kind: 'quote', orderId: orderId, budgetId: card?.dataset.proposalBudgetId || '', approveOnPay: true,
+      provider: card?.dataset.professionalName || '', service: card?.querySelector('h3, .order-card__title')?.textContent.trim() || '',
+      onPaid: function () { refreshAfterMoney(orderId); }
+    });
+  }
+
+  // O valor mostrado é o que está guardado para este pedido, e é ele que o servidor confere.
+  function releaseHere(button) {
+    var orderId = button.dataset.orderApproveCompletion;
+    var finance = Doke.financeRepository;
+    button.disabled = true;
+    return finance.loadPayments({ fresh: true }).then(function (rows) {
+      var cents = (rows || []).filter(function (row) {
+        return String(row.orderId) === String(orderId) && row.syncStatus === 'synced' && String(row.status || '').trim() === 'held';
+      }).reduce(function (sum, row) { return sum + Math.round(Number(row.chargedAmount || 0) * 100); }, 0);
+      if (!cents) throw new Error('Nada guardado para este pedido.');
+      return window.DokeChatDialog.confirmRelease({
+        amount: (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
+        errorText: function (error) { return /foto/i.test(error?.message || '') ? error.message : 'Não foi possível concluir. Feche e confira o pedido.'; },
+        submit: async function (form) {
+          var photoPath = form.file ? await finance.uploadOrderEvidence(orderId, form.file) : '';
+          await finance.approveOrderCompletion(orderId, cents, photoPath);
+          return true;
+        }
+      });
+    }).then(function (released) {
+      if (!released) return null;
+      refreshAfterMoney(orderId);
+      return window.DokeReview?.ask(orderId, {}).then(function (sent) {
+        if (!sent) return;
+        reviewRatings.set(orderId, sent.rating);
+        scheduleRender({ force: true });
+      });
+    }).catch(function (error) {
+      console.warn('[DokePedidos:release]', error);
+      window.DokeDialog.alert('Não foi possível confirmar agora. Recarregue a página e tente novamente.');
+    }).finally(function () { button.disabled = false; });
+  }
+
   function renderCompletionAction(order, professionalView) {
     var dispute = getOrderDisputePresentation(getWalletDisputeForOrder(order), order);
     if (dispute?.state === 'reembolsado') return renderReviewAction(order, professionalView);
@@ -515,7 +575,7 @@
     if (!professionalView) {
       if (dispute) return '';
       var report = '<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-problem="' + escapeHtml(order.id) + '"><span>Informar um problema</span></button>';
-      if (state.completion) return '<button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" data-order-open="chat"><span>Conferir e confirmar</span></button>'
+      if (state.completion) return '<button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" ' + (canReleaseHere() ? 'data-order-approve-completion="' + escapeHtml(order.id) + '"><span>Confirmar conclusão' : 'data-order-open="chat"><span>Conferir e confirmar') + '</span></button>'
         + '<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-open="chat"><span>Informar um problema</span></button>';
       return report;
     }
@@ -640,7 +700,7 @@
       : [
           canAcceptOrder ? '<button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" data-order-accept="' + id + '"><span>Aceitar pedido</span></button>' : '',
           canDeclineOrder ? '<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-decline="' + id + '"><span>Recusar</span></button>' : '',
-          canApproveProposal ? '<button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" data-order-open="chat"><span>Pagar proposta</span></button>' : '',
+          canApproveProposal ? '<button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" ' + (canPayHere() ? 'data-order-pay="' + escapeHtml(order.id) + '"' : 'data-order-open="chat"') + '><span>Pagar proposta</span></button>' : '',
           canRejectProposal ? '<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-reject-proposal="' + id + '"><span>Recusar</span></button>' : '',
           visit ? window.KontratOrderVisit.actions(escapeHtml(order.remoteId || order.id), visit) : '',
           renderCompletionAction(order, professionalView),
@@ -1133,6 +1193,15 @@
   }
 
   document.addEventListener('click', function (event) {
+    var payButton = event.target && event.target.closest && event.target.closest('[data-order-pay]');
+    var releaseButton = event.target && event.target.closest && event.target.closest('[data-order-approve-completion]');
+    if (payButton || releaseButton) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (payButton) payProposalHere(payButton);
+      else releaseHere(releaseButton);
+      return;
+    }
     var rejectButton = event.target && event.target.closest && event.target.closest('[data-order-reject-proposal]');
     var completeButton = event.target && event.target.closest && event.target.closest('[data-order-complete]');
     var reviewButton = event.target && event.target.closest && event.target.closest('[data-order-review]');

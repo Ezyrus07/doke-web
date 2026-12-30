@@ -89,7 +89,7 @@
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     });
-    (dialog.querySelector('textarea, input, [data-dialog-option]') || dialog.querySelector('[data-dialog-confirm], [data-dialog-close]'))?.focus({ preventScroll: true });
+    (dialog.querySelector('textarea, input:not([type="file"]), [data-dialog-option]') || dialog.querySelector('[data-dialog-confirm], [data-dialog-close]'))?.focus({ preventScroll: true });
     if (onMount) onMount(dialog);
   });
 
@@ -153,5 +153,18 @@
       : `<p class="doke-chat-dialog__empty">${escapeHtml(emptyText)}</p>`
   });
 
-  window.DokeChatDialog = Object.freeze({ open, askText, chooseOne, thread, confirm, showEntries, editMessage });
+  // Foto opcional junto de uma decisão sobre o serviço.
+  const evidenceField = (label) => `<label class="doke-upload-card doke-chat-dialog__upload" data-upload-idle="Toque para escolher uma foto"><input type="file" accept="image/jpeg,image/png,image/webp" data-evidence-file><span>${escapeHtml(label)} (opcional)</span><small data-upload-status aria-live="polite">Toque para escolher uma foto</small></label>`;
+
+  // Liberar o pagamento, no Mensagens e no Pedidos. Com submit, a janela só fecha depois de gravar.
+  const confirmRelease = ({ amount, submit = null, errorText }) => open({
+    title: 'Aprovar e liberar',
+    confirmText: 'Aprovar',
+    submit,
+    errorText,
+    bodyHtml: `<p class="doke-chat-dialog__empty">${escapeHtml(amount)} vai para o profissional. Essa ação não pode ser desfeita.</p>${evidenceField('Foto do resultado')}`,
+    collect: (dialog) => ({ file: dialog.querySelector('[data-evidence-file]').files[0] || null })
+  });
+
+  window.DokeChatDialog = Object.freeze({ open, askText, chooseOne, thread, confirm, showEntries, editMessage, evidenceField, confirmRelease });
 })();

@@ -27,13 +27,29 @@ async function openDetail(browser, origin, { width, role, status, budget, readEr
     };
     window.DokeSupabase = { getClient: () => ({ from, rpc: async () => ({ data: null }) }) };
     const user = { id: 'me', role, name: 'Ana' };
+    window.paid = [];
     window.Doke = {
+      financeRepository: {
+        // Proposta de R$ 300 mais uma cobrança extra de R$ 50: é a soma guardada que se libera.
+        loadPayments: async () => (status === 'in_progress' ? [300, 50].map((chargedAmount) => ({ orderId, chargedAmount, status: 'held', syncStatus: 'synced' })) : []),
+        payQuoteSandbox: async (...args) => { window.paid.push(args); return {}; },
+        loadOrderCompletionState: async () => ({ completions: status === 'in_progress' ? [{ status: 'requested' }] : [], openCharges: [], paid: status === 'in_progress' ? [{}] : [] }),
+        uploadOrderEvidence: async () => 'foto',
+        approveOrderCompletion: async (...args) => { window.released = args; return {}; },
+      },
       session: { getSession: () => ({ user }), getCurrentUser: () => user },
       services: { orders: {
         canAccept: (order) => order.status === 'pending' && role === 'professional',
         canDecline: (order) => order.status === 'pending' && role === 'professional',
         canApproveProposal: (order) => order.status === 'quoted' && role === 'client',
         canRejectProposal: (order) => order.status === 'quoted' && role === 'client',
+        canApproveProposalVersion: () => true,
+        approveProposal: async (id, options) => {
+          if (window.approveError) throw new Error(window.approveError);
+          window.approved = options.budgetId;
+          return { decision: { budgetId: options.budgetId } };
+        },
+        getById: async () => ({ status, amountCents: 30000, budgetId: 'budget-1', proposalDecision: window.approved ? { budgetId: window.approved } : null }),
         rejectProposal: async (id, reason, options) => { window.rejected = [id, options.budgetId]; return {}; },
         stateMachine: { canTransition: (order, next) => (order.status === 'quoted' ? next !== 'accepted' : order.status === 'pending') },
         listForCurrentUser: async () => [{ id: orderId, remoteId: orderId, title: 'Pintura da sala', status,
@@ -42,12 +58,16 @@ async function openDetail(browser, origin, { width, role, status, budget, readEr
       } },
     };
   }, { orderId: ORDER, role, status, budget, readError });
-  for (const file of ['core/order-turn.js', 'ui/system-dialog.js', 'components/chat-dialog.js', 'components/decline-reason-dialog.js', 'pages/order-visit.js', 'pages/pedidos-local-orders.js',
+  for (const file of ['core/order-turn.js', 'ui/system-dialog.js', 'components/chat-dialog.js', 'components/decline-reason-dialog.js', 'components/payment/test-payment-dialog.js', 'pages/order-visit.js', 'pages/pedidos-local-orders.js',
     'pages/pedidos/orders-data.js', 'pages/pedidos/orders-intelligence.js', 'pages/pedidos/orders-details.js']) {
     await page.addScriptTag({ path: path.join(root, 'assets/js', file) });
   }
+  // Na página de Pedidos a janela tem endereço próprio; o Esc é dela ou da janela que estiver por cima.
+  await page.evaluate(() => { window.DokeOrders.detailRoute = { isActive: () => true, open() {}, back: async () => {} }; });
   await page.evaluate(() => window.DokeHydrateLocalOrders({ accessGranted: true }));
   await page.locator('.order-card').waitFor({ state: 'attached', timeout: 10000 });
+  // A conclusão pedida chega depois, e a lista é desenhada de novo.
+  if (status === 'in_progress') await page.locator('.order-card__actions button').filter({ hasText: 'Confirmar conclusão' }).waitFor({ state: 'attached' });
   await page.evaluate(() => window.DokeOrders.details.presentPage(document.querySelector('.order-card')));
   return page;
 }
@@ -73,9 +93,8 @@ async function openDetail(browser, origin, { width, role, status, budget, readEr
       assert.strictEqual(await window_.locator('[data-detail-actions] [data-detail-chat]').evaluate((node) => node.classList.contains('doke-btn--primary')), false, 'um só botão forte');
       assert.ok(await turn.evaluate((node) => node.getBoundingClientRect().top - node.previousElementSibling.getBoundingClientRect().bottom) >= 8, 'bloco separado do resumo');
       assert.match(await turn.innerText(), /Sua vez/);
-      assert.strictEqual(await turn.getByRole('button', { name: 'Pagar proposta' }).getAttribute('data-detail-chat'), '', 'pagar leva à conversa');
       assert.strictEqual(await turn.getByRole('button', { name: 'Ver detalhes' }).count(), 0);
-      assert.strictEqual(await window_.getByRole('button', { name: 'Pagar proposta' }).count(), 1, 'um só botão de pagar');
+      assert.strictEqual(await window_.getByRole('button', { name: /^Pagar/ }).count(), 1, 'um só botão de pagar');
       await window_.getByText('Duas demãos, teto e paredes').waitFor();
       for (const text of ['Inclui', 'Não inclui', 'Massa corrida', 'Incluso', '2 dias']) assert.ok((await window_.innerText()).includes(text), text);
       assert.strictEqual(await page.evaluate(() => document.querySelector('[data-orders-detail-page] .doke-system-dialog__body').scrollWidth
@@ -113,6 +132,52 @@ async function openDetail(browser, origin, { width, role, status, budget, readEr
     page = await openDetail(browser, origin, { width: 390, role: 'client', status: 'quoted', budget, readError: true });
     await page.locator('[data-detail-turn]').waitFor();
     assert.ok(!(await page.locator('[data-orders-detail-page]').innerText()).includes('O que foi combinado'));
+    await page.close();
+    // Abrir o pagamento e desistir não aprova nem cobra nada.
+    page = await openDetail(browser, origin, { width: 390, role: 'client', status: 'quoted', budget });
+    await page.locator('[data-detail-turn]').getByRole('button', { name: /^Pagar R/ }).click();
+    await page.locator('[data-test-payment-dialog]').getByRole('button', { name: 'Confirmar pagamento' }).waitFor();
+    await page.keyboard.press('Escape');
+    assert.deepStrictEqual(await page.evaluate(() => [window.approved || null, window.paid.length]), [null, 0]);
+    await page.close();
+    // Pagar sem sair do pedido: o toque em confirmar aprova a versão mostrada e paga.
+    for (const width of [390, 1280]) {
+      page = await openDetail(browser, origin, { width, role: 'client', status: 'quoted', budget });
+      const pay = page.locator('[data-detail-turn]').getByRole('button', { name: /^Pagar R/ });
+      await pay.click();
+      const payment = page.locator('[data-test-payment-dialog]');
+      if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `pagar-${width}.png`) });
+      await payment.getByRole('button', { name: 'Confirmar pagamento' }).click();
+      await payment.getByText('Pagamento confirmado').first().waitFor();
+      assert.strictEqual(await page.evaluate(() => window.approved), 'budget-1');
+      assert.deepStrictEqual(await page.evaluate(() => window.paid[0].slice(1)), [30000, 'pix', 'budget-1']);
+      await page.close();
+    }
+    // Versão que mudou: avisa e não abre pagamento.
+    page = await openDetail(browser, origin, { width: 390, role: 'client', status: 'quoted', budget });
+    await page.evaluate(() => { window.approveError = 'DOKE_PROPOSAL_CHANGED'; });
+    await page.locator('[data-detail-turn]').getByRole('button', { name: /^Pagar R/ }).click();
+    await page.getByRole('button', { name: 'Confirmar pagamento' }).click();
+    await page.getByText('A proposta mudou').waitFor();
+    assert.strictEqual(await page.evaluate(() => window.paid.length), 0);
+    await page.close();
+    // Confirmar o serviço e liberar o dinheiro, sem ir para a conversa. Fechar não libera nada.
+    page = await openDetail(browser, origin, { width: 390, role: 'client', status: 'in_progress', budget });
+    const release = page.locator('[data-detail-turn]').getByRole('button', { name: 'Confirmar conclusão' });
+    await release.click();
+    const confirm = page.locator('[data-doke-chat-dialog]');
+    await confirm.getByText(/350,00 vai para o profissional/).waitFor();
+    if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, 'liberar-390.png') });
+    await page.keyboard.press('Escape');
+    assert.strictEqual(await page.evaluate(() => window.released || null), null);
+    await release.click();
+    await confirm.getByRole('button', { name: 'Aprovar' }).click();
+    await page.waitForFunction(() => window.released);
+    assert.strictEqual(await page.evaluate(() => window.released[1]), 35000);
+    await page.close();
+    // O profissional não vê pagar nem confirmar.
+    page = await openDetail(browser, origin, { width: 390, role: 'professional', status: 'quoted', budget });
+    assert.strictEqual(await page.getByRole('button', { name: /^Pagar R|Confirmar conclusão/ }).count(), 0);
     await page.close();
     console.log('order single screen: ok');
   } finally {

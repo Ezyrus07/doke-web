@@ -3704,8 +3704,6 @@
       }
     };
 
-    const evidenceField = (label) => `<label class="doke-upload-card doke-chat-dialog__upload" data-upload-idle="Toque para escolher uma foto"><input type="file" accept="image/jpeg,image/png,image/webp" data-evidence-file><span>${label} (opcional)</span><small data-upload-status aria-live="polite">Toque para escolher uma foto</small></label>`;
-
     const pendingCompletionCommands = new Set();
     // Envia a foto, se houver, e só então grava a decisão do cliente.
     const settleCompletion = async (button, orderId, file, decide, successText) => {
@@ -3776,12 +3774,7 @@
       const orderId = conversation?.order?.id || conversation?.orderId;
       const cents = Number(message?.[VERIFIED_QUOTE]?.cents) || 0;
       if (!orderId || !cents || !window.Doke?.financeRepository?.approveOrderCompletion) return;
-      const form = await window.DokeChatDialog.open({
-        title: "Aprovar e liberar",
-        confirmText: "Aprovar",
-        bodyHtml: `<p class="doke-chat-dialog__empty">${escapeHtml(message.amount)} vai para o profissional. Essa ação não pode ser desfeita.</p>${evidenceField("Foto do resultado")}`,
-        collect: (dialog) => ({ file: dialog.querySelector("[data-evidence-file]").files[0] || null })
-      });
+      const form = await window.DokeChatDialog.confirmRelease({ amount: message.amount });
       if (!form) return;
       const confirmed = await settleCompletion(button, orderId, form.file, async (finance, photoPath) => {
         await finance.approveOrderCompletion(orderId, cents, photoPath);
@@ -3813,7 +3806,7 @@
         const form = await window.DokeChatDialog.open({
           title: picked,
           confirmText: "Enviar",
-          bodyHtml: `<p class="doke-chat-dialog__empty">${escapeHtml(warning || "Conte o que aconteceu. O valor continua protegido.")}</p><textarea class="doke-chat-dialog__text" rows="4" maxlength="2000" aria-label="O que aconteceu">${escapeHtml(description)}</textarea>${evidenceField("Foto do problema")}${file ? `<p class="doke-chat-dialog__empty">Foto já escolhida: ${escapeHtml(file.name)}</p>` : ""}`,
+          bodyHtml: `<p class="doke-chat-dialog__empty">${escapeHtml(warning || "Conte o que aconteceu. O valor continua protegido.")}</p><textarea class="doke-chat-dialog__text" rows="4" maxlength="2000" aria-label="O que aconteceu">${escapeHtml(description)}</textarea>${window.DokeChatDialog.evidenceField("Foto do problema")}${file ? `<p class="doke-chat-dialog__empty">Foto já escolhida: ${escapeHtml(file.name)}</p>` : ""}`,
           collect: (dialog) => ({
             description: dialog.querySelector("textarea").value.trim(),
             file: dialog.querySelector("[data-evidence-file]").files[0] || null
@@ -3853,7 +3846,7 @@
         const form = await window.DokeChatDialog.open({
           title: "Por que não aceita?",
           confirmText: "Enviar",
-          bodyHtml: `<p class="doke-chat-dialog__empty">${escapeHtml(warning || "Conte o seu lado. A resposta só pode ser enviada uma vez.")}</p><textarea class="doke-chat-dialog__text" rows="4" maxlength="2000" aria-label="Sua resposta">${escapeHtml(response)}</textarea>${evidenceField("Foto do serviço")}${file ? `<p class="doke-chat-dialog__empty">Foto já escolhida: ${escapeHtml(file.name)}</p>` : ""}`,
+          bodyHtml: `<p class="doke-chat-dialog__empty">${escapeHtml(warning || "Conte o seu lado. A resposta só pode ser enviada uma vez.")}</p><textarea class="doke-chat-dialog__text" rows="4" maxlength="2000" aria-label="Sua resposta">${escapeHtml(response)}</textarea>${window.DokeChatDialog.evidenceField("Foto do serviço")}${file ? `<p class="doke-chat-dialog__empty">Foto já escolhida: ${escapeHtml(file.name)}</p>` : ""}`,
           collect: (dialog) => ({
             response: dialog.querySelector("textarea").value.trim(),
             file: dialog.querySelector("[data-evidence-file]").files[0] || null

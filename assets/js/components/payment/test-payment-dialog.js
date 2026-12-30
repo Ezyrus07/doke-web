@@ -11,7 +11,8 @@
   }
 
   function errorText(error) {
-    var code = String(error && (error.message || error.code) || '');
+    var code = String(error && (error.serverCode || error.code || '') + ' ' + (error && error.message || ''));
+    if (code.indexOf('PROPOSAL_CHANGED') >= 0) return 'A proposta mudou. Feche e confira o novo valor.';
     if (code.indexOf('RENTAL_EXPIRED') >= 0) return 'O prazo para pagar acabou.';
     if (code.indexOf('RENTAL_CHANGED') >= 0 || code.indexOf('RENTAL_NOT_AVAILABLE') >= 0) return 'O pedido mudou. Feche e confira de novo.';
     if (code.indexOf('ORDER_OUT_OF_STOCK') >= 0) return 'O produto acabou antes do pagamento.';
@@ -57,6 +58,7 @@
   }
 
   // request: { kind: 'quote' | 'charge', orderId, chargeId, provider, service, onPaid }
+  // Com approveOnPay, a proposta só é aprovada no toque que paga: desistir não aprova nada.
   // ou, para produto e aluguel: { kind: 'product' | 'rental', cents, provider, service, pay(method, cents), onPaid }
   function open(request) {
     if (current) current.close(true);
@@ -152,7 +154,7 @@
         if (!isCharge && request.budgetId && budgetId !== request.budgetId) {
           return render('blocked', 'A proposta mudou. Confira a versão atual antes de pagar.');
         }
-        if (!isCharge && !paid && (!budgetId || order?.proposalDecision?.budgetId !== budgetId)) {
+        if (!isCharge && !paid && (!budgetId || (!request.approveOnPay && order?.proposalDecision?.budgetId !== budgetId))) {
           return render('blocked', 'Aprove a versão vigente da proposta antes de pagar.');
         }
         installments = Number(charge && charge.installments) || 1;
@@ -167,13 +169,22 @@
       });
     }
 
+    function payQuote(finance, chosen) {
+      var send = function () { return finance.payQuoteSandbox(request.orderId, cents, chosen, budgetId); };
+      if (!request.approveOnPay) return send();
+      return window.Doke.services.orders.approveProposal(request.orderId, { budgetId: budgetId }).then(function (result) {
+        if (result?.decision?.budgetId !== budgetId) throw Object.assign(new Error('versão'), { code: 'DOKE_PROPOSAL_CHANGED' });
+        return send();
+      });
+    }
+
     function pay() {
       var finance = window.Doke && window.Doke.financeRepository;
       var chosen = method();
       render('paying');
       var command = isProduct ? request.pay(chosen, cents) : isCharge
         ? finance.payChargeSandbox(request.chargeId, cents, chosen)
-        : finance.payQuoteSandbox(request.orderId, cents, chosen, budgetId);
+        : payQuote(finance, chosen);
       return command.then(function () {
         paidNow = true;
         render('paid', 'Pagamento confirmado.');
@@ -181,7 +192,9 @@
         if (request.onPaid) request.onPaid();
       }).catch(function (error) {
         console.warn('[DokeTestPayment:pay]', error);
-        render('ready', errorText(error));
+        var message = errorText(error);
+        // Outra versão não se paga por cima: a pessoa precisa ver o valor novo.
+        render(message.indexOf('A proposta mudou') === 0 ? 'blocked' : 'ready', message);
       });
     }
 
@@ -217,7 +230,8 @@
       else if (state === 'paid' || state === 'blocked') close();
     });
     document.addEventListener('keydown', onKeydown, true);
-    document.body.appendChild(root);
+    var modals = document.querySelectorAll('dialog:modal');
+    (modals[modals.length - 1] || document.body).appendChild(root);
     document.body.classList.add('doke-system-dialog-open');
     current = { root: root, close: close };
     surface.focus({ preventScroll: true });
