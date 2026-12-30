@@ -1260,7 +1260,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/detalhe-anuncio.js?v=20261230-guardar-2"
   ],
   "/orcamento.html": [
-    "assets/js/pages/orcamento.js?v=20261225-textos-v1"
+    "assets/js/pages/orcamento.js?v=20261230-mesmo-texto-1"
   ],
   "/tornar-profissional.html": [
     "assets/js/pages/tornar-profissional.js?v=20261214-marca-v2"

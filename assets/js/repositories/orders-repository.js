@@ -369,7 +369,8 @@
       location: location,
       locationTitle: raw.locationTitle || raw.addressTitle || '',
       locationDetails: raw.locationDetails || {},
-      scope: raw.scope || '',
+      // Pedidos antigos gravaram esta frase no lugar do que o cliente escreveu, que está em details.
+      scope: raw.scope === 'Definido pela descrição e pelas respostas do cliente' ? '' : raw.scope || '',
       requestType: raw.requestType || 'Orçamento para execução',
       urgency: raw.urgency || 'Sem pressa',
       desiredDate: raw.desiredDate || raw.date || raw.daté || '',

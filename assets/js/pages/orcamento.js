@@ -998,7 +998,6 @@ const initBudgetPage = () => {
           images: getServiceImages(selectedService)
         },
         requestType: "Solicitação de orçamento",
-        scope: "Definido pela descrição e pelas respostas do cliente",
         city: approximateLocation(savedLocation).cidade || "",
         state: approximateLocation(savedLocation).uf || "",
         locationDetails: approximateLocation(savedLocation),

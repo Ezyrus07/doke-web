@@ -36,5 +36,11 @@ function frontend() {
   assert.match(normalize(list.orders[0]).budget, /R\$\s280,00$/);
   assert.match(normalize(list.orders[0]).detailBudget, /R\$\s280,00$/);
   assert.strictEqual(normalize(list.orders[1]).budget, 'A definir');
+  // "O que fazer" mostra o que o cliente escreveu, também nos pedidos gravados com a frase fixa de antes.
+  const told = 'Trocar o chuveiro, que parou de esquentar.';
+  const saved = normalize({ id: 'o3', status: 'requested', description: told, scope: 'Definido pela descrição e pelas respostas do cliente' });
+  assert.strictEqual(saved.scope, '', 'a frase fixa não é o escopo');
+  assert.strictEqual(saved.details, told);
+  assert.strictEqual(normalize({ id: 'o4', status: 'requested', details: told, scope: 'Troca com material' }).scope, 'Troca com material', 'escopo de verdade continua');
   console.log('PASS order list quote value');
 })().catch((error) => { console.error(error); process.exit(1); });

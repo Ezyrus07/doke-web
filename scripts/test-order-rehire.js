@@ -38,8 +38,20 @@ assert.match(render(lost, false), /Procurar outra pessoa/);
 assert.doesNotMatch(render(lost, false), /Contratar de novo/);
 assert.match(render({ ...lost, serviceCategory: '' }, false), /href="resultados\.html\?q=Pintura%20de%20parede"/, 'sem categoria, procura pelo nome');
 assert.strictEqual(render({ ...lost, serviceCategory: '', serviceTitle: '' }, false), '', 'sem o que procurar, sem botão');
+assert.match(render(lost, false), /data-order-replace="o1"/, 'o toque sabe de qual pedido levar o texto');
 assert.strictEqual(render(lost, true), '', 'só para quem contratou');
 for (const refusalReason of ['Não preciso mais', 'Contratei outra pessoa', 'Mudei de ideia: vou esperar']) assert.strictEqual(render({ ...lost, refusalReason }, false), '', refusalReason);
 assert.match(render({ ...lost, refusalReason: 'Não tenho agenda' }, false), /Procurar outra pessoa/);
 assert.strictEqual(render({ ...done, dispute: { state: 'reembolsado' } }, false), '', 'quem foi reembolsado não recebe o convite');
+// O toque guarda o texto do pedido certo; sem categoria ou sem texto, não guarda nada.
+const carry = (orders, id) => {
+  const saved = {};
+  const window = { sessionStorage: { setItem: (key, value) => { saved[key] = JSON.parse(value); } } };
+  new Function('window', 'loadedOrders', extract('getServiceCategory') + extract('carryRequestText') + 'return carryRequestText;')(window, orders)({ target: { closest: () => ({ dataset: { orderReplace: id } }) } });
+  return saved['kontrat.guide.request'];
+};
+const other = { id: 'o2', serviceCategory: 'Elétrica', details: 'Trocar a tomada.' };
+assert.deepStrictEqual(carry([other, { ...lost, details: 'Pintar a sala.' }], 'o1'), { category: 'Pintura & Reformas', text: 'Pintar a sala.' });
+assert.strictEqual(carry([{ ...lost, serviceCategory: '', details: 'Pintar a sala.' }], 'o1'), undefined);
+assert.strictEqual(carry([{ ...lost, details: '' }], 'o1'), undefined);
 console.log('PASS contratar de novo');

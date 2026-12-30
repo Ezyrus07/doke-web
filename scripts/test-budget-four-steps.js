@@ -55,6 +55,15 @@ const markup = JSON.parse(read('assets/js/patterns/budget-modal.js').match(/host
   assert.equal(await guided.inputValue('[data-details-input]'), '');
   await guided.close();
 
+  // Quem procura outra pessoa leva o texto do pedido que não foi para a frente, só para o mesmo tipo de serviço.
+  guided = await open({ ...service, category: 'Pintura' }, { guide: { category: 'pintura', text: told } });
+  assert.equal(await guided.inputValue('[data-details-input]'), told);
+  assert.equal(await guided.evaluate(() => sessionStorage.getItem('kontrat.guide.request')), null, 'o texto vale para um pedido só');
+  await guided.close();
+  guided = await open({ ...service, category: 'Elétrica' }, { guide: { category: 'Pintura', text: told } });
+  assert.equal(await guided.inputValue('[data-details-input]'), '');
+  await guided.close();
+
   // Erro: descrição curta não avança e diz por quê.
   let page = await open(service);
   assert.equal(await screen(page), 'servico');

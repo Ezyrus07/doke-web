@@ -1123,7 +1123,6 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
           images: getServiceImages(selectedService)
         },
         requestType: "Solicitação de orçamento",
-        scope: "Definido pela descrição e pelas respostas do cliente",
         city: approximateLocation(savedLocation).cidade || "",
         state: approximateLocation(savedLocation).uf || "",
         locationDetails: approximateLocation(savedLocation),
@@ -1218,12 +1217,14 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
     });
   }
 
-  // Quem veio do guia da busca não escreve de novo o que já contou.
+  // Quem veio do guia da busca, ou de um pedido que não foi para a frente, não escreve de novo o que já contou.
   const fillFromGuide = () => {
     const field = form?.querySelector("[data-details-input]");
     let told = null;
     try { told = JSON.parse(window.sessionStorage.getItem("kontrat.guide.request") || "null"); } catch {}
-    if (!field || field.value.trim() || !told || told.service !== String(serviceId)) return;
+    const kind = (value) => String(value || "").trim().toLowerCase();
+    const sameKind = kind(told?.category) && kind(told.category) === kind(selectedService?.category);
+    if (!field || field.value.trim() || !told || !(told.service === String(serviceId) || sameKind)) return;
     field.value = String(told.text || "").slice(0, field.maxLength > 0 ? field.maxLength : 1000);
     field.dispatchEvent(new Event("input", { bubbles: true }));
     try { window.sessionStorage.removeItem("kontrat.guide.request"); } catch {}

@@ -35,7 +35,7 @@ check(budgetHtml.includes('name="detalhes"'), 'descrição mínima obrigatória 
 check(budgetHtml.includes('data-address-required'), 'endereço mínimo foi removido');
 check(budgetHtml.includes('name="anexos"'), 'anexos opcionais foram removidos');
 check(budgetJs.includes('syncQuoteFormPresentation'), 'apresentação não se adapta ao modo de orçamento');
-check(budgetJs.includes('Definido pela descrição e pelas respostas do cliente'), 'payload não consolida o escopo a partir da descrição e das respostas');
+check(!budgetJs.includes('Definido pela descrição') && budgetJs.includes('details: data.get("detalhes")'), 'uma frase fixa esconde o que o cliente escreveu');
 check(budgetJs.includes('triage: {}'), 'payload ainda persiste triagem genérica inexistente');
 
 check(migration.includes('classify_service_version_change'), 'classificador autoritativo não existe no banco');

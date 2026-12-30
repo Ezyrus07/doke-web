@@ -511,7 +511,7 @@
     var category = getServiceCategory(order);
     var title = String(order.serviceTitle || '').trim();
     var search = category ? 'category=' + encodeURIComponent(category) : title ? 'q=' + encodeURIComponent(title) : '';
-    return search ? '<a class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" href="resultados.html?' + escapeHtml(search) + '" data-order-replace><span>Procurar outra pessoa</span></a>' : '';
+    return search ? '<a class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" href="resultados.html?' + escapeHtml(search) + '" data-order-replace="' + escapeHtml(order.id) + '"><span>Procurar outra pessoa</span></a>' : '';
   }
 
   // Pagar e confirmar no próprio pedido quando a tela tem as peças; senão, pela conversa.
@@ -1128,6 +1128,15 @@
       window.DokeDialog.alert('Não foi possível remover. Tente de novo.');
     });
   }
+
+  // O que a pessoa já escreveu vai junto, para o próximo pedido do mesmo serviço.
+  function carryRequestText(event) {
+    var link = event.target && event.target.closest && event.target.closest('[data-order-replace]');
+    var order = link && loadedOrders.find(function (item) { return String(item && item.id || '') === link.dataset.orderReplace; });
+    if (!order || !getServiceCategory(order) || !order.details) return;
+    try { window.sessionStorage.setItem('kontrat.guide.request', JSON.stringify({ category: getServiceCategory(order), text: order.details })); } catch (error) { /* sem armazenamento, escreve de novo */ }
+  }
+  document.addEventListener('click', carryRequestText);
 
   document.addEventListener('click', function (event) {
     var removeButton = event.target && event.target.closest && event.target.closest('[data-order-remove]');
