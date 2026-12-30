@@ -35,9 +35,9 @@
   function photoTabs(image, post) {
     const tabs = element('div', 'doke-publication-modal__photos');
     post.photos.forEach((url, index) => {
-      const tab = element('button', '', post.before_after ? ['Antes', 'Depois'][index] : String(index + 1));
+      const tab = element('button', '', String(index + 1));
       tab.type = 'button';
-      tab.setAttribute('aria-label', post.before_after ? tab.textContent : 'Foto ' + (index + 1));
+      tab.setAttribute('aria-label', 'Foto ' + (index + 1));
       tab.setAttribute('aria-pressed', String(index === 0));
       tab.addEventListener('click', () => {
         image.src = url;
@@ -46,6 +46,49 @@
       tabs.append(tab);
     });
     return tabs;
+  }
+
+  // As duas fotos no mesmo lugar: à esquerda da divisória aparece o antes, à direita o depois.
+  function compare(post) {
+    const box = element('div', 'doke-publication-modal__compare');
+    const [after, before] = [post.photos[1], post.photos[0]].map((url, index) => {
+      const image = element('img');
+      image.alt = index ? 'Antes do trabalho' : 'Depois do trabalho';
+      image.draggable = false;
+      box.append(image);
+      root.DokeProfessionalPortfolio.showWhenLoaded(image, url, 'doke-publication-modal__loading');
+      return image;
+    });
+    before.className = 'doke-publication-modal__before';
+    const range = element('input');
+    range.type = 'range';
+    range.min = 0;
+    range.max = 100;
+    range.setAttribute('aria-label', 'Arraste para comparar o antes e o depois');
+    const tabs = element('div', 'doke-publication-modal__photos');
+    const buttons = [['Antes', 100], ['Depois', 0]].map(([label, value]) => {
+      const button = element('button', '', label);
+      button.type = 'button';
+      button.addEventListener('click', () => show(value));
+      tabs.append(button);
+      return [button, value];
+    });
+    function show(value) {
+      const cut = Math.max(0, Math.min(100, Math.round(value)));
+      box.style.setProperty('--cut', cut + '%');
+      range.value = cut;
+      buttons.forEach(([button, full]) => button.setAttribute('aria-pressed', String(cut === full)));
+    }
+    range.addEventListener('input', () => show(Number(range.value)));
+    // Com o mouse basta passar por cima.
+    box.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse' || event.target.closest('button')) return;
+      const bounds = box.getBoundingClientRect();
+      show((event.clientX - bounds.left) / bounds.width * 100);
+    });
+    box.append(element('span', 'doke-publication-modal__divider'), range, tabs);
+    show(50);
+    return box;
   }
 
   function open(post, { ownerId, trigger } = {}) {
@@ -57,6 +100,8 @@
     const media = element('figure', 'doke-publication-modal__media');
     if (post.video) {
       media.append(player(post));
+    } else if (post.before_after && post.photos?.length === 2) {
+      media.append(compare(post));
     } else if (post.photo) {
       const image = element('img');
       image.alt = 'Foto do trabalho publicado';

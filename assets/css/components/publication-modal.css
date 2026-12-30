@@ -75,6 +75,72 @@
   object-fit: contain;
 }
 
+/* Antes e depois: uma foto sobre a outra, cortada onde está a divisória. */
+.doke-publication-modal__compare {
+  position: relative;
+  grid-area: 2 / 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.doke-publication-modal__compare img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.doke-publication-modal__before {
+  background: var(--k-surface);
+  clip-path: inset(0 calc(100% - var(--cut)) 0 0);
+}
+
+.doke-publication-modal__divider {
+  position: absolute;
+  inset-block: 0;
+  left: var(--cut);
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--k-surface);
+  pointer-events: none;
+}
+
+.doke-publication-modal__divider::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  left: 50%;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--k-surface);
+  transform: translate(-50%, -50%);
+}
+
+/* A barra invisível por cima dá o arrastar com o dedo, o mouse e as setas do teclado. */
+.doke-publication-modal__compare input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.doke-publication-modal__compare:focus-within .doke-publication-modal__divider::after {
+  outline: 2px solid var(--color-primary);
+}
+
+.doke-publication-modal__compare .doke-publication-modal__photos {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+}
+
 .doke-publication-modal__photos {
   grid-area: 2 / 1;
   align-self: start;
