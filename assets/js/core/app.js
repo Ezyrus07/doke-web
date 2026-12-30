@@ -1110,7 +1110,6 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/notificacoes-foundation.css?v=20261230-letra-1"
   ],
   "/novidades.html": [
-    "assets/js/components/load-failed.js?v=20261230-tentar-1",
     "assets/css/pages/novidades-foundation.css?v=20261230-letra-1"
   ],
   "/ajuda.html": [
@@ -1204,6 +1203,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/notificacoes.js?v=20261225-textos-v1"
   ],
   "/novidades.html": [
+    "assets/js/components/load-failed.js?v=20261230-tentar-1",
     "assets/js/components/platform-news.js?v=20261219-novidades-v1",
     "assets/js/pages/novidades.js?v=20261230-paginas-1"
   ],
