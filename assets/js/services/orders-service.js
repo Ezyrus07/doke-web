@@ -1836,11 +1836,14 @@ function extractIdempotencyKey(payload, options) {
         return Promise.reject(new Error('Recarregue e confira a versão da proposta antes de aprovar.'));
       }
       var boundary = getRepositoryBoundary();
-      return boundary.action('orders', 'approveProposal', getApiCommandPayload({
-        id: normalizedOrderId,
-        budgetId: budgetId,
-        idempotencyKey: 'proposal-approval:' + normalizedOrderId + ':' + budgetId
-      }));
+      return Promise.resolve(window.KontratCpf ? window.KontratCpf.ensure() : true).then(function (ready) {
+        if (!ready) throw Object.assign(new Error('Para continuar, informe seu CPF.'), { code: 'DOKE_CPF_REQUIRED' });
+        return boundary.action('orders', 'approveProposal', getApiCommandPayload({
+          id: normalizedOrderId,
+          budgetId: budgetId,
+          idempotencyKey: 'proposal-approval:' + normalizedOrderId + ':' + budgetId
+        }));
+      });
     }
 
     return runProposalDecision(normalizedOrderId, function () {

@@ -557,6 +557,7 @@ function mapOrderDatabaseError(error) {
   }
   const proposalErrors = {
     DOKE_PROPOSAL_CHANGED: 'A proposta mudou. Recarregue e confira a versão atual.',
+    DOKE_CPF_REQUIRED: 'Para continuar, informe seu CPF.',
     DOKE_PROPOSAL_UNAVAILABLE: 'Esta proposta não está mais disponível para aprovação.',
     DOKE_PROPOSAL_ALREADY_APPROVED: 'O cliente já aprovou uma versão deste pedido.'
   };

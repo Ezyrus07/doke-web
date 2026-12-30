@@ -357,6 +357,7 @@
         const mine = delivered();
         if (mine.length && !hasAddress) { say('Salve o endereço de entrega primeiro.'); return; }
         finish.disabled = true;
+        if (root.KontratCpf && !(await root.KontratCpf.ensure())) { finish.disabled = false; return; }
         note.hidden = true;
         problem = '';
         const orders = 'produtos.html?ver=pedidos';

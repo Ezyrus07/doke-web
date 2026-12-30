@@ -69,6 +69,8 @@
       label.textContent = options.label || 'Resposta';
       input.value = options.defaultValue == null ? '' : String(options.defaultValue);
       input.placeholder = options.placeholder || '';
+      input.inputMode = options.inputMode || '';
+      input.rows = options.rows || 3;
       input.maxLength = Number(options.maxLength || 1000);
       clearFieldError();
       confirm.textContent = options.confirmText || (type === 'alert' ? 'Entendi' : 'Confirmar');

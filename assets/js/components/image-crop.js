@@ -12,7 +12,7 @@
   if (root.DokeImageCrop) return;
 
   var ASSETS = [
-    'assets/css/components/overlays/system-dialog.css?v=20261230-cores-1',
+    'assets/css/components/overlays/system-dialog.css?v=20261230-cpf-3',
     'assets/css/components/overlays/image-crop.css?v=20261230-cores-1'
   ];
   var AVATAR = { title: 'Ajustar foto de perfil', ratios: [1], round: true, max: 1024 };

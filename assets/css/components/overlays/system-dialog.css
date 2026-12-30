@@ -150,6 +150,11 @@
   resize: vertical;
 }
 
+.doke-system-dialog__input[rows="1"] {
+  min-block-size: 44px;
+  resize: none;
+}
+
 .doke-system-dialog__actions {
   --control-font-weight: var(--k-bold);
   display: flex;

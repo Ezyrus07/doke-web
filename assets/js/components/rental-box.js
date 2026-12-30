@@ -709,6 +709,7 @@
     async function send(range, control) {
       status.textContent = '';
       control.disabled = true;
+      if (root.KontratCpf && !(await root.KontratCpf.ensure())) { control.disabled = false; return; }
       // Envio e confirmação na mesma janela do carrinho, com o visto que se desenha.
       const orders = 'pedidos.html?tipo=alugueis';
       const sending = root.KontratSubmitDialog?.create(document.body, { href: orders, action: 'Ver em Pedidos' });

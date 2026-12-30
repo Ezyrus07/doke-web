@@ -12,6 +12,7 @@
 
   function errorText(error) {
     var code = String(error && (error.serverCode || error.code || '') + ' ' + (error && error.message || ''));
+    if (code.indexOf('CPF_REQUIRED') >= 0) return 'Para continuar, informe seu CPF.';
     if (code.indexOf('PROPOSAL_CHANGED') >= 0) return 'A proposta mudou. Feche e confira o novo valor.';
     if (code.indexOf('RENTAL_EXPIRED') >= 0) return 'O prazo para pagar acabou.';
     if (code.indexOf('RENTAL_CHANGED') >= 0 || code.indexOf('RENTAL_NOT_AVAILABLE') >= 0) return 'O pedido mudou. Feche e confira de novo.';
@@ -182,9 +183,14 @@
       var finance = window.Doke && window.Doke.financeRepository;
       var chosen = method();
       render('paying');
-      var command = isProduct ? request.pay(chosen, cents) : isCharge
-        ? finance.payChargeSandbox(request.chargeId, cents, chosen)
-        : payQuote(finance, chosen);
+      // Serviço pede o CPF antes de cobrar; produto e aluguel já pediram ao fazer o pedido.
+      var ready = !isProduct && window.KontratCpf ? window.KontratCpf.ensure() : Promise.resolve(true);
+      var command = ready.then(function (ok) {
+        if (!ok) throw Object.assign(new Error('CPF'), { code: 'DOKE_CPF_REQUIRED' });
+        return isProduct ? request.pay(chosen, cents) : isCharge
+          ? finance.payChargeSandbox(request.chargeId, cents, chosen)
+          : payQuote(finance, chosen);
+      });
       return command.then(function () {
         paidNow = true;
         render('paid', 'Pagamento confirmado.');
