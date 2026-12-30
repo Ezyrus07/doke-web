@@ -628,6 +628,34 @@ html[data-doke-typing] [data-portfolio-dialog] :is(.portfolio-strip, .portfolio-
   }
 }
 
+[data-portfolio-step="done"] > :not(.portfolio-done) {
+  display: none;
+}
+
+.portfolio-done:not([hidden]) {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  margin: auto;
+  padding-block: 32px;
+  color: var(--color-heading);
+  font-size: var(--k-text-title);
+}
+
+.portfolio-done svg {
+  inline-size: 72px;
+  block-size: 72px;
+  padding: 16px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: var(--color-primary-strong);
+  fill: none;
+  stroke: var(--color-white);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* Prévia do cartão: só para olhar, não abre nada. */
 .portfolio-card-preview:not([hidden]) {
   display: grid;

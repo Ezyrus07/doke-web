@@ -180,6 +180,12 @@
     const details = find('[data-portfolio-description]');
     const next = find('[data-portfolio-next]');
     const submit = find('[type="submit"]');
+    // Confirmação na própria janela: aparece, e a janela fecha sozinha.
+    const done = element('div', 'portfolio-done');
+    done.setAttribute('role', 'status');
+    done.hidden = true;
+    done.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><strong>Publicado!</strong>';
+    form.append(done);
     const cancel = find('[data-portfolio-cancel]');
     const count = find('#portfolio-description-count');
     const message = find('[data-portfolio-form-status]');
@@ -307,6 +313,7 @@
       paintTrim(item);
       tools.hidden = writing || !items.length;
       turnButton.hidden = isVideo();
+      done.hidden = true;
       details.hidden = submit.hidden = !writing;
       paintCard(item);
       next.hidden = writing;
@@ -523,7 +530,9 @@
       // A mesma escolha reaproveita o envio; qualquer mudança começa outro.
       const signature = JSON.stringify([beforeAfter.checked, items.map(item => [item.file.name, item.file.size, item.format, item.zoom, item.x, item.y, item.turn, item.start, item.end, item.cover?.file.name, item.cover?.file.size])]);
       busy = submit.disabled = cancel.disabled = description.disabled = true;
-      message.textContent = isVideo() ? 'Enviando o vídeo…' : 'Publicando…';
+      message.textContent = isVideo() ? 'O vídeo pode levar um pouco mais.' : '';
+      submit.setAttribute('aria-busy', 'true');
+      submit.textContent = 'Publicando…';
       try {
         if (draft?.signature !== signature) {
           const [first] = items;
@@ -549,11 +558,17 @@
         }
         draft.description = text;
         await publish(draft);
+        message.textContent = '';
+        done.hidden = false;
+        form.dataset.portfolioStep = 'done';
+        await new Promise(resolve => setTimeout(resolve, 1500));
         dialog.close();
       } catch {
         message.textContent = 'Não foi possível publicar. Confira sua conexão e tente novamente.';
       } finally {
         busy = submit.disabled = cancel.disabled = description.disabled = false;
+        submit.removeAttribute('aria-busy');
+        submit.textContent = 'Publicar';
       }
     }, options);
     paint();
