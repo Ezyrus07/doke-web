@@ -105,6 +105,10 @@ function createRuntime(options = {}) {
   };
   context.window = context;
   vm.createContext(context);
+  // As palavras de problema vêm dos dados da busca; só esse trecho, o resto do arquivo monta a tela.
+  const data = require('fs').readFileSync(require('path').join(__dirname, '../assets/js/pages/search-data.js'), 'utf8').replace(/\r\n/g, '\n');
+  const part = (from, to) => data.slice(data.indexOf(from), data.indexOf(to));
+  vm.runInContext(`(() => { ${part('  const normalize = ', '  // Quem descreve o problema')}${part('  // Quem descreve o problema', '  const getSearchHistory')}window.DokeSearchData = { problemCategory }; })();`, context);
   vm.runInContext(source, context, { filename: 'server-results-surface.js' });
 
   const ui = {

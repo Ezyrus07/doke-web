@@ -1,0 +1,105 @@
+/* Busca aberta e guia da página inicial. */
+.search-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-3) var(--space-4) calc(var(--space-6, 32px) * 4);
+  background: var(--color-bg-page, #eef4fc);
+}
+
+.search-panel__section[hidden] { display: none; }
+.search-panel__section { margin-block-end: var(--space-4); }
+.search-panel__header { display: flex; align-items: center; justify-content: space-between; min-block-size: 40px; }
+.search-panel__header h2 { margin: 0; color: var(--color-heading); font-size: var(--k-text-body, 1rem); font-weight: var(--k-bold); }
+
+.search-panel__recent,
+.search-panel__again {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 48px;
+  color: var(--color-heading);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+}
+
+.search-panel__recent { padding: 0; border: 0; background: transparent; }
+
+.search-panel__again {
+  margin-block-end: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-surface);
+  background: #fff;
+  font-weight: var(--k-bold);
+}
+
+.search-panel__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+.search-panel__back,
+.search-guide-open {
+  display: none;
+  place-items: center;
+  flex: none;
+  inline-size: 40px;
+  block-size: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+}
+
+.search-panel__recent svg,
+.search-panel__back svg {
+  inline-size: 20px;
+  block-size: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.search-guide-open svg { inline-size: 26px; block-size: 26px; }
+/* O cabeçalho do celular desenha contorno em todo ícone da busca; o do guia é só preenchido. */
+body.doke-mobile-shell-mounted .doke-mobile-shell__search .search-guide-open svg { inline-size: 26px; block-size: 26px; stroke: none; }
+
+body.kontrat-search-open { overflow: hidden; }
+body.kontrat-search-open .search-panel__back,
+body.kontrat-search-open .doke-mobile-shell__search .search-guide-open { display: grid; }
+body.doke-mobile-shell-mounted.kontrat-search-open .doke-mobile-shell__search :is(.doke-mobile-shell__search-button, .doke-mobile-shell__filter) { display: none; }
+
+.search-guide__body { display: grid; gap: var(--space-2); }
+.search-guide__found { display: grid; gap: var(--space-2); }
+.search-guide__found:empty { display: none; }
+.search-guide__text { resize: none; }
+.search-guide__status:empty { display: none; }
+
+.search-guide__option {
+  box-sizing: border-box;
+  min-block-size: 52px;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-surface);
+  background: var(--color-bg);
+  color: var(--color-heading);
+  font: inherit;
+  text-align: start;
+}
+
+/* No computador a lupa é absoluta no campo; o guia fica logo antes dela. */
+[data-searchbox] .search-guide-open {
+  display: grid;
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 50%;
+  inset-inline-end: 68px;
+  transform: translateY(-50%);
+}

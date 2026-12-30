@@ -1218,6 +1218,17 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
     });
   }
 
-  return hydrateServiceContext().then(() => hydration.mark("service-context")).catch(error => hydration.error(error));
+  // Quem veio do guia da busca não escreve de novo o que já contou.
+  const fillFromGuide = () => {
+    const field = form?.querySelector("[data-details-input]");
+    let told = null;
+    try { told = JSON.parse(window.sessionStorage.getItem("kontrat.guide.request") || "null"); } catch {}
+    if (!field || field.value.trim() || !told || told.service !== String(serviceId)) return;
+    field.value = String(told.text || "").slice(0, field.maxLength > 0 ? field.maxLength : 1000);
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+    try { window.sessionStorage.removeItem("kontrat.guide.request"); } catch {}
+  };
+
+  return hydrateServiceContext().then(() => { fillFromGuide(); hydration.mark("service-context"); }).catch(error => hydration.error(error));
 };
 window.KontratBudgetFlow = createBudgetFlow;

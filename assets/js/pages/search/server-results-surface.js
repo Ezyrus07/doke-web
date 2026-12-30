@@ -913,24 +913,8 @@
   }
 
   // Quem descreve o problema, e não a profissão, recebe o caminho para a categoria.
-  var PROBLEM_WORDS = [
-    ['Encanador', /\b(torneira|vazamento|vazando|pingando|goteira|pia|privada|vaso sanitario|descarga|cano|esgoto|ralo|entup)/],
-    ['Eletricista', /\b(tomada|disjuntor|lampada|interruptor|chuveiro|curto|sem luz|fiacao|ventilador)/],
-    ['Limpeza', /\b(sujeira|sujo|sofa|estofado|colchao|carpete|pos obra)/],
-    ['Pintura', /\b(parede|mofo|descascando|tinta)/],
-    ['Frete', /\b(mudanca|carreto|transportar|entulho)/],
-    ['Tecnologia', /\b(computador|notebook|celular|internet|wifi|wi fi|roteador|impressora)/],
-    ['Aulas', /\b(reforco|ingles|matematica|violao|vestibular)/],
-    ['Beleza', /\b(cabelo|unha|sobrancelha|maquiagem|barba)/],
-    ['Reforma', /\b(piso|azulejo|telhado|infiltracao|rachadura|gesso|obra)/]
-  ];
-
   function problemCategory(query) {
-    var text = normalizeText(query).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    var found = PROBLEM_WORDS.find(function (entry) {
-      return entry[1].test(text) && text !== entry[0].toLowerCase();
-    });
-    return found ? found[0] : '';
+    return window.DokeSearchData?.problemCategory(query) || '';
   }
 
   // Com um caminho a sugerir, o texto não fala em filtros que a pessoa talvez nem tenha usado.

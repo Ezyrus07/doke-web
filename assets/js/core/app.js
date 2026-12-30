@@ -1087,7 +1087,7 @@ const BASE_SHELL_STYLE_PATTERNS = [
 ];
 
 const INTERNAL_VIEW_STYLE_HINTS = {
-  "/inicio.html": ["assets/css/pages/home-foundation.css"],
+  "/inicio.html": ["assets/css/pages/home-foundation.css", "assets/css/components/search-panel.css?v=20261230-guia-2"],
   "/resultados.html": [
     "assets/css/components/profile-products.css",
     "assets/css/components/store-card.css",
@@ -1121,16 +1121,18 @@ const preloadedStyleHrefs = new Set();
 
 const INTERNAL_VIEW_SCRIPT_HINTS = {
   "/inicio.html": [
-    "assets/js/pages/search-data.js?v=20261225-bairros-v1",
+    "assets/js/pages/search-data.js?v=20261230-guia-2",
     "assets/js/pages/home/filters.js?v=20261214-cep-v1",
     "assets/js/pages/home/search.js",
+    "assets/js/pages/home/search-guide.js?v=20261230-guia-2",
+    "assets/js/pages/home/search-panel.js?v=20261230-guia-2",
     "assets/js/components/cep-dialog.js?v=20261214-cep-v1",
     "assets/js/pages/home.js?v=20261225-bairros-v1"
   ],
   "/resultados.html": [
     "assets/js/services/postal-code-service.js?v=20261214-endereco-v1",
     "assets/js/services/search-demand-service.js?v=20261225-registro-v1",
-    "assets/js/pages/search-data.js?v=20261225-bairros-v1",
+    "assets/js/pages/search-data.js?v=20261230-guia-2",
     "assets/js/components/publication-viewer.js?v=20261215-modal-v1",
     "assets/js/pages/home/before-after.js?v=20261220-home-v1",
     "assets/js/pages/home/workers.js?v=20261228-inicio-v1",

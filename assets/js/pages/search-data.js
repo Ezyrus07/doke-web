@@ -211,6 +211,26 @@ window.DokeSearchData = (() => {
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 
+  // Quem descreve o problema, e não a profissão: a primeira palavra conhecida aponta a categoria.
+  const PROBLEM_WORDS = [
+    ['Encanador', /\b(torneira|vazamento|vazando|pingando|goteira|pia|privada|vaso sanitario|descarga|cano|esgoto|ralo|entup)/],
+    ['Eletricista', /\b(tomada|disjuntor|lampada|interruptor|chuveiro|curto|sem luz|fiacao|ventilador)/],
+    ['Limpeza', /\b(sujeira|sujo|sofa|estofado|colchao|carpete|pos obra)/],
+    ['Pintura', /\b(parede|mofo|descascando|tinta)/],
+    ['Frete', /\b(mudanca|carreto|transportar|entulho)/],
+    ['Tecnologia', /\b(computador|notebook|celular|internet|wifi|wi fi|roteador|impressora)/],
+    ['Aulas', /\b(reforco|ingles|matematica|violao|vestibular)/],
+    ['Beleza', /\b(cabelo|unha|sobrancelha|maquiagem|barba)/],
+    ['Montagem', /\b(armario|guarda.?roupa|movel|moveis|porta|prateleira|montar)/],
+    ['Reforma', /\b(piso|azulejo|telhado|infiltracao|rachadura|gesso|obra)/]
+  ];
+
+  const problemCategory = (query = "") => {
+    const text = normalize(query.trim());
+    const found = PROBLEM_WORDS.find(([category, pattern]) => pattern.test(text) && text !== category.toLowerCase());
+    return found ? found[0] : "";
+  };
+
   const getSearchHistory = () => {
     try {
       const raw = window.localStorage.getItem(SEARCH_HISTORY_STORAGE_KEY);
@@ -340,6 +360,7 @@ window.DokeSearchData = (() => {
     beforeAfterPool,
     quickFilters,
     normalize,
+    problemCategory,
     getSearchHistory,
     saveSearchHistory,
     addSearchHistory,

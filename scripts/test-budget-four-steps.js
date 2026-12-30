@@ -8,10 +8,11 @@ const markup = JSON.parse(read('assets/js/patterns/budget-modal.js').match(/host
 
 (async () => {
   const browser = await chromium.launch();
-  const open = async (service, { owner = false, saved = null, fail = false } = {}) => {
+  const open = async (service, { owner = false, saved = null, fail = false, guide = null } = {}) => {
     const page = await browser.newPage();
     await page.route('http://kontrat.test/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><meta charset="utf-8"><body></body>' }));
     await page.goto('http://kontrat.test/');
+    if (guide) await page.evaluate((value) => sessionStorage.setItem('kontrat.guide.request', JSON.stringify(value)), guide);
     await page.addStyleTag({ content: read('assets/css/patterns/budget-modal.css') });
     for (const file of ['assets/js/components/forms/form-guided-progress.js', 'assets/js/patterns/budget-address.js', 'assets/js/patterns/budget-flow.js']) await page.addScriptTag({ content: read(file) });
     await page.evaluate(async ([html, service, owner, saved, fail]) => {
@@ -44,6 +45,15 @@ const markup = JSON.parse(read('assets/js/patterns/budget-modal.js').match(/host
   const next = (page) => page.click('[data-step-next]');
   const describe = (page) => page.fill('[data-details-input]', 'Pintar a sala e dois quartos com manchas.');
   const service = { id: 's1', status: 'active', title: 'Pintura', location: 'Salvador, BA' };
+
+  // Quem veio do guia da busca encontra o que escreveu; o de outro anúncio não entra.
+  const told = 'Meu chuveiro parou de esquentar. Para quando: hoje.';
+  let guided = await open(service, { guide: { service: 's1', text: told } });
+  assert.equal(await guided.inputValue('[data-details-input]'), told);
+  await guided.close();
+  guided = await open(service, { guide: { service: 'outro', text: told } });
+  assert.equal(await guided.inputValue('[data-details-input]'), '');
+  await guided.close();
 
   // Erro: descrição curta não avança e diz por quê.
   let page = await open(service);
