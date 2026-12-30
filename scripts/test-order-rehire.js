@@ -18,6 +18,8 @@ const build = () => new Function(`
   const renderReviewAction = () => '';
   const getCompletionState = () => null;
   ${extract('renderRehireAction')}
+  ${extract('getServiceCategory')}
+  ${extract('renderReplaceAction')}
   ${extract('renderCompletionAction')}
   return renderCompletionAction;
 `)();
@@ -29,6 +31,15 @@ assert.match(render(done, false), /Contratar de novo/);
 assert.match(render({ ...done, remoteServiceId: '' }, false), /href="perfil\.html\?id=pro-1"/, 'sem anúncio, vai ao perfil do profissional');
 assert.strictEqual(render({ ...done, remoteServiceId: '', professionalId: '' }, false), '', 'sem destino, sem botão');
 assert.strictEqual(render(done, true), '', 'o profissional não contrata a si mesmo');
-assert.strictEqual(render({ ...done, status: 'cancelled' }, false), '', 'pedido cancelado não oferece');
+// Pedido que não foi para a frente: o caminho é outra pessoa do mesmo serviço, nunca a mesma.
+const lost = { ...done, status: 'cancelled', serviceCategory: 'Pintura & Reformas', serviceTitle: 'Pintura de parede' };
+assert.match(render(lost, false), /href="resultados\.html\?category=Pintura%20%26%20Reformas"/);
+assert.match(render(lost, false), /Procurar outra pessoa/);
+assert.doesNotMatch(render(lost, false), /Contratar de novo/);
+assert.match(render({ ...lost, serviceCategory: '' }, false), /href="resultados\.html\?q=Pintura%20de%20parede"/, 'sem categoria, procura pelo nome');
+assert.strictEqual(render({ ...lost, serviceCategory: '', serviceTitle: '' }, false), '', 'sem o que procurar, sem botão');
+assert.strictEqual(render(lost, true), '', 'só para quem contratou');
+for (const refusalReason of ['Não preciso mais', 'Contratei outra pessoa', 'Mudei de ideia: vou esperar']) assert.strictEqual(render({ ...lost, refusalReason }, false), '', refusalReason);
+assert.match(render({ ...lost, refusalReason: 'Não tenho agenda' }, false), /Procurar outra pessoa/);
 assert.strictEqual(render({ ...done, dispute: { state: 'reembolsado' } }, false), '', 'quem foi reembolsado não recebe o convite');
 console.log('PASS contratar de novo');

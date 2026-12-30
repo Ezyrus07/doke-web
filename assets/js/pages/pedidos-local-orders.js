@@ -505,6 +505,15 @@
     return href ? '<a class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" href="' + escapeHtml(href) + '" data-order-rehire><span>Contratar de novo</span></a>' : '';
   }
 
+  // O pedido não foi para a frente: outra pessoa do mesmo serviço. Quem desistiu do serviço não recebe o convite.
+  function renderReplaceAction(order, professionalView) {
+    if (professionalView || /^(não preciso mais|contratei outra pessoa|mudei de ideia)/i.test(String(order.refusalReason || '').trim())) return '';
+    var category = getServiceCategory(order);
+    var title = String(order.serviceTitle || '').trim();
+    var search = category ? 'category=' + encodeURIComponent(category) : title ? 'q=' + encodeURIComponent(title) : '';
+    return search ? '<a class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" href="resultados.html?' + escapeHtml(search) + '" data-order-replace><span>Procurar outra pessoa</span></a>' : '';
+  }
+
   // Pagar e confirmar no próprio pedido quando a tela tem as peças; senão, pela conversa.
   function canPayHere() {
     return Boolean(window.DokeTestPayment && Doke.services?.orders?.canApproveProposalVersion?.());
@@ -569,6 +578,7 @@
     var dispute = getOrderDisputePresentation(getWalletDisputeForOrder(order), order);
     if (dispute?.state === 'reembolsado') return renderReviewAction(order, professionalView);
     if (normalizeStatusToken(order.status) === 'completed') return renderReviewAction(order, professionalView) + renderRehireAction(order, professionalView);
+    if (normalizeStatusToken(order.status) === 'cancelled') return renderReplaceAction(order, professionalView);
     if (normalizeStatusToken(order.status) !== 'in_progress') return '';
     var state = getCompletionState(order);
     if (!state || !state.paid) return '';
