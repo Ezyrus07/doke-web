@@ -256,6 +256,8 @@
     var dialog = editorDialog();
     if (!dialog) return;
     populateEditor();
+    window.KontratSpecialtySuggestions?.render(dialog.querySelector('[data-specialty-suggestions]'), editorField('specialties'))
+      .catch(function (error) { console.warn('[KontratSpecialtySuggestions]', error); });
     if (typeof dialog.showModal === 'function') dialog.showModal();
     else dialog.setAttribute('open', '');
     window.setTimeout(function () {

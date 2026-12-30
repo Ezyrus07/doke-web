@@ -26,6 +26,18 @@
   row-gap: var(--space-3);
 }
 
+/* Serviços já concluídos, para incluir nas especialidades com um toque. */
+.specialty-suggestions:not([hidden]) {
+  display: grid;
+  gap: 8px;
+}
+
+.specialty-suggestions__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 @media (min-width: 1024px) {
   [data-professional-profile-editor] {
     overflow: clip;
