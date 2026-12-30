@@ -27,6 +27,7 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
       functions: { invoke: async (name, { body }) => {
         window.__told.push({ name, ...body });
         const reply = ai?.[window.__told.length - 1];
+        if (reply === 'limit') return { data: null, error: { context: { status: 429 } } };
         return reply ? { data: reply, error: null } : { data: null, error: new Error('IA fora do ar') };
       } },
       auth: { getSession: async () => ({ data: { session: user ? { user: { id: user } } : null } }) },
@@ -45,10 +46,14 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
     window.Doke = window.Doke || {};
     window.Doke.repositories = { ...window.Doke.repositories, search: {} };
     window.__asked = [];
+    let failures = searchFails === 'once' ? 1 : 0;
     window.Doke.services = { ...window.Doke.services, search: { queryPage: async (request) => {
       window.__asked.push(request);
-      if (searchFails) throw new Error('sem rede');
-      return { items: services };
+      if (searchFails === true || failures-- > 0) throw new Error('sem rede');
+      const size = request.pageSize || services.length;
+      const start = Number(request.cursor || 0);
+      const items = services.filter((item) => (!request.availableToday || item.today) && (!request.minRating || item.rating >= request.minRating) && (!request.city || item.city === request.city)).slice(start, start + size);
+      return { items };
     } } };
   }, { user, tables, broken, services, searchFails, ai });
   return page;
@@ -130,10 +135,14 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
     assert.ok((await page.textContent(GUIDE)).includes('Para quando?'));
     await page.click(`${GUIDE} >> text=Esta semana`);
     assert.ok((await page.textContent(GUIDE)).includes('Você precisa de um eletricista'));
-    await page.click(`${GUIDE} >> text=Voltar`);
-    await page.click(`${GUIDE} >> text=Voltar`);
-    await page.click(`${GUIDE} >> text=Voltar`);
-    assert.strictEqual(await page.inputValue(`${GUIDE} textarea`), 'Meu chuveiro parou de esquentar', 'voltar não apaga o texto');
+    // É uma conversa: o que foi dito continua na tela e um pedido novo recomeça.
+    assert.ok((await page.textContent(`${GUIDE} [data-guide-thread]`)).includes('Meu chuveiro parou de esquentar'));
+    assert.ok((await page.textContent(`${GUIDE} [data-guide-thread]`)).includes('Esta semana'));
+    await page.fill(`${GUIDE} textarea`, 'minha torneira está pingando');
+    await page.press(`${GUIDE} textarea`, 'Enter');
+    await page.waitForSelector(`${GUIDE} >> text=Está vazando`);
+    assert.ok(!(await page.textContent(GUIDE)).includes('Esta semana'), 'recomeça limpo');
+    assert.strictEqual(await page.inputValue(`${GUIDE} textarea`), '', 'o campo fica livre para o próximo pedido');
     await page.click(`${GUIDE} [data-guide-close]`);
 
     // Quem não quer escrever escolhe em opções: duas perguntas e a resposta, com um profissional de verdade quando há.
@@ -144,36 +153,66 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
     await page.click(`${GUIDE} >> text=Chuveiro, luz ou tomada`);
     await page.click(`${GUIDE} >> text=Sem pressa`);
     assert.ok((await page.textContent(GUIDE)).includes('Você precisa de um eletricista'));
-    assert.strictEqual(await page.getAttribute(`${GUIDE} [data-guide-all]`, 'href'), 'resultados.html?q=Eletricista');
+    await page.waitForSelector(`${GUIDE} >> text=Ainda não há anúncios desse serviço`);
     await page.click(`${GUIDE} [data-guide-close]`);
     assert.ok(!(await page.isVisible(GUIDE)));
     await page.close();
 
-    page = await open(browser, origin, { services: [{ serviceId: 'srv-9', remoteId: 'srv-9', title: 'Eletricista residencial', providerName: 'Carlos' }] });
-    await page.click(FIELD);
-    await page.click('[data-search-guide-open]');
-    await page.click(`${GUIDE} >> text=Prefiro escolher em opções`);
-    await page.click(`${GUIDE} >> text=Algo quebrou`);
-    await page.click(`${GUIDE} >> text=Chuveiro, luz ou tomada`);
-    await page.click(`${GUIDE} >> text=Sem pressa`);
+    // Os anúncios aparecem na própria conversa, cada um com o seu orçamento.
+    const ads = [1, 2, 3, 4, 5].map((n) => ({ serviceId: `srv-${n}`, remoteId: `srv-${n}`, title: `Eletricista ${n}`, providerName: 'Carlos', rating: n === 5 ? 4.8 : 3, city: n === 2 ? 'Salvador' : 'Feira de Santana' }));
+    const chuveiro = async (current, when) => {
+      await current.click(FIELD);
+      await current.click('[data-search-guide-open]');
+      await current.click(`${GUIDE} >> text=Prefiro escolher em opções`);
+      await current.click(`${GUIDE} >> text=Algo quebrou`);
+      await current.click(`${GUIDE} >> text=Chuveiro, luz ou tomada`);
+      await current.click(`${GUIDE} >> text=${when}`);
+    };
+    page = await open(browser, origin, { services: ads });
+    await chuveiro(page, 'Sem pressa');
     await page.waitForSelector(`${GUIDE} .doke-ad-card`);
-    assert.strictEqual(await page.getAttribute(`${GUIDE} [data-guide-quote]`, 'href'), 'detalhe-anuncio.html?id=srv-9&orcamento=1');
+    const cards = (count) => page.waitForFunction((n) => document.querySelectorAll('dialog[data-search-guide] .doke-ad-card').length === n, count);
+    await cards(3); // só os primeiros da busca, não a lista inteira
+    assert.strictEqual(await page.locator(`${GUIDE} a[href^="resultados.html"]`).count(), 0, 'nada manda para a busca');
     assert.strictEqual(await page.evaluate(() => window.__asked[0].query), 'Eletricista');
-    // As respostas vão junto para o pedido de orçamento desse anúncio.
+    assert.ok((await page.textContent(GUIDE)).includes('Quer filtrar?'));
+    assert.ok((await page.locator(`${GUIDE} [data-guide-close]`).boundingBox()).y >= 0, 'o topo continua na tela');
+    const chip = (name) => page.locator(`${GUIDE} [data-guide-filter="${name}"]`);
+    assert.ok(!(await chip('near').count()), 'sem endereço salvo não há "perto de mim"');
+    await chip('rating').click();
+    await cards(1);
+    assert.strictEqual(await chip('rating').getAttribute('aria-pressed'), 'true');
+    await chip('rating').click();
+    await cards(3);
+    const third = page.locator(`${GUIDE} [data-guide-quote]`).nth(2);
+    assert.strictEqual(await third.getAttribute('href'), 'detalhe-anuncio.html?id=srv-3&orcamento=1');
+    // As respostas vão junto para o orçamento do anúncio escolhido.
+    await page.evaluate(() => document.addEventListener('click', (event) => event.preventDefault(), true));
+    await third.click();
     assert.deepStrictEqual(await page.evaluate(() => JSON.parse(sessionStorage.getItem('kontrat.guide.request'))),
-      { service: 'srv-9', text: 'Chuveiro, luz ou tomada. Para quando: sem pressa.' });
+      { service: 'srv-3', text: 'Chuveiro, luz ou tomada. Para quando: sem pressa.' });
     await page.close();
 
-    page = await open(browser, origin, { searchFails: true });
-    await page.click(FIELD);
-    await page.click('[data-search-guide-open]');
-    await page.click(`${GUIDE} >> text=Prefiro escolher em opções`);
-    await page.click(`${GUIDE} >> text=Preciso de uma limpeza`);
-    await page.click(`${GUIDE} >> text=A casa toda`);
-    await page.click(`${GUIDE} >> text=Hoje`);
-    await page.waitForTimeout(300);
-    assert.ok(await page.isVisible(`${GUIDE} [data-guide-all]`), 'sem a busca, o caminho para a lista continua');
-    assert.ok(!(await page.isVisible(`${GUIDE} .doke-ad-card`)));
+    page = await open(browser, origin, { services: ads.slice(0, 2) });
+    await chuveiro(page, 'Hoje');
+    await page.waitForSelector(`${GUIDE} >> text=Ninguém marcou que atende hoje`);
+    assert.strictEqual(await page.locator(`${GUIDE} .doke-ad-card`).count(), 2);
+    assert.strictEqual(await page.getAttribute(`${GUIDE} [data-guide-filter="today"]`, 'aria-pressed'), 'false');
+    await page.close();
+
+    // Com endereço salvo, dá para ficar só com os da cidade; sem nenhum, a tela explica.
+    page = await open(browser, origin, { services: ads.slice(0, 1) });
+    await page.evaluate(() => localStorage.setItem('doke.defaultServiceLocation', JSON.stringify({ uf: 'BA', cidade: 'Salvador' })));
+    await chuveiro(page, 'Sem pressa');
+    await page.click(`${GUIDE} [data-guide-filter="near"]`);
+    await page.waitForSelector(`${GUIDE} >> text=Nenhum anúncio com esses filtros`);
+    await page.close();
+
+    page = await open(browser, origin, { services: ads.slice(0, 1), searchFails: 'once' });
+    await chuveiro(page, 'Sem pressa');
+    await page.click(`${GUIDE} >> text=Tentar de novo`);
+    await page.waitForSelector(`${GUIDE} .doke-ad-card`);
+    assert.ok(!(await page.textContent(GUIDE)).includes('Não consegui'));
     await page.close();
 
     // Chegando ao início por navegação interna, a busca abre do mesmo jeito.
@@ -201,6 +240,72 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
     await page.close();
 
     // IA: quem entrou recebe as perguntas dela; visitante e IA fora do ar ficam nas palavras conhecidas.
+    page = await open(browser, origin);
+    await page.click(FIELD);
+    await page.click('[data-search-guide-open]');
+    await page.waitForSelector(`${GUIDE} >> text=Entre na conta para usar a inteligência artificial`);
+    assert.ok((await page.textContent(GUIDE)).includes('Kontrat IA'), 'a pessoa sabe que é IA');
+    await page.close();
+
+    // Tela cheia, sem janela por cima: só o campo, no celular, no tablet e no computador.
+    for (const width of [390, 820, 1280]) {
+      page = await open(browser, origin, { width });
+      if (width < 641) await page.click(FIELD);
+      await page.click(width < 641 ? '[data-search-guide-open]' : '[data-searchbox] [data-search-guide-open]');
+      const look = await page.locator(GUIDE).evaluate((node) => {
+        const surface = node.querySelector('.doke-system-dialog__surface');
+        return { width: surface.offsetWidth, height: surface.offsetHeight, card: getComputedStyle(surface).backgroundColor, page: getComputedStyle(node).backgroundColor };
+      });
+      assert.strictEqual(look.width, width, 'ocupa a largura toda');
+      assert.ok(look.height >= 790, 'ocupa a altura toda');
+      assert.strictEqual(look.card, 'rgba(0, 0, 0, 0)', 'sem cartão');
+      assert.strictEqual(look.page, 'rgba(251, 250, 255, 0.82)', 'o site aparece de leve atrás');
+      assert.strictEqual(await page.$eval(GUIDE, (node) => getComputedStyle(node).backdropFilter), 'blur(7px)', 'desfocado, para não atrapalhar a leitura');
+      // Sem moldura no campo: o destaque é da caixa inteira.
+      await page.focus(`${GUIDE} textarea`);
+      assert.deepStrictEqual(await page.$eval(`${GUIDE} textarea`, (field) => [getComputedStyle(field).outlineStyle, getComputedStyle(field).boxShadow, getComputedStyle(field).borderTopWidth]), ['none', 'none', '0px']);
+      await page.close();
+    }
+
+    // Falar em vez de digitar: o texto aparece enquanto a pessoa fala e só vai quando ela manda.
+    page = await open(browser, origin);
+    await page.evaluate(() => {
+      window.SpeechRecognition = class {
+        start() { window.__ouvindo = this; }
+        stop() { this.onend(); }
+        abort() { window.__abortado = true; this.onend(); }
+      };
+    });
+    await page.click(FIELD);
+    await page.click('[data-search-guide-open]');
+    const mic = page.locator(`${GUIDE} [data-guide-voice]`);
+    await mic.click();
+    assert.strictEqual(await mic.getAttribute('aria-pressed'), 'true');
+    const say = (text) => page.evaluate((heard) => window.__ouvindo.onresult({ results: [[{ transcript: heard }]] }), text);
+    await say('meu chuveiro');
+    assert.strictEqual(await page.inputValue(`${GUIDE} textarea`), 'meu chuveiro');
+    await say('meu chuveiro parou.');
+    assert.strictEqual(await page.inputValue(`${GUIDE} textarea`), 'meu chuveiro parou');
+    await mic.click();
+    assert.strictEqual(await mic.getAttribute('aria-pressed'), 'false');
+    assert.ok(!(await page.textContent(`${GUIDE} [data-guide-thread]`)), 'nada é enviado sozinho');
+    await mic.click();
+    await page.evaluate(() => window.__ouvindo.onerror({ error: 'not-allowed' }));
+    assert.ok((await page.textContent(GUIDE)).includes('Permita o uso do microfone'));
+    await page.evaluate(() => window.__ouvindo.onend());
+    await mic.click();
+    await page.click(`${GUIDE} [data-guide-close]`);
+    assert.strictEqual(await page.evaluate(() => window.__abortado), true, 'fechar desliga o microfone');
+    await page.close();
+
+    // Navegador sem reconhecimento de fala: o microfone nem aparece.
+    page = await open(browser, origin);
+    await page.evaluate(() => { window.SpeechRecognition = undefined; window.webkitSpeechRecognition = undefined; });
+    await page.click(FIELD);
+    await page.click('[data-search-guide-open]');
+    assert.strictEqual(await page.locator(`${GUIDE} [data-guide-voice]`).count(), 0);
+    await page.close();
+
     const tell = async (current, text) => {
       await current.click(FIELD);
       await current.click('[data-search-guide-open]');
@@ -224,6 +329,12 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
     ]);
     await page.close();
 
+    page = await open(browser, origin, { user: ME, ai: ['limit'] });
+    await tell(page, 'Meu chuveiro parou');
+    await shows(page, 'limite de uso da IA');
+    await shows(page, 'O que acontece?');
+    await page.close();
+
     page = await open(browser, origin, { user: ME, ai: [{ kind: 'unknown' }] });
     await tell(page, 'quero abrir um processo');
     await shows(page, 'Ainda não entendi');
@@ -238,7 +349,7 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
     await tell(page, 'quero cortar o cabelo');
     await shows(page, 'O que quer fazer?');
     assert.strictEqual(await page.evaluate(() => window.__told.length), 0, 'visitante não gasta IA');
-    await page.click(`${GUIDE} >> text=Cabelo`);
+    await page.click(`${GUIDE} .search-guide__option >> text=Cabelo`); // o pedido na tela também diz "cabelo"
     await page.click(`${GUIDE} >> text=Sem pressa`);
     await shows(page, 'Você precisa de um profissional de beleza');
     await page.close();

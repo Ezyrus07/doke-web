@@ -1087,7 +1087,7 @@ const BASE_SHELL_STYLE_PATTERNS = [
 ];
 
 const INTERNAL_VIEW_STYLE_HINTS = {
-  "/inicio.html": ["assets/css/pages/home-foundation.css", "assets/css/components/search-panel.css?v=20261230-guia-2"],
+  "/inicio.html": ["assets/css/pages/home-foundation.css", "assets/css/components/search-panel.css?v=20261230-ia-8"],
   "/resultados.html": [
     "assets/css/components/profile-products.css",
     "assets/css/components/store-card.css",
@@ -1124,8 +1124,9 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/search-data.js?v=20261230-guia-2",
     "assets/js/pages/home/filters.js?v=20261214-cep-v1",
     "assets/js/pages/home/search.js",
-    "assets/js/pages/home/search-guide.js?v=20261230-guia-3",
-    "assets/js/pages/home/search-panel.js?v=20261230-guia-2",
+    "assets/js/pages/search/ai-search.js?v=20261230-ia-1",
+    "assets/js/pages/home/search-guide.js?v=20261230-ia-8",
+    "assets/js/pages/home/search-panel.js?v=20261230-ia-8",
     "assets/js/components/cep-dialog.js?v=20261214-cep-v1",
     "assets/js/pages/home.js?v=20261225-bairros-v1"
   ],
@@ -1139,7 +1140,8 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/components/cep-dialog.js?v=20261214-cep-v1",
     "assets/js/pages/search/results-match.js?v=20261228-match-v1",
     "assets/js/pages/search/results-skeleton-shape.js?v=20261228-workers-v1",
-    "assets/js/pages/search-results.js?v=20261228-match-v5"
+    "assets/js/pages/search/ai-search.js?v=20261230-ia-1",
+    "assets/js/pages/search-results.js?v=20261230-ia-8"
   ],
   "/pedidos.html": ["assets/js/components/decline-reason-dialog.js?v=20261229-motivo-1", "assets/js/components/live-reload.js?v=20261229-motivo-1", "assets/js/components/profile-products.js?v=20261229-itens-1", "assets/js/components/payment/test-payment-dialog.js?v=20261229-pedido-3", "assets/js/components/product-orders.js?v=20261229-aviso-3", "assets/js/components/orders-products.js?v=20261229-aviso-3", "assets/js/components/compare-proposals.js?v=20261229-revisao-v1", "assets/js/pages/pedidos.js"],
   "/mensagens.html": ["assets/js/components/chat-composer-tools.js?v=20261219-mais-v1", "assets/js/pages/mensagens.js?v=20261229-pedido-3"],

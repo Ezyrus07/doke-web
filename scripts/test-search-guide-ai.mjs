@@ -45,4 +45,12 @@ assert.equal((await run({ ask: async () => ({ stop_reason: 'refusal', content: [
 assert.deepEqual(readReply(reply({ service: 'Advogado', question: '', options: [] }), 0), { kind: 'unknown' });
 assert.equal(SERVICES.includes('Montagem'), true);
 
+// Modo busca: devolve serviço e lugar; serviço inventado não passa.
+const search = await run({ body: { mode: 'search', text: 'pintor na pituba hoje' },
+  ask: async (request) => { asked.push(request); return reply({ service: 'Pintura', neighborhood: 'Pituba', city: '', availableToday: true }); } });
+assert.deepEqual(search.body, { kind: 'search', service: 'Pintura', neighborhood: 'Pituba', city: '', availableToday: true });
+assert.ok(asked.at(-1).output_config.format.schema.properties.neighborhood);
+assert.equal((await run({ body: { mode: 'search', text: 'pintor' }, userId: '' })).status, 401);
+assert.equal((await run({ body: { mode: 'search', text: 'x y z' }, ask: async () => reply({ service: 'Advogado', neighborhood: '', city: '', availableToday: false }) })).body.service, '');
+
 console.log('search guide ai: ok');

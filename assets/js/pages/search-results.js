@@ -1,6 +1,13 @@
 window.DokeInitSearchResults = function DokeInitSearchResults() {
   window.DokeSearchResultsCleanup?.();
 
+  // Uma frase ("pintor na Pituba hoje") vira filtros no endereço antes de a página ler o que procurar.
+  if (window.KontratAI?.needs(window.location.search)) {
+    const path = window.location.pathname;
+    window.KontratAI.apply().then(() => { if (window.location.pathname === path) window.DokeInitSearchResults(); });
+    return;
+  }
+
   const routeController = new AbortController();
   const { signal } = routeController;
   const searchData = window.DokeSearchData || {};
@@ -1018,6 +1025,12 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
 
   const handleSearchSubmit = (event, sourceInput) => {
     event.preventDefault();
+    if (window.KontratAI?.hints(sourceInput?.value)) {
+      closeResultsSearchDropdown();
+      window.KontratAI.restart(sourceInput.value);
+      window.DokeInitSearchResults();
+      return;
+    }
     const query = setQuery(sourceInput?.value || '');
     if (!query && sourceInput) sourceInput.focus();
     closeResultsSearchDropdown();

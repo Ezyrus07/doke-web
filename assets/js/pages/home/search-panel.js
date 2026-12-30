@@ -13,7 +13,6 @@
 
   // Roxo com azul marca o guia como ajuda inteligente. Cada botão leva o próprio degradê: o de um botão
   // escondido não pinta o outro.
-  const guideIcon = (id) => `<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><path fill="url(#${id})" d="M10 3l2 5.5 5.5 2-5.5 2L10 18l-2-5.500-5.500-2 5.500-2zM18.500 14l1 2.500 2.500 1-2.500 1-1 2.500-1-2.500-2.500-1 2.500-1z"/></svg>`;
 
   const node = (tag, className, text) => {
     const element = document.createElement(tag);
@@ -37,11 +36,11 @@
     const form = document.querySelector('form[data-shell-search]');
     if (form && !form.querySelector('[data-search-panel-close]')) {
       form.prepend(button('search-panel__back', 'Fechar a busca', ICON.back, 'data-search-panel-close'));
-      form.querySelector('.doke-mobile-shell__field').after(button('search-guide-open', 'Guia: não sabe o que procurar?', guideIcon('search-guide-mobile'), 'data-search-guide-open'));
+      form.querySelector('.doke-mobile-shell__field').after(button('search-guide-open', 'Guia: não sabe o que procurar?', window.KontratAI.icon('search-guide-mobile'), 'data-search-guide-open'));
     }
     const submit = document.querySelector('.home-search-hero__button');
     if (submit && !submit.parentElement.querySelector('[data-search-guide-open]')) {
-      submit.before(button('search-guide-open', 'Guia: não sabe o que procurar?', guideIcon('search-guide-desktop'), 'data-search-guide-open'));
+      submit.before(button('search-guide-open', 'Guia: não sabe o que procurar?', window.KontratAI.icon('search-guide-desktop'), 'data-search-guide-open'));
     }
   }
 
