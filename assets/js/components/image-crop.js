@@ -26,7 +26,8 @@
     ['[data-settings-profile-media="cover"], [data-profile-media-input="cover"], [data-professional-quick-file="cover"]', COVER],
     ['[data-community-cover-input], [data-community-manage-cover]', COVER],
     ['input[name="mainImage"], input[name="extraImageOne"], input[name="extraImageTwo"]', SERVICE],
-    ['[data-portfolio-cover-input], [data-portfolio-dialog] input[name="media"], [data-community-post-image]', FREE]
+    // A foto da publicação fica de fora: "Nova publicação" já ajusta formato, zoom e giro.
+    ['[data-portfolio-cover-input], [data-community-post-image]', FREE]
   ];
   var TYPES = /^image\/(jpeg|png|webp)$/;
   var RATIO_NAMES = ['Original', '1:1', '4:5', '4:3', '16:9'];

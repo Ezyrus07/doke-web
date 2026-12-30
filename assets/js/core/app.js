@@ -51,7 +51,7 @@ if (window.visualViewport) {
 // Ajuste de foto e capa: vale em qualquer página, também depois da navegação interna.
 if (!document.querySelector('script[src*="components/image-crop.js"]')) {
   const cropScript = document.createElement('script');
-  cropScript.src = 'assets/js/components/image-crop.js?v=20261230-cpf-3';
+  cropScript.src = 'assets/js/components/image-crop.js?v=20261230-ajuste-1';
   document.head.appendChild(cropScript);
 }
 // Salvamento automático de orçamento e de edição de perfil.
