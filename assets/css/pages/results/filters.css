@@ -137,6 +137,12 @@ body.search-results-body .results-filters .results-check input[type="checkbox"]:
 }
 
 @media (max-width: 760px) {
+  /* A linha inteira marca a opção: altura para o dedo. */
+  .results-check {
+    align-items: center;
+    min-height: 40px;
+  }
+
   .results-main,
   .results-filters__form,
   .results-location-group {
