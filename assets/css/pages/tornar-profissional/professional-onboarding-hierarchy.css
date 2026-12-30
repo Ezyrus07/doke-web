@@ -6,10 +6,10 @@
 body[data-page="tornar-profissional"] {
   --pro-ink: #123b62;
   --pro-muted: #6a8198;
-  --pro-subtle: #f7fafc;
-  --pro-soft: #eef6fb;
+  --pro-subtle: var(--k-surface-soft);
+  --pro-soft: var(--k-tint);
   --pro-accent: #236392;
-  --pro-accent-soft: #eaf4fb;
+  --pro-accent-soft: var(--k-tint);
   --pro-success: #16745f;
   --pro-success-soft: #edf9f5;
   --pro-warning: #8a641f;
@@ -58,7 +58,7 @@ body[data-page="tornar-profissional"] .become-pro-form-card {
   overflow: hidden;
   border: 1px solid transparent;
   border-radius: 24px;
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: var(--doke-surface-shadow);
 }
 
@@ -70,7 +70,7 @@ body[data-page="tornar-profissional"] .become-pro-steps {
   gap: 0;
   padding: var(--space-3, 12px) var(--space-6, 24px) 0;
   border-bottom: 1px solid var(--pro-divider);
-  background: #fff;
+  background: var(--k-surface);
 }
 
 body[data-page="tornar-profissional"] .become-pro-step {
@@ -242,7 +242,7 @@ body[data-page="tornar-profissional"] .become-pro-confirm-checks label {
   align-items: center;
   gap: 11px;
   padding: 12px 14px;
-  background: #fff;
+  background: var(--k-surface);
   color: #36566f;
   font-size: 0.79rem;
   line-height: 1.45;
@@ -285,7 +285,7 @@ body[data-page="tornar-profissional"] .become-pro-actions {
   gap: var(--space-2,8px);
   padding: var(--space-3,12px) clamp(16px, 3vw, 32px);
   border-top: 1px solid var(--pro-divider);
-  background: #fff;
+  background: var(--k-surface);
 }
 
 body[data-page="tornar-profissional"] .become-pro-actions .doke-btn:not([hidden]) {

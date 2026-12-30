@@ -29,21 +29,21 @@
   border-radius: var(--radius-pill);
   border: 0;
   color: #2e5b8c;
-  background: #f7fbff;
+  background: var(--k-surface-soft);
   font-size: 0.82rem;
   font-weight: 700;
 }
 
 .results-category-chip input:checked + span {
-  background: #1f5d93;
-  color: #fff;
+  background: var(--k-accent);
+  color: var(--k-on-accent);
   border-color: #1f5d93;
 }
 
 .results-location-group {
   padding: 14px;
   border-radius: var(--radius-exact-20);
-  background: #f8fbff;
+  background: var(--k-surface-soft);
   border: 0;
 }
 
@@ -56,8 +56,8 @@
   width: 100%;
   border: 0;
   border-radius: var(--radius-sm);
-  background: #fff;
-  color: #1f5d93;
+  background: var(--k-surface);
+  color: var(--k-accent);
   font: inherit;
   font-weight: 700;
 }
@@ -73,7 +73,7 @@
   padding: 0 14px;
   border-radius: var(--radius-sm);
   border: 0;
-  background: #fff;
+  background: var(--k-surface);
 }
 
 .results-checks {

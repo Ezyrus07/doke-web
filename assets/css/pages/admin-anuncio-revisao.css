@@ -46,7 +46,7 @@
 .admin-ad-review__section-header { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
 .admin-ad-review__section-count { flex: 0 0 auto; color: #657a92; font-size: .72rem; font-weight: 700; }
 .admin-ad-review__rows { display: grid; gap: 10px; }
-.admin-ad-review__row { display: grid; gap: 9px; padding: 14px; border: 1px solid var(--color-border-soft); border-radius: 16px; background: #fff; }
+.admin-ad-review__row { display: grid; gap: 9px; padding: 14px; border: 1px solid var(--color-border-soft); border-radius: 16px; background: var(--k-surface); }
 .admin-ad-review__row[data-changed="true"] { border-color: rgba(214,133,20,.25); background: rgba(255,249,238,.72); }
 .admin-ad-review__row[hidden] { display: none; }
 .admin-ad-review__field-title { margin: 0; color: #173b5d; font-size: .82rem; }
@@ -63,7 +63,7 @@
 .admin-ad-review__media-group > strong,
 .admin-ad-review__question-group > strong { color: #234f78; font-size: .78rem; }
 .admin-ad-review__media-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
-.admin-ad-review__media-grid figure { margin: 0; overflow: hidden; border-radius: 11px; background: #fff; }
+.admin-ad-review__media-grid figure { margin: 0; overflow: hidden; border-radius: 11px; background: var(--k-surface); }
 .admin-ad-review__media-grid img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; }
 .admin-ad-review__media-grid figcaption { padding: 7px 8px; color: #5e738b; font-size: .65rem; font-weight: 700; }
 .admin-ad-review__question-group ol { display: grid; gap: 10px; margin: 0; padding-left: 20px; }
@@ -142,7 +142,7 @@
   padding: 12px 13px;
   border: 1px solid rgba(24, 75, 118, 0.08);
   border-radius: 14px;
-  background: #f7f9fc;
+  background: var(--k-surface-soft);
 }
 
 .admin-ad-review__version-card[data-current="true"] {
@@ -243,7 +243,7 @@
   padding: 13px 14px;
   border: 1px solid rgba(24, 75, 118, 0.08);
   border-radius: 15px;
-  background: #f7f9fc;
+  background: var(--k-surface-soft);
 }
 
 .admin-ad-review__timeline-item[data-current="true"] .admin-ad-review__timeline-body {
@@ -305,7 +305,7 @@
   min-height: 25px;
   padding: 0 9px;
   border-radius: 999px;
-  background: #fff;
+  background: var(--k-surface);
   color: #526b82;
   font-size: 0.62rem;
   font-weight: 700;
@@ -316,7 +316,7 @@
   gap: 4px;
   padding: 16px;
   border-radius: 15px;
-  background: #f7f9fc;
+  background: var(--k-surface-soft);
 }
 
 .admin-ad-review__timeline-empty strong {

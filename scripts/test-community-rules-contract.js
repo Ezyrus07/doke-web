@@ -48,10 +48,9 @@ check(!/!important/.test(css2), 'sem !important');
 // Banco: a migration da tela existe e fecha o acesso direto.
 check(/enable row level security/.test(migration) && /revoke all on public\.community_rules from public, anon, authenticated/.test(migration), 'a tabela de regras fecha o acesso direto');
 
-// Cadeia de versões das comunidades.
-const chainHtml = html.split('\n').filter((line) => !line.includes('mobile-app-shell.js')).join('\n');
-const tags = [...new Set([...chainHtml.matchAll(/20261217-comunidades-v\d+/g)].map((m) => m[0]).concat([...app.matchAll(/20261217-comunidades-v\d+/g)].map((m) => m[0]), [...foundation.matchAll(/20261217-comunidades-v\d+/g)].map((m) => m[0])))];
-check(tags.length === 1, `a cadeia de versões da comunidade tem uma só marca (achei: ${tags.join(', ')})`);
+// Versões: mudou o arquivo, muda o ?v= (test-asset-versions.js). Aqui só confere que nada da comunidade fica sem versão.
+const unversioned = [html, app, foundation].flatMap((text) => [...text.matchAll(/["'(]([^"'()\s]*comunidade[\w-]*\.(?:css|js))(?=["')])/g)].map((m) => m[1]));
+check(unversioned.length === 0, `arquivos da comunidade têm versão (sem: ${unversioned.join(', ')})`);
 
 if (failures.length) {
   console.error('Community rules contract: FAILED');

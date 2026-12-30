@@ -8,7 +8,7 @@ body.notifications-page-shell [data-notifications-select-toggle][aria-expanded="
 body.notifications-page-shell [data-notifications-dismiss-toggle][aria-expanded="true"] {
   background: #1f9d74;
   border-color: transparent;
-  color: #fff;
+  color: var(--k-on-accent);
 }
 
 body.notifications-page-shell [data-notifications-filters-toggle][aria-expanded="true"] span,
@@ -41,7 +41,7 @@ body.notifications-page-shell [data-notifications-select-toggle][aria-expanded="
     margin-top: 2px;
     padding-inline: 12px;
     border-radius: var(--radius-base);
-    background: #fff;
+    background: var(--k-surface);
     box-shadow: none;
   }
 

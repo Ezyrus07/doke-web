@@ -30,7 +30,7 @@ body.communities-page-shell .doke-chat-composer__send {
   min-height: 56px;
   border: 0;
   border-radius: var(--k-radius-control);
-  background: #f6fafe;
+  background: var(--k-surface-soft);
   color: #205289;
   padding: 0;
   text-decoration: none;
@@ -56,7 +56,7 @@ body.communities-page-shell .doke-chat-composer__field {
   align-items: stretch;
   min-width: 0;
   border: var(--border-muted);
-  background: #f6fafe;
+  background: var(--k-surface-soft);
   overflow: hidden;
 }
 
@@ -71,7 +71,7 @@ body.communities-page-shell .doke-chat-composer__input {
   outline: none;
   background: transparent;
   padding: 16px 58px 16px 20px;
-  color: #173d6c;
+  color: var(--k-ink);
   font: inherit;
   font-size: var(--k-text-body);
   line-height: 1.4;
@@ -103,7 +103,7 @@ body.communities-page-shell .doke-chat-composer__emoji {
 body.communities-page-shell .doke-chat-composer__send {
   background: var(--color-primary, #1f5d92);
   border-color: transparent;
-  color: #fff;
+  color: var(--k-on-accent);
 }
 
 :is(body.messages-page-shell .doke-chat-composer__send:disabled, .doke-chat-composer--comment .doke-chat-composer__send:disabled),
@@ -320,7 +320,7 @@ body:is(.messages-page-shell, .community-room-shell)
 /* Aparência única do compositor: Mensagens e sala da comunidade. */
 :is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer .doke-chat-composer__tool {
   border: 1px solid rgba(31, 95, 174, 0.12);
-  background: #fff;
+  background: var(--k-surface);
 }
 
 :is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer .doke-chat-composer__field {
@@ -356,7 +356,7 @@ body:is(.messages-page-shell, .community-room-shell)
 :is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer .doke-chat-composer__send {
   border: 1px solid rgba(31, 95, 174, 0.12);
   background: #2a6fab;
-  color: #fff;
+  color: var(--k-on-accent);
 }
 
 :is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer .doke-chat-composer__send:not(:disabled):hover {
@@ -413,7 +413,7 @@ body:is(.messages-page-shell, .community-room-shell)
   border: 0;
   border-radius: var(--k-radius-card);
   object-fit: cover;
-  background: #eef5fc;
+  background: var(--k-tint);
 }
 
 :is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer :is(.doke-composer-draft--image, .doke-composer-draft--reply, .doke-composer-draft--audio) .doke-composer-draft__meta {
@@ -424,7 +424,7 @@ body:is(.messages-page-shell, .community-room-shell)
 
 :is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer :is(.doke-composer-draft--image, .doke-composer-draft--reply, .doke-composer-draft--audio) .doke-composer-draft__meta strong {
   overflow: hidden;
-  color: #123b68;
+  color: var(--k-ink);
   font-size: var(--k-text-small);
   font-weight: var(--k-bold);
   line-height: 1.2;
@@ -523,7 +523,7 @@ body.communities-page-shell form.doke-chat-composer .doke-composer-draft__image[
     gap: 6px;
     padding: 6px;
     border-radius: 16px;
-    background: #fff;
+    background: var(--k-surface);
     box-shadow: 0 12px 30px rgba(20, 58, 104, 0.18);
   }
 

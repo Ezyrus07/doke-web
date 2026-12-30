@@ -13,7 +13,7 @@
 
     --doke-color-primary: var(--color-primary, #176db5);
     --doke-color-primary-strong: #0f5f9f;
-    --doke-color-primary-soft: #eaf4fb;
+    --doke-color-primary-soft: var(--k-tint);
     --doke-color-accent: #13c3c4;
     --doke-color-success: #20c997;
     --doke-color-warning: #f59f00;
@@ -24,8 +24,8 @@
     --doke-color-line: var(--control-outline-same-surface);
     --doke-color-line-soft-primary: var(--control-outline-soft-primary);
     --doke-color-line-soft-primary-hover: var(--control-outline-soft-primary-hover);
-    --doke-color-surface: #ffffff;
-    --doke-color-page: #eef5fb;
+    --doke-color-surface: var(--k-surface);
+    --doke-color-page: var(--k-tint);
 
     --doke-radius-xs: 10px;
     --doke-radius-sm: 14px;
@@ -83,7 +83,7 @@
     padding: 0 var(--doke-space-5);
     border: 0;
     background: var(--doke-color-primary);
-    color: #fff;
+    color: var(--k-on-accent);
     font-size: 14px;
     font-weight: var(--doke-type-weight-display);
     line-height: 1;
@@ -110,8 +110,8 @@
     pointer-events: none;
   }
 
-  .doke-btn--primary { background: var(--doke-color-primary); color: #fff; border-color: transparent; }
-  .doke-btn--success { background: var(--color-secondary, #168f7d); color: #fff; border-color: transparent; }
+  .doke-btn--primary { background: var(--doke-color-primary); color: var(--k-on-accent); border-color: transparent; }
+  .doke-btn--success { background: var(--color-secondary, #168f7d); color: var(--k-on-accent); border-color: transparent; }
   .doke-btn--secondary { border-color: transparent; background: var(--control-bg-soft-secondary); color: var(--color-secondary-strong, #0f6f64); box-shadow: var(--shadow-control-soft); }
   .doke-btn--soft { border-color: transparent; background: var(--control-bg-soft-primary); color: var(--doke-color-primary); box-shadow: var(--shadow-control-soft); }
   .doke-btn--ghost { background: var(--doke-white-control-bg); color: var(--doke-color-primary); border-color: transparent; box-shadow: none; }
@@ -144,7 +144,7 @@
   :is(button, a)[aria-pressed="true"] > .doke-tab-pill {
     border-color: transparent;
     background: var(--doke-color-primary);
-    color: #fff;
+    color: var(--k-on-accent);
   }
 
   .doke-btn--compact { padding-inline: var(--doke-space-3); font-size: 12px; }
@@ -168,7 +168,7 @@
   }
 
   .doke-icon-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-  .doke-icon-btn--primary { background: var(--doke-color-primary); color: #fff; border-color: transparent; }
+  .doke-icon-btn--primary { background: var(--doke-color-primary); color: var(--k-on-accent); border-color: transparent; }
   .doke-icon-btn--soft { border-color: transparent; background: var(--control-bg-soft-primary); color: var(--doke-color-primary); box-shadow: none; }
   .doke-icon-btn--soft:is(:hover, [aria-expanded="true"]) { border-color: transparent; background: var(--control-bg-soft-primary-hover); box-shadow: none; }
   .doke-icon-btn--soft:focus-visible { border-color: transparent; background: var(--control-bg-soft-primary-hover); box-shadow: var(--doke-white-control-shadow-focus); }
@@ -569,7 +569,7 @@
 .doke-form-actions .post-service-btn--primary {
   border-color: transparent;
   background: var(--color-primary, #1f5d92);
-  color: #ffffff;
+  color: var(--k-on-accent);
   box-shadow: none;
 }
 
@@ -591,7 +591,7 @@
 .doke-form-actions .budget-button--success {
   border-color: transparent;
   background: var(--color-secondary, #168c7d);
-  color: #ffffff;
+  color: var(--k-on-accent);
   box-shadow: var(--doke-shadow-action-success-strong);
 }
 

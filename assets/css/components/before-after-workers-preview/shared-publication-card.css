@@ -1,10 +1,10 @@
 /* v6 - shared publication modal polish for Workers and Antes/Depois. */
 .worker-preview,
 .before-after-preview {
-  --publication-ink: #123b67;
+  --publication-ink: var(--k-ink);
   --publication-muted: #6f86a2;
   --publication-line: rgba(207, 220, 234, 0.92);
-  --publication-panel: #fff;
+  --publication-panel: var(--k-on-accent);
   --publication-chip: #eef5fb;
   --publication-love: #cf3e61;
 }
@@ -48,13 +48,13 @@ html.home-index-root {
 
 .before-after-preview__close--fixed:hover {
   transform: translateY(-1px);
-  background: #fff;
+  background: var(--k-surface);
   outline: 0;
 }
 
 .before-after-preview__close--fixed:focus-visible {
   transform: translateY(-1px);
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: 0 22px 48px rgba(27, 58, 93, 0.2);
   outline: 0;
 }
@@ -183,7 +183,7 @@ html.home-index-root {
 .before-after-post__mini-avatar {
   width: 44px;
   height: 44px;
-  background: #e7f0f8;
+  background: var(--k-tint-strong);
   color: #2f669c;
   font-size: 0.86rem;
   font-weight: 900;
@@ -271,7 +271,7 @@ html.home-index-root {
   min-height: 48px;
   border: var(--border-muted);
   border-radius: var(--radius-pill);
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: var(--doke-elevation-surface);
 }
 
@@ -374,7 +374,7 @@ html.home-index-root {
   padding: 0;
   border: 0;
   background: none;
-  color: #fff;
+  color: var(--k-on-accent);
   font-size: .75rem;
   font-weight: 800;
   text-shadow: 0 1px 4px rgba(0, 0, 0, .65);

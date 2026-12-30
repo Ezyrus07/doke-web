@@ -72,7 +72,7 @@
   gap: clamp(16px, 2vw, 24px);
   padding: clamp(20px, 3vw, 34px);
   background: linear-gradient(135deg, rgba(42, 95, 144, 0.98), rgba(41, 143, 127, 0.92));
-  color: #fff;
+  color: var(--k-on-accent);
 }
 
 
@@ -347,7 +347,7 @@
   width: 110px;
   height: 110px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--k-surface);
   text-align: center;
 }
 
@@ -563,7 +563,7 @@ body[data-page="carteira"] .wallet-hydration-skeleton__panel {
 
   body[data-page="carteira"] .wallet-bank-card__mark--nubank {
     background: linear-gradient(135deg, #8a05be, #6d28d9);
-    color: #fff;
+    color: var(--k-on-accent);
     font-weight: var(--doke-type-weight-display);
   }
 
@@ -613,7 +613,7 @@ body[data-page="carteira"] .wallet-hydration-skeleton__panel {
     padding: 20px;
     border-radius: var(--radius-md);
     background: linear-gradient(135deg, rgba(42, 95, 144, 0.98), rgba(41, 143, 127, 0.92));
-    color: #fff;
+    color: var(--k-on-accent);
   }
 
   .wallet-mobile-strip {
@@ -1020,7 +1020,7 @@ body[data-page="carteira"] .wallet-hydration-skeleton__layout > .wallet-hydratio
   padding: 14px 16px;
   border: 1px solid rgba(24, 75, 118, 0.10);
   border-radius: var(--radius-md);
-  background: #fff;
+  background: var(--k-surface);
   color: var(--doke-text-secondary, #315d82);
 }
 
@@ -1230,7 +1230,7 @@ body[data-page="carteira"] .wallet-hydration-skeleton__layout > .wallet-hydratio
 
   body[data-page="carteira"] .wallet-line-chart__points circle {
     fill: currentColor;
-    stroke: #fff;
+    stroke: var(--k-on-accent);
     stroke-width: 4;
   }
 
@@ -1456,7 +1456,7 @@ body[data-page="carteira"] .wallet-hydration-skeleton__layout > .wallet-hydratio
 
 .wallet-bank-card__mark--account {
   background: linear-gradient(135deg, var(--doke-primary, #2a5f90), var(--doke-accent, #298f7f));
-  color: #fff;
+  color: var(--k-on-accent);
   font-weight: var(--doke-type-weight-display);
 }
 
@@ -1766,7 +1766,7 @@ body[data-page="carteira"] .wallet-hydration-skeleton__layout > .wallet-hydratio
   height: 28px;
   border: 2px solid rgba(24, 75, 118, 0.14);
   border-radius: var(--radius-pill);
-  background: #fff;
+  background: var(--k-surface);
 }
 
 .wallet-withdraw-timeline__item[data-state="done"] .wallet-withdraw-timeline__marker {
@@ -2059,13 +2059,13 @@ body[data-page="carteira"] .wallet-analytics-period__button {
 
 body[data-page="carteira"] .wallet-analytics-period__button:hover {
   border-color: rgba(42, 95, 144, 0.24);
-  background: #fff;
+  background: var(--k-surface);
   outline: 0;
 }
 
 body[data-page="carteira"] .wallet-analytics-period__button:focus-visible {
   border-color: rgba(42, 95, 144, 0.24);
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: var(--doke-elevation-surface);
   outline: 0;
 }
@@ -2073,7 +2073,7 @@ body[data-page="carteira"] .wallet-analytics-period__button:focus-visible {
 body[data-page="carteira"] .wallet-analytics-period__button.is-active {
   border-color: rgba(41, 143, 127, 0.18);
   background: var(--doke-accent, #298f7f);
-  color: #fff;
+  color: var(--k-on-accent);
   box-shadow: var(--doke-shadow-action-success-active);
 }
 
@@ -2579,7 +2579,7 @@ body[data-page="carteira"] .wallet-history-action {
 
 body[data-page="carteira"] .wallet-history-action:hover {
   border-color: rgba(151, 180, 214, 0.9);
-  background: #fff;
+  background: var(--k-surface);
 }
 
 @media (max-width: 980px) {
@@ -2831,7 +2831,7 @@ body[data-page="carteira"] .wallet-release-timeline__marker {
   height: 18px;
   border: 1px solid rgba(42, 95, 144, 0.18);
   border-radius: var(--radius-pill);
-  background: #fff;
+  background: var(--k-surface);
 }
 
 body[data-page="carteira"] .wallet-release-timeline__item[data-state="done"] .wallet-release-timeline__marker {
@@ -3254,7 +3254,7 @@ body[data-page="carteira"] .wallet-dispute-actions__controls {
 body[data-page="carteira"] .wallet-dispute-actions__controls .doke-btn {
   padding-inline: 12px;
   border-color: rgba(122, 63, 16, 0.18);
-  background: #fff;
+  background: var(--k-surface);
   color: #6c3f16;
 }
 

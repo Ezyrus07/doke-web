@@ -5,9 +5,9 @@
 body[data-page="carteira"] {
   --wallet-detail-divider: rgba(24, 75, 118, 0.10);
   --wallet-detail-muted: #6f8499;
-  --wallet-detail-subtle: #f7fafc;
+  --wallet-detail-subtle: var(--k-surface-soft);
   --wallet-detail-current: #174f7d;
-  --wallet-detail-current-soft: #eef6fb;
+  --wallet-detail-current-soft: var(--k-tint);
   --wallet-detail-done: #177663;
   --wallet-detail-done-soft: #edf9f5;
   --wallet-detail-pending: #8a641a;
@@ -63,7 +63,7 @@ body[data-page="carteira"] .wallet-dispute-actions__controls {
 }
 
 body[data-page="carteira"] .wallet-dispute-actions__controls .doke-btn {
-  background: #fff;
+  background: var(--k-surface);
   color: #4f6680;
   box-shadow: none;
 }
@@ -130,7 +130,7 @@ body[data-page="carteira"] :is(
   margin-top: 1px;
   border: 2px solid #c8d6e4;
   border-radius: 50%;
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: none;
 }
 
@@ -199,7 +199,7 @@ body[data-page="carteira"] :is(
   .wallet-withdraw-timeline__item
 )[data-state="current"] :is(.wallet-release-timeline__marker, .wallet-withdraw-timeline__marker) {
   border-color: var(--wallet-detail-current);
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: 0 0 0 4px rgba(23, 79, 125, 0.10);
 }
 

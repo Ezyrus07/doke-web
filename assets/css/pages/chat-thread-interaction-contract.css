@@ -53,7 +53,7 @@ body[data-page="mensagens"] .messages-thread__body > .messages-order-card--inlin
   overflow: hidden;
   border: 1px solid var(--doke-border-subtle, #e1e9f2);
   border-radius: var(--k-radius-card);
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: 0 8px 20px rgba(22, 55, 92, 0.06);
 }
 
@@ -142,7 +142,7 @@ body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__h
   padding: 0 11px;
   border: 0;
   border-radius: var(--radius-pill);
-  background: #edf6ff;
+  background: var(--k-tint);
   color: #12406d;
   font-size: var(--k-text-caption);
   font-weight: var(--k-bold);
@@ -252,7 +252,7 @@ body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__f
 
 body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__facts dd {
   margin: 0;
-  color: #143d69;
+  color: var(--k-ink);
   font-size: var(--k-text-small);
   font-weight: var(--k-semibold);
   line-height: 1.35;
@@ -315,7 +315,7 @@ body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__b
 
 body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__button.doke-btn--primary {
   background: var(--color-primary, #1f5d92);
-  color: #fff;
+  color: var(--k-on-accent);
   box-shadow: none;
 }
 

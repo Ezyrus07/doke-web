@@ -5,7 +5,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(360px, 430px);
   overflow: hidden;
   border-radius: var(--radius-md);
-  background: #fff;
+  background: var(--k-surface);
   border: 1px solid rgba(231, 238, 246, 0.94);
   box-shadow: 0 32px 90px rgba(0, 0, 0, 0.34);
   isolation: isolate;
@@ -135,7 +135,7 @@ body.home-index-shell .before-after-post__media .comparison-card__half,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #123b67;
+  color: var(--k-ink);
   background: rgba(255, 255, 255, 0.92);
   box-shadow: 0 18px 42px rgba(4, 18, 34, 0.22);
   transform: translateY(-50%);
@@ -147,7 +147,7 @@ body.home-index-shell .before-after-post__media .comparison-card__half,
 
 .before-after-post__media-nav:hover,
 .before-after-post__media-nav:focus-visible {
-  background: #fff;
+  background: var(--k-surface);
   transform: translateY(-50%) var(--doke-interaction-media-scale);
   outline: 0;
 }
@@ -210,13 +210,13 @@ body.home-index-shell .before-after-post__media .comparison-card__half,
 
 .before-after-post__media-switch button:hover,
 .before-after-post__media-switch button:focus-visible {
-  color: #fff;
+  color: var(--k-on-accent);
   outline: 0;
 }
 
 .before-after-post__media-switch button.is-active {
-  color: #123b67;
-  background: #fff;
+  color: var(--k-ink);
+  background: var(--k-surface);
   box-shadow: 0 10px 24px rgba(4, 18, 34, 0.18);
 }
 

@@ -60,7 +60,7 @@
 }
 
 .doke-chat-menu__reactions button:is(:hover, :focus-visible) {
-  background: #fff;
+  background: var(--k-surface);
   outline: 0;
 }
 
@@ -94,7 +94,7 @@
   inline-size: 18px;
   block-size: 18px;
   fill: none;
-  stroke: #245f96;
+  stroke: var(--k-accent);
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;

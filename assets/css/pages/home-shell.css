@@ -7,10 +7,10 @@
 */
 
 body.shell-home:not(.internal-shell-page) {
-  --shell-page-bg: #f7f9fc;
-  --shell-content-bg: #eef4f9;
-  --shell-content-bg-flat: #eef4f9;
-  --shell-content-bg-mobile: #f2f6fa;
+  --shell-page-bg: var(--k-surface-soft);
+  --shell-content-bg: var(--k-tint);
+  --shell-content-bg-flat: var(--k-tint);
+  --shell-content-bg-mobile: var(--k-tint);
   --font-sans: "Poppins", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-display: "Poppins", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --color-surface: rgba(255, 255, 255, 0.82);
@@ -21,10 +21,10 @@ body.shell-home:not(.internal-shell-page) {
 }
 
 body.messages-page-shell {
-  --shell-page-bg: #f7f9fc;
-  --shell-content-bg: #eef4f9;
-  --shell-content-bg-flat: #eef4f9;
-  --shell-content-bg-mobile: #f2f6fa;
+  --shell-page-bg: var(--k-surface-soft);
+  --shell-content-bg: var(--k-tint);
+  --shell-content-bg-flat: var(--k-tint);
+  --shell-content-bg-mobile: var(--k-tint);
 }
 
 body.shell-home:not(.internal-shell-page) .app-shell,

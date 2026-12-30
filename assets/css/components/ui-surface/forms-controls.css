@@ -25,7 +25,7 @@
 :is(.wallet-button--primary, .ui-modal__button--primary, .budget-button--primary, .payment-button--primary, .profile-edit-modal__button--primary, .profile-edit-modal__action--primary, .results-button--primary, .orders-button--primary, .community-action-modal__button:not(.community-action-modal__button--ghost), .community-request-form__button:not(.community-request-form__button--ghost), .charge-modal__button:not(.charge-modal__button--ghost)):not(:where(.doke-btn, .doke-button)) {
   border-color: transparent;
   background: var(--doke-ui-blue-600);
-  color: #fff;
+  color: var(--k-on-accent);
 }
 
 :is(.wallet-button--danger, .ui-modal__button--danger):not(:where(.doke-btn, .doke-button)) {

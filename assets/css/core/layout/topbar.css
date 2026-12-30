@@ -65,7 +65,7 @@
 
 .topbar-search:hover,
 .topbar-search:focus-within {
-  background: #fff;
+  background: var(--k-surface);
   border-color: rgba(42, 95, 144, 0.22);
 }
 
@@ -130,7 +130,7 @@
   justify-content: center;
   border-radius: var(--radius-xs, var(--radius-xs));
   border: 1px solid rgba(24, 75, 118, 0.1);
-  background: #fff;
+  background: var(--k-surface);
   color: var(--color-text-muted, #607089);
   font-size: 0.76rem;
   font-weight: 700;

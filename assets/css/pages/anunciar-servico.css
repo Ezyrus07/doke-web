@@ -1,6 +1,6 @@
 /* Página própria: Anunciar serviço. Continuação visual do fluxo profissional sem depender de CSS legado de publicação. */
 body.post-service-page-shell {
-  --post-service-bg: #eef7fd;
+  --post-service-bg: var(--k-tint);
   --post-service-surface: var(--color-surface, #ffffff);
   --post-service-surface-soft: var(--form-helper-surface-bg, #f8fbff);
   --post-service-border: var(--form-page-card-border-color, rgba(13, 47, 89, 0.09));
@@ -12,7 +12,7 @@ body.post-service-page-shell {
   --post-service-green: #16b895;
   --post-service-green-dark: #0d8f77;
   --post-service-shadow: var(--form-page-card-shadow, 0 18px 42px rgba(13, 47, 89, 0.06));
-  --doke-form-control-bg: #fbfdff;
+  --doke-form-control-bg: var(--k-surface-soft);
   --doke-form-control-color: var(--post-service-text);
   --doke-form-control-font-weight: 600;
   --doke-form-control-focus-border: rgba(38, 116, 217, 0.45);
@@ -141,7 +141,7 @@ body.post-service-page-shell svg {
   margin-bottom: 18px;
   padding: 8px;
   border-radius: var(--radius-md);
-  background: #f4f8fd;
+  background: var(--k-surface-soft);
   border: 1px solid rgba(13,47,89,.06);
 }
 
@@ -159,7 +159,7 @@ body.post-service-page-shell svg {
 }
 
 .post-service-segment.is-active {
-  background: #fff;
+  background: var(--k-surface);
   color: var(--post-service-blue-strong);
   box-shadow: var(--doke-elevation-surface);
 }
@@ -228,7 +228,7 @@ body.post-service-page-shell svg {
   align-self: start;
   border: 1px solid rgba(24, 75, 118, 0.1);
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: var(--k-surface);
 }
 
 .post-service-more-media > summary {
@@ -286,7 +286,7 @@ body.post-service-page-shell svg {
   padding: 0 14px;
   border: var(--form-choice-border, 1px solid #d7e4f2);
   border-radius: var(--form-control-surface-radius, var(--radius-sm));
-  background: #fff;
+  background: var(--k-surface);
   color: #285077;
   font: inherit;
   font-size: .84rem;
@@ -305,7 +305,7 @@ body.post-service-page-shell svg {
   place-items: center;
   border: var(--doke-choice-border-width, 1.6px) solid var(--doke-choice-border, #c9d8ea);
   border-radius: var(--radius-exact-7);
-  background: #fff;
+  background: var(--k-surface);
   transition: border-color .16s ease, background .16s ease, box-shadow .16s ease;
 }
 
@@ -322,7 +322,7 @@ body.post-service-page-shell svg {
 .post-service-check.is-active,
 .post-service-confirm-check.is-active {
   border-color: rgba(38,116,217,.28);
-  background: #f4f9ff;
+  background: var(--k-surface-soft);
   box-shadow: 0 10px 22px rgba(38, 116, 217, .06);
 }
 
@@ -572,7 +572,7 @@ body.post-service-page-shell svg {
   padding: 8px 10px;
   border: none;
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: var(--doke-card-shadow, var(--card-shadow, 0 10px 28px rgba(19, 48, 82, 0.075)));
 }
 
@@ -979,7 +979,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-serv
 }
 
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-availability__row.is-active {
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: var(--doke-white-control-shadow, 0 8px 22px rgba(24, 75, 118, 0.08));
 }
 
@@ -1002,9 +1002,9 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-serv
 /* Structured quote template builder */
 .quote-builder{display:grid;gap:18px;margin-top:24px;padding:22px;border-radius:var(--radius-lg);background:rgba(246,250,254,.9);box-shadow:var(--shadow-surface-sm,0 10px 28px rgba(19,48,82,.075))}
 .quote-builder__head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}.quote-builder__head h2,.quote-builder__head p{margin:0}.quote-builder__head p{margin-top:6px;color:var(--color-text-muted)}
-.quote-builder__empty{margin:0;padding:16px;border-radius:var(--radius-md);background:#fff;color:var(--color-text-muted)}
-.quote-builder__list{display:grid;gap:14px}.quote-builder__question{display:grid;gap:14px;padding:18px;border-radius:var(--radius-md);background:#fff;box-shadow:var(--doke-card-shadow,var(--card-shadow))}
-.quote-builder__question-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.quote-builder__actions{display:flex;gap:6px}.quote-builder__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.quote-builder__wide,.quote-builder__options{grid-column:1/-1}.quote-builder__options{display:grid;gap:8px}.quote-builder-preview{display:grid;gap:10px;padding:16px;border-radius:var(--radius-md);background:#fff}.quote-builder-preview__item{display:flex;justify-content:space-between;gap:12px;padding-block:8px;border-bottom:var(--doke-card-border-line-subtle)}.quote-builder-preview__item:last-child{border-bottom:0}.quote-builder-preview__item small{color:var(--color-text-muted)}
+.quote-builder__empty{margin:0;padding:16px;border-radius:var(--radius-md);background:var(--k-surface);color:var(--color-text-muted)}
+.quote-builder__list{display:grid;gap:14px}.quote-builder__question{display:grid;gap:14px;padding:18px;border-radius:var(--radius-md);background:var(--k-surface);box-shadow:var(--doke-card-shadow,var(--card-shadow))}
+.quote-builder__question-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.quote-builder__actions{display:flex;gap:6px}.quote-builder__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.quote-builder__wide,.quote-builder__options{grid-column:1/-1}.quote-builder__options{display:grid;gap:8px}.quote-builder-preview{display:grid;gap:10px;padding:16px;border-radius:var(--radius-md);background:var(--k-surface)}.quote-builder-preview__item{display:flex;justify-content:space-between;gap:12px;padding-block:8px;border-bottom:var(--doke-card-border-line-subtle)}.quote-builder-preview__item:last-child{border-bottom:0}.quote-builder-preview__item small{color:var(--color-text-muted)}
 @media(max-width:760px){.quote-builder{padding:16px}.quote-builder__head{align-items:stretch;flex-direction:column}.quote-builder__grid{grid-template-columns:1fr}.quote-builder-preview__item{align-items:flex-start;flex-direction:column}.quote-builder__actions{flex-wrap:wrap}}
 
 /* Service quote mode and moderation submission step. */
@@ -1056,7 +1056,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-serv
   place-items: center;
   border: 2px solid rgba(42, 95, 144, 0.28);
   border-radius: 50%;
-  background: #fff;
+  background: var(--k-surface);
 }
 
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-quote-mode__mark::after {
@@ -1789,7 +1789,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-tem
   width: 34px;
   height: 34px;
   border-radius: 12px;
-  background: #fff;
+  background: var(--k-surface);
   color: var(--color-primary, #2a5f90);
   font-size: 1rem;
   box-shadow: 0 6px 16px rgba(24, 75, 118, 0.07);

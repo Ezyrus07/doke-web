@@ -105,7 +105,7 @@ button.doke-stepper__control:not(:disabled) {
 
 .doke-stepper__control[aria-current="step"] .doke-stepper__marker {
   background: var(--stepper-current);
-  color: #fff;
+  color: var(--k-on-accent);
 }
 
 .doke-stepper__control.is-complete {
@@ -114,7 +114,7 @@ button.doke-stepper__control:not(:disabled) {
 
 .doke-stepper__control.is-complete .doke-stepper__marker {
   background: var(--stepper-done);
-  color: #fff;
+  color: var(--k-on-accent);
 }
 
 .doke-stepper__control.is-complete .doke-stepper__marker > span,

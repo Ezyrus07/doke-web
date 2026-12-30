@@ -4,12 +4,12 @@
    Owner: pages/lab. Does not define production modal anatomy. */
 
 :root {
-  --modal-lab-bg: #eef4fa;
+  --modal-lab-bg: var(--k-tint);
   --modal-lab-card: #ffffff;
   --modal-lab-ink: #0b3c7c;
   --modal-lab-text: #6f85a1;
   --modal-lab-line: rgba(199, 218, 236, 0.88);
-  --modal-lab-soft: #f8fbff;
+  --modal-lab-soft: var(--k-surface-soft);
 }
 
 * {
@@ -56,7 +56,7 @@ body {
   gap: 8px;
   padding: 0 14px;
   border-radius: var(--radius-pill);
-  background: #eef6ff;
+  background: var(--k-tint);
   color: #0b5da8;
   font-size: 0.76rem;
   line-height: 1;
@@ -245,7 +245,7 @@ body {
   max-width: 100%;
   padding: 3px 8px;
   border-radius: var(--radius-pill);
-  background: #eef6ff;
+  background: var(--k-tint);
   color: #0b5da8;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.78rem;

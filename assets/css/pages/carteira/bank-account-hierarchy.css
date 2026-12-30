@@ -4,7 +4,7 @@
  */
 body[data-page="carteira"] {
   --wallet-bank-divider: rgba(24, 75, 118, 0.10);
-  --wallet-bank-surface: #f8fbfd;
+  --wallet-bank-surface: var(--k-surface-soft);
   --wallet-bank-strong: #173f69;
   --wallet-bank-muted: #6f8499;
   --wallet-bank-success: #177663;
@@ -86,7 +86,7 @@ body[data-page="carteira"] .wallet-bank-add-btn {
   margin-top: var(--doke-space-2, 8px);
   padding-inline: var(--doke-space-4, 16px);
   background: var(--doke-primary, #2a5f90);
-  color: #fff;
+  color: var(--k-on-accent);
   box-shadow: var(--doke-clean-control-shadow, 0 8px 20px rgba(15, 55, 90, 0.10));
 }
 
@@ -101,7 +101,7 @@ body[data-page="carteira"] .wallet-bank-card--account {
   padding: var(--doke-space-4, 16px);
   border: 1px solid rgba(23, 79, 125, 0.10);
   border-radius: var(--radius-base, 14px);
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: none;
   transform: none;
 }
@@ -166,7 +166,7 @@ body[data-page="carteira"] .wallet-bank-details {
   overflow: hidden;
   border: 1px solid var(--wallet-bank-divider);
   border-radius: var(--radius-base, 14px);
-  background: #fff;
+  background: var(--k-surface);
 }
 
 body[data-page="carteira"] .wallet-bank-detail {

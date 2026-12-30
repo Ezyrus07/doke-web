@@ -2,7 +2,7 @@
  * The early surface may mark a document as pending, but only route-guard.js
  * may publish the final data-auth-route-decision. */
 html[data-auth-guard] {
-  background: #edf4fb;
+  background: var(--k-tint);
 }
 
 html[data-auth-guard="pending"] body,
@@ -26,7 +26,7 @@ html[data-auth-route-decision="error"] body {
   min-height: 100vh;
   visibility: visible;
   pointer-events: auto;
-  background: #edf4fb;
+  background: var(--k-tint);
 }
 
 html[data-auth-route-decision="expired"] body > *:not(.doke-auth-access-state),
@@ -46,7 +46,7 @@ html[data-auth-route-decision="error"] body > *:not(.doke-auth-access-state) {
   place-items: center;
   overflow: auto;
   padding: 24px;
-  background: #edf4fb;
+  background: var(--k-tint);
   color: #183b5d;
 }
 
@@ -55,7 +55,7 @@ html[data-auth-route-decision="error"] body > *:not(.doke-auth-access-state) {
   padding: clamp(28px, 5vw, 44px);
   border: 1px solid rgba(24, 75, 118, 0.1);
   border-radius: var(--radius-xl);
-  background: #ffffff;
+  background: var(--k-surface);
   box-shadow: 0 24px 64px rgba(18, 55, 95, 0.12);
   text-align: center;
 }
@@ -110,7 +110,7 @@ html[data-auth-route-decision="error"] body > *:not(.doke-auth-access-state) {
 
 .doke-auth-access-state__action--primary {
   background: #2a5f90;
-  color: #ffffff;
+  color: var(--k-on-accent);
 }
 
 .doke-auth-access-state__action:hover {

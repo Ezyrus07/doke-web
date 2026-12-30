@@ -560,7 +560,7 @@
 .doke-modal-actions > :is(.doke-btn--primary, .doke-action-modal__button--primary, .wallet-dialog-btn--primary, .charge-modal__button:not(.charge-modal__button--ghost), .budget-button--primary) {
   border: 0;
   background: var(--color-primary, #1f5d92);
-  color: #fff;
+  color: var(--k-on-accent);
   box-shadow: none;
 }
 
@@ -1042,7 +1042,7 @@
 .doke-overlay .doke-select-menu,
 .doke-action-modal .doke-select-menu {
   z-index: 30;
-  background: #fff;
+  background: var(--k-surface);
 }
 
 /* The native hidden state remains authoritative after every surface variant. */

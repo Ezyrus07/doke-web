@@ -4,7 +4,7 @@
   Regra: páginas como comunidade, mensagens e notificações não devem depender de pedidos.css.
   Observação: este arquivo contém apenas shell/header/filtros; agenda/planner e cards específicos continuam em pedidos.css.
 */
-@import url("../components/internal/list-page-toolbar.css?v=20261213-barra-v1");
+@import url("../components/internal/list-page-toolbar.css?v=20261230-cores-1");
 @import url("../components/internal/surface-contract.css");
 @import url("../components/internal/list-page-aliases.css");
 
@@ -48,7 +48,7 @@ body.orders-page-shell .orders-page {
     right: 0;
     z-index: 140;
     min-height: var(--header-height, 76px);
-    background: #ffffff;
+    background: var(--k-surface);
     padding: 12px 26px;
     display: flex;
     align-items: center;
@@ -98,7 +98,7 @@ body.orders-page-shell .orders-page {
 
 .orders-page-header__eyebrow {
   margin: 0;
-  color: #6b84a6;
+  color: var(--k-ink-soft);
   font-size: 0.9rem;
   font-weight: 800;
   letter-spacing: 0.14em;
@@ -235,7 +235,7 @@ body.orders-page-shell .orders-page {
   display: inline-grid;
   place-items: center;
   background: linear-gradient(135deg, #2b5f94 0%, #137d74 100%);
-  color: #fff;
+  color: var(--k-on-accent);
   font-weight: 800;
   font-size: 0.95rem;
 }
@@ -253,7 +253,7 @@ body.orders-page-shell .orders-page {
 
 .orders-profile__identity span {
   font-size: 0.7rem;
-  color: #2b5f94;
+  color: var(--k-accent);
   font-weight: 700;
   line-height: 1;
 }
@@ -380,7 +380,7 @@ body.orders-page-shell .orders-page {
   border: 0;
   outline: none;
   background: transparent;
-  color: #173a67;
+  color: var(--k-ink);
   font: inherit;
   font-size: 1rem;
 }
@@ -510,7 +510,7 @@ body.orders-page-shell .orders-page {
   margin: 0;
   font-size: 0.84rem;
   font-weight: 700;
-  color: #6b84a6;
+  color: var(--k-ink-soft);
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
@@ -552,13 +552,13 @@ body.orders-page-shell .orders-page {
 
 .orders-filters-panel .orders-filter-item.is-active {
   background: var(--gradient-button-primary);
-  color: #fff;
+  color: var(--k-on-accent);
   border-color: transparent;
 }
 
 .orders-filters-panel .orders-filter-item.is-active span {
   background: rgba(255, 255, 255, 0.18);
-  color: #fff;
+  color: var(--k-on-accent);
 }
 
 .orders-page-header__search {
@@ -597,7 +597,7 @@ body.orders-page-shell .orders-page {
 
 .orders-page-header__heading h2 {
   margin: 0;
-  color: #173d6c;
+  color: var(--k-ink);
   font-size: clamp(2rem, 3vw, 2.7rem);
   line-height: 1;
   letter-spacing: -0.03em;
@@ -610,7 +610,7 @@ body.orders-page-shell .orders-page {
   padding: 0 12px;
   border-radius: var(--radius-pill);
   background: var(--color-secondary);
-  color: #fff;
+  color: var(--k-on-accent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -752,7 +752,7 @@ body.orders-page-shell .orders-page {
     padding: 0;
     border: 0;
     background: transparent;
-    color: #173d6c;
+    color: var(--k-ink);
   }
 
   body.messages-page-shell .messages-mobile-header .orders-page-header__hero-avatar,
@@ -764,7 +764,7 @@ body.orders-page-shell .orders-page {
     display: inline-grid;
     place-items: center;
     background: linear-gradient(135deg, #2b5f94 0%, #1b8c7d 100%);
-    color: #fff;
+    color: var(--k-on-accent);
     font-size: .98rem;
     font-weight: 800;
     letter-spacing: -.02em;
@@ -778,7 +778,7 @@ body.orders-page-shell .orders-page {
 
   body.messages-page-shell .messages-mobile-header .orders-page-header__hero-name,
   body.notifications-page-shell .notifications-mobile-header .orders-page-header__hero-name {
-    color: #173d6c;
+    color: var(--k-ink);
     font-size: 1rem;
     font-weight: 700;
     line-height: 1.05;
@@ -812,7 +812,7 @@ body.orders-page-shell .orders-page {
     min-height: 44px;
     border: var(--border-soft);
     border-radius: var(--radius-base);
-    background: #fff;
+    background: var(--k-surface);
     color: #1f4f84;
     display: inline-flex;
     align-items: center;
@@ -848,6 +848,6 @@ body.orders-page-shell .orders-page {
   body.notifications-page-shell .notifications-mobile-header .orders-page-header__search-toggle[aria-expanded="true"] {
     border-color: #1f9d74;
     background: #1f9d74;
-    color: #fff;
+    color: var(--k-on-accent);
   }
 }

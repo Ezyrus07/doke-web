@@ -362,7 +362,7 @@
   border: 0;
   border-radius: var(--radius-control);
   background: var(--color-primary, #1f5d92);
-  color: #fff;
+  color: var(--k-on-accent);
   box-shadow: var(--doke-overlay-action-shadow);
 }
 
@@ -489,5 +489,5 @@ body.doke-action-modal-open {
 
 .doke-action-modal__summary-card {
   border-color: transparent;
-  background: #fbfdff;
+  background: var(--k-surface-soft);
 }

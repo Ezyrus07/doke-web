@@ -98,7 +98,7 @@
 .doke-modal__surface--media {
   --doke-modal-surface-width: min(1120px, calc(100vw - 32px));
   background: #101927;
-  color: #ffffff;
+  color: var(--k-on-accent);
   border-color: transparent;
 }
 
@@ -148,7 +148,7 @@
 
 .doke-modal__eyebrow--blue {
   border-color: transparent;
-  background: #eef6ff;
+  background: var(--k-tint);
   color: #0b5da8;
 }
 
@@ -211,7 +211,7 @@
   padding: 0;
   border: 0;
   border-radius: var(--radius-pill);
-  background: #f3f8fd;
+  background: var(--k-surface-soft);
   color: var(--doke-modal-color-ink);
   box-shadow: none;
   cursor: pointer;
@@ -461,7 +461,7 @@
   overflow: hidden;
   border: 0;
   border-radius: var(--doke-modal-control-radius);
-  background: #f8fbff;
+  background: var(--k-surface-soft);
   color: var(--doke-modal-color-ink);
   font: inherit;
   font-size: 0.96rem;
@@ -475,7 +475,7 @@
 .doke-modal__button--primary {
   border-color: transparent;
   background: var(--color-primary, #1f5d92);
-  color: #ffffff;
+  color: var(--k-on-accent);
   box-shadow: 0 12px 24px rgba(20, 95, 167, 0.18);
 }
 

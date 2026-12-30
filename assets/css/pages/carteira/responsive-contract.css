@@ -166,7 +166,7 @@
     max-width: 100%;
     margin: 0;
     padding: 0 0 var(--doke-page-end, 42px);
-    background: #eef5fb;
+    background: var(--k-tint);
     overflow: visible;
   }
 
@@ -203,7 +203,7 @@
   body[data-page="carteira"] .wallet-mobile-balance {
     gap: 4px;
     background: linear-gradient(135deg, rgba(42, 95, 144, 0.98), rgba(41, 143, 127, 0.92));
-    color: #fff;
+    color: var(--k-on-accent);
   }
 
   body[data-page="carteira"] .wallet-mobile-strip {
@@ -327,7 +327,7 @@
     padding: 20px;
     border-radius: var(--radius-surface);
     background: linear-gradient(135deg, rgba(42, 95, 144, 0.98), rgba(41, 143, 127, 0.92));
-    color: #fff;
+    color: var(--k-on-accent);
   }
 
   body[data-page="carteira"] .wallet-mobile-strip,
@@ -915,7 +915,7 @@ body[data-page="carteira"] .wallet-hydration-skeleton__hero {
 
   body[data-page="carteira"] .wallet-line-chart__points circle {
     fill: currentColor;
-    stroke: #fff;
+    stroke: var(--k-on-accent);
     stroke-width: 4;
   }
 

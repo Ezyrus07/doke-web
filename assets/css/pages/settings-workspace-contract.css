@@ -240,14 +240,14 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__title 
 
   @media (hover: hover) and (pointer: fine) {
     body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__item:hover {
-      background: #f8fbff;
+      background: var(--k-surface-soft);
       border-color: rgba(33, 103, 174, 0.24);
       color: var(--settings-primary-strong, #174f7d);
     }
   }
 
   body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__item.is-active {
-    background: #e8f4fc;
+    background: var(--k-tint-strong);
     border-color: rgba(33, 103, 174, 0.22);
     color: var(--settings-primary-strong, #174f7d);
   }
@@ -430,14 +430,14 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__title 
 
   @media (hover: hover) and (pointer: fine) {
     body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__item:hover {
-      background: #f8fbff;
+      background: var(--k-surface-soft);
       border-color: rgba(33, 103, 174, 0.24);
       color: var(--settings-primary-strong, #174f7d);
     }
   }
 
   body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__item.is-active {
-    background: #e8f4fc;
+    background: var(--k-tint-strong);
     border-color: rgba(33, 103, 174, 0.22);
     color: var(--settings-primary-strong, #174f7d);
   }
@@ -536,7 +536,7 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-panel-topbar {
   }
 
   body[data-page="configuracoes"].doke-settings-redesign .settings-panel-back:is(:hover, :focus-visible) {
-    background: #f8fbff;
+    background: var(--k-surface-soft);
     border-color: rgba(33, 103, 174, 0.24);
     outline: 0;
   }
@@ -570,7 +570,7 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-panel-topbar {
     overflow: hidden;
     border: 1px solid var(--surface-border-subtle);
     border-radius: var(--radius-md);
-    background: #fff;
+    background: var(--k-surface);
     box-shadow: none;
   }
 }

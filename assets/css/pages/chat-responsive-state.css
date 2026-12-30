@@ -337,7 +337,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages
     min-height: var(--doke-shell-min-height, calc(100dvh - var(--doke-header-height, 70px)));
     margin: 0;
     padding: var(--doke-page-top-gap, 16px) 0 var(--doke-page-bottom-gap, 56px);
-    background: #eef5fb;
+    background: var(--k-tint);
     overflow: visible;
   }
 
@@ -477,7 +477,7 @@ body[data-page="comunidade-interna"] > .app-shell > .page > .chat-list-app-heade
     min-block-size: var(--doke-shell-min-height, calc(100dvh - var(--doke-header-height, 70px)));
     min-height: var(--doke-shell-min-height, calc(100dvh - var(--doke-header-height, 70px)));
     padding: 0 0 var(--doke-page-end, var(--doke-page-bottom-gap, 0));
-    background: #eef5fb;
+    background: var(--k-tint);
     overflow: visible;
   }
 
@@ -627,7 +627,7 @@ body[data-page="comunidade-interna"] > .app-shell > .page > .chat-list-app-heade
     min-height: var(--doke-shell-min-height, calc(100dvh - var(--doke-header-height, 70px)));
     margin: 0;
     padding: var(--doke-page-top-gap, 16px) 0 var(--doke-page-bottom-gap, 56px);
-    background: #eef5fb;
+    background: var(--k-tint);
     overflow: visible;
   }
 

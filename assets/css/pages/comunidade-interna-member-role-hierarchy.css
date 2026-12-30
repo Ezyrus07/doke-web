@@ -8,9 +8,9 @@ body[data-page="comunidade-interna"] .community-room-layout.is-settings-mode {
   --community-admin-owner-border: rgba(41, 143, 127, 0.30);
   --community-admin-owner-bg: #f7fcfa;
   --community-admin-owner-ink: #0f6f64;
-  --community-admin-role-bg: #eef5fb;
+  --community-admin-role-bg: var(--k-tint);
   --community-admin-role-ink: #315f8c;
-  --community-admin-checked-bg: #f1f7fc;
+  --community-admin-checked-bg: var(--k-tint);
   --community-admin-checked-border: rgba(36, 95, 146, 0.28);
   --community-admin-danger-bg: #fff7f7;
   --community-admin-danger-border: rgba(198, 61, 61, 0.22);
@@ -27,7 +27,7 @@ body[data-page="comunidade-interna"]
   .community-room-layout.is-settings-mode
   .community-member-card-v2 {
   border-color: var(--community-settings-border, rgba(24, 75, 118, 0.12));
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: none;
   transition: border-color 150ms ease, background-color 150ms ease;
 }
@@ -36,7 +36,7 @@ body[data-page="comunidade-interna"]
   .community-room-layout.is-settings-mode
   .community-member-card-v2:focus-within {
   border-color: rgba(36, 95, 146, 0.30);
-  background: #fbfdff;
+  background: var(--k-surface-soft);
 }
 
 body[data-page="comunidade-interna"]
@@ -161,7 +161,7 @@ body[data-page="comunidade-interna"]
   .community-room-layout.is-settings-mode
   .community-room-role-item {
   border-color: var(--community-settings-border, rgba(24, 75, 118, 0.12));
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: none;
 }
 
@@ -169,7 +169,7 @@ body[data-page="comunidade-interna"]
   .community-room-layout.is-settings-mode
   .community-room-role-item:is(:hover, :focus-within) {
   border-color: rgba(36, 95, 146, 0.24);
-  background: #fbfdff;
+  background: var(--k-surface-soft);
   transform: none;
 }
 
@@ -209,7 +209,7 @@ body[data-page="comunidade-interna"]
   .community-room-layout.is-settings-mode
   .community-room-permission {
   border-color: var(--community-settings-border, rgba(24, 75, 118, 0.12));
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: none;
   transition: border-color 150ms ease, background-color 150ms ease;
 }

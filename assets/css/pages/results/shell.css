@@ -65,8 +65,8 @@
 }
 
 .doke-results-search__mode input:checked + span {
-  background: #1f5d93;
-  color: #fff;
+  background: var(--k-accent);
+  color: var(--k-on-accent);
   box-shadow: 0 10px 24px rgba(31, 93, 147, 0.22);
 }
 
@@ -102,7 +102,7 @@
 .doke-results-search__button {
   border: 0;
   background: var(--color-primary, #1f5d92);
-  color: #fff;
+  color: var(--k-on-accent);
 }
 
 .results-layout {
@@ -136,7 +136,7 @@
   min-height: 24px;
   padding: 0 10px;
   border-radius: var(--radius-pill);
-  background: #edf5fc;
+  background: var(--k-tint);
   color: #2e5b8c;
   font-size: 0.76rem;
   font-weight: 800;

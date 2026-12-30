@@ -3,9 +3,9 @@
    Botões, inputs, radios, checkboxes e switches usam os contratos compartilhados Doke. */
 
 body.payment-page-shell {
-  --payment-bg: #edf4fb;
-  --payment-surface: #fff;
-  --payment-surface-soft: #f5f9fd;
+  --payment-bg: var(--k-tint);
+  --payment-surface: var(--k-surface);
+  --payment-surface-soft: var(--k-surface-soft);
   --payment-border: var(--form-page-card-border-color, #dbe6f0);
   --payment-border-strong: var(--form-flow-step-active-border-color, #9dbbd6);
   --payment-text: #123454;
@@ -138,7 +138,7 @@ body.payment-finish-modal-open {
   height: 30px;
   flex: 0 0 auto;
   border-radius: var(--radius-xs);
-  background: #eaf3fb;
+  background: var(--k-tint-strong);
   color: var(--payment-blue);
   font-size: 0.8rem;
   font-weight: 800;
@@ -267,7 +267,7 @@ body.payment-finish-modal-open {
   height: 32px;
   flex: 0 0 auto;
   border-radius: var(--radius-xs);
-  background: #fff;
+  background: var(--k-surface);
   color: var(--payment-blue);
 }
 
@@ -496,7 +496,7 @@ body.payment-finish-modal-open {
   flex: 0 0 auto;
   border-radius: 50%;
   background: var(--payment-blue);
-  color: #fff;
+  color: var(--k-on-accent);
   font-size: 0.8rem;
   font-weight: 800;
 }
@@ -565,7 +565,7 @@ body.payment-finish-modal-open {
   gap: 7px;
   padding: 16px;
   border-radius: var(--form-control-surface-radius, var(--radius-sm));
-  background: #eef6fc;
+  background: var(--k-tint);
 }
 
 .payment-summary__amount div {
@@ -678,7 +678,7 @@ body.payment-finish-modal-open {
   z-index: 1;
   max-height: calc(100vh - 36px);
   border: 1px solid rgba(213, 226, 239, 0.95);
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: 0 24px 68px rgba(7, 34, 61, 0.22);
 }
 
@@ -770,7 +770,7 @@ body.payment-finish-modal-open {
   height: 38px;
   border: 1px solid rgba(18, 52, 84, 0.1);
   border-radius: 50%;
-  background: #fff;
+  background: var(--k-surface);
   color: var(--payment-blue-dark);
   box-shadow: none;
 }
@@ -869,7 +869,7 @@ body.payment-finish-modal-open {
 .payment-submit-state__icon,
 .payment-finish-submit-state__icon {
   background: var(--payment-green);
-  color: #fff;
+  color: var(--k-on-accent);
 }
 
 .payment-submit-state__icon--pix {
@@ -899,7 +899,7 @@ body.payment-finish-modal-open {
   padding: 11px;
   border: var(--form-choice-border, 1px solid var(--payment-border));
   border-radius: var(--radius-md);
-  background: #f8fbfe;
+  background: var(--k-surface-soft);
 }
 
 .payment-pix-box span {
@@ -917,7 +917,7 @@ body.payment-finish-modal-open {
   padding: 14px;
   border: var(--form-choice-border, 1px solid var(--payment-border));
   border-radius: var(--radius-md);
-  background: #f8fbfe;
+  background: var(--k-surface-soft);
 }
 
 .payment-pix-details__label {
@@ -933,7 +933,7 @@ body.payment-finish-modal-open {
   overflow: hidden;
   border: var(--form-choice-border, 1px solid var(--payment-border));
   border-radius: var(--radius-compact);
-  background: #fff;
+  background: var(--k-surface);
 }
 
 .payment-pix-code code {
@@ -998,7 +998,7 @@ body.payment-finish-modal-open {
   padding: 13px;
   border: var(--form-choice-border, 1px solid var(--payment-border));
   border-radius: var(--radius-compact, var(--radius-exact-13));
-  background: #f8fbfe;
+  background: var(--k-surface-soft);
 }
 
 .payment-finish-summary dt {

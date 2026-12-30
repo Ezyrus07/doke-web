@@ -66,7 +66,7 @@
 .doke-selection-check:hover,
 .order-card__select:hover {
   border-color: rgba(var(--doke-selection-accent-rgb), 0.42);
-  background: #fff;
+  background: var(--k-surface);
   transform: translateY(-1px);
 }
 
@@ -100,7 +100,7 @@
 .order-card.is-selected .order-card__select {
   border-color: var(--doke-selection-accent-strong);
   background: var(--doke-selection-accent-strong);
-  color: #fff;
+  color: var(--k-on-accent);
   box-shadow: 0 10px 24px rgba(var(--doke-selection-accent-rgb), 0.22);
 }
 

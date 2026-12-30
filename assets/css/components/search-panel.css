@@ -35,7 +35,7 @@
   margin-block-end: var(--space-2);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-surface);
-  background: #fff;
+  background: var(--k-surface);
   font-weight: var(--k-bold);
 }
 
@@ -136,7 +136,7 @@ body.doke-mobile-shell-mounted.kontrat-search-open .doke-mobile-shell__search :i
 .ai-chat__note:empty { display: none; }
 .ai-chat__result > .ai-chat__options { justify-self: start; }
 [data-search-guide] .ai-chat__result .search-guide__option { min-block-size: 44px; padding: var(--space-2) var(--space-3); font-size: 1rem; }
-[data-search-guide] .search-guide__option[aria-pressed="true"] { background: #5b21b6; color: #fff; }
+[data-search-guide] .search-guide__option[aria-pressed="true"] { background: #5b21b6; color: var(--k-on-accent); }
 .ai-chat__ads { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: var(--space-3); inline-size: 100%; }
 .ai-chat__ads:empty { display: none; }
 /* No celular os três ficam lado a lado, com o próximo aparecendo para a pessoa arrastar. */
@@ -145,13 +145,13 @@ body.doke-mobile-shell-mounted.kontrat-search-open .doke-mobile-shell__search :i
   .ai-chat__ad { scroll-snap-align: start; }
 }
 .ai-chat__ad { display: grid; align-content: start; gap: var(--space-2); min-inline-size: 0; }
-.ai-chat__composer { display: flex; align-items: flex-end; gap: var(--space-2); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); border-radius: 28px; background: #fff; box-shadow: 0 8px 36px rgb(124 58 237 / 0.2); }
+.ai-chat__composer { display: flex; align-items: flex-end; gap: var(--space-2); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); border-radius: 28px; background: var(--k-surface); box-shadow: 0 8px 36px rgb(124 58 237 / 0.2); }
 .ai-chat__field { flex: 1; min-inline-size: 0; min-block-size: 52px; max-block-size: 160px; padding: 14px 0; border: 0; outline: 0; resize: none; field-sizing: content; background: transparent; color: var(--color-heading); font: inherit; font-size: 1.0625rem; line-height: 1.4; }
-.ai-chat__send { display: grid; place-items: center; flex: none; inline-size: 52px; block-size: 52px; border: 0; border-radius: 50%; background: var(--color-primary); color: #fff; }
+.ai-chat__send { display: grid; place-items: center; flex: none; inline-size: 52px; block-size: 52px; border: 0; border-radius: 50%; background: var(--color-primary); color: var(--k-on-accent); }
 .ai-chat__send:focus-visible { outline: 2px solid #7c3aed; outline-offset: 2px; }
 .ai-chat__voice { display: grid; place-items: center; flex: none; inline-size: 52px; block-size: 52px; border: 0; border-radius: 50%; background: transparent; color: #5b21b6; }
 .ai-chat__voice:focus-visible { outline: 2px solid #7c3aed; outline-offset: 2px; }
-.ai-chat__voice[aria-pressed="true"] { background: #5b21b6; color: #fff; animation: ai-listen 1.4s ease-out infinite; }
+.ai-chat__voice[aria-pressed="true"] { background: #5b21b6; color: var(--k-on-accent); animation: ai-listen 1.4s ease-out infinite; }
 .ai-chat__voice svg { inline-size: 26px; block-size: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 @keyframes ai-listen { from { box-shadow: 0 0 0 0 rgb(124 58 237 / 0.45); } to { box-shadow: 0 0 0 14px rgb(124 58 237 / 0); } }
 @media (prefers-reduced-motion: reduce) { .ai-chat__voice[aria-pressed="true"] { animation: none; } }
@@ -199,7 +199,7 @@ html:has([data-search-guide][open]) { overflow: hidden; scrollbar-gutter: auto; 
   padding: var(--space-3) var(--space-4);
   border: 0;
   border-radius: var(--radius-surface);
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: 0 3px 16px rgb(124 58 237 / 0.14);
   color: var(--color-heading);
   font: inherit;

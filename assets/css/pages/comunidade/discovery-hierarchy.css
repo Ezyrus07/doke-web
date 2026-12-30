@@ -3,10 +3,10 @@
  * source of truth for community identity, visibility, entry mode and request state.
  */
 body[data-page="comunidade"] .communities-discovery-v2 {
-  --community-discovery-ink: #123b68;
+  --community-discovery-ink: var(--k-ink);
   --community-discovery-muted: #6f84a0;
-  --community-discovery-soft: #f4f8fc;
-  --community-discovery-soft-strong: #eaf3fa;
+  --community-discovery-soft: var(--k-surface-soft);
+  --community-discovery-soft-strong: var(--k-tint);
   --community-discovery-primary: #245f92;
   --community-discovery-primary-strong: #174f7d;
   --community-discovery-success: #167966;
@@ -70,7 +70,7 @@ body[data-page="comunidade"] .communities-v2-grid {
  * return action are the primary scanning anchors. */
 body[data-page="comunidade"] .communities-v2-continue-grid > .community-continue-card {
   border: 0;
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: none;
 }
 
@@ -89,7 +89,7 @@ body[data-page="comunidade"] .community-continue-card:not(:has(> img)) {
 body[data-page="comunidade"] .community-continue-card .community-pill {
   min-height: 22px;
   padding-inline: 8px;
-  background: #eef4f9;
+  background: var(--k-tint);
   color: #55718d;
   box-shadow: none;
   font-size: 0.66rem;
@@ -116,7 +116,7 @@ body[data-page="comunidade"] .community-continue-card .community-open-button {
   border: 0;
   border-radius: 12px;
   background: var(--community-discovery-primary);
-  color: #fff;
+  color: var(--k-on-accent);
   box-shadow: none;
   font-size: 0.78rem;
   font-weight: 850;

@@ -113,14 +113,14 @@
 .budget-button--primary,
 .results-button {
   background: var(--gradient-button-primary);
-  color: #fff;
+  color: var(--k-on-accent);
 }
 
 .budget-choice.is-active,
 .budget-button--primary {
   border-color: var(--quote-blue, var(--color-primary));
   background: var(--quote-blue, var(--color-primary));
-  color: #fff;
+  color: var(--k-on-accent);
 }
 
 .budget-button--primary:hover {
@@ -189,7 +189,7 @@
 .budget-button--success {
   background: var(--color-secondary);
   border-color: var(--color-secondary);
-  color: #fff;
+  color: var(--k-on-accent);
 }
 
 .budget-button--success:hover {
@@ -211,7 +211,7 @@
 
 .icon-button:hover {
   transform: translateY(-1px);
-  background: #fff;
+  background: var(--k-surface);
 }
 
 .input,
@@ -262,7 +262,7 @@
 .budget-flow .ui-select.is-open .ui-select__trigger {
   border-color: transparent;
   box-shadow: var(--shadow-focus);
-  background: #fff;
+  background: var(--k-surface);
 }
 
 .searchbox {
@@ -518,7 +518,7 @@
 .metric-mini {
   padding: 12px;
   border-radius: var(--radius-base);
-  background: #f8fafc;
+  background: var(--k-surface-soft);
   border: var(--border-soft);
 }
 
@@ -647,7 +647,7 @@
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--color-text-muted);
-  background: #f8fafc;
+  background: var(--k-surface-soft);
   padding: 16px 18px;
   border-bottom: var(--border);
 }
@@ -667,7 +667,7 @@
 }
 
 .data-table tbody tr:hover {
-  background: #fbfdff;
+  background: var(--k-surface-soft);
 }
 
 .legend-row {
@@ -782,7 +782,7 @@
   padding: 0 16px;
   border: var(--border-soft);
   border-radius: var(--radius-md);
-  background: #f8fbff;
+  background: var(--k-surface-soft);
   color: var(--color-text);
   font: inherit;
   font-size: 1rem;
@@ -810,7 +810,7 @@
   padding: 0 18px;
   border: var(--border-soft);
   border-radius: var(--state-skeleton-radius, var(--radius-pill));
-  background: #fff;
+  background: var(--k-surface);
   color: var(--color-text-soft);
   font: inherit;
   font-weight: 800;
@@ -819,7 +819,7 @@
 .ui-modal__button--primary {
   border-color: transparent;
   background: var(--color-primary, #1f5d92);
-  color: #fff;
+  color: var(--k-on-accent);
   box-shadow: none;
 }
 
@@ -852,7 +852,7 @@
   padding: 0 16px;
   border: 0;
   border-radius: var(--radius-md);
-  background: #f9fbff;
+  background: var(--k-surface-soft);
   box-shadow: var(--shadow-control-soft);
   color: #214f80;
   font: inherit;
@@ -864,7 +864,7 @@
 .ui-select__trigger:hover {
   transform: translateY(-1px);
   border-color: transparent;
-  background: #fff;
+  background: var(--k-surface);
 }
 
 .ui-select__trigger:focus-visible,
@@ -872,7 +872,7 @@
   outline: 0;
   border-color: rgba(43, 95, 148, 0.48);
   box-shadow: 0 0 0 4px rgba(43, 95, 148, 0.08);
-  background: #fff;
+  background: var(--k-surface);
 }
 
 .ui-select__label {
@@ -962,7 +962,7 @@
 
 .ui-select__option.is-selected {
   background: var(--color-primary, #1f5d92);
-  color: #fff;
+  color: var(--k-on-accent);
 }
 
 @media (max-width: 1200px) {

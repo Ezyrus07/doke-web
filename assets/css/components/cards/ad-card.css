@@ -1,7 +1,7 @@
 /* Service advertisement anatomy. Containers own collection width and scrolling.
    The shared marketplace contract consumes these component-scoped dimensions. */
 .doke-ad-card {
-  --doke-card-bg: #fff;
+  --doke-card-bg: var(--k-surface);
   --doke-card-radius: var(--doke-radius-card-lg);
   --doke-card-radius-sm: var(--doke-radius-card-lg);
   --doke-marketplace-card-border: 1px solid #dce8f0;
@@ -76,7 +76,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: #f5fbfc;
+  background: var(--k-surface-soft);
 }
 
 .doke-ad-card__illustration {
@@ -101,7 +101,7 @@
 }
 
 .doke-ad-card__illustration .illustration-light {
-  fill: #fff;
+  fill: var(--k-on-accent);
   stroke: #b4dbe1;
   stroke-width: 2;
 }
@@ -151,7 +151,7 @@
   border: 0;
   border-radius: var(--doke-radius-pill);
   background: #193448;
-  color: #fff;
+  color: var(--k-on-accent);
   font-size: 12px;
   font-weight: 700;
   line-height: 1.4;
@@ -346,7 +346,7 @@
   border: 0;
   border-radius: var(--doke-radius-pill);
   background: #087f6e;
-  color: #fff;
+  color: var(--k-on-accent);
   font-family: inherit;
   font-weight: 800;
   line-height: 1.3;
@@ -384,7 +384,7 @@
   padding: 10px;
   border: 0;
   border-radius: var(--doke-radius-pill);
-  background: #fff;
+  background: var(--k-surface);
   color: #078772;
   box-shadow: none;
   cursor: pointer;

@@ -184,7 +184,7 @@
   overflow: hidden;
   border: 1px solid rgba(23, 57, 95, 0.1);
   border-radius: clamp(var(--radius-lg), 2.4vw, var(--radius-exact-34));
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: 0 18px 42px rgba(20, 50, 84, 0.1);
   color: #082747;
 }
@@ -201,7 +201,7 @@
   border-radius: 0;
   background-size: cover;
   background-position: center;
-  color: #fff;
+  color: var(--k-on-accent);
   isolation: isolate;
 }
 
@@ -241,13 +241,13 @@
 .service-card__favorite:hover,
 .service-card__favorite:focus-visible {
   transform: translateY(-2px) scale(1.03);
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: none;
 }
 
 .service-card__favorite.is-active {
   color: #ef5a7b;
-  background: #fff;
+  background: var(--k-surface);
   border-color: rgba(239, 90, 123, 0.18);
   box-shadow: none;
 }
@@ -271,7 +271,7 @@
   border: 0;
   border-radius: var(--radius-pill);
   background: rgba(26, 31, 37, 0.78);
-  color: #fff;
+  color: var(--k-on-accent);
   box-shadow: 0 12px 28px rgba(6, 17, 29, 0.22);
   font-size: 0.86rem;
   font-weight: 850;
@@ -303,7 +303,7 @@
   min-height: 0;
   height: auto;
   padding: clamp(22px, 2vw, 32px);
-  background: #fff;
+  background: var(--k-surface);
 }
 
 .service-card__media-content {
@@ -482,7 +482,7 @@
   border: 0;
   border-radius: var(--radius-pill);
   background: var(--color-secondary, #168c7d);
-  color: #fff;
+  color: var(--k-on-accent);
   box-shadow: none;
   font-size: clamp(0.95rem, 1.08vw, 1.18rem);
   font-weight: 900;
@@ -561,7 +561,7 @@
     overflow: hidden;
     border: 1px solid rgba(23, 57, 95, 0.08);
     border-radius: var(--radius-xl);
-    background: #fff;
+    background: var(--k-surface);
     box-shadow: 0 18px 42px rgba(20, 50, 84, 0.10);
   }
 
@@ -597,7 +597,7 @@
     min-height: 0;
     height: auto;
     padding: 24px 30px 28px;
-    background: #fff;
+    background: var(--k-surface);
   }
 
   html body:is(.home-index-shell, .search-results-body, .profile-page-shell) :is(.service-card.doke-service-card, .service-card--feed.doke-service-card, .service-card--result.doke-service-card) :is(.service-card__category, .service-card__catégory, .service-card__category--body) {
@@ -770,7 +770,7 @@
     border: 0;
     border-radius: var(--radius-pill);
     background: var(--color-secondary, #168c7d);
-    color: #fff;
+    color: var(--k-on-accent);
     box-shadow: none;
     font-size: 1.05rem;
     font-weight: 900;
@@ -817,7 +817,7 @@
     border: 0;
     border-radius: var(--radius-pill);
     background: rgba(28, 34, 42, 0.76);
-    color: #fff;
+    color: var(--k-on-accent);
     box-shadow: 0 10px 22px rgba(11, 25, 42, 0.20);
     font-size: 0.98rem;
     font-weight: 850;
@@ -863,7 +863,7 @@
 /* Doke Domain Card Contract — canonical surfaces (20260516-design-system-consolidation-v1)
    Define tokens e normaliza cards recorrentes sem alterar HTML. */
 :root {
-  --doke-card-bg: #fff;
+  --doke-card-bg: var(--k-surface);
   --doke-card-border: rgba(23, 57, 95, 0.08);
   --doke-card-shadow: 0 18px 42px rgba(20, 50, 84, 0.08);
   --doke-card-radius: var(--radius-xl, 24px);

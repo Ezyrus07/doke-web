@@ -91,7 +91,7 @@ body.app-shell-page .nav-link[hidden] {
 }
 
 .nav-link.is-active {
-  color: #fff;
+  color: var(--k-on-accent);
   background: var(--gradient-button-primary);
   border-color: transparent;
   box-shadow: none;
@@ -122,7 +122,7 @@ body.app-shell-page .nav-link[hidden] {
 }
 
 .nav-link--home {
-  --nav-icon-color: #2b5f94;
+  --nav-icon-color: var(--k-accent);
 }
 
 .nav-link--orders {
@@ -146,7 +146,7 @@ body.app-shell-page .nav-link[hidden] {
 }
 
 .nav-link--settings {
-  --nav-icon-color: #6a86a6;
+  --nav-icon-color: var(--k-ink-soft);
 }
 
 .nav-link--logout {
@@ -290,7 +290,7 @@ body.sidebar-collapsed .nav-link--icononly {
 
 .theme-switch__option.is-active {
   background: var(--gradient-button-primary);
-  color: #fff;
+  color: var(--k-on-accent);
   box-shadow: 0 10px 20px var(--border-color-interactive);
 }
 
@@ -403,5 +403,5 @@ body.theme-dark .page {
 .topbar-search-icon,
 .topbar-search-close,
 .topbar-action {
-  color: #2b5f94;
+  color: var(--k-accent);
 }

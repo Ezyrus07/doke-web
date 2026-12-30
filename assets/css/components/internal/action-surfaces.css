@@ -149,7 +149,7 @@ body.notifications-page-shell .orders-page-header__search-toggle[aria-expanded="
 body.messages-page-shell .orders-page-header__search-toggle[aria-expanded="true"] {
   border-color: transparent;
   background: var(--action-accent);
-  color: #fff;
+  color: var(--k-on-accent);
 }
 
 body.orders-page-shell .orders-filters-panel .orders-filter-item span,
@@ -170,7 +170,7 @@ body.notifications-page-shell .notifications-filters-panel .filter-chip span {
 body.orders-page-shell .orders-filter-item.is-active span,
 body.notifications-page-shell .notifications-filters-panel .filter-chip.is-active span {
   background: rgba(255, 255, 255, 0.18);
-  color: #fff;
+  color: var(--k-on-accent);
 }
 
 body.orders-page-shell .orders-select-panel,
@@ -246,7 +246,7 @@ body.messages-page-shell .orders-select-option:disabled {
     min-height: var(--action-control-size);
     border: var(--border-soft);
     border-radius: var(--action-control-radius);
-    background: #fff;
+    background: var(--k-surface);
     color: var(--action-accent-strong);
     display: inline-flex;
     align-items: center;

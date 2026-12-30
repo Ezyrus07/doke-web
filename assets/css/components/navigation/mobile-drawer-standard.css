@@ -189,7 +189,7 @@ body.doke-mobile-drawer-open {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  color: #fff;
+  color: var(--k-on-accent);
   font-size: 15px;
   font-weight: 800;
   line-height: 1;
@@ -243,7 +243,7 @@ body.doke-mobile-drawer-open {
   padding: 0;
   border: 0;
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: var(--k-surface);
   color: #28527c;
   box-shadow: none;
   cursor: pointer;
@@ -362,16 +362,16 @@ body.doke-mobile-drawer-open {
 
 .home-mobile-drawer.doke-global-mobile-drawer[data-mobile-drawer-authority="canonical"] :is(.home-mobile-drawer__item--active, .home-mobile-drawer__item[aria-current="page"]) {
   background: var(--color-primary-strong, #164771);
-  color: #fff;
+  color: var(--k-on-accent);
 }
 
 .home-mobile-drawer.doke-global-mobile-drawer[data-mobile-drawer-authority="canonical"] :is(.home-mobile-drawer__item--active, .home-mobile-drawer__item[aria-current="page"]) .home-mobile-drawer__item-icon {
   background: rgba(255, 255, 255, 0.16);
-  color: #fff;
+  color: var(--k-on-accent);
 }
 
 .home-mobile-drawer.doke-global-mobile-drawer[data-mobile-drawer-authority="canonical"] :is(.home-mobile-drawer__item--active, .home-mobile-drawer__item[aria-current="page"]) :is(.home-mobile-drawer__item-label, .home-mobile-drawer__item-badge) {
-  color: #fff;
+  color: var(--k-on-accent);
   background: transparent;
 }
 

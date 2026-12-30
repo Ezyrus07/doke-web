@@ -11,7 +11,7 @@
 .rental-calendar__day:disabled { opacity: 0.35; cursor: default; }
 .rental-calendar__day.is-busy { text-decoration: line-through; }
 .rental-calendar__day.is-between { background: #dce9f8; }
-.rental-calendar__day.is-chosen { background: #1f5f99; color: #fff; }
+.rental-calendar__day.is-chosen { background: #1f5f99; color: var(--k-on-accent); }
 .rental-calendar__day.is-blocked { background: #ecedf2; text-decoration: line-through; }
 .rental-box__days { display: grid; gap: 12px; }
 .rental-box__days > .doke-btn { justify-self: start; }

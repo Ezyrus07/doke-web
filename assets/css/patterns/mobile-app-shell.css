@@ -5,7 +5,7 @@
     --doke-mobile-edge: var(--doke-mobile-page-gutter, var(--doke-mobile-page-edge, clamp(16px, 4.7vw, 18px)));
     --doke-mobile-top: max(18px, env(safe-area-inset-top, 0px));
     --doke-mobile-bottom: calc(var(--doke-mobile-bottom-nav-height, 64px) + 22px + env(safe-area-inset-bottom, 0px));
-    --doke-mobile-page-bg: #eef4f9;
+    --doke-mobile-page-bg: var(--k-tint);
   }
 
   html,

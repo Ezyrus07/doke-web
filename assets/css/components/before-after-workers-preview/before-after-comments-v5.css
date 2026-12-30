@@ -11,7 +11,7 @@
   justify-content: space-between;
   gap: 14px;
   border-bottom: var(--border-muted);
-  background: #fff;
+  background: var(--k-surface);
 }
 
 .before-after-post__comments-head strong {
@@ -30,7 +30,7 @@
   align-items: center;
   justify-content: center;
   color: #143a63;
-  background: #eef5fb;
+  background: var(--k-tint);
   cursor: pointer;
   transition: transform 0.16s ease, background 0.16s ease, color 0.16s ease;
 }
@@ -39,7 +39,7 @@
 .before-after-post__comments-close:focus-visible {
   transform: translateY(-1px);
   color: #0058a8;
-  background: #e3eef8;
+  background: var(--k-tint-strong);
   outline: 0;
 }
 
@@ -54,7 +54,7 @@
 }
 
 .before-after-post__comments-scroll {
-  background: #fff;
+  background: var(--k-surface);
 }
 
 .before-after-post__caption {
@@ -98,7 +98,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #123b67;
+  color: var(--k-ink);
   font-size: 0.92rem;
   font-weight: 900;
   letter-spacing: -0.015em;
@@ -123,7 +123,7 @@
 }
 
 .before-after-post__comment-meta button {
-  color: #245b91;
+  color: var(--k-accent);
 }
 
 .before-after-post__comment-meta button:hover,
@@ -161,7 +161,7 @@
   bottom: 0;
   width: 2px;
   border-radius: var(--radius-pill);
-  background: #e5eef7;
+  background: var(--k-tint-strong);
 }
 
 .before-after-post__footer {
@@ -189,7 +189,7 @@
   padding: 10px 16px;
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 12px;
-  background: #fff;
+  background: var(--k-surface);
 }
 
 .before-after-post__mini-avatar {
@@ -200,7 +200,7 @@
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-  background: #e7f0f8;
+  background: var(--k-tint-strong);
   color: #2f669c;
   font-size: 0.78rem;
   font-weight: 900;
@@ -214,7 +214,7 @@
   border-radius: var(--radius-pill);
   display: grid;
   align-items: center;
-  background: #fff;
+  background: var(--k-surface);
   transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
@@ -239,7 +239,7 @@
 }
 
 .before-after-post__replying b {
-  color: #123b67;
+  color: var(--k-ink);
   font-weight: 900;
 }
 
@@ -261,7 +261,7 @@
   border: 0;
   padding: 0;
   outline: 0;
-  color: #123b67;
+  color: var(--k-ink);
   background: transparent;
   font: inherit;
   font-size: 0.88rem;

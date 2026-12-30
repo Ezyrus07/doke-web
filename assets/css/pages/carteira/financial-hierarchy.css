@@ -4,13 +4,13 @@
  */
 body[data-page="carteira"] {
   --wallet-available-strong: #174f7d;
-  --wallet-available-soft: #eef6fb;
+  --wallet-available-soft: var(--k-tint);
   --wallet-pending-strong: #8a641a;
   --wallet-pending-soft: #fff8e8;
   --wallet-success-strong: #177663;
   --wallet-success-soft: #edf9f5;
   --wallet-neutral-strong: #4f6984;
-  --wallet-neutral-soft: #f5f8fb;
+  --wallet-neutral-soft: var(--k-surface-soft);
   --wallet-divider: rgba(24, 75, 118, 0.10);
 }
 
@@ -19,8 +19,8 @@ body[data-page="carteira"] {
  */
 body[data-page="carteira"] .wallet-hero {
   border: 0;
-  background: #fff;
-  color: #123b68;
+  background: var(--k-surface);
+  color: var(--k-ink);
   box-shadow: none;
 }
 
@@ -46,14 +46,14 @@ body[data-page="carteira"] .wallet-hero__held {
 }
 
 body[data-page="carteira"] .wallet-hero__held strong {
-  color: #123b68;
+  color: var(--k-ink);
 }
 
 /* Withdrawal is the primary wallet command. View toggles remain contextual. */
 body[data-page="carteira"] .app-header--wallet [data-wallet-open-withdraw]:not(:disabled) {
   border-color: transparent;
   background: var(--doke-primary, #2a5f90);
-  color: #fff;
+  color: var(--k-on-accent);
   box-shadow: var(--doke-clean-control-shadow, 0 8px 20px rgba(15, 55, 90, 0.10));
 }
 
@@ -78,7 +78,7 @@ body[data-page="carteira"] .wallet-hydration-skeleton__layout > .wallet-hydratio
 body[data-page="carteira"] .wallet-panel--statement .wallet-panel__header h2,
 body[data-page="carteira"] .wallet-receivables-panel .wallet-panel__header h2,
 body[data-page="carteira"] .wallet-bank-panel__header h2 {
-  color: #123b68;
+  color: var(--k-ink);
   font-weight: 850;
   letter-spacing: -0.025em;
 }
@@ -100,7 +100,7 @@ body[data-page="carteira"] .wallet-panel--statement .doke-list {
   overflow: hidden;
   border: 1px solid var(--wallet-divider);
   border-radius: var(--radius-base, 14px);
-  background: #fff;
+  background: var(--k-surface);
 }
 
 body[data-page="carteira"] .wallet-panel--statement .wallet-transaction {
@@ -109,7 +109,7 @@ body[data-page="carteira"] .wallet-panel--statement .wallet-transaction {
   border: 0;
   border-bottom: 1px solid var(--wallet-divider);
   border-radius: 0;
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: none;
   transform: none;
   transition: background-color 160ms ease;
@@ -120,7 +120,7 @@ body[data-page="carteira"] .wallet-panel--statement .wallet-transaction:last-chi
 }
 
 body[data-page="carteira"] .wallet-panel--statement .wallet-transaction:is(:hover, :focus-within) {
-  background: #f8fbfd;
+  background: var(--k-surface-soft);
   box-shadow: none;
   transform: none;
 }
@@ -237,7 +237,7 @@ body[data-page="carteira"] .wallet-receivable-row {
 }
 
 body[data-page="carteira"] .wallet-receivable-row:is(:hover, :focus-within) {
-  background: #f8fbfd;
+  background: var(--k-surface-soft);
   box-shadow: none;
   transform: none;
 }
@@ -251,8 +251,8 @@ body[data-page="carteira"] .wallet-receivable-row__amount strong {
 @media (max-width: 900px) {
   body[data-page="carteira"] .wallet-mobile-balance {
     border: 1px solid rgba(24, 75, 118, 0.09);
-    background: #fff;
-    color: #123b68;
+    background: var(--k-surface);
+    color: var(--k-ink);
     box-shadow: var(--doke-surface-shadow);
   }
 

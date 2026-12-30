@@ -7,10 +7,10 @@ body[data-page="pagamento-profissional"] {
   --pay-ink: #123b62;
   --pay-ink-strong: #0c3154;
   --pay-muted: #6b8095;
-  --pay-subtle: #f7fafc;
-  --pay-soft: #eef6fb;
+  --pay-subtle: var(--k-surface-soft);
+  --pay-soft: var(--k-tint);
   --pay-accent: #236392;
-  --pay-accent-soft: #eaf4fb;
+  --pay-accent-soft: var(--k-tint);
   --pay-success: #16745f;
   --pay-success-soft: #edf9f5;
   --pay-warning: #8a641f;
@@ -40,7 +40,7 @@ body[data-page="pagamento-profissional"] .payment-main-column {
 body[data-page="pagamento-profissional"] :is(.payment-main-column > .payment-card, .payment-hydration-skeleton__card),
 body[data-page="pagamento-profissional"] :is(.payment-summary__card, .payment-hydration-skeleton__summary) {
   border: 1px solid transparent;
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: var(--doke-surface-shadow);
 }
 
@@ -96,7 +96,7 @@ body[data-page="pagamento-profissional"] .payment-method {
   padding: 13px 14px;
   border: var(--doke-selection-border);
   border-radius: 14px;
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: none;
   transform: none;
   transition: border-color 150ms ease, background-color 150ms ease;
@@ -129,7 +129,7 @@ body[data-page="pagamento-profissional"] .payment-method__icon {
 }
 
 body[data-page="pagamento-profissional"] .payment-method.is-selected .payment-method__icon {
-  background: #fff;
+  background: var(--k-surface);
 }
 
 body[data-page="pagamento-profissional"] .payment-method strong {
@@ -243,7 +243,7 @@ body[data-page="pagamento-profissional"] .payment-confirm-check {
   padding: 15px 16px;
   border: var(--doke-selection-border);
   border-radius: 13px;
-  background: #fff;
+  background: var(--k-surface);
 }
 
 body[data-page="pagamento-profissional"] .payment-confirm-check:hover {
@@ -582,7 +582,7 @@ body[data-page="pagamento-profissional"] .payment-finish-summary {
   padding: 0;
   border: 1px solid var(--pay-border);
   border-radius: 13px;
-  background: #fff;
+  background: var(--k-surface);
   overflow: hidden;
 }
 
@@ -640,7 +640,7 @@ body[data-page="pagamento-profissional"] .payment-finish-badges {
 body[data-page="pagamento-profissional"] .payment-context-state {
   border: 0;
   border-radius: 18px;
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: var(--doke-surface-shadow);
 }
 

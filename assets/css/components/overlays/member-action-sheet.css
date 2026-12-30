@@ -145,13 +145,13 @@ body[data-page="comunidade-interna"] .community-member-directory__role-option {
   padding: 8px 10px;
   border: 0;
   border-radius: var(--doke-radius-action-item);
-  background: #fff;
+  background: var(--k-surface);
   cursor: pointer;
 }
 
 body[data-page="comunidade-interna"] .community-member-directory__role-option:is(:hover, :focus-within) {
   border-color: transparent;
-  background: #f6faff;
+  background: var(--k-surface-soft);
 }
 
 body[data-page="comunidade-interna"] .community-member-directory__role-option-copy {
@@ -180,7 +180,7 @@ body[data-page="comunidade-interna"] .community-member-directory__role-empty {
   margin: 0;
   padding: 10px;
   border-radius: var(--doke-radius-control-sm);
-  background: #f8fbff;
+  background: var(--k-surface-soft);
 }
 
 body[data-page="comunidade-interna"] .community-member-directory__discipline-options {
@@ -201,7 +201,7 @@ body[data-page="comunidade-interna"] .community-member-directory__discipline-opt
   padding-inline: 13px 36px;
   border: 0;
   border-radius: var(--doke-radius-action-item);
-  background: #fff;
+  background: var(--k-surface);
   color: var(--color-heading, #123b68);
   font-size: 0.8rem;
   overflow: hidden;

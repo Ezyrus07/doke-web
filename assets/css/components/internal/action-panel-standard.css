@@ -17,7 +17,7 @@
   padding: var(--doke-action-panel-pad);
   border: 1px solid var(--doke-action-panel-line);
   border-radius: var(--doke-action-panel-radius);
-  background: #fff;
+  background: var(--k-surface);
   color: var(--doke-action-panel-text);
   box-shadow: var(--doke-elevation-surface-hover);
   box-sizing: border-box;
@@ -113,7 +113,7 @@
   padding: 0;
   border: 0;
   border-radius: var(--radius-exact-11);
-  background: #edf5fc;
+  background: var(--k-tint);
   color: var(--doke-action-panel-blue);
   font-size: 0.72rem;
   font-weight: 850;
@@ -177,7 +177,7 @@
   padding: 7px;
   border: 1px solid var(--doke-action-panel-line);
   border-radius: var(--radius-exact-15);
-  background: #f4f8fc;
+  background: var(--k-surface-soft);
 }
 
 .doke-mobile-filter-segment button {
@@ -193,7 +193,7 @@
 }
 
 .doke-mobile-filter-segment button.is-active {
-  background: #fff;
+  background: var(--k-surface);
   color: var(--doke-action-panel-blue);
   box-shadow: var(--doke-elevation-control);
 }
@@ -227,12 +227,12 @@
 .doke-mobile-panel-button--primary {
   border-color: transparent;
   background: var(--doke-action-panel-blue);
-  color: #fff;
+  color: var(--k-on-accent);
   box-shadow: 0 12px 24px rgba(31, 109, 168, 0.16);
 }
 
 .doke-mobile-panel-button--primary:is(:hover, :focus-visible) {
-  background: #185d93;
+  background: var(--k-accent);
   outline: 0;
 }
 
@@ -251,7 +251,7 @@
 
 .doke-mobile-panel-button:disabled {
   border-color: rgba(31, 94, 151, 0.08);
-  background: #f5f8fb;
+  background: var(--k-surface-soft);
   color: #a3b3c4;
   box-shadow: none;
   cursor: not-allowed;
@@ -354,7 +354,7 @@ body:is(.orders-page-shell, .notifications-page-shell) #notifications-action-con
   border-top: 1px solid var(--doke-action-panel-line);
   border-left: 1px solid var(--doke-action-panel-line);
   border-top-left-radius: 4px;
-  background: #fff;
+  background: var(--k-surface);
   transform: rotate(45deg);
 }
 

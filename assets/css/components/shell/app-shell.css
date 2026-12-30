@@ -3,10 +3,10 @@
    Geometry belongs to assets/css/layout/*. Do not add page/card/carousel rules here. */
 
 body.app-shell-page {
-  --shell-page-bg: #f7f9fc;
-  --shell-content-bg: #eef4f9;
-  --shell-content-bg-flat: #eef4f9;
-  --shell-content-bg-mobile: #f2f6fa;
+  --shell-page-bg: var(--k-surface-soft);
+  --shell-content-bg: var(--k-tint);
+  --shell-content-bg-flat: var(--k-tint);
+  --shell-content-bg-mobile: var(--k-tint);
   --color-surface: rgba(255, 255, 255, 0.86);
   --color-primary-border: var(--doke-card-border);
   --gradient-button-primary: var(--gradient-button-primary-angle);
@@ -15,10 +15,10 @@ body.app-shell-page {
 }
 
 body.messages-page-shell {
-  --shell-page-bg: #f7f9fc;
-  --shell-content-bg: #eef4f9;
-  --shell-content-bg-flat: #eef4f9;
-  --shell-content-bg-mobile: #f2f6fa;
+  --shell-page-bg: var(--k-surface-soft);
+  --shell-content-bg: var(--k-tint);
+  --shell-content-bg-flat: var(--k-tint);
+  --shell-content-bg-mobile: var(--k-tint);
 }
 
 body.app-shell-page .app-shell,
@@ -79,7 +79,7 @@ body.app-shell-page .sidebar {
   gap: 16px;
   padding: 20px 14px 16px;
   border-right: 0;
-  background: #ffffff;
+  background: var(--k-surface);
   box-shadow: var(--shell-sidebar-shadow, 20px 0 44px rgba(15, 33, 54, 0.12));
 }
 
@@ -111,12 +111,12 @@ body.app-shell-page .nav-link {
 }
 
 body.app-shell-page .nav-link.is-active:hover {
-  color: #fff;
+  color: var(--k-on-accent);
 }
 
 body.app-shell-page .nav-link.is-active,
 body.app-shell-page .nav-link.is-active:focus-visible {
-  color: #fff;
+  color: var(--k-on-accent);
   box-shadow: none;
 }
 
@@ -205,7 +205,7 @@ body.app-shell-page .bottom-nav__item > span:last-child {
 
 body.app-shell-page .bottom-nav__item.is-active {
   background: linear-gradient(180deg, rgba(236, 246, 252, 0.9), rgba(228, 240, 249, 0.86));
-  color: #1f5f95;
+  color: var(--k-accent);
   box-shadow: inset 0 0 0 1px rgba(191, 215, 235, 0.78);
 }
 
@@ -289,7 +289,7 @@ body.app-shell-page .bottom-nav__item.is-active {
 
   body.app-shell-page .sidebar {
     padding: calc(env(safe-area-inset-top, 0px) + 18px) 18px 18px;
-    background: #eef5fb;
+    background: var(--k-tint);
     box-shadow: 22px 0 42px rgba(15, 23, 42, 0.18);
   }
 

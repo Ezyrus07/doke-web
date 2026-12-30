@@ -4,9 +4,9 @@
  */
 
 body.orders-page-shell {
-  --orders-surface-bg: #fff;
-  --orders-muted-bg: #f7fafd;
-  --orders-muted-bg-hover: #f1f7fc;
+  --orders-surface-bg: var(--k-surface);
+  --orders-muted-bg: var(--k-surface-soft);
+  --orders-muted-bg-hover: var(--k-tint);
 }
 
 /* Structural surfaces: static modules do not react on hover. */

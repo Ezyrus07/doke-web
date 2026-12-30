@@ -256,7 +256,7 @@
   --doke-choice-size: 20px;
   --doke-choice-radius: 7px;
   --doke-choice-border: rgba(104, 133, 166, 0.42);
-  --doke-choice-bg: #fff;
+  --doke-choice-bg: var(--k-surface);
   --doke-choice-active: var(--doke-ui-blue-600, var(--color-primary, #2a5f90));
   --doke-choice-focus: rgba(42, 95, 144, 0.18);
   --doke-switch-width: 52px;
@@ -277,7 +277,7 @@
   margin: 0;
   border: var(--border-width) var(--border-style) var(--doke-choice-border);
   background: var(--doke-choice-bg);
-  color: #fff;
+  color: var(--k-on-accent);
   box-shadow: none;
   cursor: pointer;
   transition:
@@ -374,7 +374,7 @@
   inset-block-start: var(--doke-switch-padding);
   inset-inline-start: var(--doke-switch-padding);
   border-radius: 50%;
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: var(--shadow-control-soft);
   transition: transform 160ms ease;
 }

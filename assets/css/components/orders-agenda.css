@@ -4,7 +4,7 @@
 .orders-agenda__list { display: grid; gap: 10px; }
 .orders-agenda__calendar { padding: 14px 16px; border-radius: 16px; background: var(--color-surface, #fff); box-shadow: 0 10px 26px rgba(24, 75, 118, 0.05); }
 .orders-agenda__calendar .has-event { background: #dce9f8; font-weight: 800; }
-.orders-agenda__calendar [aria-pressed="true"] { background: var(--color-primary); color: #fff; }
+.orders-agenda__calendar [aria-pressed="true"] { background: var(--color-primary); color: var(--k-on-accent); }
 .orders-agenda__all { justify-self: start; }
 @media (min-width: 1100px) {
   .orders-agenda { grid-template-columns: minmax(0, 640px) 320px; }

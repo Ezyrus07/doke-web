@@ -48,17 +48,17 @@ body[data-page="mensagens"].messages-page-shell .doke-financial-modal__select-bu
 body[data-page="mensagens"].messages-page-shell .message-item {
   border: 0;
   box-shadow: none;
-  background: #fff;
+  background: var(--k-surface);
 }
 
 body[data-page="mensagens"].messages-page-shell .message-item:is(:hover, :focus-visible) {
-  background: #f4f9ff;
+  background: var(--k-surface-soft);
   box-shadow: none;
   transform: none;
 }
 
 body[data-page="mensagens"].messages-page-shell .message-item.is-active {
-  background: #edf5ff;
+  background: var(--k-tint-strong);
   box-shadow: none;
 }
 
@@ -143,7 +143,7 @@ body[data-page="mensagens"].messages-page-shell .message-item::before {
 }
 
 body[data-page="mensagens"].messages-page-shell .message-item.is-active {
-  background: #edf5ff;
+  background: var(--k-tint-strong);
 }
 
 body[data-page="mensagens"].messages-page-shell .message-item.is-active::before {
@@ -159,7 +159,7 @@ body[data-page="mensagens"].messages-page-shell .message-item:focus-visible {
  * attention derives from that semantic output instead of duplicating state. */
 body[data-page="mensagens"].messages-page-shell
   .message-item:has(.message-item__badge:not([hidden])) {
-  background: #f2f8ff;
+  background: var(--k-tint);
 }
 
 body[data-page="mensagens"].messages-page-shell
@@ -175,7 +175,7 @@ body[data-page="mensagens"].messages-page-shell
 
 body[data-page="mensagens"].messages-page-shell
   .message-item.is-active:has(.message-item__badge:not([hidden])) {
-  background: #edf5ff;
+  background: var(--k-tint-strong);
 }
 
 body[data-page="mensagens"].messages-page-shell .message-item__line strong {
@@ -226,7 +226,7 @@ body[data-page="mensagens"].messages-page-shell .message-item__badge:not([hidden
   min-height: 30px;
   padding-inline: 9px;
   background: var(--messages-accent, #2a6fab);
-  color: #fff;
+  color: var(--k-on-accent);
   font-variant-numeric: tabular-nums;
 }
 
@@ -310,7 +310,7 @@ body[data-page="mensagens"].messages-page-shell
   max-width: 100%;
   padding: 8px 12px;
   border-radius: var(--radius-exact-20, var(--radius-lg));
-  background: #f7fafc;
+  background: var(--k-surface-soft);
 }
 
 body[data-page="mensagens"].messages-page-shell
@@ -320,7 +320,7 @@ body[data-page="mensagens"].messages-page-shell
 
 body[data-page="mensagens"].messages-page-shell
   .message-bubble--me:not(.message-bubble--charge) {
-  background: #e4f0fd;
+  background: var(--k-tint-strong);
 }
 
 body[data-page="mensagens"].messages-page-shell
@@ -409,7 +409,7 @@ body[data-page="mensagens"].messages-page-shell :is(
   .messages-audio-draft
 ) {
   padding: 10px 12px;
-  background: #f6f9fc;
+  background: var(--k-surface-soft);
   box-shadow: none;
 }
 
@@ -664,7 +664,7 @@ body[data-page="mensagens"].messages-page-shell .message-delivery__actions .doke
 
 body[data-page="mensagens"].messages-page-shell .message-delivery__actions .doke-btn[data-message-delivery-retry] {
   background: var(--color-primary, #1f5d92);
-  color: #fff;
+  color: var(--k-on-accent);
 }
 
 /* Superfícies sem contorno: o painel e o cartão do pedido seguem o padrão do site
@@ -691,7 +691,7 @@ body[data-page="mensagens"].messages-page-shell .messages-thread__body > .messag
   padding: 12px 18px;
   border-radius: var(--k-radius-card);
   background: #103b63;
-  color: #fff;
+  color: var(--k-on-accent);
   font-size: var(--k-text-small);
   font-weight: var(--k-semibold);
   text-align: center;
@@ -887,7 +887,7 @@ body[data-page="mensagens"].messages-page-shell .charge-modal {
 
 /* Campos do modal de cobrança/proposta em cinza claro, para aparecerem sobre o fundo branco. */
 body[data-page="mensagens"].messages-page-shell .charge-modal :is(.charge-modal__money-field, .doke-select__trigger, .charge-modal__field > .doke-input) {
-  background: #eef3f8;
+  background: var(--k-tint);
 }
 
 body[data-page="mensagens"].messages-page-shell .charge-modal .charge-modal__money-field :is(span, input) {

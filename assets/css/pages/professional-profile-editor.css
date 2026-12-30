@@ -3,11 +3,11 @@
  * Responsibility: professional-owner composition and service management only.
  * Shared profile anatomy, owner controls live in components/profile; the editor is the system dialog.
  */
-@import url("../components/cards/selectable-card.css?v=20261213-selbar-v2");
-@import url("./profile-foundation.css?v=20261230-conquistas-1");
+@import url("../components/cards/selectable-card.css?v=20261230-cores-1");
+@import url("./profile-foundation.css?v=20261230-cores-1");
 @import url("../components/profile/profile-owner-controls.css?v=20261229-perfil-esqueleto-v2");
-@import url("../components/overlays/system-dialog.css?v=20261229-envio-v1");
-@import url("../components/forms/form-controls.css?v=20261230-foco-teclado");
+@import url("../components/overlays/system-dialog.css?v=20261230-cores-1");
+@import url("../components/forms/form-controls.css?v=20261230-cores-1");
 @import url("../components/cards/profile-service-owner-card.css?v=20261217-card-dono-v1");
 @import url("../components/quote-template-metrics.css?v=20261215-estatisticas-v1");
 
@@ -406,7 +406,7 @@ body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-a
   inset-block-end: 2px;
   border-radius: 0 0 8px 8px;
   background: rgba(0, 0, 0, .6);
-  color: #fff;
+  color: var(--k-on-accent);
   font-size: .6875rem;
   font-weight: 700;
 }
@@ -422,7 +422,7 @@ body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-a
   border: 0;
   border-radius: 999px;
   background: var(--color-heading, #10243e);
-  color: #fff;
+  color: var(--k-on-accent);
   line-height: 1;
   cursor: pointer;
 }
@@ -500,7 +500,7 @@ body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-a
 }
 
 [data-professional-profile-editor-form] .doke-system-dialog__message a {
-  color: #1f5d92;
+  color: var(--k-accent);
   font-weight: 700;
   text-decoration: underline;
 }

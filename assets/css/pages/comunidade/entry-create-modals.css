@@ -1,6 +1,6 @@
 /* Community request modal compatibility and entry-dialog composition. */
-@import url("../../components/overlays/action-modal-system.css?v=20261229-liso-1");
-@import url("../../components/overlays/system-dialog.css?v=20261229-envio-v1");
+@import url("../../components/overlays/action-modal-system.css?v=20261230-cores-1");
+@import url("../../components/overlays/system-dialog.css?v=20261230-cores-1");
 
 body.community-modal-open {
   overflow: hidden;
@@ -31,7 +31,7 @@ body.community-modal-open {
   padding: 10px 14px;
   border: 1px solid rgba(190, 210, 232, 0.78);
   border-radius: var(--radius-sm);
-  background: #f6fbff;
+  background: var(--k-surface-soft);
   color: #315b87;
   font-size: 0.82rem;
   line-height: 1.42;
@@ -136,13 +136,13 @@ body[data-page="comunidade"] .page-header-context__action[data-community-create]
 body[data-page="comunidade"] .orders-page-header__hero-chip[data-community-create] {
   background: var(--gradient-button-primary, var(--color-primary, #1f5d92));
   border-color: transparent;
-  color: #fff;
+  color: var(--k-on-accent);
   box-shadow: var(--shadow-action-primary, 0 12px 28px rgba(31, 111, 182, 0.22));
 }
 
 body[data-page="comunidade"] .page-header-context__action[data-community-create] :is(svg, span),
 body[data-page="comunidade"] .orders-page-header__hero-chip[data-community-create] :is(svg, span) {
-  color: #fff;
+  color: var(--k-on-accent);
   stroke: currentColor;
   opacity: 1;
 }
@@ -160,7 +160,7 @@ body[data-page="comunidade"] .orders-page-header__hero-chip[data-community-creat
 body[data-page="comunidade"] .orders-page-header__hero-chip[data-community-create][aria-expanded="true"] {
   background: var(--color-primary-strong, #164771);
   border-color: transparent;
-  color: #fff;
+  color: var(--k-on-accent);
 }
 
 .community-entry-body {
@@ -309,7 +309,7 @@ body[data-page="comunidade"] .orders-page-header__hero-chip[data-community-creat
   aspect-ratio: 3 / 1;
   overflow: hidden;
   border-radius: 16px;
-  background: #eaf3ff;
+  background: var(--k-tint-strong);
   color: #5f7691;
   font-size: .875rem;
 }

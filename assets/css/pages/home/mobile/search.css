@@ -52,7 +52,7 @@
     min-width: 0;
     border: 0;
     background: transparent;
-    color: #fff;
+    color: var(--k-on-accent);
     text-align: left;
     appearance: none;
   }
@@ -69,7 +69,7 @@
 
   body.home-index-shell .home-mobile-hero__avatar {
     background: linear-gradient(135deg, #2ba58d 0%, #2f8f7f 100%);
-    color: #fff;
+    color: var(--k-on-accent);
     font-weight: 800;
   }
 
@@ -79,7 +79,7 @@
   }
 
   body.home-index-shell .home-mobile-hero__identity strong {
-    color: #fff;
+    color: var(--k-on-accent);
     font-size: 0.96rem;
     line-height: 1.08;
   }
@@ -94,7 +94,7 @@
   body.home-index-shell .home-mobile-hero__notification {
     border: 1px solid rgba(255, 255, 255, 0.88);
     background: rgba(255, 255, 255, 0.96);
-    color: #2b5f94;
+    color: var(--k-accent);
   }
 
   body.home-index-shell .home-mobile-hero__title,
@@ -111,7 +111,7 @@
     padding: 0 9px;
     border-radius: var(--radius-pill, var(--radius-pill));
     background: rgba(255, 255, 255, 0.12);
-    color: #fff;
+    color: var(--k-on-accent);
     white-space: nowrap;
   }
 

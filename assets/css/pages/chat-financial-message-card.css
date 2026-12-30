@@ -11,14 +11,14 @@ body[data-page="mensagens"] .message-bubble--charge {
   inline-size: min(100%, 420px);
   padding: 0;
   overflow: hidden;
-  background: #fff;
+  background: var(--k-surface);
 }
 
 /* A financial message is one card, never a card inside a tinted bubble. */
 body[data-page="mensagens"] .message-bubble.message-bubble--charge,
 body[data-page="mensagens"] .message-bubble--charge .message-bubble__meta,
 body[data-page="mensagens"] .message-bubble--charge .message-bubble__charge {
-  background: #fff;
+  background: var(--k-surface);
 }
 
 /* Cartão não tem a ponta de balão: os quatro cantos iguais. */
@@ -211,7 +211,7 @@ body[data-page="mensagens"] .message-bubble__charge-pay {
   border-radius: var(--radius-pill);
   box-shadow: none;
   background: var(--color-primary, #1f5d92);
-  color: #fff;
+  color: var(--k-on-accent);
   font: inherit;
   font-size: var(--k-text-small);
   font-weight: var(--k-bold);

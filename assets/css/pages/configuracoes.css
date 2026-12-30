@@ -20,7 +20,7 @@ body.doke-settings-redesign {
   --doke-form-control-font-weight: 500;
   --doke-form-control-focus-border: rgba(31, 93, 145, 0.55);
   --doke-form-control-focus-ring: 0 0 0 4px rgba(31, 93, 145, 0.08);
-  --doke-form-control-focus-bg: #fff;
+  --doke-form-control-focus-bg: var(--k-surface);
   --settings-radius-lg: var(--doke-settings-radius-lg, var(--doke-visual-radius-lg));
   --settings-radius-md: var(--doke-settings-radius, var(--doke-visual-radius));
   --settings-radius-sm: var(--doke-settings-radius-sm, var(--doke-visual-radius-sm));
@@ -191,7 +191,7 @@ body.doke-settings-redesign svg {
   place-items: center;
   border-radius: var(--radius-surface);
   background: linear-gradient(135deg, #397eae 0%, #4ba48d 100%);
-  color: #fff;
+  color: var(--k-on-accent);
   font-size: 1.65rem;
   line-height: 1;
   font-weight: 800;
@@ -452,7 +452,7 @@ body.doke-settings-redesign svg {
   display: grid;
   place-items: center;
   border-radius: var(--radius-sm);
-  background: #eaf4fb;
+  background: var(--k-tint);
   color: var(--settings-primary-strong);
   font-size: 0.78rem;
   font-weight: 800;
@@ -475,7 +475,7 @@ body.doke-settings-redesign svg {
   padding: 16px 18px;
   border: var(--doke-visual-border);
   border-radius: var(--radius-base);
-  background: #f8fbfe;
+  background: var(--k-surface-soft);
 }
 
 .settings-inline-note h2,
@@ -772,7 +772,7 @@ body.doke-settings-redesign svg {
   }
 }
 
-@import url("./configuracoes/mobile-settings-index.css?v=20260523-mobile-settings-index-v1");
+@import url("./configuracoes/mobile-settings-index.css?v=20261230-cores-1");
 
 /* Contrast-first settings card: tinted CTA surface separates by fill, not stroke. */
 .settings-pro-cta,
@@ -994,7 +994,7 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-cover-upload .s
 body[data-page="configuracoes"].doke-settings-redesign .settings-avatar-upload { display: contents; }
 body[data-page="configuracoes"].doke-settings-redesign .settings-avatar { position: relative; display: grid; place-items: center; width: 88px; height: 88px; margin: -44px 0 0 var(--space-3); overflow: hidden; border: 3px solid var(--doke-settings-surface, #fff); border-radius: 50%; }
 body[data-page="configuracoes"].doke-settings-redesign .settings-avatar__image, body[data-page="configuracoes"].doke-settings-redesign .settings-avatar__fallback { width: 100%; height: 100%; object-fit: cover; }
-body[data-page="configuracoes"].doke-settings-redesign .settings-avatar__fallback { display: grid; place-items: center; background: var(--settings-primary); color: #fff; font-weight: 600; }
+body[data-page="configuracoes"].doke-settings-redesign .settings-avatar__fallback { display: grid; place-items: center; background: var(--settings-primary); color: var(--k-on-accent); font-weight: 600; }
 body[data-page="configuracoes"].doke-settings-redesign .settings-avatar__image[hidden], body[data-page="configuracoes"].doke-settings-redesign .settings-avatar__fallback[hidden], body[data-page="configuracoes"].doke-settings-redesign .settings-cover-preview img[hidden] { display: none; }
 body[data-page="configuracoes"].doke-settings-redesign .settings-avatar-upload > .settings-avatar-upload__actions { justify-self: start; padding-top: var(--space-2); }
 body[data-page="configuracoes"].doke-settings-redesign .settings-media-editor .settings-form-message { grid-column: 1 / -1; }

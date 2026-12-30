@@ -83,17 +83,17 @@
   width: 88px;
   height: 88px;
   border-radius: var(--radius-exact-20);
-  background: #ffffff;
+  background: var(--k-surface);
   border: var(--border-soft);
   box-shadow: none;
 }
 
 .home-catégory:nth-child(3n) .home-catégory__icon {
-  background: #ffffff;
+  background: var(--k-surface);
 }
 
 .home-catégory:nth-child(3n + 2) .home-catégory__icon {
-  background: #ffffff;
+  background: var(--k-surface);
 }
 
 .home-catégory__icon svg {
@@ -241,7 +241,7 @@
   padding: 22px 24px;
   border-radius: var(--radius-2xl);
   border: 1px solid transparent;
-  background: #ffffff;
+  background: var(--k-surface);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.72),
     0 18px 38px rgba(24, 48, 78, 0.045);
@@ -291,7 +291,7 @@
 
 .pro-card__score {
   background: linear-gradient(180deg, #edf6ff 0%, #dcebfb 100%);
-  color: #205a8f;
+  color: var(--k-accent);
 }
 
 .pro-card__cta {

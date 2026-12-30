@@ -11,7 +11,7 @@ body.internal-shell-page {
   --internal-pages-mobile-gutter: 14px;
   --internal-stage6-safe-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
   --internal-stage6-surface: rgba(255, 255, 255, 0.94);
-  --internal-stage6-surface-strong: #ffffff;
+  --internal-stage6-surface-strong: var(--k-surface);
   --internal-stage6-border: var(--doke-card-border, var(--border-color-soft));
   --internal-stage6-shadow: var(--doke-elevation-surface-hover);
   --internal-stage6-text: var(--quote-blue-deep, #12375f);
@@ -143,7 +143,7 @@ body.settings-page-shell .settings-topbar__action {
     align-items: center;
     justify-content: center;
     background: linear-gradient(135deg, #1f4f84 0%, #2874b8 100%);
-    color: #fff;
+    color: var(--k-on-accent);
     font-weight: 900;
     letter-spacing: -0.04em;
     box-shadow: 0 10px 22px rgba(31, 79, 132, 0.16);
@@ -180,7 +180,7 @@ body.settings-page-shell .settings-topbar__action {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: #fff;
+    background: var(--k-surface);
     border: 1px solid var(--internal-stage6-border);
     color: var(--internal-stage6-accent);
     font-size: 0.95rem;
@@ -209,7 +209,7 @@ body.settings-page-shell .settings-topbar__action {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: #fff;
+    background: var(--k-surface);
     color: var(--internal-stage6-accent);
     box-shadow: var(--doke-elevation-surface);
   }
@@ -252,7 +252,7 @@ body.settings-page-shell .settings-topbar__action {
     padding: 0 13px;
     border: 1px solid var(--internal-stage6-border);
     border-radius: var(--radius-base);
-    background: #fff;
+    background: var(--k-surface);
     color: var(--internal-stage6-accent);
     font: inherit;
     font-size: 0.82rem;
@@ -268,7 +268,7 @@ body.settings-page-shell .settings-topbar__action {
   body.settings-page-shell .settings-mobile-header__action[aria-expanded="true"] {
     border-color: transparent;
     background: var(--internal-stage6-action);
-    color: #fff;
+    color: var(--k-on-accent);
   }
 
   body.internal-shell-page .orders-header-search,
@@ -281,7 +281,7 @@ body.settings-page-shell .settings-topbar__action {
     width: 100%;
     border: 1px solid var(--internal-stage6-border);
     border-radius: var(--radius-md);
-    background: #fff;
+    background: var(--k-surface);
     box-shadow: var(--doke-elevation-surface);
     overflow: hidden;
   }

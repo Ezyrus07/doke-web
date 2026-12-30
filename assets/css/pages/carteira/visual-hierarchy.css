@@ -4,8 +4,8 @@
  */
 
 body[data-page="carteira"] {
-  --wallet-surface-bg: #fff;
-  --wallet-muted-bg: #f7fafc;
+  --wallet-surface-bg: var(--k-surface);
+  --wallet-muted-bg: var(--k-surface-soft);
   --wallet-control-shadow: var(--doke-white-control-shadow);
   --wallet-control-shadow-hover: var(--doke-white-control-shadow-hover);
   --wallet-control-shadow-focus: var(--doke-white-control-shadow-focus);
@@ -96,7 +96,7 @@ body[data-page="carteira"] :is(
   .wallet-statement-field input,
   .wallet-statement-field select) {
   border: 0;
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: var(--doke-white-control-shadow);
 }
 

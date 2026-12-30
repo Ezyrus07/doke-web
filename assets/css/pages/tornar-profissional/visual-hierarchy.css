@@ -25,7 +25,7 @@ body[data-page="tornar-profissional"] .ui-select__menu {
 /* Toggle rows and account choices are selectable, not elevated cards. */
 body[data-page="tornar-profissional"] :is(.become-pro-toggle, .become-pro-account-choice label) {
   border: var(--doke-selection-border);
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: none;
   transition: border-color .16s ease, background-color .16s ease;
 }

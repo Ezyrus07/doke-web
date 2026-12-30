@@ -11,7 +11,7 @@ body[data-page="orcamento"] {
 
 body[data-page="orcamento"] :is(.become-pro-form-card, .become-pro-benefits-card) {
   border: 0;
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: var(--budget-surface-shadow);
 }
 
@@ -22,26 +22,26 @@ body[data-page="orcamento"] .budget-field .ui-select__trigger {
 }
 
 body[data-page="orcamento"] .budget-field .ui-select__trigger:not(:disabled):hover {
-  background: #fff;
+  background: var(--k-surface);
 }
 
 body[data-page="orcamento"] .budget-field .ui-select__trigger:is(:focus, :focus-visible),
 body[data-page="orcamento"] .budget-field .ui-select.is-open .ui-select__trigger {
   outline: 0;
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: var(--budget-control-shadow-focus);
 }
 
 body[data-page="orcamento"] .budget-field .ui-select__menu {
   border: 0;
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: var(--doke-overlay-shadow);
 }
 
 /* Choice pills communicate state with border/background, never elevation. */
 body[data-page="orcamento"] .budget-choice {
   border: var(--doke-selection-border);
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: none;
   transform: none;
   transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
@@ -61,7 +61,7 @@ body[data-page="orcamento"] .budget-choice.is-active {
 
 body[data-page="orcamento"] .budget-check__box {
   border: var(--doke-selection-border);
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: none;
 }
 body[data-page="orcamento"] .budget-check input:checked + .budget-check__box {

@@ -66,7 +66,7 @@
   overflow: hidden;
   --content-surface-border: 0;
   --content-surface-radius: var(--radius-lg);
-  --content-surface-bg: #fff;
+  --content-surface-bg: var(--k-surface);
   --content-surface-shadow: var(--news-micro-shadow);
   --content-surface-shadow-raised: var(--news-micro-shadow-hover);
   transform: none;
@@ -82,7 +82,7 @@
 
 .news-card:hover,
 .news-card:focus-visible {
-  --content-surface-bg: #fff;
+  --content-surface-bg: var(--k-surface);
 }
 
 .news-card__body {

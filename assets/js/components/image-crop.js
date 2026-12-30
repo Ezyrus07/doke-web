@@ -12,8 +12,8 @@
   if (root.DokeImageCrop) return;
 
   var ASSETS = [
-    'assets/css/components/overlays/system-dialog.css?v=20261229-envio-v1',
-    'assets/css/components/overlays/image-crop.css?v=20261220-recorte-v2'
+    'assets/css/components/overlays/system-dialog.css?v=20261230-cores-1',
+    'assets/css/components/overlays/image-crop.css?v=20261230-cores-1'
   ];
   var AVATAR = { title: 'Ajustar foto de perfil', ratios: [1], round: true, max: 1024 };
   var COVER = { title: 'Ajustar capa', ratios: [3], max: 2048 };

@@ -120,7 +120,7 @@ body:has(.worker-preview:not([hidden])) {
 :where(.media-lightbox__dialog, .media-lightbox__panel, .before-after-preview__dialog, .worker-preview__stage) {
   background: #0f172a;
   border-color: transparent;
-  color: #ffffff;
+  color: var(--k-on-accent);
 }
 
 /* Overlay header / body / footer rhythm */
@@ -264,7 +264,7 @@ body:has(.worker-preview:not([hidden])) {
   min-height: var(--control-height-lg);
   border-radius: var(--radius-base);
   border: 0;
-  background: #ffffff;
+  background: var(--k-surface);
   color: #0f172a;
   font: inherit;
 }

@@ -1,7 +1,7 @@
 /* Doke Web - orçamento page
    Responsibility: local mapping for the budget request flow.
    Visual anatomy is inherited from tornar-profissional.html through the shared form/page contracts. */
-@import url("./tornar-profissional-foundation.css?v=20261229-semsombra-1");
+@import url("./tornar-profissional-foundation.css?v=20261230-cores-1");
 
 body[data-page="orcamento"] {
   --budget-blue: var(--pro-blue, var(--color-primary, #2a5f90));
@@ -176,7 +176,7 @@ body[data-page="orcamento"] .budget-check__box {
   border: var(--doke-choice-border-width, 1.6px) solid var(--doke-choice-border, #c9d8ea);
   border-radius: var(--radius-exact-7);
   background: var(--form-choice-bg, #fff);
-  color: #fff;
+  color: var(--k-on-accent);
   transition: border-color .16s ease, background .16s ease, box-shadow .16s ease;
 }
 
@@ -778,7 +778,7 @@ body[data-page="orcamento"] .budget-grid--single.become-pro-grid {
 
 body[data-page="orcamento"] .budget-step.become-pro-step.doke-flow-step {
   border: 0;
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: var(--doke-card-shadow, var(--card-shadow, 0 10px 28px rgba(19, 48, 82, 0.075)));
   transition: box-shadow 180ms ease, transform 180ms ease, background 180ms ease;
 }
@@ -841,7 +841,7 @@ body[data-page="orcamento"] .budget-custom-question__option {
   gap: 9px;
   padding: 0 13px;
   border-radius: var(--radius-pill);
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: var(--doke-white-control-shadow, 0 8px 22px rgba(24, 75, 118, 0.1));
   color: var(--budget-text);
   font-size: 0.86rem;

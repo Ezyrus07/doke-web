@@ -4,14 +4,14 @@
  */
 
 body.auth-page {
-  --auth-product-canvas: #f4f8fc;
+  --auth-product-canvas: var(--k-surface-soft);
   --auth-product-surface: rgba(255, 255, 255, 0.985);
-  --auth-product-surface-muted: #f7fafc;
+  --auth-product-surface-muted: var(--k-surface-soft);
   --auth-product-border: rgba(23, 63, 105, 0.10);
   --auth-product-border-strong: rgba(23, 63, 105, 0.18);
   --auth-product-ink: #173f69;
   --auth-product-muted: #667d94;
-  --auth-product-soft: #eef4f9;
+  --auth-product-soft: var(--k-tint);
   --auth-product-danger: #b42318;
   --auth-product-success: #177663;
   --auth-product-radius: 24px;
@@ -130,7 +130,7 @@ body.auth-page :is(.auth-input, .auth-password):hover {
 }
 
 body.auth-page :is(.auth-input, .auth-password):focus-within {
-  background: #fff;
+  background: var(--k-surface);
   outline: 2px solid var(--auth-accent);
   outline-offset: 2px;
   box-shadow: none;
@@ -326,7 +326,7 @@ body.auth-page .auth-social-btn {
   min-block-size: 50px;
   border: 1px solid var(--auth-product-border);
   border-radius: 13px;
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: none;
 }
 
@@ -346,7 +346,7 @@ body.auth-page .auth-onboarding__card {
   padding: 30px;
   border: 1px solid var(--auth-product-border);
   border-radius: var(--auth-product-radius);
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: 0 28px 72px rgba(10, 36, 58, 0.22);
 }
 

@@ -354,7 +354,7 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer__title {
 /* Orders detail drawer product-flow refinement.
    Authority: pedidos page owns pedido-specific detail composition. */
 body:is(.orders-page-shell, .messages-page-shell) {
-  --orders-detail-surface-soft: #f4f8fc;
+  --orders-detail-surface-soft: var(--k-surface-soft);
   --orders-detail-card-bg: rgba(255, 255, 255, 0.96);
 }
 
@@ -779,7 +779,7 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__respon
   padding: 12px;
   border: 0;
   border-radius: var(--k-radius-control);
-  background: #fff;
+  background: var(--k-surface);
   color: #1f5e54;
 }
 

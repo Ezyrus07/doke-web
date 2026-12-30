@@ -26,7 +26,7 @@ body.messages-page-shell .messages-empty__badge {
   padding: 0 12px;
   border-radius: var(--radius-pill);
   border: 1px solid rgba(31, 95, 174, 0.08);
-  background: #edf4fc;
+  background: var(--k-tint);
   color: #1f5fae;
   font-size: 0.76rem;
   font-weight: 800;
@@ -35,7 +35,7 @@ body.messages-page-shell .messages-empty__badge {
 
 body.messages-page-shell .messages-empty__card h3 {
   margin: 0;
-  color: #173a67;
+  color: var(--k-ink);
   font-size: clamp(2rem, 2.8vw, 3rem);
   line-height: 0.98;
   letter-spacing: var(--doke-type-tracking-display, -0.04em);
@@ -57,15 +57,15 @@ body.messages-page-shell .messages-empty__button {
   padding: 0 22px;
   border: 1px solid rgba(29, 79, 134, 0.14);
   border-radius: var(--radius-md);
-  background: #fff;
-  color: #173a67;
+  background: var(--k-surface);
+  color: var(--k-ink);
   font: inherit;
   font-weight: 700;
   box-shadow: var(--doke-elevation-surface);
 }
 
 body.messages-page-shell .messages-empty__button:hover {
-  background: #f7fbff;
+  background: var(--k-surface-soft);
 }
 
 @media (max-width: 640px) {

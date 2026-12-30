@@ -147,20 +147,20 @@ body.doke-form-comfort-ready label > span:first-child {
 
 body.doke-form-comfort-ready :is(.doke-input, .doke-select, .doke-textarea):not(:where(.doke-field > *)) {
   border-color: rgba(24, 75, 118, 0.09);
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: 0 5px 14px rgba(24, 75, 118, 0.035);
   transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
 }
 
 body.doke-form-comfort-ready :is(.doke-input, .doke-select, .doke-textarea):not(:where(.doke-field > *)):is(:hover, :focus, :focus-visible) {
   border-color: rgba(42, 95, 144, 0.28);
-  background: #fff;
+  background: var(--k-surface);
   outline: 0;
 }
 
 body.doke-form-comfort-ready :is(.doke-input, .doke-select, .doke-textarea):not(:where(.doke-field > *)):is(:focus, :focus-visible) {
   border-color: rgba(42, 95, 144, 0.28);
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: 0 0 0 3px rgba(42, 95, 144, 0.07), 0 8px 20px rgba(24, 75, 118, 0.055);
   outline: 0;
 }
@@ -186,7 +186,7 @@ body.doke-form-comfort-ready .doke-choice-button {
   min-height: 38px;
   padding-inline: 13px;
   border-color: rgba(24, 75, 118, 0.12);
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: none;
 }
 

@@ -170,7 +170,7 @@ body.notifications-page-shell .notifications-page-header__controls[hidden]{
     border-radius: var(--toolbar-radius);
     display: inline-grid;
     place-items: center;
-    color: #2b5f94;
+    color: var(--k-accent);
     flex: 0 0 auto;
   }
 
@@ -375,7 +375,7 @@ body.notifications-page-shell .notifications-page-header__controls[hidden]{
     display: inline-grid;
     place-items: center;
     background: linear-gradient(135deg, #2b5f94 0%, #137d74 100%);
-    color: #ffffff;
+    color: var(--k-on-accent);
     font-weight: 800;
     font-size: 0.95rem;
   }
@@ -399,7 +399,7 @@ body.notifications-page-shell .notifications-page-header__controls[hidden]{
   body.notifications-page-shell .home-side-meta__identity span,
   body.wallet-page-shell .home-side-meta__identity span {
     font-size: 0.7rem;
-    color: #2b5f94;
+    color: var(--k-accent);
     font-weight: 700;
     line-height: 1;
   }

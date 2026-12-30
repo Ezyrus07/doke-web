@@ -71,7 +71,7 @@ body.home-index-shell :is(.home-search-hero__leading-filter, .home-search-hero__
 body.search-results-body .doke-results-search__mobile-filter[aria-expanded="true"] {
   background: var(--color-primary, #1f5d92);
   border-color: transparent;
-  color: #fff;
+  color: var(--k-on-accent);
   box-shadow: var(--shadow-action-primary);
 }
 
@@ -488,7 +488,7 @@ body.messages-page-shell :is(.orders-page-header__hero-chip, .messages-thread__a
   border-radius: var(--doke-action-trigger-radius);
   border-color: transparent;
   background: var(--doke-action-chip-bg);
-  color: #173a67;
+  color: var(--k-ink);
   box-shadow: none;
 }
 
@@ -496,7 +496,7 @@ body.orders-page-shell :is(.page-header-context__action, .orders-page-header__he
 body.notifications-page-shell :is(.page-header-context__action, .orders-page-header__hero-chip):hover,
 body.messages-page-shell :is(.orders-page-header__hero-chip, .messages-thread__action[data-messages-filter-toggle], .messages-thread__action[data-messages-select-toggle]):hover {
   border-color: transparent;
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: none;
 }
 
@@ -508,7 +508,7 @@ body.messages-page-shell :is(.orders-page-header__hero-chip, .messages-thread__a
 body.messages-page-shell :is(.orders-page-header__hero-chip, .messages-thread__action[data-messages-filter-toggle], .messages-thread__action[data-messages-select-toggle])[aria-pressed="true"] {
   background: var(--doke-action-solid-bg);
   border-color: transparent;
-  color: #fff;
+  color: var(--k-on-accent);
   box-shadow: var(--doke-action-solid-shadow);
 }
 
@@ -517,7 +517,7 @@ body.orders-page-shell .orders-page-header__hero-chip[data-orders-agenda-toggle]
 body.notifications-page-shell .page-header-context__action[aria-label="Agenda"] {
   background: var(--doke-action-solid-bg);
   border-color: transparent;
-  color: #fff;
+  color: var(--k-on-accent);
   box-shadow: var(--doke-action-solid-shadow);
 }
 
@@ -549,7 +549,7 @@ body.notifications-page-shell .notifications-select-panel__heading {
   min-height: var(--control-height-sm);
   border-color: transparent;
   background: rgba(255, 255, 255, 0.92);
-  color: #6983a3;
+  color: var(--k-ink-soft);
   box-shadow: none;
 }
 
@@ -593,7 +593,7 @@ body.orders-page-shell .orders-select-option:not(:disabled):hover,
 body.notifications-page-shell .orders-select-option:not(:disabled):hover,
 body.messages-page-shell .orders-select-option:not(:disabled):hover {
   border-color: transparent;
-  background: #fff;
+  background: var(--k-surface);
 }
 
 @media (max-width: 760px) {
@@ -629,19 +629,19 @@ body.messages-page-shell .orders-select-option:not(:disabled):hover {
    pages/home-refresh/sections-and-cards.css to remove page-owned controls. */
 .more-filters--section .filter-chip {
   border-color: transparent;
-  background: #f6f9fc;
+  background: var(--k-surface-soft);
   box-shadow: none;
 }
 
 .more-filters--section .filter-chip:hover {
   border-color: transparent;
-  background: #eef4f9;
+  background: var(--k-tint);
   color: #244d7b;
 }
 
 .more-filters--section .filter-chip.is-active {
   border-color: transparent;
-  background: #eaf2f9;
+  background: var(--k-tint);
   color: #244d7b;
   box-shadow: none;
 }
@@ -671,7 +671,7 @@ body.messages-page-shell .orders-select-option:not(:disabled):hover {
   padding: 0 18px;
   border-radius: var(--radius-base);
   border: 0;
-  background-color: #ffffff;
+  background-color: var(--k-surface);
   box-shadow: var(--shadow-control-soft);
   color: #254f7f;
 }
@@ -746,7 +746,7 @@ body.messages-page-shell .orders-select-option:not(:disabled):hover {
 
 .mini-tab.is-active {
   background: var(--gradient-button-primary);
-  color: #fff;
+  color: var(--k-on-accent);
   box-shadow: var(--toolbar-shadow);
 }
 
@@ -790,7 +790,7 @@ body.home-index-shell .more-services__tabs-track > .filter-toggle.filter-toggle-
   border: 0;
   border-radius: var(--radius-pill);
   background: linear-gradient(180deg, #ffffff 0%, #f6fbff 100%);
-  color: #235f93;
+  color: var(--k-accent);
   box-shadow: var(--doke-elevation-control);
 }
 

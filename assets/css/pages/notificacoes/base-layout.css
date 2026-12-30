@@ -10,7 +10,7 @@ body.notifications-page-shell .notifications-filters-panel__group p {
   margin: 0 0 10px;
   font-size: 0.84rem;
   font-weight: 700;
-  color: #6b84a6;
+  color: var(--k-ink-soft);
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
@@ -117,7 +117,7 @@ body.notifications-page-shell .notifications-page-header__search--hero {
 
 .notifications-page-header__heading h2 {
   margin: 0;
-  color: #173d6c;
+  color: var(--k-ink);
   font-size: clamp(2rem, 3vw, 2.7rem);
   line-height: 1;
   letter-spacing: -0.03em;
@@ -130,7 +130,7 @@ body.notifications-page-shell .notifications-page-header__search--hero {
   padding: 0 12px;
   border-radius: var(--radius-pill);
   background: var(--color-secondary);
-  color: #fff;
+  color: var(--k-on-accent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -241,7 +241,7 @@ body.notifications-page-shell .notifications-page-header__search--hero {
 .notifications-page.is-selection-mode .notifications-mark-all-button {
   background: var(--color-secondary, #168c7d);
   border-color: transparent;
-  color: #fff;
+  color: var(--k-on-accent);
   box-shadow: 0 10px 22px rgba(35, 117, 74, 0.22);
 }
 
@@ -329,7 +329,7 @@ body.notifications-page-shell .notifications-page-header__search--hero {
   letter-spacing: 0.18em;
   text-transform: uppercase;
   font-weight: 800;
-  color: #6884a4;
+  color: var(--k-ink-soft);
 }
 
 /* Notification-card visual anatomy lives in components/cards/notification-card.css.
@@ -338,7 +338,7 @@ body.notifications-page-shell .notifications-page-header__search--hero {
 .notifications-empty {
   padding: 26px;
   border-radius: var(--radius-exact-20);
-  background: #fff;
+  background: var(--k-surface);
   border: 1px dashed var(--doke-card-border);
   display: grid;
   gap: 8px;
@@ -356,7 +356,7 @@ body.notifications-page-shell [data-notifications-page] .notifications-list :is(
 }
 
 .notifications-empty strong {
-  color: #173b65;
+  color: var(--k-ink);
 }
 
 /* Notification-card context action anatomy lives in components/cards/notification-card.css. */

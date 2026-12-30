@@ -23,7 +23,7 @@ body.has-public-footer .doke-public-footer {
   background:
     radial-gradient(circle at 15% 8%, rgba(42, 95, 144, 0.34), transparent 34%),
     linear-gradient(135deg, #10273d 0%, #1d3f5d 100%);
-  color: #fff;
+  color: var(--k-on-accent);
   box-sizing: border-box;
 }
 
@@ -62,7 +62,7 @@ body.has-public-footer .doke-public-footer__cta {
   padding-inline: 18px;
   border-radius: var(--radius-pill);
   background: var(--color-primary, #1f5d92);
-  color: #fff;
+  color: var(--k-on-accent);
   font-weight: 850;
   text-decoration: none;
   box-shadow: none;

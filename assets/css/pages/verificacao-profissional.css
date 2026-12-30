@@ -1,12 +1,12 @@
 body.professional-verification-page-shell {
   --verification-bg: #eef7fd;
-  --verification-surface: #fff;
+  --verification-surface: var(--k-on-accent);
   --verification-border: rgba(24, 75, 118, 0.1);
   --verification-text: #0f376f;
   --verification-muted: #627a99;
   --verification-primary: #236aa4;
   --verification-soft: rgba(38, 116, 217, 0.06);
-  --doke-form-control-bg: #fbfdff;
+  --doke-form-control-bg: var(--k-surface-soft);
   --doke-form-control-color: var(--verification-text);
   --doke-form-control-font-weight: 600;
   --verification-micro-shadow: var(--doke-white-control-shadow);
@@ -165,7 +165,7 @@ body.professional-verification-page-shell svg {
   padding: 14px 16px;
   border: 0;
   border-radius: var(--radius-sm);
-  background: #f8fbfe;
+  background: var(--k-surface-soft);
   box-shadow: var(--verification-micro-shadow);
 }
 
@@ -333,7 +333,7 @@ body[data-page="verificacao-profissional"] .professional-verification-actions .d
 
 body[data-page="verificacao-profissional"] .professional-verification-form-card .ui-select__menu {
   border: 0;
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: var(--doke-overlay-shadow);
 }
 
@@ -342,7 +342,7 @@ body[data-page="verificacao-profissional"] :is(
   .professional-verification-status__actions
 ) .doke-btn--ghost {
   border: 0;
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: var(--verification-micro-shadow);
 }
 
@@ -351,7 +351,7 @@ body[data-page="verificacao-profissional"] :is(
   .professional-verification-status__actions
 ) .doke-btn--ghost:not(:disabled):hover {
   border: 0;
-  background: #fff;
+  background: var(--k-surface);
   transform: translateY(-1px);
 }
 

@@ -4,8 +4,8 @@
  */
 
 body[data-page="comunidade"] {
-  --community-muted-bg: #f6f9fc;
-  --community-muted-bg-hover: #eef5fb;
+  --community-muted-bg: var(--k-surface-soft);
+  --community-muted-bg-hover: var(--k-tint);
 }
 
 /* Static structural surfaces: elevation without hover behavior. */
@@ -18,7 +18,7 @@ body[data-page="comunidade"] :is(
   .community-action-modal__feedback
 ) {
   border: 0;
-  background-color: #fff;
+  background-color: var(--k-surface);
   box-shadow: none;
 }
 
@@ -66,7 +66,7 @@ body[data-page="comunidade"] :is(
   .community-action-form .doke-textarea,
   .community-action-form .ui-select__trigger
 ):is(:hover, :focus-within) {
-  background: #fff;
+  background: var(--k-surface);
 }
 
 body[data-page="comunidade"] :is(
@@ -77,7 +77,7 @@ body[data-page="comunidade"] :is(
   .community-action-form .doke-textarea,
   .community-action-form .ui-select__trigger
 ):is(:focus-within) {
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: var(--doke-clean-control-shadow-hover);
 }
 
@@ -133,7 +133,7 @@ body[data-page="comunidade"] :is(
   .community-create-upload
 ) {
   border: var(--doke-selection-border);
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: none;
 }
 

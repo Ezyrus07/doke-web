@@ -3,7 +3,7 @@
 .store__top { display: flex; align-items: center; gap: 12px; }
 .store__search { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; min-height: 52px; padding: 0 6px 0 18px; border-radius: 999px; background: var(--color-surface, #fff); }
 .store__search-input { flex: 1; color: var(--color-heading); }
-.store__search-button { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--color-primary, #1f5d92); color: #fff; cursor: pointer; }
+.store__search-button { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--color-primary, #1f5d92); color: var(--k-on-accent); cursor: pointer; }
 .store__search-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 .store__cart { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--color-surface, #fff); color: var(--color-primary, #2a5f90); }
 .store__cart svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -13,8 +13,8 @@
 .store__category { display: flex; flex: none; align-items: center; gap: 8px; padding: 8px 16px 8px 8px; border: 0; border-radius: 999px; background: var(--color-surface, #fff); color: var(--color-text-muted); font: inherit; font-size: .82rem; font-weight: 800; cursor: pointer; }
 .store__category-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--color-surface-soft, #eef4fa); color: var(--color-primary, #2a5f90); }
 .store__category-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.store__category.is-active { background: var(--color-primary, #2a5f90); color: #fff; }
-.store__category.is-active .store__category-icon { background: rgba(255, 255, 255, .18); color: #fff; }
+.store__category.is-active { background: var(--color-primary, #2a5f90); color: var(--k-on-accent); }
+.store__category.is-active .store__category-icon { background: rgba(255, 255, 255, .18); color: var(--k-on-accent); }
 .store__category:focus-visible { outline: 2px solid var(--color-primary, #2a5f90); outline-offset: -2px; }
 .store__heading { margin: 8px 0 -4px; color: var(--color-heading); font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; }
 .store__status { margin: 0; color: var(--color-text-muted); }

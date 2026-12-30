@@ -15,7 +15,7 @@
     overflow: hidden;
     overscroll-behavior: none;
     /* Branco até a barra de status, como na sala da Comunidade. */
-    background: #fff;
+    background: var(--k-surface);
   }
 
   html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) > .app-shell > .page > .chat-list-app-header,
@@ -35,7 +35,7 @@
     max-height: 100dvh;
     padding: 0;
     overflow: hidden;
-    background: #fff;
+    background: var(--k-surface);
     border-radius: 0;
   }
 
@@ -73,7 +73,7 @@
     border: 0;
     border-radius: 0;
     box-shadow: none;
-    background: #fff;
+    background: var(--k-surface);
     border-radius: 0;
     overflow: hidden;
   }
@@ -95,7 +95,7 @@
     min-block-size: 0;
     min-height: 0;
     border: 0;
-    background: #fff;
+    background: var(--k-surface);
     border-radius: 0;
     overflow: hidden;
   }

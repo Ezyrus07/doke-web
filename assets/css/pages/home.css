@@ -12,27 +12,27 @@
 
    Do not add page-level fixes here to beat component or layout contracts.
 */
-@import url("./home-runtime.css?v=20261229-semsombra-1");
+@import url("./home-runtime.css?v=20261230-cores-1");
 @import url("../layout/page-rail.css?v=20261210-6e5cfa435100");
 @import url("./stable-desktop-rail.css?v=20260605-tablet-landscape-arrow-contract-v1");
 @import url("../components/layout/rail-arrows.css?v=20261229-setas-v1");
-@import url("../components/cards/professional-showcase-card.css?v=20261229-liso-1");
+@import url("../components/cards/professional-showcase-card.css?v=20261230-cores-1");
 @import url("./home/publications-no-arrows.css?v=20260604-publication-rail-contract-v1");
 @import url("../layout/page-rail-authority.css?v=20261229-margem-celular-v1");
-@import url("../layout/header.css?v=20261229-liso-1");
-@import url("../components/feedback/document-preloader.css?v=20261212-preloader-top-v1");
+@import url("../layout/header.css?v=20261230-cores-1");
+@import url("../components/feedback/document-preloader.css?v=20261230-cores-1");
 
 @import url("./home/visual-hierarchy.css?v=20261230-botoes-secoes");
-@import url("../components/profile-products.css?v=20261229-itens-1");
+@import url("../components/profile-products.css?v=20261230-cores-1");
 @import url("../components/store-card.css?v=20261230-esqueleto-loja");
 @import url("./home/products-row.css?v=20261229-anuncio-v2");
-@import url("./home/favorites.css?v=20261230-botoes-secoes");
+@import url("./home/favorites.css?v=20261230-cores-1");
 
 /* Page-level feedback and close affordance dependencies.
    Kept in the page manifest so index.html has only the canonical three CSS entries. */
 @import url("../components/ui-surface/close-button-authority.css?v=20261230-foco-teclado");
 
-@import url("../components/overlays/system-dialog.css?v=20261229-envio-v1");
+@import url("../components/overlays/system-dialog.css?v=20261230-cores-1");
 
 /* Onboarding must never paint before the remote account state is authoritative. */
 .account-onboarding:not([data-onboarding-visibility="open"]) {
@@ -69,8 +69,8 @@
   overflow: hidden;
   border: 0;
   border-radius: 50%;
-  background: #eef3f8;
-  color: #1f5d94;
+  background: var(--k-tint);
+  color: var(--k-accent);
   font-size: 3rem;
   font-weight: 700;
   cursor: pointer;
@@ -104,7 +104,7 @@
   height: 34px;
   border-radius: 50%;
   background: var(--success, #148c78);
-  color: #fff;
+  color: var(--k-on-accent);
   font-weight: 800;
 }
 

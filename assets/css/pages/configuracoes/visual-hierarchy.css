@@ -4,8 +4,8 @@
  */
 
 body[data-page="configuracoes"].doke-settings-redesign {
-  --settings-muted-bg: #f5f9fd;
-  --settings-muted-bg-hover: #edf5fb;
+  --settings-muted-bg: var(--k-surface-soft);
+  --settings-muted-bg-hover: var(--k-tint);
 }
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-card__footer {
@@ -32,7 +32,7 @@ body[data-page="configuracoes"].doke-settings-redesign :is(
   .settings-card .doke-textarea,
   .settings-card .ui-select__trigger
 ):where(:not(:disabled, [aria-disabled="true"])):hover {
-  background: #fff;
+  background: var(--k-surface);
 }
 
 body[data-page="configuracoes"].doke-settings-redesign :is(
@@ -44,7 +44,7 @@ body[data-page="configuracoes"].doke-settings-redesign :is(
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-card .ui-select__menu {
   border: 0;
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: var(--doke-overlay-shadow);
 }
 

@@ -2,7 +2,7 @@
 @import url("./review-skills.css?v=20261212-review-icons-v1");
 
 [data-profile-reviews] {
-  --review-surface: #f3f7fb;
+  --review-surface: var(--k-surface-soft);
   --review-radius: var(--profile-reviews-panel-radius, var(--doke-surface-radius, 22px));
   container-type: inline-size;
   min-inline-size: 0;
@@ -25,7 +25,7 @@
 
 /* No perfil o fundo da página é azulado; no anúncio os cartões ficam dentro de um painel branco. */
 body.profile-page-shell [data-profile-reviews] {
-  --review-surface: #fff;
+  --review-surface: var(--k-surface);
 }
 
 .profile-reviews-stars {
@@ -98,7 +98,7 @@ body.profile-page-shell [data-profile-reviews] {
   padding: 3px 10px;
   border-radius: 999px;
   background: rgba(36, 95, 150, 0.09);
-  color: #245f96;
+  color: var(--k-accent);
   font-size: 0.75rem;
   font-weight: 600;
 }

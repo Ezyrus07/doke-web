@@ -126,7 +126,7 @@
   padding: 0 16px;
   border: var(--border-interactive);
   border-radius: var(--doke-radius-control);
-  background: #fff;
+  background: var(--k-surface);
   color: var(--color-heading);
   font: inherit;
   font-weight: 600;
@@ -179,7 +179,7 @@
   place-items: center;
   border: 0;
   border-radius: var(--doke-radius-control);
-  background: #fff;
+  background: var(--k-surface);
   color: #34536f;
   font: inherit;
   font-weight: 900;
@@ -189,13 +189,13 @@
 
 .doke-icon-menu-trigger:hover,
 .doke-dropdown.is-open .doke-icon-menu-trigger {
-  background: #f3f7fb;
+  background: var(--k-surface-soft);
   box-shadow: none;
 }
 
 [data-doke-dropdown] .doke-dropdown__option.is-selected {
-  background: #e8f2fa;
-  color: #205d91;
+  background: var(--k-tint-strong);
+  color: var(--k-accent);
 }
 
 .doke-dropdown__check {

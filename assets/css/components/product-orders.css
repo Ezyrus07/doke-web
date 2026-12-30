@@ -59,7 +59,7 @@
 .orders-head__actions { grid-area: actions; justify-self: end; display: flex; gap: 8px; margin-bottom: 14px; }
 .orders-head .orders-filter { display: flex; gap: 6px; grid-area: filter; justify-self: end; align-items: center; margin-bottom: 14px; }
 .orders-head .orders-filter .doke-select { min-inline-size: 11rem; }
-.orders-filter__waiting { min-inline-size: 1.5rem; padding: 2px 7px; border-radius: 999px; background: var(--color-primary); color: #fff; font-size: .8125rem; text-align: center; }
+.orders-filter__waiting { min-inline-size: 1.5rem; padding: 2px 7px; border-radius: 999px; background: var(--color-primary); color: var(--k-on-accent); font-size: .8125rem; text-align: center; }
 .orders-filter__waiting[hidden], .orders-head .orders-filter[hidden] { display: none; }
 .orders-filter__skeleton { --doke-skeleton-line-width: 11rem; --doke-skeleton-line-height: 48px; border-radius: 12px; }
 .orders-head .orders-kind { grid-area: tabs; }

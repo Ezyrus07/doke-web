@@ -126,7 +126,7 @@ body.detalhe-shell-page {
   align-items: center;
   justify-content: center;
   background: linear-gradient(135deg, #007f9f, #036c8d);
-  color: #fff;
+  color: var(--k-on-accent);
   font-weight: var(--doke-type-weight-display);
 }
 
@@ -559,7 +559,7 @@ body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button:is(
 
 .detail-btn--primary {
   border-color: transparent;
-  color: #fff;
+  color: var(--k-on-accent);
 }
 
 .detail-btn--outline {
@@ -1288,7 +1288,7 @@ body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button {
 
 body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button:where(:not(:disabled, [aria-disabled="true"])):hover {
   transform: none;
-  background: #fff;
+  background: var(--k-surface);
 }
 
 body[data-page="detalhe-anuncio"] .provider-card {

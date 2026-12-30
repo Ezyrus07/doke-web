@@ -2,7 +2,7 @@
    Objetivo: aproximar a página do layout aprovado, remover aparência de card genérico
    e corrigir o estado vazio aparecendo indevidamente. */
 .communities-page-shell {
-  --community-bg: #eef5fb;
+  --community-bg: var(--k-tint);
   --community-surface: rgba(255, 255, 255, .86);
   --community-border: var(--border-color-muted);
   --community-ink: #10233f;
@@ -115,7 +115,7 @@
 .communities-v2-action--primary {
   border-color: transparent;
   background: var(--color-secondary, #168c7d);
-  color: #fff;
+  color: var(--k-on-accent);
   box-shadow: 0 16px 30px rgba(35, 130, 100, .20);
 }
 
@@ -278,7 +278,7 @@
   border: 2px solid #fff;
   border-radius: 50%;
   background: linear-gradient(135deg, #2f76ba, #1f4f86);
-  color: #fff;
+  color: var(--k-on-accent);
   font-size: .55rem;
   font-style: normal;
   font-weight: 800;
@@ -308,7 +308,7 @@
   min-height: 44px;
   border-radius: var(--radius-exact-13);
   border: 1px solid var(--community-border);
-  background: #fff;
+  background: var(--k-surface);
   color: #154d88;
   font: inherit;
   font-weight: 800;
@@ -377,7 +377,7 @@
   align-items: center;
   padding: 0 10px;
   border-radius: var(--radius-pill);
-  color: #173d6c;
+  color: var(--k-ink);
   font-size: .72rem;
   font-weight: 800;
   line-height: 1;
@@ -467,7 +467,7 @@
 .community-code-form input {
   min-height: 52px;
   border-radius: var(--radius-sm);
-  background: #f8fbfe;
+  background: var(--k-surface-soft);
   border: 1px solid var(--community-border);
   box-shadow: none;
   font-size: .94rem;
@@ -516,7 +516,7 @@
   height: var(--control-height-md);
   border-radius: 50%;
   background: #2f76ba;
-  color: #fff;
+  color: var(--k-on-accent);
 }
 
 .community-ranking strong,
@@ -535,7 +535,7 @@
   min-height: 44px;
   border-radius: var(--radius-exact-13);
   border: 1px solid var(--community-border);
-  background: #fff;
+  background: var(--k-surface);
   color: #1261ae;
   font: inherit;
   font-weight: 800;

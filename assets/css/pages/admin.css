@@ -239,7 +239,7 @@
   padding-inline: 7px;
   border-radius: var(--doke-radius-pill);
   color: #2a5f90;
-  background: #edf5fc;
+  background: var(--k-tint);
   font-size: 0.72rem;
   font-weight: 800;
 }
@@ -336,7 +336,7 @@
 .admin-table td { color: #536b84; font-size: 0.72rem; }
 
 .admin-locked { display: grid; justify-items: start; gap: 12px; padding: 24px; }
-.admin-locked__icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: var(--admin-radius-locked-icon); color: #2a5f90; background: #edf5fc; }
+.admin-locked__icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: var(--admin-radius-locked-icon); color: #2a5f90; background: var(--k-tint); }
 .admin-locked__icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .admin-locked__title { margin: 0; color: #123f6b; font-size: 1.2rem; }
 .admin-locked__copy { max-width: 620px; margin: 0; }
@@ -456,7 +456,7 @@ body[data-page="admin"] {
   min-width: 0;
   padding: 12px 14px;
   border-radius: var(--admin-radius-review-field);
-  background: #f5f8fb;
+  background: var(--k-surface-soft);
 }
 
 .admin-verification-review__field span {
@@ -533,7 +533,7 @@ body[data-page="admin"] {
   height: 280px;
   border: 0;
   border-radius: var(--admin-radius-evidence-media);
-  background: #eaf1f7;
+  background: var(--k-tint);
   object-fit: contain;
 }
 
@@ -756,13 +756,13 @@ body[data-page="admin"] {
  */
 body[data-page="admin"] .admin-page .doke-btn--ghost {
   border: 0;
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: var(--admin-shadow-control);
 }
 
 body[data-page="admin"] .admin-page .doke-btn--ghost:not(:disabled):hover {
   border: 0;
-  background: #fff;
+  background: var(--k-surface);
   transform: translateY(-1px);
 }
 
@@ -892,7 +892,7 @@ body[data-page="admin"] .admin-page .doke-btn--ghost:is(:focus, :focus-visible) 
   place-content: center;
   padding: 20px;
   border-radius: 16px;
-  background: #f7fafc;
+  background: var(--k-surface-soft);
   color: #687c94;
   text-align: center;
 }

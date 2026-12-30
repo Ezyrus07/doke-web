@@ -8,8 +8,8 @@ body.search-results-body {
   --results-micro-shadow: var(--doke-white-control-shadow);
   --results-micro-shadow-hover: var(--doke-white-control-shadow-hover);
   --results-micro-shadow-focus: var(--doke-white-control-shadow-focus);
-  --results-control-bg: #f8fbfe;
-  --results-control-bg-hover: #fff;
+  --results-control-bg: var(--k-surface-soft);
+  --results-control-bg-hover: var(--k-surface);
 }
 
 body.search-results-body :is(
@@ -18,7 +18,7 @@ body.search-results-body :is(
   .results-related
 ) {
   border: 0;
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: var(--results-surface-shadow);
 }
 
@@ -84,7 +84,7 @@ body.search-results-body :is(.results-category-chip span, .results-active-chips 
 }
 
 body.search-results-body .results-category-chip span:hover {
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: none;
 }
 

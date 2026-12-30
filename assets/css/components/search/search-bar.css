@@ -37,7 +37,7 @@
   --doke-control-pill-font-weight: 900;
   --doke-control-pill-active-bg: #2a73b8;
   --doke-control-pill-active-border: transparent;
-  --doke-control-pill-active-text: #ffffff;
+  --doke-control-pill-active-text: var(--k-on-accent);
   --doke-control-pill-active-shadow: 0 10px 20px rgba(42, 115, 184, 0.16);
   --doke-control-pill-focus-shadow: 0 0 0 3px rgba(31, 101, 173, 0.14), 0 10px 20px rgba(42, 115, 184, 0.12);
   --doke-control-pill-hover-border: rgba(31, 101, 173, 0.22);
@@ -177,7 +177,7 @@
   border: 0;
   border-radius: var(--radius-pill, var(--radius-pill));
   background: var(--doke-search-pill-button-bg);
-  color: #fff;
+  color: var(--k-on-accent);
   box-shadow: none;
   cursor: pointer;
   transform: translateY(-50%);
@@ -260,7 +260,7 @@ html[data-doke-input-modality="keyboard"] .doke-search-pill--embedded .doke-sear
   padding-inline: var(--doke-hero-cta-padding-x);
   border: 0;
   border-radius: var(--doke-hero-cta-radius);
-  color: #fff;
+  color: var(--k-on-accent);
   font-size: var(--doke-hero-cta-font-size);
   font-weight: 800;
   line-height: var(--doke-hero-cta-line-height);
@@ -280,23 +280,23 @@ html[data-doke-input-modality="keyboard"] .doke-search-pill--embedded .doke-sear
 
 .doke-search-cta.doke-search-cta--primary {
   background: var(--doke-hero-cta-primary-bg);
-  color: #fff;
+  color: var(--k-on-accent);
 }
 
 .doke-search-cta.doke-search-cta--success {
   background: var(--doke-hero-cta-success-bg);
-  color: #fff;
+  color: var(--k-on-accent);
 }
 
 .doke-search-cta:hover {
-  color: #fff;
+  color: var(--k-on-accent);
   text-decoration: none;
   transform: translateY(-1px);
   outline: 0;
 }
 
 .doke-search-cta:focus-visible {
-  color: #fff;
+  color: var(--k-on-accent);
   text-decoration: none;
   box-shadow: var(--doke-hero-cta-shadow-hover);
   transform: translateY(-1px);

@@ -105,7 +105,7 @@
   height: auto;
   object-fit: contain;
   border-radius: var(--radius-lg);
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: var(--doke-overlay-media-shadow);
 }
 
@@ -242,11 +242,11 @@
     border: 0;
     /* Os botões de fechar leem estas variáveis; o foco ao abrir não pode apagar o botão. */
     --doke-close-button-radius: 12px;
-    --doke-close-button-bg: #fff;
-    --doke-close-button-hover-bg: #fff;
+    --doke-close-button-bg: var(--k-on-accent);
+    --doke-close-button-hover-bg: var(--k-on-accent);
     --doke-close-button-color: #103b63;
     border-radius: 12px;
-    background: #fff;
+    background: var(--k-surface);
     color: #103b63;
   }
 

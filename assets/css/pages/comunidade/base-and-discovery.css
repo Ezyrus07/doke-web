@@ -106,7 +106,7 @@ body.communities-page-shell[data-data-state="error"] [data-community-hydration-s
 
 .community-side-card__header h3 {
   margin: 0;
-  color: #173d6c;
+  color: var(--k-ink);
   font-size: 1.16rem;
 }
 
@@ -161,13 +161,13 @@ body.communities-page-shell[data-data-state="error"] [data-community-hydration-s
 .community-ranking li:hover .community-ranking__position,
 .community-leaders article:hover .community-leaders__avatar {
   background: #2f76ba;
-  color: #fff;
+  color: var(--k-on-accent);
 }
 
 .community-ranking strong,
 .community-leaders strong {
   display: block;
-  color: #173d6c;
+  color: var(--k-ink);
   font-size: .98rem;
 }
 
@@ -186,21 +186,21 @@ body.communities-page-shell[data-data-state="error"] [data-community-hydration-s
   min-height: 54px;
   border: 0;
   border-radius: var(--radius-base);
-  background: #f4f8fc;
+  background: var(--k-surface-soft);
   padding: 0 18px;
-  color: #173d6c;
+  color: var(--k-ink);
   font: inherit;
   box-shadow: var(--doke-white-control-shadow);
   transition: box-shadow .18s ease, background .18s ease;
 }
 
 .community-code-form input:hover {
-  background: #fff;
+  background: var(--k-surface);
   outline: 0;
 }
 
 .community-code-form input:focus {
-  background: #fff;
+  background: var(--k-surface);
   outline: 0;
   box-shadow: var(--doke-white-control-shadow-focus);
 }
@@ -210,7 +210,7 @@ body.communities-page-shell[data-data-state="error"] [data-community-hydration-s
   border: 0;
   border-radius: var(--radius-base);
   background: var(--color-secondary, #168c7d);
-  color: #fff;
+  color: var(--k-on-accent);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -245,7 +245,7 @@ body.communities-page-shell[data-data-state="error"] [data-community-hydration-s
 }
 
 .communities-empty strong {
-  color: #173d6c;
+  color: var(--k-ink);
   font-size: 1.1rem;
 }
 
@@ -422,14 +422,14 @@ body.communities-page-shell[data-data-state="error"] [data-community-hydration-s
 .community-request-modal h2 {
   margin: 0;
   max-width: 420px;
-  color: #123a68;
+  color: var(--k-ink);
   font-size: clamp(1.55rem, 3vw, 2.1rem);
   line-height: 1.16;
 }
 
 .community-request-modal p {
   margin: 0;
-  color: #6b84a3;
+  color: var(--k-ink-soft);
   line-height: 1.65;
 }
 
@@ -450,8 +450,8 @@ body.communities-page-shell[data-data-state="error"] [data-community-hydration-s
   width: 100%;
   border: 0;
   border-radius: var(--radius-md);
-  background: #f4f8fc;
-  color: #173d6c;
+  background: var(--k-surface-soft);
+  color: var(--k-ink);
   font: inherit;
   padding: 15px 16px;
   box-shadow: var(--doke-white-control-shadow);
@@ -476,14 +476,14 @@ body.communities-page-shell[data-data-state="error"] [data-community-hydration-s
   border: 0;
   border-radius: var(--radius-base);
   background: var(--color-primary, #1f5d92);
-  color: #fff;
+  color: var(--k-on-accent);
   font: inherit;
   font-weight: 800;
   cursor: pointer;
 }
 
 .community-request-form__button--ghost {
-  background: #edf4fb;
+  background: var(--k-tint);
   color: #205289;
 }
 
@@ -508,7 +508,7 @@ body.communities-page-shell[data-data-state="error"] [data-community-hydration-s
 .community-inside__hero {
   overflow: hidden;
   border-radius: var(--radius-exact-32);
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: var(--doke-elevation-surface-hover);
 }
 
@@ -544,7 +544,7 @@ body.communities-page-shell[data-data-state="error"] [data-community-hydration-s
 
 .community-inside__intro h1 {
   margin: 0;
-  color: #123a68;
+  color: var(--k-ink);
   font-size: clamp(2rem, 4vw, 3.25rem);
   line-height: 1.05;
 }
@@ -552,7 +552,7 @@ body.communities-page-shell[data-data-state="error"] [data-community-hydration-s
 .community-inside__intro p {
   margin: 10px 0 0;
   max-width: 780px;
-  color: #6b84a3;
+  color: var(--k-ink-soft);
   font-size: 1.06rem;
   line-height: 1.65;
 }
@@ -570,7 +570,7 @@ body.communities-page-shell[data-data-state="error"] [data-community-hydration-s
   border-radius: var(--radius-pill);
   display: inline-flex;
   align-items: center;
-  background: #edf4fb;
+  background: var(--k-tint);
   color: #2d5e99;
   font-weight: 700;
 }
@@ -581,7 +581,7 @@ body.communities-page-shell[data-data-state="error"] [data-community-hydration-s
   border: 0;
   border-radius: var(--radius-md);
   background: linear-gradient(135deg, #2ca08b, #238264);
-  color: #fff;
+  color: var(--k-on-accent);
   font: inherit;
   font-weight: 800;
 }
@@ -616,7 +616,7 @@ body.communities-page-shell[data-data-state="error"] [data-community-hydration-s
 .community-composer__input {
   min-height: 62px;
   border-radius: var(--radius-exact-20);
-  background: #f4f8fc;
+  background: var(--k-surface-soft);
   display: flex;
   align-items: center;
   padding: 0 18px;
@@ -637,7 +637,7 @@ body.communities-page-shell[data-data-state="error"] [data-community-hydration-s
   padding: 0 14px;
   border: 0;
   border-radius: var(--radius-sm);
-  background: #edf4fb;
+  background: var(--k-tint);
   color: #205289;
   font: inherit;
   font-weight: 800;
@@ -645,7 +645,7 @@ body.communities-page-shell[data-data-state="error"] [data-community-hydration-s
 
 .community-composer__actions button:last-child {
   background: var(--color-primary, #1f5d92);
-  color: #fff;
+  color: var(--k-on-accent);
 }
 
 .community-post {
@@ -666,14 +666,14 @@ body.communities-page-shell[data-data-state="error"] [data-community-hydration-s
   border-radius: var(--radius-base);
   display: grid;
   place-items: center;
-  background: #edf4fb;
+  background: var(--k-tint);
   color: #2d5e99;
   font-weight: var(--doke-type-weight-display);
 }
 
 .community-post__top strong,
 .community-info-card strong {
-  color: #123a68;
+  color: var(--k-ink);
 }
 
 .community-post__top span,
@@ -683,14 +683,14 @@ body.communities-page-shell[data-data-state="error"] [data-community-hydration-s
 
 .community-post h2 {
   margin: 0;
-  color: #123a68;
+  color: var(--k-ink);
   font-size: 1.35rem;
 }
 
 .community-post p,
 .community-info-card p {
   margin: 0;
-  color: #6b84a3;
+  color: var(--k-ink-soft);
   line-height: 1.65;
 }
 
@@ -708,7 +708,7 @@ body.communities-page-shell[data-data-state="error"] [data-community-hydration-s
 
 .community-info-card h2 {
   margin: 0;
-  color: #123a68;
+  color: var(--k-ink);
   font-size: 1.25rem;
 }
 
@@ -730,7 +730,7 @@ body.communities-page-shell[data-data-state="error"] [data-community-hydration-s
   border-radius: var(--radius-exact-15);
   display: grid;
   place-items: center;
-  background: #edf4fb;
+  background: var(--k-tint);
   color: #2d5e99;
   font-weight: var(--doke-type-weight-display);
 }

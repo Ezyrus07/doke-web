@@ -226,7 +226,7 @@
 }
 
 :is(.charge-modal__button--ghost, .wallet-dialog-btn--secondary):hover {
-  background: #edf5fc;
+  background: var(--k-tint);
   border-color: transparent;
 }
 
@@ -354,7 +354,7 @@
   height: 56px;
   border: 0;
   border-radius: var(--doke-financial-control-radius);
-  background: #f8fbff;
+  background: var(--k-surface-soft);
   box-shadow: var(--doke-overlay-inset-highlight);
 }
 
@@ -399,7 +399,7 @@
   padding: 16px 18px;
   border: 0;
   border-radius: var(--doke-financial-card-radius);
-  background: #f8fbff;
+  background: var(--k-surface-soft);
   box-shadow: var(--doke-overlay-inset-highlight);
   text-align: left;
 }
@@ -637,7 +637,7 @@
   overflow: hidden;
   border: 0;
   border-radius: var(--doke-financial-modal-radius);
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: var(--modal-surface-shadow);
   text-align: left;
 }
@@ -881,13 +881,13 @@
 :is(.charge-modal__button:not(.charge-modal__button--ghost), .wallet-dialog-btn--primary) {
   border: 0;
   background: var(--color-primary, #1f5d92);
-  color: #fff;
+  color: var(--k-on-accent);
   box-shadow: none;
 }
 
 :is(.charge-modal__button--ghost, .wallet-dialog-btn--secondary) {
   border: 0;
-  background: #f8fbff;
+  background: var(--k-surface-soft);
   color: var(--doke-financial-title);
   box-shadow: none;
 }
@@ -1045,7 +1045,7 @@ html body .charge-modal .doke-financial-modal__select-button {
 }
 
 html body .charge-modal .doke-financial-modal__select-button:hover {
-  background: #f4f9fe;
+  background: var(--k-surface-soft);
   border-color: transparent;
 }
 
@@ -1091,7 +1091,7 @@ html body .charge-modal .doke-financial-modal__select-menu {
   padding: 8px;
   border: 0;
   border-radius: var(--radius-md);
-  background: #ffffff;
+  background: var(--k-surface);
   box-shadow: var(--shadow-surface-popover);
 }
 
@@ -1117,7 +1117,7 @@ html body .charge-modal .doke-financial-modal__select-menu button:hover,
 html body .charge-modal .doke-financial-modal__select-menu button:focus-visible,
 html body .charge-modal .doke-financial-modal__select-menu button[aria-selected="true"] {
   outline: 0;
-  background: #edf4fb;
+  background: var(--k-tint);
   color: var(--doke-financial-title);
 }
 
@@ -1165,7 +1165,7 @@ html body .charge-modal .doke-financial-modal__select-menu button {
 }
 
 html body .charge-modal .doke-financial-modal__select-menu button[aria-selected="true"] {
-  background: #eef5fc;
+  background: var(--k-tint);
 }
 
 /* v7 — compact financial modal rhythm
@@ -1176,7 +1176,7 @@ html body .charge-modal .doke-financial-modal__select-menu button[aria-selected=
 :root {
   --doke-financial-border: rgba(207, 222, 239, 0.84);
   --doke-financial-border-soft: rgba(220, 231, 243, 0.92);
-  --doke-financial-surface-soft: #fbfdff;
+  --doke-financial-surface-soft: var(--k-surface-soft);
 }
 
 :is(.charge-modal__surface.doke-financial-modal__surface, .wallet-dialog--withdraw.doke-financial-modal__surface) {

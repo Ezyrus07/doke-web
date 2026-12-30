@@ -32,7 +32,7 @@ body.messages-page-shell .messages-hydration-skeleton {
   user-select: none;
   --messages-hydration-sidebar-bg: #f8fcff;
   --messages-hydration-sidebar-line: #d7e7f6;
-  --messages-hydration-sidebar-shine: #ffffff;
+  --messages-hydration-sidebar-shine: var(--k-on-accent);
   --messages-hydration-sidebar-card: #edf7ff;
   --messages-hydration-sidebar-card-active: #eef7ff;
   --messages-hydration-sidebar-border: #acd0f4;
@@ -391,7 +391,7 @@ body.messages-page-shell .messages-hydration-skeleton__composer {
   min-block-size: 76px;
   padding: 10px var(--chat-thread-body-padding-x);
   border-block-start: 0;
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: none;
 }
 

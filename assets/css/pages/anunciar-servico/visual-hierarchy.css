@@ -27,7 +27,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) :is(
   .post-service-field .doke-textarea,
   .post-service-field .ui-select__trigger
 ):not(:disabled, [aria-disabled="true"]):hover {
-  background: #fff;
+  background: var(--k-surface);
 }
 
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) :is(
@@ -37,7 +37,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) :is(
 ):is(:focus, :focus-visible),
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-field .ui-select__trigger:focus-visible,
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-field .ui-select.is-open .ui-select__trigger {
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: var(--post-service-control-shadow-focus);
 }
 
@@ -59,7 +59,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-serv
 }
 
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-segment:is(:hover, .is-active) {
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: none;
   transform: none;
 }
@@ -67,7 +67,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-serv
 /* Selection cards use border + fill because the boundary communicates state. */
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) :is(.post-service-check, .post-service-confirm-check) {
   border: var(--doke-selection-border);
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: none;
   transition: border-color .18s ease, background-color .18s ease;
 }
@@ -122,7 +122,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) {
   --post-service-section-gap: clamp(24px, 2.4vw, 34px);
   --post-service-surface-shadow: 0 18px 46px rgba(15, 55, 92, 0.075);
   --post-service-floating-shadow: 0 9px 24px rgba(15, 55, 92, 0.065);
-  --post-service-control-bg-soft: #f6f9fc;
+  --post-service-control-bg-soft: var(--k-surface-soft);
   --post-service-section-bg: #f4f8fb;
   --post-service-section-bg-strong: #edf4fa;
   --post-service-text-strong: #173b5d;
@@ -203,7 +203,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-serv
 }
 
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-step.doke-flow-step:is(.is-active, .is-complete) {
-  background: #f3f7fb;
+  background: var(--k-surface-soft);
 }
 
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-step.doke-flow-step > span {
@@ -211,7 +211,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-serv
   height: 28px;
   border: 3px solid #fff;
   border-radius: 999px;
-  background: #edf2f7;
+  background: var(--k-tint);
   color: #617792;
   box-shadow: 0 0 0 1px rgba(24, 75, 118, .06);
   font-size: .72rem;
@@ -224,13 +224,13 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-serv
 
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-step.doke-flow-step.is-active > span {
   background: var(--color-primary, #2a5f90);
-  color: #fff;
+  color: var(--k-on-accent);
   box-shadow: 0 7px 18px rgba(42, 95, 144, .2);
 }
 
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-step.doke-flow-step.is-complete > span {
   background: var(--color-secondary, #298f7f);
-  color: #fff;
+  color: var(--k-on-accent);
 }
 
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-step.doke-flow-step strong {
@@ -282,13 +282,13 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-serv
 
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) :is(.doke-input, .doke-select, .doke-textarea, .ui-select__trigger):where(:not(:disabled, [aria-disabled="true"])):hover {
   border-color: transparent;
-  background: #f1f6fa;
+  background: var(--k-tint);
   box-shadow: none;
 }
 
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) :is(.doke-input, .doke-select, .doke-textarea, .ui-select__trigger):is(:focus, :focus-visible, [aria-expanded="true"]) {
   border-color: rgba(42, 95, 144, .34);
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: 0 0 0 3px rgba(42, 95, 144, .08), 0 9px 24px rgba(24, 75, 118, .06);
 }
 
@@ -348,7 +348,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-bui
   max-height: 310px;
   padding: 7px;
   border-radius: 14px;
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: 0 18px 38px rgba(15, 55, 92, .16);
 }
 
@@ -364,7 +364,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-bui
 
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-builder__settings .ui-select__option.is-selected {
   background: var(--color-primary, #2a5f90);
-  color: #fff;
+  color: var(--k-on-accent);
 }
 
 /* Mode selection is one compact control group. */
@@ -373,7 +373,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-serv
   margin-bottom: 0;
   padding: 7px;
   border-radius: 18px;
-  background: #f2f6fa;
+  background: var(--k-tint);
 }
 
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-quote-mode {
@@ -393,7 +393,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-serv
 }
 
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-quote-mode.is-active {
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: 0 7px 20px rgba(20, 60, 96, .07);
 }
 
@@ -455,7 +455,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-tem
   padding: 16px 17px;
   border: 0;
   border-radius: 15px;
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: 0 7px 20px rgba(15, 55, 92, .055);
 }
 
@@ -512,7 +512,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-per
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-builder-preview {
   border: 0;
   border-radius: 16px;
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: none;
   overflow: clip;
 }
@@ -783,7 +783,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-bui
 }
 
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-builder__action.doke-icon-btn:hover {
-  background: #eef4f8;
+  background: var(--k-tint);
   color: var(--color-primary, #2a5f90);
   box-shadow: none;
   transform: none;
@@ -869,7 +869,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-bui
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: 0 2px 6px rgba(21, 50, 78, .18);
   transition: transform 160ms ease;
 }
@@ -914,7 +914,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-bui
   width: 18px;
   height: 18px;
   border-radius: 6px;
-  background: #edf4fa;
+  background: var(--k-tint);
   font-size: .85rem;
 }
 
@@ -1072,7 +1072,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-ai-
   align-items: center;
   padding-inline: 8px;
   border-radius: 999px;
-  background: #fff;
+  background: var(--k-surface);
   color: var(--color-primary, #2a5f90);
   font-size: .64rem;
   font-weight: 800;
@@ -1101,7 +1101,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-ai-
   padding-inline: 14px;
   border-radius: 12px;
   background: var(--color-primary, #2a5f90);
-  color: #fff;
+  color: var(--k-on-accent);
   box-shadow: 0 8px 20px rgba(42, 95, 144, .18);
   font-size: .72rem;
   font-weight: 800;
@@ -1154,7 +1154,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-serv
 }
 
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-actions .doke-btn--ghost:hover {
-  background: #f0f5f9;
+  background: var(--k-tint);
 }
 
 @media (max-width: 1180px) {
@@ -1216,7 +1216,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-serv
   }
 
   body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-step.doke-flow-step.is-active {
-    background: #f3f7fb;
+    background: var(--k-surface-soft);
   }
 
   body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-quote-modes {
