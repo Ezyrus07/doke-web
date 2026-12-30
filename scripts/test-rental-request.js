@@ -499,9 +499,15 @@ for (const name of fs.readdirSync(root).filter((file) => file.endsWith('.html'))
     await box.getByRole('button', { name: 'Avaliar', exact: true }).click();
     await box.getByText('Sua avaliação: ★★★★★').waitFor();
     assert.deepStrictEqual(await tab.evaluate(() => window.rated), ['r7', 'Furadeira']);
+    // Quem já alugou volta ao anúncio com um toque; o dono não vê isso.
+    assert.strictEqual(await box.getByRole('link', { name: 'Alugar de novo' }).getAttribute('href'), 'produto.html?id=' + used.product_id);
     assert.strictEqual(await box.getByRole('button', { name: 'Avaliar', exact: true }).count(), 0);
     await tab.close();
+    tab = await open({ viewer: 'ana', requests: [paid({ problem_at: null })] });
+    assert.strictEqual(await tab.locator('#aluguel').getByRole('link', { name: 'Alugar de novo' }).count(), 0);
+    await tab.close();
     tab = await open({ viewer: 'dono', requests: [used] });
+    assert.strictEqual(await tab.locator('#aluguel').getByRole('link', { name: 'Alugar de novo' }).count(), 0);
     assert.strictEqual(await tab.locator('#aluguel').getByRole('button', { name: 'Avaliar', exact: true }).count(), 0);
     assert.strictEqual(await tab.locator('#aluguel').getByText(/Alugado/).count(), 0);
     await tab.close();

@@ -138,7 +138,7 @@
           if (await root.DokeReview.askProduct(api, order.id, item)) await changed();
         }));
       // A página do produto mostra o preço e o estoque de hoje.
-      const again = node('a', 'doke-btn doke-btn--tonal doke-btn--sm', 'Comprar novamente' + name);
+      const again = node('a', 'doke-btn doke-btn--tonal doke-btn--sm', 'Comprar de novo' + name);
       again.href = 'produto.html?id=' + item.product_id;
       box.append(again);
     });

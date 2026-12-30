@@ -373,6 +373,12 @@
         if (await root.DokeReview.askRental(api, request.id, request.item_name)) await reload();
       }));
     } else if (!owner && request.my_rating > 0) note('Sua avaliação: ' + root.DokeReview.starsText(request.my_rating));
+    // Acabou: a mesma pessoa volta ao anúncio, com o preço e as datas livres de hoje.
+    if (!owner && canTalk && current === 'finished') {
+      const again = node('a', 'doke-btn doke-btn--tonal doke-btn--sm', 'Alugar de novo');
+      again.href = 'produto.html?id=' + request.product_id;
+      actions.append(again);
+    }
     const late = request.returned_at && Date.now() - Date.parse(request.returned_at) > 48 * 3600000;
     const report = ['paid', 'in_use', 'returned'].includes(current) && started && !late && problemOptions(request, owner).length > 0;
     if (['declined', 'cancelled'].includes(current) && request.close_reason) note('Motivo: ' + request.close_reason);

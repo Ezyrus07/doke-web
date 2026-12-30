@@ -196,7 +196,7 @@ function fake({ viewer, fail = false, empty = false }) {
       // Recebido desce para o histórico e dá para comprar de novo.
       assert.strictEqual(await tab.locator('#box h2 + ul .orders-product__card').count(), 1);
       const done = tab.locator('#box h2 + ul .orders-product__card');
-      assert.strictEqual(await done.getByRole('link', { name: 'Comprar novamente' }).getAttribute('href'), 'produto.html?id=p-o1');
+      assert.strictEqual(await done.getByRole('link', { name: 'Comprar de novo' }).getAttribute('href'), 'produto.html?id=p-o1');
       await tab.close();
     }
     // Enquanto os pedidos não chegam, o esqueleto ocupa o lugar deles.
