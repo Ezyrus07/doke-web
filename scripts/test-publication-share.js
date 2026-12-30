@@ -8,7 +8,7 @@ const { chromium, webkit } = require('playwright');
 const root = path.join(__dirname, '..');
 const pages = ['inicio', 'detalhe-anuncio', 'resultados', 'perfil', 'perfil-profissional', 'meu-perfil'];
 const dependencies = ['publication-link', 'publication-share', 'publication-modal', 'messages-repository', 'message-command-executor',
-  'message-service', 'message-delivery-service', 'community-server-repository', 'session', 'supabase-config', 'doke-lite-select'];
+  'message-service', 'message-delivery-service', 'community-server-repository', 'session', 'supabase-config'];
 const html = (page) => fs.readFileSync(path.join(root, page + '.html'), 'utf8');
 for (const page of pages) {
   for (const name of dependencies) assert.match(html(page), new RegExp('/' + name + '\\.js\\?v='), page + ' ' + name);
@@ -17,13 +17,9 @@ for (const page of ['mensagens', 'comunidade', 'comunidade-interna']) {
   assert.match(html(page), /\/publication-link\.js\?v=/, page);
 }
 
-// Escolhe no seletor padrão, como a pessoa faz.
-const pick = async (page, field, value) => {
-  await page.getByRole('button', { name: field, exact: true }).click();
-  await page.locator('.doke-select-menu__option[data-doke-select-value="' + value + '"]').click();
-};
-const fixture = '<!doctype html><meta charset="utf-8"><button id="trigger">Compartilhar</button><p id="text"></p>'
-  + '<link rel="stylesheet" href="/assets/css/components/forms/form-controls.css"><script src="/assets/js/components/doke-lite-select.js"></script><script src="/assets/js/components/publication-link.js"></script><script src="/assets/js/components/publication-share.js"></script>';
+const fixture = '<!doctype html><meta charset="utf-8"><button id="trigger">Abrir</button><p id="text"></p>'
+  + '<link rel="stylesheet" href="/assets/css/components/publication-share.css">'
+  + '<script src="/assets/js/components/publication-link.js"></script><script src="/assets/js/components/publication-share.js"></script>';
 const mock = () => {
   window.deliveries = [];
   window.account = 'ana';
@@ -75,36 +71,39 @@ const mock = () => {
           const trigger = document.querySelector('#trigger');
           trigger.addEventListener('click', () => window.DokePublicationShare.open(window.DokePublicationLink.url('post-1'), trigger));
         });
+        const sent = () => page.evaluate(() => window.deliveries);
+        const person = (name) => page.getByRole('button', { name, exact: true });
+        const send = () => page.getByRole('button', { name: 'Enviar', exact: true });
         await page.locator('#trigger').click();
-        await page.getByRole('button', { name: 'Enviar em Mensagens' }).click();
-        await page.getByLabel('Buscar conversa').fill('@bia');
-        assert.equal(await page.locator('select[name="destination"] option').count(), 2);
-        await pick(page, 'Conversa', 'thread');
-        await page.getByRole('button', { name: 'Enviar', exact: true }).click();
-        await page.getByText('Enviado.', { exact: true }).waitFor();
-        assert.equal(await page.getByRole('link', { name: 'Abrir conversa' }).getAttribute('href'), 'mensagens.html?conversation=thread');
-        await page.getByRole('button', { name: 'Fechar' }).click();
-        await page.locator('#trigger').click();
-        await page.getByRole('button', { name: 'Enviar para uma comunidade' }).click();
-        await pick(page, 'Comunidade', 'blocked');
-        await pick(page, 'Canal', 'general');
-        assert.equal(await page.locator('option[value="read"]').count(), 0);
+        await person('@bia').waitFor();
+        assert.equal(await page.locator('.doke-share__person').count(), 4, 'duas conversas e duas comunidades em que participa');
+        assert.equal(await send().isVisible(), false);
+        assert.match(await page.locator('[data-share-whatsapp]').getAttribute('href'), /^https:\/\/wa\.me\/\?text=http/);
+        await page.getByLabel('Pesquisar').fill('@bia');
+        assert.equal(await page.locator('.doke-share__person').count(), 1);
+        await page.getByLabel('Pesquisar').fill('');
+        await person('@bia').click();
+        await person('Bairro').click();
+        await person('Oficina').click();
+        assert.equal(await page.locator('.doke-share__outside').isVisible(), false);
         if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/share-' + width + '.png' });
-        await page.getByRole('button', { name: 'Enviar', exact: true }).click();
-        await page.getByText('Esta comunidade não aceita links. Escolha outro destino.').waitFor();
-        await pick(page, 'Comunidade', 'ok');
-        await pick(page, 'Canal', 'general');
-        await page.getByRole('button', { name: 'Enviar', exact: true }).click();
-        await page.getByText('Enviado.', { exact: true }).waitFor();
-        assert.equal(await page.getByRole('link', { name: 'Abrir canal' }).getAttribute('href'), 'comunidade.html?c=ok&canal=general');
-        assert.deepEqual(await page.evaluate(() => window.deliveries), [
+        await send().click();
+        await page.getByText('Bairro: não aceita links.').waitFor();
+        assert.deepEqual(await sent(), [
           ['thread', origin + '/inicio.html?publicacao=post-1'], ['ok', 'general', origin + '/inicio.html?publicacao=post-1']
         ]);
-        await page.getByRole('button', { name: 'Fechar' }).click();
+        assert.equal(await person('Bairro').getAttribute('aria-pressed'), 'true', 'só o que falhou continua marcado');
+        assert.equal(await person('@bia').getAttribute('aria-pressed'), 'false');
+        await person('Bairro').click();
+        await person('@leo').click();
+        await send().click();
+        await page.getByText('Enviado.', { exact: true }).waitFor();
+        await page.locator('dialog').waitFor({ state: 'detached' });
+        assert.equal((await sent()).length, 3);
         await page.evaluate(() => { window.account = ''; });
         await page.locator('#trigger').click();
-        await page.getByRole('button', { name: 'Enviar em Mensagens' }).click();
         await page.getByRole('link', { name: 'Entrar' }).waitFor();
+        assert.equal(await page.locator('.doke-share__person').count(), 0);
         await page.getByRole('button', { name: 'Fechar' }).click();
         for (const [text, linked] of [['https://staging.example/inicio.html?publicacao=post-1', true],
           ['/inicio.html?publicacao=post-1', true], ['https://example.com/', false],

@@ -6,231 +6,246 @@
     if (error) throw error;
     return data?.session?.user?.id || '';
   };
+  const icon = (paths) => `<svg viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
+  const ICONS = {
+    copy: icon('<path d="M9 17H7a5 5 0 0 1 0-10h2M15 7h2a5 5 0 0 1 0 10h-2M8 12h8"></path>'),
+    whatsapp: icon('<path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 18.8z"></path><path d="M9 9c0 3 3 6 6 6l1-1.5-2-1-1 1c-1.2-.4-2.1-1.3-2.5-2.5l1-1-1-2z"></path>'),
+    email: icon('<path d="M4 6h16v12H4z"></path><path d="M4 7l8 6 8-6"></path>'),
+    more: icon('<path d="M6 12h.01M12 12h.01M18 12h.01"></path>')
+  };
   let active;
 
   function open(url, trigger) {
     if (active?.open) return;
     const dialog = active = document.createElement('dialog');
-    dialog.className = 'doke-system-dialog';
+    dialog.className = 'doke-system-dialog doke-share';
     dialog.setAttribute('aria-labelledby', 'publication-share-title');
     dialog.innerHTML = `
       <form class="doke-system-dialog__surface">
         <header class="doke-system-dialog__header">
           <h2 class="doke-system-dialog__title" id="publication-share-title">Compartilhar</h2>
           <button type="button" class="doke-close-button doke-icon-btn doke-icon-btn--flat" data-share-close aria-label="Fechar">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+            ${icon('<path d="M6 6l12 12M18 6 6 18"></path>')}
           </button>
         </header>
-        <div class="doke-system-dialog__options">
-          <button type="button" class="doke-btn doke-btn--tonal" data-share="messages">Enviar em Mensagens</button>
-          <button type="button" class="doke-btn doke-btn--tonal" data-share="community">Enviar para uma comunidade</button>
-          <button type="button" class="doke-btn doke-btn--tonal" data-share="external">Compartilhar fora da Kontrat</button>
-        </div>
-        <label class="doke-field" data-share-field hidden><span>Buscar conversa</span><input class="doke-input" type="search"></label>
-        <div class="doke-field" data-share-field hidden><span id="publication-share-destination" data-share-label>Destino</span><select name="destination" data-doke-select></select></div>
-        <div class="doke-field" data-share-field hidden><span id="publication-share-channel">Canal</span><select name="channel" data-doke-select></select></div>
+        <input class="doke-input doke-share__search" type="search" placeholder="Pesquisar" aria-label="Pesquisar" hidden>
+        <div class="doke-share__people" data-share-people></div>
         <p class="doke-system-dialog__message" role="status" aria-live="polite"></p>
-        <footer class="doke-system-dialog__actions">
-          <button class="doke-btn doke-btn--primary" type="submit" hidden disabled>Enviar</button>
-          <a class="doke-btn doke-btn--primary" data-share-result hidden></a>
-        </footer>
+        <a class="doke-btn doke-btn--primary" data-share-login hidden>Entrar</a>
+        <button class="doke-btn doke-btn--primary" type="submit" hidden>Enviar</button>
+        <div class="doke-share__outside">
+          <button type="button" data-share-copy>${ICONS.copy}<span>Copiar link</span></button>
+          <a data-share-whatsapp target="_blank" rel="noopener noreferrer">${ICONS.whatsapp}<span>WhatsApp</span></a>
+          <a data-share-email>${ICONS.email}<span>E-mail</span></a>
+          <button type="button" data-share-more>${ICONS.more}<span>Mais</span></button>
+        </div>
       </form>`;
 
     const form = dialog.querySelector('form');
     const search = dialog.querySelector('input');
-    const { destination, channel } = form.elements;
+    const people = dialog.querySelector('[data-share-people]');
     const feedback = dialog.querySelector('[role="status"]');
     const submit = dialog.querySelector('[type="submit"]');
-    const result = dialog.querySelector('[data-share-result]');
-    const options = [...dialog.querySelectorAll('[data-share]')];
+    const login = dialog.querySelector('[data-share-login]');
+    const outside = dialog.querySelector('.doke-share__outside');
+    const more = dialog.querySelector('[data-share-more]');
     const lifecycle = new AbortController();
     const { signal } = lifecycle;
-    let mode, owner, destinations = [], revision = 0, pending = false, sent = false, retry;
-    const show = (field, shown) => { field.closest('[data-share-field]').hidden = !shown; };
-    // O botão do seletor padrão acompanha o rótulo e o bloqueio da lista.
-    const picker = (select) => select.closest('[data-doke-select-root]')?.querySelector('.doke-select__trigger');
-    const lock = (locked) => {
-      for (const control of [...options, search, destination, channel]) control.disabled = locked;
-      for (const select of [destination, channel]) if (picker(select)) picker(select).disabled = locked;
-    };
+    const selected = new Set();
+    const retries = new Map();
+    let destinations = [], owner = '', pending = false, closing = 0;
     const tell = (text) => { feedback.textContent = text; };
-    const ready = () => {
-      submit.disabled = pending || sent || !destination.value || (mode === 'community' && !channel.value);
-    };
-    const fill = (select, rows, label) => {
-      select.replaceChildren(new Option(label, ''), ...rows.map(({ id, name }) => new Option(name, id)));
-      root.DokeLiteSelect?.sync(select);
-    };
-    const valid = (request) => dialog.open && revision === request;
     const sameAccount = async () => {
       const id = await activeUser();
-      return Boolean(id && id === owner && (mode !== 'messages' || localUser() === id));
+      return Boolean(id && id === owner);
     };
-    const choose = async (next) => {
-      const request = ++revision;
-      mode = next;
-      owner = '';
-      retry = null;
-      destinations = [];
-      options.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.share === next)));
-      search.value = '';
-      fill(destination, [], 'Escolha um destino');
-      fill(channel, [], 'Escolha um canal');
-      for (const field of [search, destination, channel]) show(field, false);
-      submit.hidden = true;
-      result.hidden = true;
-      ready();
-      tell(next === 'messages' ? 'Buscando suas conversas…' : 'Buscando suas comunidades…');
+
+    dialog.querySelector('[data-share-whatsapp]').href = 'https://wa.me/?text=' + encodeURIComponent(url);
+    dialog.querySelector('[data-share-email]').href = 'mailto:?subject=' + encodeURIComponent('Publicação na Kontrat')
+      + '&body=' + encodeURIComponent(url);
+    more.hidden = !root.navigator.share;
+
+    // Como no Instagram: com alguém marcado, o botão Enviar toma o lugar dos atalhos.
+    const refresh = () => {
+      submit.hidden = !selected.size;
+      submit.disabled = pending;
+      outside.hidden = selected.size > 0;
+      for (const button of people.querySelectorAll('button')) {
+        button.setAttribute('aria-pressed', String(selected.has(button.dataset.key)));
+        button.disabled = pending;
+      }
+    };
+
+    const face = ({ key, name, photo }) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'doke-share__person';
+      button.dataset.key = key;
+      const picture = document.createElement('span');
+      picture.className = 'doke-share__photo';
+      picture.setAttribute('aria-hidden', 'true');
+      if (photo) {
+        const image = document.createElement('img');
+        image.src = photo;
+        image.alt = '';
+        image.loading = 'lazy';
+        picture.append(image);
+      } else {
+        picture.textContent = name.replace('@', '').split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase();
+      }
+      const label = document.createElement('span');
+      label.textContent = name;
+      button.append(picture, label);
+      button.addEventListener('click', () => {
+        root.clearTimeout(closing);
+        if (!selected.delete(key)) selected.add(key);
+        tell('');
+        refresh();
+      });
+      return button;
+    };
+
+    const show = () => {
+      const term = search.value.trim().toLocaleLowerCase('pt-BR').replace(/^@/, '');
+      const found = destinations.filter(({ name }) => name.toLocaleLowerCase('pt-BR').includes(term));
+      people.replaceChildren(...found.map(face));
+      if (destinations.length) tell(found.length ? '' : 'Ninguém encontrado.');
+      refresh();
+    };
+
+    const load = async () => {
+      tell('Carregando…');
       try {
-        const account = await activeUser();
-        if (!valid(request)) return;
-        owner = account;
+        owner = await activeUser();
+        if (!dialog.open) return;
         if (!owner) {
           tell('Entre na sua conta para enviar pela Kontrat.');
-          result.href = 'auth/login.html?next=' + encodeURIComponent(root.location.pathname + root.location.search);
-          result.textContent = 'Entrar';
-          result.hidden = false;
+          login.href = 'auth/login.html?next=' + encodeURIComponent(root.location.pathname + root.location.search);
+          login.hidden = false;
           return;
         }
-        result.hidden = true;
-        if (next === 'messages' && localUser() !== owner) {
-          tell('Sua conta ainda está carregando. Tente de novo.');
-          return;
-        }
-        const rows = next === 'messages'
-          ? await root.Doke.services.messages.listConversations({ currentUser: true, fresh: true })
-          : await root.DokeCommunityRepository.list({ scope: 'mine', limit: 50 });
-        if (!await sameAccount() || !valid(request)) return;
-        destinations = (rows || []).filter((row) => row.id && (next === 'messages' || row.is_member)).map((row) => ({
-          id: row.id, name: next === 'messages' ? (row.name || row.peerName || 'Conversa') : (row.name || row.title || 'Comunidade')
-        }));
-        if (!destinations.length) {
-          tell(next === 'messages' ? 'Você ainda não tem conversas.' : 'Você ainda não participa de uma comunidade.');
-          return;
-        }
-        dialog.querySelector('[data-share-label]').textContent = next === 'messages' ? 'Conversa' : 'Comunidade';
-        fill(destination, destinations, next === 'messages' ? 'Escolha uma conversa' : 'Escolha uma comunidade');
-        show(destination, true);
-        show(search, next === 'messages');
-        submit.hidden = false;
-        tell('');
+        const [conversations, communities] = await Promise.allSettled([
+          localUser() === owner
+            ? root.Doke.services.messages.listConversations({ currentUser: true, fresh: true })
+            : Promise.reject(new Error('share-account-loading')),
+          root.DokeCommunityRepository.list({ scope: 'mine', limit: 50 })
+        ]);
+        if (!await sameAccount() || !dialog.open) return;
+        const rows = (result) => (result.status === 'fulfilled' && result.value) || [];
+        destinations = [
+          ...rows(conversations).filter((row) => row.id).map((row) => ({
+            key: 'messages:' + row.id, type: 'messages', id: row.id,
+            name: row.name || row.peerName || 'Conversa', photo: row.avatarUrl || ''
+          })),
+          ...rows(communities).filter((row) => row.id && row.is_member).map((row) => ({
+            key: 'community:' + row.id, type: 'community', id: row.id,
+            name: row.name || row.title || 'Comunidade', photo: row.cover_url || ''
+          }))
+        ];
+        search.hidden = !destinations.length;
+        const failed = [conversations, communities].some((result) => result.status === 'rejected');
+        show();
+        if (failed) tell('Parte da lista não carregou. Feche e abra de novo.');
+        else if (!destinations.length) tell('Você ainda não tem conversas nem comunidades.');
       } catch {
-        if (valid(request)) tell('Não foi possível carregar os destinos. Tente de novo.');
+        if (dialog.open) tell('Não foi possível carregar a lista. Feche e abra de novo.');
       }
     };
 
-    search.addEventListener('input', () => {
-      const term = search.value.trim().toLocaleLowerCase('pt-BR').replace(/^@/, '');
-      fill(destination, destinations.filter(({ name }) => name.toLocaleLowerCase('pt-BR').includes(term)), 'Escolha uma conversa');
-      ready();
-    });
-    destination.addEventListener('change', async () => {
-      retry = null;
-      ready();
-      if (mode !== 'community') return;
-      const request = ++revision;
-      const id = destination.value;
-      fill(channel, [], 'Escolha um canal');
-      show(channel, false);
-      ready();
-      if (!id) return;
-      tell('Buscando os canais…');
+    const sendMessage = async (target) => {
+      const delivery = root.Doke.services.messageDelivery;
+      const previous = retries.get(target.key);
+      if (previous) return delivery.retry(previous);
+      const operation = delivery.send(target.id, { type: 'text', text: url });
+      retries.set(target.key, operation.commandId);
       try {
-        const repository = root.DokeCommunityRepository;
-        const [channels, permissions] = await Promise.all([repository.channels(id), repository.myPermissions(id)]);
-        if (!await sameAccount() || !valid(request)) return;
-        const writable = (channels || []).filter((row) => !row.read_only || permissions?.includes('post_read_only'));
-        fill(channel, writable, 'Escolha um canal');
-        show(channel, writable.length > 0);
-        tell(writable.length ? '' : 'Você não pode publicar nos canais desta comunidade.');
-      } catch {
-        if (valid(request)) tell('Não foi possível carregar os canais. Escolha a comunidade de novo.');
-      }
-    });
-    channel.addEventListener('change', () => { tell(''); ready(); });
-
-    options.forEach((button) => button.addEventListener('click', async () => {
-      if (button.dataset.share !== 'external') { await choose(button.dataset.share); return; }
-      try {
-        if (root.navigator.share) await root.navigator.share({ url });
-        else await root.navigator.clipboard.writeText(url);
-        dialog.close();
-        if (!root.navigator.share) root.DokeToast?.success?.('Link copiado');
+        return await operation.completion;
       } catch (error) {
-        if (error?.name !== 'AbortError') tell('Não deu para compartilhar o link.');
+        // Recusa definitiva não se reenvia com o mesmo comando.
+        if (!delivery.list(target.id).some((entry) => entry.commandId === operation.commandId && entry.state === 'recoverable')) {
+          retries.delete(target.key);
+        }
+        throw error;
       }
-    }));
+    };
+
+    // Comunidade é um toque só: vai para o canal principal em que a pessoa pode escrever.
+    const sendCommunity = async (target) => {
+      const repository = root.DokeCommunityRepository;
+      const [channels, permissions] = await Promise.all([repository.channels(target.id), repository.myPermissions(target.id)]);
+      const writable = (channels || []).filter((row) => !row.read_only || permissions?.includes('post_read_only'));
+      const channel = writable.find((row) => row.is_default) || writable[0];
+      if (!channel) throw new Error('share-read-only');
+      return repository.publish(target.id, url, channel.id, null, null, null, { expectedAuthorId: owner });
+    };
+
+    const reason = (error) => {
+      const text = String(error?.message || error);
+      if (/DOKE_COMMUNITY_BLOCKED_LINK/.test(text)) return 'não aceita links';
+      if (text === 'share-read-only') return 'você não pode publicar lá';
+      return 'envio não confirmado, confira antes de tentar de novo';
+    };
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      if (submit.disabled) return;
-      const id = destination.value;
-      const channelId = channel.value;
-      const request = revision;
-      const delivery = root.Doke?.services?.messageDelivery;
+      if (pending || !selected.size) return;
+      const targets = destinations.filter(({ key }) => selected.has(key));
+      const problems = [];
       pending = true;
-      ready();
-      lock(true);
+      refresh();
       tell('Enviando…');
-      try {
-        if (!await sameAccount() || !valid(request)) throw new Error('share-session-changed');
-        if (mode === 'messages') {
-          if (retry) await delivery.retry(retry);
-          else {
-            const operation = delivery.send(id, { type: 'text', text: url });
-            retry = operation.commandId;
-            await operation.completion;
+      for (const target of targets) {
+        try {
+          if (!await sameAccount()) {
+            problems.length = 0;
+            problems.push('Sua conta mudou. Abra Compartilhar de novo.');
+            break;
           }
-        } else {
-          await root.DokeCommunityRepository.publish(id, url, channelId, null, null, null, { expectedAuthorId: owner });
+          await (target.type === 'messages' ? sendMessage(target) : sendCommunity(target));
+          selected.delete(target.key);
+        } catch (error) {
+          problems.push(target.name + ': ' + reason(error) + '.');
         }
-        if (!valid(request)) return;
-        sent = true;
-        tell('Enviado.');
-        result.href = mode === 'messages' ? 'mensagens.html?conversation=' + encodeURIComponent(id)
-          : 'comunidade.html?c=' + encodeURIComponent(id) + '&canal=' + encodeURIComponent(channelId);
-        result.textContent = mode === 'messages' ? 'Abrir conversa' : 'Abrir canal';
-        result.hidden = false;
-        submit.hidden = true;
-        result.focus();
-      } catch (error) {
-        if (!valid(request)) return;
-        if (/DOKE_COMMUNITY_BLOCKED_LINK/.test(String(error?.message || error))) {
-          tell('Esta comunidade não aceita links. Escolha outro destino.');
-        } else if (error?.message === 'share-session-changed') {
-          tell('Sua conta mudou. Abra Compartilhar de novo.');
-          sent = true;
-        } else if (mode === 'messages' && retry &&
-                   !delivery.list(id).some((entry) => entry.commandId === retry && entry.state === 'recoverable')) {
-          retry = null;
-          tell('Não foi possível enviar para esta conversa. Confira se ela aceita mensagens ou escolha outra.');
-        } else {
-          tell('Não foi possível confirmar o envio. Confira o destino antes de tentar de novo.');
-        }
-      } finally {
-        pending = false;
-        if (valid(request) && !sent) lock(false);
-        ready();
+        if (!dialog.open) return;
       }
+      pending = false;
+      refresh();
+      tell(problems.length ? problems.join('\n') : 'Enviado.');
+      if (!problems.length) closing = root.setTimeout(() => dialog.close(), 900);
     });
 
+    search.addEventListener('input', show);
+    dialog.querySelector('[data-share-copy]').addEventListener('click', async () => {
+      try {
+        await root.navigator.clipboard.writeText(url);
+        tell('Link copiado.');
+      } catch {
+        tell('Não deu para copiar o link.');
+      }
+    });
+    more.addEventListener('click', async () => {
+      try {
+        await root.navigator.share({ url });
+        dialog.close();
+      } catch (error) {
+        if (error?.name !== 'AbortError') tell('Não deu para compartilhar o link.');
+      }
+    });
     dialog.querySelector('[data-share-close]').addEventListener('click', () => dialog.close());
-    result.addEventListener('click', () => dialog.close());
+    login.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
     document.addEventListener('doke:route-leaving', () => dialog.close(), { signal });
     document.addEventListener('doke:auth-session-change', () => { if (owner && localUser() !== owner) dialog.close(); }, { signal });
     dialog.addEventListener('close', () => {
-      root.DokeLiteSelect?.closeMenu();
+      root.clearTimeout(closing);
       lifecycle.abort();
       dialog.remove();
       if (active === dialog) active = null;
       trigger?.focus({ preventScroll: true });
     }, { once: true });
     document.body.append(dialog);
-    for (const select of [destination, channel]) {
-      root.DokeLiteSelect?.enhance(select);
-      picker(select)?.setAttribute('aria-labelledby', 'publication-share-' + select.name);
-    }
     dialog.showModal();
+    load();
   }
 
   root.DokePublicationShare = Object.freeze({ open });
