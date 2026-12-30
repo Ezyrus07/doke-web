@@ -225,7 +225,7 @@
 .publication-card__author {
   margin: 0;
   min-width: 0;
-  color: #6f8198;
+  color: var(--color-text-soft);
   font-size: 0.82rem;
   font-weight: 750;
 }
@@ -469,7 +469,7 @@
   --doke-publication-card-shadow-hover: none;
   --doke-publication-card-bg: var(--doke-card-bg, var(--k-surface));
   --doke-publication-card-ink: var(--doke-card-ink, #082747);
-  --doke-publication-card-muted: var(--doke-card-muted, #667b95);
+  --doke-publication-card-muted: var(--doke-card-muted, var(--color-text-soft));
   --doke-publication-media-height: auto;
   --doke-publication-media-aspect: 16 / 9;
   --doke-publication-media-height-mobile: 164px;
