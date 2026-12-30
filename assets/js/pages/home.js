@@ -176,7 +176,7 @@ function initAccountOnboarding(signal) {
     } catch (error) {
       if (version !== lookupVersion || signal.aborted) return false;
       clearLocation();
-      setFeedback(error?.message || 'Não foi possível consultar o CEP.', 'error');
+      setFeedback(window.KontratErrorText(error, 'Não foi possível consultar o CEP.'), 'error');
       return false;
     } finally {
       if (version === lookupVersion) setLookupBusy(false);
@@ -206,7 +206,7 @@ function initAccountOnboarding(signal) {
       setOpen(false);
       setFeedback('', '');
     } catch (error) {
-      setFeedback(error?.message || 'Não foi possível concluir o perfil.', 'error');
+      setFeedback(window.KontratErrorText(error, 'Não foi possível concluir o perfil.'), 'error');
     } finally {
       setBusy(false);
     }
@@ -231,7 +231,7 @@ function initAccountOnboarding(signal) {
       showPhoto(avatarUrl);
       setFeedback('', '');
     } catch (error) {
-      setFeedback(error?.message || 'Não foi possível enviar a foto.', 'error');
+      setFeedback(window.KontratErrorText(error, 'Não foi possível enviar a foto.'), 'error');
     } finally {
       setBusy(false);
       submitButton.textContent = submitLabel();

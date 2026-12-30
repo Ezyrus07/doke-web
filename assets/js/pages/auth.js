@@ -214,7 +214,7 @@ if (authService && loginForm) {
         window.DokeNavigate("cadastro.html?etapa=confirmar" + (back ? "&next=" + encodeURIComponent(back) : ""));
         return;
       }
-      setFeedback(feedback, "error", error.message);
+      setFeedback(feedback, "error", window.KontratErrorText(error));
     } finally {
       if (!redirecting) setButtonLoading(submitButton, false, "Entrar");
     }
@@ -285,7 +285,7 @@ if (authService && signupForm) {
         redirectAfterAuth();
       }
     } catch (error) {
-      setFeedback(feedback, "error", error.message);
+      setFeedback(feedback, "error", window.KontratErrorText(error));
     } finally {
       setButtonLoading(submitButton, false, "Criar conta");
     }
@@ -329,7 +329,7 @@ resendButton?.addEventListener("click", async () => {
     status.textContent = "Pedido enviado. Se nada chegar, sua conta já pode estar confirmada: tente entrar.";
     startResendCountdown(60);
   } catch (error) {
-    status.textContent = error.message;
+    status.textContent = window.KontratErrorText(error);
     setButtonLoading(resendButton, false);
   }
 });
@@ -453,7 +453,7 @@ if (authService && recoveryForm) {
 
       resetSection?.classList.remove("is-hidden");
     } catch (error) {
-      setFeedback(feedback, "error", error.message);
+      setFeedback(feedback, "error", window.KontratErrorText(error));
     } finally {
       setButtonLoading(submitButton, false, "Enviar código");
     }
@@ -490,7 +490,7 @@ if (authService && recoveryForm) {
       setFeedback(feedback, "success", "Senha redefinida com sucesso. Você já pode entrar.");
       await navigateAuth('login.html', { replace: true, source: 'password-reset-success' });
     } catch (error) {
-      setFeedback(feedback, "error", error.message);
+      setFeedback(feedback, "error", window.KontratErrorText(error));
     } finally {
       setButtonLoading(resetButton, false, "Redefinir senha");
     }

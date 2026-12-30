@@ -669,7 +669,7 @@
         return resolve('approve');
       }
     }).catch(function (error) {
-      showToast(error?.message || 'Não foi possível aprovar o anúncio.');
+      showToast(window.KontratErrorText(error, 'Não foi possível aprovar o anúncio.'));
     }).finally(function () {
       approvalPending = false;
     });
@@ -699,7 +699,7 @@
       return load();
     }).catch(function (error) {
       setDecisionBusy(false);
-      showToast(error && error.message || 'Não foi possível concluir a análise.');
+      showToast(window.KontratErrorText(error, 'Não foi possível concluir a análise.'));
     });
   }
 

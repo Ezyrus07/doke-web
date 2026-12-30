@@ -73,7 +73,7 @@
         dialog.close();
         render();
       } catch (error) {
-        feedback.textContent = error.message;
+        feedback.textContent = window.KontratErrorText(error);
         submit.disabled = false;
       }
     });
@@ -93,7 +93,7 @@
     try {
       await root.KontratPlatformNews.archive(item.id);
     } catch (error) {
-      await root.DokeDialog.alert(error.message);
+      await root.DokeDialog.alert(window.KontratErrorText(error));
     }
     render();
   }

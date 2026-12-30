@@ -198,7 +198,7 @@
         }
         if (!versionId) return;
         if (action === 'details') {
-          openReviewPage(versionId).catch(function (error) { showToast(error && error.message || 'Não foi possível abrir a análise.'); });
+          openReviewPage(versionId).catch(function (error) { showToast(window.KontratErrorText(error, 'Não foi possível abrir a análise.')); });
         }
         return;
       }

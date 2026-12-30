@@ -3,7 +3,7 @@ export function renderErrorState(root, error = null) {
 
   const node = document.createElement('p');
   node.className = 'u-data-state';
-  node.textContent = error?.message || 'Não foi possível carregar os dados.';
+  node.textContent = window.KontratErrorText(error, 'Não foi possível carregar os dados.');
   root.replaceChildren(node);
   return node;
 }

@@ -54,7 +54,7 @@
       dialog.focus({ preventScroll: true });
       const metrics = window.Doke?.repositories?.serviceMetrics;
       if (typeof metrics?.recordBudgetContact === 'function') Promise.resolve().then(()=>metrics.recordBudgetContact(service)).catch(()=>null);
-      const hydration = {mark(){if(root.isConnected){root.querySelector("[data-budget-loading-context]").hidden=true;root.querySelector("[data-budget-ready]").hidden=false;next.disabled=false}},error(error){if(root.isConnected){next.disabled=true;root.querySelector("[data-budget-loading-context]").hidden=true;const msg=document.createElement('p');msg.setAttribute('role','alert');msg.textContent=error.message;form.querySelector('.doke-modal-body').prepend(msg)}}};
+      const hydration = {mark(){if(root.isConnected){root.querySelector("[data-budget-loading-context]").hidden=true;root.querySelector("[data-budget-ready]").hidden=false;next.disabled=false}},error(error){if(root.isConnected){next.disabled=true;root.querySelector("[data-budget-loading-context]").hidden=true;const msg=document.createElement('p');msg.setAttribute('role','alert');msg.textContent=window.KontratErrorText(error);form.querySelector('.doke-modal-body').prepend(msg)}}};
       await window.KontratBudgetFlow(root,new URLSearchParams({serviceId:String(service.id)}),{hydration,isOwner:item=>isOwner(item,access.user),onSuccess(){if(dialog.open)dialog.close()},onSettled(){if(ticket.leaving)cleanup()},isLeaving(){return ticket.leaving}});
       return active === ticket;
     } catch(error) {

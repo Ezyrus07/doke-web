@@ -38,6 +38,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css' };
           }
         };
       });
+      await page.addScriptTag({ path: path.join(root, 'assets/js/core/error-text.js') });
       await page.addScriptTag({ path: path.join(root, 'assets/js/pages/auth.js') });
     };
     const submit = (form) => page.evaluate((selector) => document.querySelector(selector).requestSubmit(), form);

@@ -428,7 +428,7 @@
         var refreshed = await Doke.services.support.listDisputeNotes(caseId);
         if (isCurrent()) paint(refreshed);
       } catch (error) {
-        if (isCurrent()) feedback.textContent = error.message;
+        if (isCurrent()) feedback.textContent = window.KontratErrorText(error);
       } finally {
         send.disabled = false;
       }
@@ -463,7 +463,7 @@
       var ticketId = await Doke.services.support.openDisputeTicket(button.dataset.disputeId, party);
       if (button.isConnected) await window.KontratSupportTickets.open(ticketId, { staff: true });
     } catch (error) {
-      showToast(error.message);
+      showToast(window.KontratErrorText(error));
     } finally {
       button.disabled = false;
     }
@@ -846,7 +846,7 @@
       });
     };
     var promise = runtime ? runtime.runMutation(mutationKey, operation) : operation();
-    promise.catch(function (error) { showToast(error && error.message ? error.message : 'Não foi possível atualizar a verificação.'); }).finally(function () {
+    promise.catch(function (error) { showToast(window.KontratErrorText(error, 'Não foi possível atualizar a verificação.')); }).finally(function () {
       buttons.forEach(function (button) { button.disabled = false; button.removeAttribute('aria-busy'); });
       if (verificationRejectConfirm) { verificationRejectConfirm.disabled = false; verificationRejectConfirm.removeAttribute('aria-busy'); }
     });
@@ -1134,7 +1134,7 @@
     };
     var promise = runtime ? runtime.runMutation(mutationKey, operation) : operation();
     promise.catch(function (error) {
-      showToast(error && error.message ? error.message : 'Não foi possível resolver o saque.');
+      showToast(window.KontratErrorText(error, 'Não foi possível resolver o saque.'));
     }).finally(function () {
       if (withdrawModalSubmit) {
         withdrawModalSubmit.disabled = false;
@@ -1234,7 +1234,7 @@
       return state;
     }).catch(function (error) {
       if (runtime) runtime.fail(error);
-      showToast(error && error.message ? error.message : 'Não foi possível carregar o admin.');
+      showToast(window.KontratErrorText(error, 'Não foi possível carregar o admin.'));
       throw error;
     }).finally(function () {
       loadPromise = null;
@@ -1279,7 +1279,7 @@
     };
     var promise = runtime ? runtime.runMutation(mutationKey, operation) : operation();
     promise.catch(function (error) {
-      showToast(error && error.message ? error.message : 'Não foi possível concluir a análise.');
+      showToast(window.KontratErrorText(error, 'Não foi possível concluir a análise.'));
     }).finally(function () {
       buttons.forEach(function (item) { item.disabled = false; item.removeAttribute('aria-busy'); });
       if (withdrawModalSubmit) { withdrawModalSubmit.disabled = false; withdrawModalSubmit.removeAttribute('aria-busy'); }
@@ -1372,7 +1372,7 @@
           source: 'admin-verification-open',
           forceDocument: true
         }).catch(function (error) {
-          showToast(error && error.message ? error.message : 'Não foi possível abrir a análise.');
+          showToast(window.KontratErrorText(error, 'Não foi possível abrir a análise.'));
         });
         return;
       }
@@ -1380,7 +1380,7 @@
       var verificationOpen = event.target.closest('[data-admin-verification-open]');
       if (verificationOpen) {
         event.preventDefault();
-        openVerificationReview(verificationOpen.dataset.verificationId).catch(function (error) { showToast(error && error.message || 'Não foi possível abrir a análise.'); });
+        openVerificationReview(verificationOpen.dataset.verificationId).catch(function (error) { showToast(window.KontratErrorText(error, 'Não foi possível abrir a análise.')); });
         return;
       }
 
@@ -1425,7 +1425,7 @@
             });
           };
           var promise = runtime ? runtime.runMutation('verification:' + verificationId, operation) : operation();
-          promise.catch(function (error) { showToast(error && error.message || 'Não foi possível iniciar a análise.'); });
+          promise.catch(function (error) { showToast(window.KontratErrorText(error, 'Não foi possível iniciar a análise.')); });
         } else if (verificationAction === 'reject') openVerificationRejectDialog(verificationId);
         else resolveVerification(verificationAction, verificationId);
         return;

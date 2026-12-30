@@ -127,7 +127,7 @@
         close();
       })
       .catch(function (error) {
-        setStatus(error && error.message ? error.message : 'Não foi possível salvar o perfil.', 'error');
+        setStatus(window.KontratErrorText(error, 'Não foi possível salvar o perfil.'), 'error');
       })
       .finally(function () {
         submitting = false;

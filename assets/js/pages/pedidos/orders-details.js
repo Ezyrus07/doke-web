@@ -961,7 +961,7 @@
     }).catch((error) => {
       if (feedback) {
         feedback.hidden = false;
-        feedback.textContent = error?.message || 'Não foi possível salvar a resposta.';
+        feedback.textContent = window.KontratErrorText(error, 'Não foi possível salvar a resposta.');
       }
     }).finally(() => {
       if (submit) {
@@ -1042,7 +1042,7 @@
     }).catch((error) => {
       if (feedback) {
         feedback.hidden = false;
-        feedback.textContent = error?.message || 'Não foi possível concluir a análise.';
+        feedback.textContent = window.KontratErrorText(error, 'Não foi possível concluir a análise.');
       }
     }).finally(() => {
       buttons.forEach((button) => { button.disabled = false; });

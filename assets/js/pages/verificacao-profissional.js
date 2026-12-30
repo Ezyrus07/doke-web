@@ -511,7 +511,7 @@
       if (statusCard) {
         statusCard.hidden = false;
         if (statusTitle) statusTitle.textContent = 'Verificação indisponível';
-        if (statusDescription) statusDescription.textContent = error.message || 'Crie o perfil profissional antes de iniciar a verificação.';
+        if (statusDescription) statusDescription.textContent = window.KontratErrorText(error, 'Crie o perfil profissional antes de iniciar a verificação.');
       }
     }
   };

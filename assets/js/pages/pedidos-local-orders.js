@@ -1106,7 +1106,7 @@
         scheduleRender({ force: true });
       });
     }).catch(function (error) {
-      window.DokeDialog.alert(error && error.message ? error.message : 'Não foi possível cancelar o pedido.');
+      window.DokeDialog.alert(window.KontratErrorText(error, 'Não foi possível cancelar o pedido.'));
     }).finally(function () {
       cancelButton.disabled = false;
       cancelButton.removeAttribute('aria-busy');
@@ -1320,13 +1320,13 @@
             rejectButton.disabled = false;
             rejectButton.removeAttribute('aria-disabled');
             rejectLabel.textContent = 'Recusar';
-            window.DokeDialog.alert(error && error.message ? error.message : 'Não foi possível recusar a proposta.');
+            window.DokeDialog.alert(window.KontratErrorText(error, 'Não foi possível recusar a proposta.'));
           });
         });
       });
     }).catch(function (error) {
       scheduleRender({ force: true });
-      window.DokeDialog.alert(error && error.message ? error.message : 'Não foi possível validar a proposta.');
+      window.DokeDialog.alert(window.KontratErrorText(error, 'Não foi possível validar a proposta.'));
     });
   });
 
@@ -1377,11 +1377,11 @@
           if (error && error.code === 'DOKE_ORDER_ACCEPTED_CONVERSATION_PENDING') {
             settlePendingStatus(orderId, 'accepted');
             scheduleRender({ force: true });
-            window.DokeDialog.alert(error.message);
+            window.DokeDialog.alert(window.KontratErrorText(error));
             return;
           }
           settlePendingStatus(orderId, '');
-          window.DokeDialog.alert(error && error.message ? error.message : 'Não foi possível aceitar o pedido.');
+          window.DokeDialog.alert(window.KontratErrorText(error, 'Não foi possível aceitar o pedido.'));
         });
         return;
       }
@@ -1406,13 +1406,13 @@
             scheduleRender({ force: true });
           }).catch(function (error) {
             settlePendingStatus(orderId, '');
-            window.DokeDialog.alert(error && error.message ? error.message : 'Não foi possível recusar o pedido.');
+            window.DokeDialog.alert(window.KontratErrorText(error, 'Não foi possível recusar o pedido.'));
           });
         });
       });
     }).catch(function (error) {
       scheduleRender({ force: true });
-      window.DokeDialog.alert(error && error.message ? error.message : 'Não foi possível validar o estado do pedido.');
+      window.DokeDialog.alert(window.KontratErrorText(error, 'Não foi possível validar o estado do pedido.'));
     });
   });
 

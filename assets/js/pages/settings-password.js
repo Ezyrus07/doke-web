@@ -151,7 +151,7 @@
         confirmation.value = '';
         if (complete) window.setTimeout(() => dialog.close('success'), 1100);
       } catch (error) {
-        setFeedback('error', error?.message || 'Não foi possível alterar a senha.');
+        setFeedback('error', window.KontratErrorText(error, 'Não foi possível alterar a senha.'));
         submit.disabled = false;
         submit.setAttribute('aria-busy', 'false');
         submit.textContent = 'Alterar senha';

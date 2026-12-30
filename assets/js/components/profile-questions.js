@@ -74,7 +74,7 @@
         event.preventDefault();
         button.disabled = true;
         try { await send(input.value.trim()); await load(); }
-        catch (error) { status.textContent = error.message; button.disabled = false; }
+        catch (error) { status.textContent = window.KontratErrorText(error); button.disabled = false; }
       });
       return form;
     }
@@ -89,7 +89,7 @@
     async function remove(row) {
       if (!await root.DokeDialog.confirm(kind.removeText, { title: 'Apagar pergunta?', confirmText: 'Apagar', danger: true })) return;
       try { await call(kind.remove, { p_id: row.id }); await load(); }
-      catch (error) { status.textContent = error.message; }
+      catch (error) { status.textContent = window.KontratErrorText(error); }
     }
 
     // Foto de quem perguntou, do perfil público; sem foto ficam as iniciais.
@@ -135,7 +135,7 @@
           node('p', '', owner ? 'Perguntas feitas por clientes aparecem aqui para você responder.'
             : kind.empty));
         if (!owner) box.querySelector('.profile-questions__ask')?.replaceWith(askArea());
-      } catch (error) { status.textContent = error.message; }
+      } catch (error) { status.textContent = window.KontratErrorText(error); }
     }
 
     function askArea() {

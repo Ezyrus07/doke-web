@@ -958,7 +958,7 @@
             if (typeof options.onChanged === 'function') options.onChanged(updated);
           });
         }).catch(function (error) {
-          window.DokeDialog.alert(error && error.message ? error.message : 'Não foi possível arquivar os anúncios selecionados.');
+          window.DokeDialog.alert(window.KontratErrorText(error, 'Não foi possível arquivar os anúncios selecionados.'));
         }).finally(function () {
           bulkArchiveButton.disabled = false;
           bulkArchiveButton.textContent = 'Arquivar selecionados';

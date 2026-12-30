@@ -356,7 +356,7 @@
         decisionInFlight = false;
         closeDecisionSuccess();
         setDecisionBusy(false, kind);
-        showToast(error && error.message ? error.message : errorMessage);
+        showToast(window.KontratErrorText(error, errorMessage));
         throw error;
       })
       .catch(function () { return null; });

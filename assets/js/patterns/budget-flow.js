@@ -1208,7 +1208,7 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
       } catch (error) {
         restoreSubmitButton("Tentar novamente");
         if (!lifecycle.isLeaving()) {
-          showSubmissionStatus(error?.message || "N\u00e3o foi poss\u00edvel enviar o or\u00e7amento agora. Tente novamente.", "error");
+          showSubmissionStatus(window.KontratErrorText(error, "N\u00e3o foi poss\u00edvel enviar o or\u00e7amento agora. Tente novamente."), "error");
           submitButton?.focus({ preventScroll: true });
         }
       } finally {

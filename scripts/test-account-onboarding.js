@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const root = path.join(__dirname, '..');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css' };
 const home = fs.readFileSync(path.join(root, 'assets/js/pages/home.js'), 'utf8');
-const code = home.slice(home.indexOf('function initAccountOnboarding'), home.indexOf('function initProfessionalWelcome'));
+const code = fs.readFileSync(path.join(root, 'assets/js/core/error-text.js'), 'utf8') + home.slice(home.indexOf('function initAccountOnboarding'), home.indexOf('function initProfessionalWelcome'));
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkaPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
 
 (async () => {

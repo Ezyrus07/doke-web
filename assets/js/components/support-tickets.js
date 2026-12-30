@@ -89,7 +89,7 @@
     }));
   }
 
-  const alert_ = (error) => root.DokeDialog?.alert ? root.DokeDialog.alert(error.message, { title: 'Chamados' }) : root.alert(error.message);
+  const alert_ = (error) => root.DokeDialog?.alert ? root.DokeDialog.alert(window.KontratErrorText(error), { title: 'Chamados' }) : root.alert(window.KontratErrorText(error));
 
   const BUCKET = 'support-attachments';
   const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -265,7 +265,7 @@
         ticket = await load();
         await paint();
       } catch (error) {
-        feedback.textContent = error.message;
+        feedback.textContent = window.KontratErrorText(error);
       }
       control.disabled = false;
       pending = false;

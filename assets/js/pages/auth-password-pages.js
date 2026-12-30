@@ -73,7 +73,7 @@
         setFeedback(feedback, 'success', result.message);
         requestForm.dataset.authRecoveryRequested = 'true';
       } catch (error) {
-        setFeedback(feedback, 'error', error?.message || 'Não foi possível enviar o link de recuperação.');
+        setFeedback(feedback, 'error', window.KontratErrorText(error, 'Não foi possível enviar o link de recuperação.'));
       } finally {
         setLoading(submit, false, 'Enviar link');
       }
@@ -166,7 +166,7 @@
         submit?.setAttribute('hidden', '');
         window.setTimeout(() => window.location.replace('login.html?reason=password_changed'), 900);
       } catch (error) {
-        setFeedback(feedback, 'error', error?.message || 'Não foi possível redefinir a senha.');
+        setFeedback(feedback, 'error', window.KontratErrorText(error, 'Não foi possível redefinir a senha.'));
       } finally {
         submitting = false;
         setLoading(submit, false, 'Salvar senha');

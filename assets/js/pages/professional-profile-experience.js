@@ -360,7 +360,7 @@
         detail: { kind: kind, userId: payload && payload.user && payload.user.id }
       }));
     }).catch(function (error) {
-      window.DokeDialog.alert(error && error.message ? error.message : 'Não foi possível atualizar a ' + label + '.');
+      window.DokeDialog.alert(window.KontratErrorText(error, 'Não foi possível atualizar a ' + label + '.'));
       throw error;
     }).finally(function () {
       if (trigger) {

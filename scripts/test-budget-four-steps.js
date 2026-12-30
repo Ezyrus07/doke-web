@@ -14,7 +14,7 @@ const markup = JSON.parse(read('assets/js/patterns/budget-modal.js').match(/host
     await page.goto('http://kontrat.test/');
     if (guide) await page.evaluate((value) => sessionStorage.setItem('kontrat.guide.request', JSON.stringify(value)), guide);
     await page.addStyleTag({ content: read('assets/css/patterns/budget-modal.css') });
-    for (const file of ['assets/js/components/forms/form-guided-progress.js', 'assets/js/patterns/budget-address.js', 'assets/js/patterns/budget-flow.js']) await page.addScriptTag({ content: read(file) });
+    for (const file of ['assets/js/core/error-text.js', 'assets/js/components/forms/form-guided-progress.js', 'assets/js/patterns/budget-address.js', 'assets/js/patterns/budget-flow.js']) await page.addScriptTag({ content: read(file) });
     await page.evaluate(async ([html, service, owner, saved, fail]) => {
       if (saved) {
         localStorage.setItem('doke.address-owner.v1', 'u1');

@@ -1169,7 +1169,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/home/search-guide.js?v=20261230-paginas-1",
     "assets/js/pages/home/search-panel.js?v=20261230-ia-8",
     "assets/js/components/cep-dialog.js?v=20261214-cep-v1",
-    "assets/js/pages/home.js?v=20261230-acentos-1"
+    "assets/js/pages/home.js?v=20261230-erro-claro-1"
   ],
   "/resultados.html": [
     "assets/js/services/postal-code-service.js?v=20261230-uma-versao-1",
@@ -1209,7 +1209,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
   ],
   "/ajuda.html": [
     "assets/js/ui/system-dialog.js?v=20261231-motivo-no-campo",
-    "assets/js/components/support-tickets.js?v=20261230-uma-versao-1",
+    "assets/js/components/support-tickets.js?v=20261230-erro-claro-1",
     "assets/js/pages/ajuda.js?v=20261230-dicas-2",
     "assets/js/components/doke-lite-select.js?v=20261229-topo-1"
   ],
@@ -1222,12 +1222,12 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/ui/system-dialog.js?v=20261231-motivo-no-campo",
     "assets/js/pages/admin-publication-reports.js?v=20261229-equipe-1",
     "assets/js/pages/admin-search-demand.js?v=20261225-procuras-v1",
-    "assets/js/components/support-tickets.js?v=20261230-uma-versao-1",
+    "assets/js/components/support-tickets.js?v=20261230-erro-claro-1",
     "assets/js/pages/admin-support-tickets.js?v=20261219-aviso-v1",
-    "assets/js/pages/admin.js?v=20261230-textos-1",
+    "assets/js/pages/admin.js?v=20261230-erro-claro-1",
     "assets/js/components/doke-lite-select.js?v=20261229-topo-1",
     "assets/js/components/platform-news.js?v=20261219-novidades-v1",
-    "assets/js/pages/admin-news.js?v=20261225-padrao-v3",
+    "assets/js/pages/admin-news.js?v=20261230-erro-claro-1",
     "assets/js/components/media-lightbox.js?v=20261225-entrar-v3",
     "assets/js/pages/admin-certificates.js?v=20261225-padrao-v3",
     "assets/js/components/profile-products.js?v=20261230-tentar-1",
@@ -1260,13 +1260,13 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/detalhe-anuncio.js?v=20261230-guardar-2"
   ],
   "/orcamento.html": [
-    "assets/js/pages/orcamento.js?v=20261230-mesmo-texto-1"
+    "assets/js/pages/orcamento.js?v=20261230-erro-claro-1"
   ],
   "/tornar-profissional.html": [
     "assets/js/pages/tornar-profissional.js?v=20261214-marca-v2"
   ],
   "/verificacao-profissional.html": [
-    "assets/js/pages/verificacao-profissional.js?v=20261217-varredura-v1"
+    "assets/js/pages/verificacao-profissional.js?v=20261230-erro-claro-1"
   ]
 };
 

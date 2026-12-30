@@ -629,7 +629,7 @@
       errorSurface.setAttribute('aria-hidden', 'false');
     }
     const message = root?.querySelector('[data-post-service-guard-error-message]');
-    if (message) message.textContent = error?.message || 'Tente novamente. Se o problema continuar, retorne ao seu perfil.';
+    if (message) message.textContent = window.KontratErrorText(error, 'Tente novamente. Se o problema continuar, retorne ao seu perfil.');
     if (root) {
       root.dataset.viewState = 'error';
       root.dataset.pageLifecycleState = 'error';
@@ -755,7 +755,7 @@
       }
       setPageLifecycleState(root, 'error');
       const message = root.querySelector('[data-post-service-guard-error-message]');
-      if (message) message.textContent = error?.message || 'Tente novamente. Se o problema continuar, retorne ao seu perfil.';
+      if (message) message.textContent = window.KontratErrorText(error, 'Tente novamente. Se o problema continuar, retorne ao seu perfil.');
       root.querySelector('[data-post-service-guard-error]')?.focus({ preventScroll: true });
       console.error('[Doke][anunciar-servico] Falha no guard profissional', {
         userId: window.Doke?.session?.getCurrentUser?.()?.id || null,

@@ -349,7 +349,7 @@
         renderRun(run);
       } catch (error) {
         resetRun();
-        setStatus(error && error.message || 'Não foi possível gerar sugestões.', 'error');
+        setStatus(window.KontratErrorText(error, 'Não foi possível gerar sugestões.'), 'error');
       } finally {
         setPending(false);
       }
@@ -385,7 +385,7 @@
         if (undoButton) undoButton.hidden = false;
         setStatus('As alterações foram aplicadas somente após sua confirmação.', 'success');
       } catch (error) {
-        setStatus(error && error.message || 'Não foi possível aplicar as sugestões.', 'error');
+        setStatus(window.KontratErrorText(error, 'Não foi possível aplicar as sugestões.'), 'error');
       } finally {
         setPending(false);
       }
@@ -400,7 +400,7 @@
         if (applied) applied.hidden = true;
         setStatus('As perguntas anteriores foram restauradas. A análise continua registrada para auditoria.', 'success');
       } catch (error) {
-        setStatus(error && error.message || 'Não foi possível restaurar as perguntas.', 'error');
+        setStatus(window.KontratErrorText(error, 'Não foi possível restaurar as perguntas.'), 'error');
       }
     }
 

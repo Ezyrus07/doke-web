@@ -977,7 +977,7 @@
         .then(() => setFinishOrderPanel('success'))
         .catch((error) => {
           if (finishOrderError) {
-            finishOrderError.textContent = error?.message || 'Não foi possível finalizar o pedido.';
+            finishOrderError.textContent = window.KontratErrorText(error, 'Não foi possível finalizar o pedido.');
             finishOrderError.hidden = false;
           }
         });

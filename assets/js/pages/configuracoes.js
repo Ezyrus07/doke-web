@@ -674,7 +674,7 @@
       setButtonSavedFeedback(button);
       loadHandleStatus();
     } catch (error) {
-      if (profileError) profileError.textContent = error?.message || 'Não foi possível salvar o perfil.';
+      if (profileError) profileError.textContent = window.KontratErrorText(error, 'Não foi possível salvar o perfil.');
       restoreButtonPendingLabel(button);
       button.setAttribute('data-action-state', 'error');
       button.setAttribute('aria-busy', 'false');
