@@ -11,6 +11,8 @@
     icon('<path d="M6 6l12 12"></path><path d="M18 6 6 18"></path>') + '</button></header>' +
     '<div class="doke-comment-panel__list" data-comment-list></div>' +
     '<p class="doke-comment-panel__status" role="status" data-comment-status></p>' +
+    '<p class="doke-comment-panel__replying" data-comment-replying hidden><span></span>' +
+    '<button type="button" class="doke-comment-panel__action">Cancelar</button></p>' +
     '<form class="doke-chat-composer doke-chat-composer--comment doke-comment-panel__composer" autocomplete="off">' +
     '<div class="doke-comment-panel__emojis" role="group" aria-label="Emojis" hidden>' +
     emojis.map(emoji => '<button type="button" class="doke-icon-btn doke-icon-btn--flat" data-emoji aria-label="Inserir ' + emoji + '">' + emoji + '</button>').join('') +
@@ -73,6 +75,50 @@
     const toggle = form.querySelector('[data-emoji-toggle]');
     const picker = form.querySelector('.doke-comment-panel__emojis');
     let busy = false;
+    const replying = panel.querySelector('[data-comment-replying]');
+    let replyTo = null;
+
+    // Responder uma resposta continua no comentário de cima.
+    function answer(comment) {
+      replyTo = comment;
+      replying.hidden = !comment;
+      replying.firstChild.textContent = comment ? 'Respondendo a ' + (comment.author?.name || 'Usuário') : '';
+      if (comment) field.focus();
+    }
+
+    function action(className, text, onClick) {
+      const button = element('button', 'doke-comment-panel__action ' + className, text);
+      button.type = 'button';
+      button.addEventListener('click', onClick);
+      return button;
+    }
+
+    function likeButton(comment) {
+      let { liked, likes } = comment;
+      const button = action('doke-comment-panel__like', '', async () => {
+        if (!source.viewerId) { status.textContent = 'Entre na sua conta para curtir.'; return; }
+        button.disabled = true;
+        try {
+          await source.like(comment.id, !liked);
+          likes += liked ? -1 : 1;
+          liked = !liked;
+          paint();
+        } catch {
+          status.textContent = 'Não foi possível curtir.';
+        }
+        button.disabled = false;
+      });
+      const total = element('span');
+      button.innerHTML = icon('<path d="M20.8 8.6c0 5.4-8.8 10.2-8.8 10.2S3.2 14 3.2 8.6A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.4Z"></path>');
+      button.append(total);
+      function paint() {
+        total.textContent = likes || '';
+        button.setAttribute('aria-pressed', String(liked));
+        button.setAttribute('aria-label', (liked ? 'Descurtir' : 'Curtir') + ', ' + likes + ' no total');
+      }
+      paint();
+      return button;
+    }
 
     const sync = () => { send.disabled = busy || field.disabled || !field.value.trim(); };
     const closeEmojis = () => { picker.hidden = true; toggle.setAttribute('aria-expanded', 'false'); };
@@ -86,18 +132,35 @@
       time.dateTime = comment.created_at;
       head.append(element('strong', '', person.name || 'Usuário'), time);
       body.append(head, element('p', 'doke-comment-panel__text', comment.body));
+      const actions = element('div', 'doke-comment-panel__actions');
+      if (comment.likes !== undefined && source.like) actions.append(likeButton(comment));
+      // parent_id só vem quando o banco já sabe guardar respostas.
+      if (comment.parent_id !== undefined && source.viewerId) actions.append(action('', 'Responder', () => answer(comment)));
       if (source.viewerId && (source.viewerId === comment.author_id || source.viewerId === source.ownerId)) {
-        const remove = element('button', 'doke-comment-panel__remove', 'Apagar');
-        remove.type = 'button';
-        remove.addEventListener('click', () => confirmRemove(comment.id));
-        body.append(remove);
+        actions.append(action('', 'Apagar', () => confirmRemove(comment.id)));
       }
+      body.append(actions);
       node.append(avatar({ name: person.name, avatar: person.avatar }), body);
       return node;
     }
 
+    function threads(comments) {
+      const ids = new Set(comments.map(comment => comment.id));
+      return comments.filter(comment => !ids.has(comment.parent_id)).map(comment => {
+        const thread = element('div', 'doke-comment-panel__thread');
+        const replies = comments.filter(reply => reply.parent_id === comment.id);
+        thread.append(item(comment));
+        if (replies.length) {
+          const list = element('div', 'doke-comment-panel__replies');
+          list.append(...replies.map(item));
+          thread.append(list);
+        }
+        return thread;
+      });
+    }
+
     async function confirmRemove(id) {
-      const confirmed = await root.DokeDialog.confirm('Não dá para desfazer.', {
+      const confirmed = await root.DokeDialog.confirm('As respostas também somem. Não dá para desfazer.', {
         title: 'Apagar comentário?', confirmText: 'Apagar', danger: true
       });
       if (!confirmed) return;
@@ -115,11 +178,10 @@
       try {
         const { total, comments } = await source.load();
         title.textContent = total === 1 ? '1 comentário' : total + ' comentários';
-        list.replaceChildren(...comments.map(item));
+        list.replaceChildren(...threads(comments));
         if (!comments.length) list.append(element('p', 'doke-comment-panel__empty', 'Ainda não há comentários.'));
         field.disabled = toggle.disabled = !source.viewerId;
         status.textContent = source.viewerId ? '' : 'Entre na sua conta para comentar.';
-        list.scrollTop = list.scrollHeight;
       } catch {
         status.textContent = '';
         root.KontratLoadFailed.show(list, 'Não foi possível carregar os comentários.', refresh);
@@ -136,9 +198,13 @@
       sync();
       closeEmojis();
       try {
-        await source.add(text);
+        const parent = replyTo && (replyTo.parent_id || replyTo.id);
+        await source.add(text, parent);
         field.value = '';
+        answer(null);
         await refresh();
+        // Comentário novo aparece no fim; resposta fica onde a pessoa estava.
+        if (!parent) list.scrollTop = list.scrollHeight;
       } catch {
         status.textContent = 'Não foi possível comentar. Tente novamente.';
       }
@@ -151,6 +217,7 @@
       event.preventDefault();
       form.requestSubmit();
     });
+    replying.querySelector('button').addEventListener('click', () => answer(null));
     toggle.addEventListener('click', () => {
       picker.hidden = !picker.hidden;
       toggle.setAttribute('aria-expanded', String(!picker.hidden));

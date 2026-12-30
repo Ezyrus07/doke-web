@@ -61,19 +61,30 @@
   async function list(postId) {
     // Os 100 mais novos, mostrados do mais antigo para o mais novo.
     const { data, error, count } = await client().from(table)
-      .select('id, author_id, body, created_at', { count: 'exact' })
+      .select('*', { count: 'exact' })
       .eq('post_id', postId).order('created_at', { ascending: false }).order('id', { ascending: false }).limit(100);
     if (error) throw error;
     const authors = data.length ? await people([...new Set(data.map(row => row.author_id))]) : new Map();
+    // Sem a função no banco, o coração não aparece.
+    const likes = data.length && client().rpc ? await client().rpc('portfolio_comment_likes', { p_post: postId }) : { error: true };
+    const liked = new Map((likes.data || []).map(row => [row.comment_id, row]));
     return {
       total: count ?? data.length,
-      comments: data.reverse().map(row => ({ ...row, author: authors.get(row.author_id) }))
+      comments: data.reverse().map(row => ({ ...row, author: authors.get(row.author_id),
+        ...(!likes.error && { likes: liked.get(row.id)?.total || 0, liked: Boolean(liked.get(row.id)?.liked) }) }))
     };
   }
 
-  async function add(postId, body) {
-    const { error } = await client().from(table).insert({ post_id: postId, body });
+  async function add(postId, body, parentId) {
+    const { error } = await client().from(table).insert({ post_id: postId, body, ...(parentId && { parent_id: parentId }) });
     if (error) throw error;
+  }
+
+  async function likeComment(id, liked) {
+    const table = client().from('professional_portfolio_comment_likes');
+    const { error } = await (liked ? table.insert({ comment_id: id }) : table.delete().eq('comment_id', id));
+    // Tocar duas vezes não é erro.
+    if (error && error.code !== '23505') throw error;
   }
 
   async function remove(id) {
@@ -83,5 +94,5 @@
     if (!data?.length) throw new Error('Comentário não encontrado ou sem permissão.');
   }
 
-  root.DokePublicationCommentsRepository = Object.freeze({ list, add, remove, people, viewerId, quotableService, likes, setLike, report });
+  root.DokePublicationCommentsRepository = Object.freeze({ list, add, likeComment, remove, people, viewerId, quotableService, likes, setLike, report });
 })(window);

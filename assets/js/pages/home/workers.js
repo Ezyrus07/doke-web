@@ -229,7 +229,8 @@ window.DokeHomeWorkers = (() => {
           source.viewerId = await repository.viewerId().catch(() => '');
           return repository.list(post.id);
         },
-        add: text => repository.add(post.id, text),
+        add: (text, parentId) => repository.add(post.id, text, parentId),
+        like: (id, liked) => repository.likeComment(id, liked),
         remove: comment => repository.remove(comment)
       };
       window.DokeCommentPanel.mount(panel, source, { onClose: () => syncComments(false) });

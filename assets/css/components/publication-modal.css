@@ -468,8 +468,28 @@
   line-height: 1.46;
 }
 
-.doke-comment-panel__remove {
-  margin-block-start: 4px;
+.doke-comment-panel__thread {
+  display: grid;
+  gap: 8px;
+}
+
+.doke-comment-panel__replies {
+  display: grid;
+  gap: 12px;
+  padding-inline-start: 44px;
+}
+
+.doke-comment-panel__actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.doke-comment-panel__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
   padding: 0;
   border: 0;
   background: none;
@@ -477,6 +497,29 @@
   font-size: .75rem;
   font-weight: 700;
   cursor: pointer;
+}
+
+.doke-comment-panel__like svg {
+  inline-size: 16px;
+  block-size: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.doke-comment-panel__like[aria-pressed="true"] svg {
+  fill: #ff5a6e;
+  stroke: #ff5a6e;
+}
+
+.doke-comment-panel__replying:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  padding-inline: 20px;
+  color: var(--color-text-muted);
+  font-size: .8125rem;
 }
 
 .doke-comment-panel__empty,

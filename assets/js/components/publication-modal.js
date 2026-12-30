@@ -172,7 +172,8 @@
         source.viewerId = await repository.viewerId().catch(() => '');
         return repository.list(post.id);
       },
-      add: text => repository.add(post.id, text),
+      add: (text, parentId) => repository.add(post.id, text, parentId),
+      like: (id, liked) => repository.likeComment(id, liked),
       remove: id => repository.remove(id)
     };
     // O ✕ dos comentários volta para a foto.
