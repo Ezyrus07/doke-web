@@ -102,7 +102,16 @@
     const form = find('form');
     const input = form.elements.media;
     const description = form.elements.description;
-    const { cropFormat, cropZoom, beforeAfter } = form.elements;
+    const { cropZoom, beforeAfter } = form.elements;
+    const formats = find('[data-portfolio-format]');
+    function paintFormats(format) {
+      for (const button of formats.querySelectorAll('[data-format]')) {
+        const pressed = button.dataset.format === format;
+        button.setAttribute('aria-pressed', String(pressed));
+        button.classList.toggle('doke-btn--tonal', pressed);
+        button.classList.toggle('doke-btn--ghost', !pressed);
+      }
+    }
     const picker = find('[data-portfolio-picker]');
     const editor = find('[data-portfolio-editor]');
     const stage = find('[data-portfolio-stage]');
@@ -256,11 +265,10 @@
       next.disabled = !items.length;
       cancel.hidden = !writing;
       if (item) {
-        cropFormat.value = item.format;
+        paintFormats(item.format);
         cropZoom.value = String(item.zoom);
       }
       // Mudar o valor por código não redesenha o seletor padrão; reaplicar atualiza o texto.
-      root.DokeLiteSelect?.enhance(cropFormat);
       const nodes = items.map(thumbnail);
       if (items.length && !isVideo() && items.length < limits.photos) {
         const add = element('button', 'portfolio-thumb portfolio-thumb--add', '+');
@@ -373,7 +381,13 @@
       event.preventDefault();
       if (!writing && !busy) addFiles(event.dataTransfer.files);
     }, options);
-    cropFormat.addEventListener('change', () => { current().format = cropFormat.value; paintStage(); }, options);
+    formats.addEventListener('click', event => {
+      const format = event.target.closest('[data-format]')?.dataset.format;
+      if (!format) return;
+      current().format = format;
+      paintFormats(format);
+      paintStage();
+    }, options);
     turnButton.addEventListener('click', () => {
       const item = current();
       item.turn = (item.turn + 90) % 360;

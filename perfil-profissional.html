@@ -25,7 +25,7 @@
     />
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
     <link
-      href="assets/css/pages/professional-profile-editor.css?v=20261230-campo-2"
+      href="assets/css/pages/professional-profile-editor.css?v=20261230-formatos-2"
       rel="stylesheet"
     />
     <link
@@ -1045,14 +1045,12 @@
             <button type="button" class="doke-btn doke-btn--tonal doke-btn--sm portfolio-stage__play" data-portfolio-play hidden>Tocar vídeo</button>
           </div>
           <div class="portfolio-controls" data-portfolio-controls>
-            <label class="doke-system-dialog__field doke-field"><span>Formato</span>
-              <select class="doke-select" name="cropFormat" data-doke-select>
-                <option value="original">Original</option>
-                <option value="1">Quadrado (1:1)</option>
-                <option value="0.8">Retrato (4:5)</option>
-                <option value="1.7778">Paisagem (16:9)</option>
-              </select>
-            </label>
+            <div class="portfolio-formats" role="group" aria-label="Formato" data-portfolio-format>
+              <button type="button" class="doke-btn doke-btn--ghost doke-btn--sm" data-format="original" aria-pressed="false">Original</button>
+              <button type="button" class="doke-btn doke-btn--ghost doke-btn--sm" data-format="1" aria-pressed="false">Quadrado</button>
+              <button type="button" class="doke-btn doke-btn--ghost doke-btn--sm" data-format="0.8" aria-pressed="false">Em pé</button>
+              <button type="button" class="doke-btn doke-btn--ghost doke-btn--sm" data-format="1.7778" aria-pressed="false">Deitado</button>
+            </div>
             <label class="doke-system-dialog__field doke-field" data-portfolio-zoom><span>Zoom</span> <input class="doke-input" name="cropZoom" type="range" min="1" max="3" step="0.05" value="1"></label>
           </div>
           <div class="portfolio-tools" data-portfolio-tools hidden>
@@ -1096,7 +1094,7 @@
     <script defer src="assets/js/components/load-failed.js?v=20261230-tentar-1"></script>
     <script defer src="assets/js/components/comment-panel.js?v=20261230-respostas-2"></script>
     <script defer src="assets/js/components/publication-modal.js?v=20261230-toque-1"></script>
-    <script defer src="assets/js/pages/profile/portfolio-composer.js?v=20261230-ajustar-1"></script>
+    <script defer src="assets/js/pages/profile/portfolio-composer.js?v=20261230-formatos-2"></script>
     <script defer src="assets/js/pages/home/workers.js?v=20261230-toque-1"></script>
     <script defer src="assets/js/components/media-lightbox.js?v=20261230-texto-seguro-1"></script>
     <script defer src="assets/js/components/profile-products.js?v=20261230-tentar-1"></script>

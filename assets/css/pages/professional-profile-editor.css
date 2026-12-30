@@ -365,6 +365,18 @@ body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-a
   margin-block-start: var(--doke-space-2, 8px);
 }
 
+.portfolio-formats {
+  display: grid;
+  flex: 1 1 100%;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.portfolio-formats .doke-btn {
+  min-width: 0;
+  padding-inline: 4px;
+}
+
 .portfolio-controls:not([hidden]) {
   display: flex;
   flex-wrap: wrap;

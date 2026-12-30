@@ -50,6 +50,13 @@ const html = read('perfil-profissional.html').replace(/<script[\s\S]*?<\/script>
     await stage.locator('canvas').first().waitFor({ state: 'visible' });
     assert.deepStrictEqual(await sizes(), [[400, 200]]);
 
+    // Formato em botões, um toque só.
+    await page.getByRole('button', { name: 'Quadrado', exact: true }).click();
+    assert.deepStrictEqual(await sizes(), [[200, 200]]);
+    assert.strictEqual(await page.getByRole('button', { name: 'Quadrado', exact: true }).getAttribute('aria-pressed'), 'true');
+    await page.getByRole('button', { name: 'Original', exact: true }).click();
+    assert.deepStrictEqual(await sizes(), [[400, 200]]);
+
     // Dois dedos se afastando aproximam.
     await stage.evaluate((node) => {
       const canvas = node.querySelector('canvas');
