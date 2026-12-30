@@ -70,6 +70,27 @@ begin
   if v_count <> 4 then raise exception 'Nota não acompanha a pessoa: %', v_count; end if;
   select count(*) into v_count from public.list_rental_renter_ratings(v_ids) where my_rating = 4;
   if v_count <> 1 then raise exception 'Não devolve a própria nota do aluguel.'; end if;
+  -- Não devolveu: a nota só vale quando a reclamação já terminou a favor do dono.
+  reset role;
+  update public.rental_requests set received_at = now(), problem_kind = 'not_returned', problem_by = v_owner,
+    problem_at = now(), problem_reason = 'Não trouxe de volta.' where id in (v_ids[3], v_ids[4]);
+  set local role authenticated;
+  begin
+    perform public.rate_renter(v_ids[3], 1, null);
+    raise exception 'Avaliou com a reclamação em aberto.';
+  exception when raise_exception then if sqlerrm <> 'DOKE_RENTAL_NOT_USED' then raise; end if; end;
+  reset role;
+  update public.rental_requests set deposit_returned_at = now(), deposit_to_owner_cents = 0, rent_refund_cents = 0 where id = v_ids[3]; -- os dois concordaram, sem cobrança
+  update public.rental_requests set deposit_returned_at = now(), deposit_to_owner_cents = 0, rent_refund_cents = 0,
+    team_decided_at = now() where id = v_ids[4];
+  set local role authenticated;
+  begin
+    perform public.rate_renter(v_ids[4], 1, null);
+    raise exception 'Avaliou reclamação que não se confirmou.';
+  exception when raise_exception then if sqlerrm <> 'DOKE_RENTAL_NOT_USED' then raise; end if; end;
+  perform public.rate_renter(v_ids[3], 2, 'Não devolveu.');
+  select count(*) into v_count from public.list_rental_renter_ratings(v_ids) where total = 2 and average = 3;
+  if v_count <> 4 then raise exception 'Nota de quem não devolveu não conta: %', v_count; end if;
   begin
     execute 'select 1 from public.rental_renter_reviews limit 1';
     raise exception 'Leu a tabela direto.';

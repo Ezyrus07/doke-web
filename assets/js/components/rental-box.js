@@ -19,7 +19,7 @@
   };
   const STATUS = { requested: ['Esperando resposta', 'warning'], awaiting_payment: ['Aguardando pagamento', 'warning'],
     paid: ['Pago', 'success'], in_use: ['Em uso', 'success'], returned: ['Devolvido', 'warning'], problem: ['Problema informado', 'warning'], team: ['Com a equipe', 'warning'], finished: ['Concluído', 'neutral'], expired: ['Prazo vencido', 'neutral'], declined: ['Recusado', 'neutral'], cancelled: ['Cancelado', 'neutral'] };
-  const FIELDS = 'id,product_id,item_name,renter_id,owner_id,starts_on,ends_on,rent_cents,deposit_cents,status,pay_by,paid_at,new_starts_on,new_ends_on,new_rent_cents,close_reason,received_at,returned_at,deposit_returned_at,pickup_photo,return_photo,problem_by,problem_at,problem_reason,problem_photo,problem_kind,problem_owner_cents,team_requested_at,team_decision_reason,deposit_to_owner_cents,rent_refund_cents,created_at';
+  const FIELDS = 'id,product_id,item_name,renter_id,owner_id,starts_on,ends_on,rent_cents,deposit_cents,status,pay_by,paid_at,new_starts_on,new_ends_on,new_rent_cents,close_reason,received_at,returned_at,deposit_returned_at,pickup_photo,return_photo,problem_by,problem_at,problem_reason,problem_photo,problem_kind,problem_owner_cents,team_requested_at,team_decided_at,team_decision_reason,deposit_to_owner_cents,rent_refund_cents,created_at';
   const PHOTOS = 'rental-photos';
 
   const state = (request) => root.KontratRentalState(request);
@@ -223,6 +223,11 @@
   const wasUsed = (request) => Boolean(request.paid_at && (request.rent_refund_cents || 0) < request.rent_cents
     && (request.returned_at || (request.deposit_returned_at && request.received_at && !request.problem_at)));
 
+  // Ficou com o item: só depois que a reclamação termina a favor do dono; o banco usa o mesmo critério.
+  const wasKept = (request) => Boolean(request.paid_at && (request.rent_refund_cents || 0) < request.rent_cents
+    && !request.returned_at && request.problem_kind === 'not_returned' && request.deposit_returned_at
+    && (request.deposit_to_owner_cents > 0 || !request.team_decided_at));
+
   // As notas que quem está vendo já deu aos aluguéis que pediu e, para os donos, a nota de quem pede.
   const withRatings = async (api, requests, viewer) => {
     const lent = requests.filter((request) => request.owner_id === viewer);
@@ -360,7 +365,7 @@
       note('Nota de ' + who + ': ★ ' + Number(renter.average).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' em ' + renter.total
         + (renter.total > 1 ? ' aluguéis.' : ' aluguel.') + (renter.last_comment ? ' "' + renter.last_comment + '"' : ''));
     }
-    if (renter && wasUsed(request)) {
+    if (renter && (wasUsed(request) || wasKept(request))) {
       if (renter.my_rating) note('Sua nota para ' + who + ': ' + root.DokeReview.starsText(renter.my_rating));
       else {
         actions.append(button('primary doke-btn--sm', 'Avaliar quem alugou', async () => {

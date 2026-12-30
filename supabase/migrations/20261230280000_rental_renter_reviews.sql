@@ -1,10 +1,11 @@
--- Aluguel: o dono avalia quem alugou e usou o item. A nota não é pública: só o dono que tem um pedido
+-- Aluguel: o dono avalia quem alugou e usou o item, ou ficou com ele sem devolver. A nota não é pública: só o dono que tem um pedido
 -- dessa pessoa a enxerga, para decidir se aceita.
 -- Permissões: a tabela não tem acesso direto (RLS sem política). Escrita só por rate_renter (o dono daquele
--- aluguel, uma vez, se o item saiu e voltou). Leitura só por list_rental_renter_ratings, que responde
+-- aluguel, uma vez, se o item saiu e voltou, ou se a reclamação de não devolução terminou a favor
+-- dele). Leitura só por list_rental_renter_ratings, que responde
 -- apenas sobre aluguéis em que quem chama é o dono. Visitante não executa nenhuma das duas.
 -- Reversão: drop function public.rate_renter(uuid, integer, text), public.list_rental_renter_ratings(uuid[]);
---   drop table public.rental_renter_reviews.
+--   drop table public.rental_renter_reviews; drop function private.rental_was_kept(public.rental_requests).
 begin;
 
 create table public.rental_renter_reviews (
@@ -19,6 +20,16 @@ create index rental_renter_reviews_renter on public.rental_renter_reviews (rente
 alter table public.rental_renter_reviews enable row level security;
 revoke all on table public.rental_renter_reviews from public, anon, authenticated;
 
+-- Não devolvido: só vale depois de resolvido. A reclamação em aberto, ou recusada pela equipe, não dá nota.
+-- Vale o acordo entre os dois, ou a decisão da equipe que deu parte da caução ao dono.
+create function private.rental_was_kept(r public.rental_requests) returns boolean
+language sql immutable set search_path = '' as $$
+  select coalesce(r.paid_at is not null and coalesce(r.rent_refund_cents, 0) < r.rent_cents
+    and r.returned_at is null and r.problem_kind = 'not_returned' and r.deposit_returned_at is not null
+    and (r.deposit_to_owner_cents > 0 or r.team_decided_at is null), false);
+$$;
+revoke all on function private.rental_was_kept(public.rental_requests) from public, anon, authenticated;
+
 create function public.rate_renter(p_rental_id uuid, p_rating integer, p_comment text)
 returns void language plpgsql security definer set search_path = '' as $$
 declare
@@ -32,7 +43,7 @@ begin
    for update;
   if not found or private.is_suspended(v_actor) then
     raise exception using errcode = '42501', message = 'DOKE_RENTAL_NOT_ALLOWED'; end if;
-  if not private.rental_was_used(v_request) then
+  if not (private.rental_was_used(v_request) or private.rental_was_kept(v_request)) then
     raise exception using errcode = 'P0001', message = 'DOKE_RENTAL_NOT_USED'; end if;
   if p_rating is null or p_rating not between 1 and 5 or char_length(coalesce(v_comment, '')) > 500 then
     raise exception using errcode = '22023', message = 'DOKE_REVIEW_INVALID'; end if;

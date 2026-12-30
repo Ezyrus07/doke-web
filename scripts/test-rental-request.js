@@ -166,6 +166,13 @@ for (const name of fs.readdirSync(root).filter((file) => file.endsWith('.html'))
     await view.locator('#aluguel').getByText(/Sua nota para .*: ★★★★★/).waitFor();
     assert.strictEqual((await view.evaluate(() => window.ratedRenter))[0], 'r9');
     await view.close();
+    // Quem não devolveu também recebe nota, depois que a reclamação termina a favor do dono.
+    const kept = { ...done, returned_at: null, problem_kind: 'not_returned', problem_at: '2026-12-24T12:00:00Z', problem_by: 'dono', problem_reason: 'Não trouxe de volta.', problem_owner_cents: 15000, deposit_to_owner_cents: 15000, rent_refund_cents: 0 };
+    for (const [extra, buttons] of [[{}, 1], [{ deposit_to_owner_cents: 0, problem_owner_cents: 0 }, 1], [{ deposit_returned_at: null, deposit_to_owner_cents: null }, 0], [{ deposit_to_owner_cents: 0, team_decided_at: '2026-12-25T12:00:00Z' }, 0]]) {
+      view = await scored({ ...kept, ...extra }, {});
+      assert.strictEqual(await view.getByRole('button', { name: 'Avaliar quem alugou' }).count(), buttons, JSON.stringify(extra));
+      await view.close();
+    }
     view = await scored(done, {}, true);
     assert.strictEqual(await view.getByRole('button', { name: 'Avaliar quem alugou' }).count(), 0, 'sem a resposta não oferece o que pode falhar');
     await view.close();

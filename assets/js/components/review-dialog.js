@@ -239,7 +239,7 @@
     confirmText: 'Enviar avaliação',
     cancelText: 'Avaliar depois',
     bodyHtml: `<p class="doke-chat-dialog__empty">${escapeText(name)}</p>${stars('rating', 'Nota')}
-      <textarea class="doke-chat-dialog__text" rows="3" maxlength="500" aria-label="Comentário (opcional)" placeholder="Devolveu no dia e em bom estado? (opcional)"></textarea>
+      <textarea class="doke-chat-dialog__text" rows="3" maxlength="500" aria-label="Comentário (opcional)" placeholder="Como foi a devolução? (opcional)"></textarea>
       <p class="doke-chat-dialog__empty">Só o dono que receber um pedido dessa pessoa vê. Não dá para editar.</p>`,
     busyText: 'Enviando...',
     errorText: (failure) => String(failure?.message).includes('REVIEW_EXISTS') ? 'Você já avaliou este aluguel.'
