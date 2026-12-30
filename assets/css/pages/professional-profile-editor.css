@@ -4,7 +4,7 @@
  * Shared profile anatomy, owner controls live in components/profile; the editor is the system dialog.
  */
 @import url("../components/cards/selectable-card.css?v=20261230-cores-2");
-@import url("./profile-foundation.css?v=20261230-iphone-1");
+@import url("./profile-foundation.css?v=20261230-teclado-1");
 @import url("../components/profile/profile-owner-controls.css?v=20261230-cores-2");
 @import url("../components/overlays/system-dialog.css?v=20261230-cpf-3");
 @import url("../components/forms/form-controls.css?v=20261230-busca-1");
@@ -508,6 +508,15 @@ body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-a
 
 [data-portfolio-step="description"] .portfolio-stage :is(canvas, video) {
   max-height: min(30dvh, 250px);
+}
+
+/* Com o teclado aberto sobra pouca altura: a prévia encolhe para o texto e os botões aparecerem. */
+html[data-doke-typing] [data-portfolio-dialog] .portfolio-stage :is(canvas, video) {
+  max-height: 64px;
+}
+
+html[data-doke-typing] [data-portfolio-dialog] :is(.portfolio-strip, .portfolio-cover, .portfolio-pair) {
+  display: none;
 }
 
 @media (min-width: 761px) {

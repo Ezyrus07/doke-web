@@ -307,7 +307,7 @@ body:is(.messages-page-shell, .community-room-shell)
 /* Comment composer variant: reuse shared control anatomy, without the attachment rail. */
 .doke-chat-composer.doke-chat-composer--comment {grid-template-columns:minmax(0,1fr) auto;min-width:0;gap:8px;padding:10px 14px;align-items:end;margin:0;flex:0 0 auto}
 .doke-chat-composer--comment .doke-chat-composer__field {border:1px solid transparent;background:var(--color-bg);border-radius:var(--radius-md)}
-.doke-chat-composer--comment .doke-chat-composer__field > .doke-chat-composer__input.doke-textarea {field-sizing:content;min-width:0;border:0;border-radius:0;outline:0;box-shadow:none;background:transparent;font-weight:400;font-size:var(--font-size-sm);color:var(--color-heading)}
+.doke-chat-composer--comment .doke-chat-composer__field > .doke-chat-composer__input.doke-textarea {field-sizing:content;min-width:0;border:0;border-radius:0;outline:0;box-shadow:none;background:transparent;font-weight:400;/* Menor que 16px faz o iPhone aproximar a tela ao digitar. */font-size:var(--k-text-body);color:var(--color-heading)}
 .doke-chat-composer--comment .doke-chat-composer__input.doke-textarea:focus {border:0;outline:0;box-shadow:none;background:transparent}
 .doke-chat-composer--comment .doke-chat-composer__send:disabled {background:var(--color-primary-soft);color:#84a0bd}
 .doke-chat-composer--comment .doke-chat-composer__emoji {color:var(--color-text-muted)}

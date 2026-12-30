@@ -659,6 +659,11 @@
     border-radius: 0;
   }
 
+  /* A foto encosta no topo; a sobra, quando há, fica junto do texto. */
+  .doke-publication-modal__media > img {
+    object-position: top;
+  }
+
   .doke-publication-modal__head {
     padding-block-start: max(16px, env(safe-area-inset-top));
   }
