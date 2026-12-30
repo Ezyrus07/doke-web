@@ -1095,7 +1095,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/components/profile-products.css?v=20261230-cores-2",
     "assets/css/components/store-card.css?v=20261230-cores-2",
     "assets/css/pages/home/products-row.css?v=20261229-anuncio-v2",
-    "assets/css/pages/search-results.css?v=20261230-cpf-3"
+    "assets/css/pages/search-results.css?v=20261230-campo-2"
   ],
   "/pedidos.html": [
     "assets/css/pages/pedidos-foundation.css?v=20261230-cpf-3",
@@ -1104,7 +1104,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/components/overlays/test-payment-dialog.css?v=20261230-uma-versao-1"
   ],
   "/mensagens.html": [
-    "assets/css/pages/messaging-foundation.css?v=20261230-cpf-3"
+    "assets/css/pages/messaging-foundation.css?v=20261230-campo-2"
   ],
   "/notificacoes.html": [
     "assets/css/pages/notificacoes-foundation.css?v=20261230-uma-versao-1"
@@ -1128,12 +1128,12 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/admin-order-operations.css?v=20261230-letra-1"
   ],
   "/comunidade.html": [
-    "assets/css/pages/comunidade-foundation.css?v=20261230-cpf-3",
+    "assets/css/pages/comunidade-foundation.css?v=20261230-campo-2",
     "assets/css/pages/comunidade-ui-foundation.css?v=20261230-letra-1",
     "assets/css/pages/comunidade-post-shell-foundation.css?v=20261230-contraste-1"
   ],
   "/comunidade-interna.html": [
-    "assets/css/pages/comunidade-interna-foundation.css?v=20261230-cpf-3"
+    "assets/css/pages/comunidade-interna-foundation.css?v=20261230-campo-2"
   ],
   "/produtos.html": [
     "assets/css/pages/produtos-foundation.css?v=20261230-toque-1",
@@ -1142,7 +1142,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/components/overlays/test-payment-dialog.css?v=20261230-uma-versao-1"
   ],
   "/perfil.html": [
-    "assets/css/pages/profile-foundation.css?v=20261230-toque-1"
+    "assets/css/pages/profile-foundation.css?v=20261230-campo-2"
   ],
   "/configuracoes.html": [
     "assets/css/pages/configuracoes-foundation.css?v=20261230-cpf-3"

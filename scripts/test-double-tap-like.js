@@ -77,6 +77,11 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
       await page.getByRole('button', { name: 'Abrir comentários' }).locator('visible=true').first().click();
       await page.locator('.worker-preview__comments .doke-comment-panel__replies').waitFor();
       assert.strictEqual(await page.locator('.worker-preview__comments').getByRole('button', { name: 'Responder' }).count(), 2);
+      // Campo de escrever no cinza padrão, sem contorno colorido.
+      assert.deepStrictEqual(await page.locator('.worker-preview__comments .doke-chat-composer__field').evaluate((node) => {
+        const style = getComputedStyle(node);
+        return [style.backgroundColor, style.borderTopColor];
+      }), ['rgb(236, 237, 242)', 'rgba(0, 0, 0, 0)']);
       await page.waitForTimeout(600);
       await page.screenshot({ path: path.join(require('os').tmpdir(), 'workers-comentarios-' + (touch ? '390' : '1280') + '.png') });
       await context.close();
