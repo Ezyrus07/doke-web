@@ -46,5 +46,12 @@ const draft = () => ({ id: 'p1', description: 'Obra', file: { type: 'image/webp'
   assert.strictEqual(post.video, 'url:dono/p1-2');
   assert.deepStrictEqual([...post.photos], ['url:dono/p1'], 'o vídeo não entra na lista de fotos');
 
+  // O corte só é oferecido quando o banco tem a função; sem ela, nada de erro na tela.
+  for (const error of [null, { code: 'PGRST202' }]) {
+    const window = { DokeSupabase: { getClient: () => ({ rpc: async () => ({ error }) }) } };
+    vm.runInNewContext(source, { window });
+    assert.strictEqual(await window.DokeProfessionalPortfolioRepository.supportsTrim(), !error);
+  }
+
   console.log('[publication-video] ok');
 })().catch(error => { console.error(error); process.exit(1); });

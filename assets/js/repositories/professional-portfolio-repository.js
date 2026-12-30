@@ -115,5 +115,5 @@
     await api.storage.from(bucket).remove(pathsOf({ professional_id: ownerId, id, photo_count: 4 }));
   }
 
-  root.DokeProfessionalPortfolioRepository = Object.freeze({ list, listRecent, listLiked, publish, update, remove });
+  root.DokeProfessionalPortfolioRepository = Object.freeze({ list, listRecent, listLiked, publish, update, remove, supportsTrim });
 })(window);

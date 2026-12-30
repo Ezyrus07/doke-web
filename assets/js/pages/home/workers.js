@@ -138,7 +138,7 @@ window.DokeHomeWorkers = (() => {
     const profile = element('a', '', 'Ver perfil');
     profile.href = 'perfil.html?id=' + encodeURIComponent(post.professional_id);
     line.append(element('strong', '', nameOf(authors, post)), profile);
-    copy.append(line, element('span', '', post.description));
+    copy.append(line, window.DokePublicationModal.fillWithTags(element('span'), post.description, 'workers'));
     const avatar = window.DokeCommentPanel.avatar(authors.get(post.professional_id) || { name: 'Profissional' });
     avatar.classList.add('worker-preview__avatar');
     creator.append(avatar, copy);

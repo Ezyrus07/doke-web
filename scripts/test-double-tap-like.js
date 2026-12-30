@@ -31,7 +31,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
         window.DokePublicationCommentsRepository = { viewerId: async () => 'eu', people: async () => new Map(),
           list: async () => ({ total: 0, comments: [] }), quotableService: async () => '',
           likes: async () => ({ liked, total: liked ? 1 : 0 }), setLike: async (id, value) => { window.calls.push(value); liked = value; } };
-        window.DokePublicationModal.open({ id: 'p1', description: 'Sala', photo: '/assets/img/kontrat-logo-lockup.png' }, { ownerId: 'x' });
+        window.DokePublicationModal.open({ id: 'p1', description: 'Sala #pintura pronta', photo: '/assets/img/kontrat-logo-lockup.png' }, { ownerId: 'x' });
       });
       const like = page.locator('.doke-publication-modal__like');
       await like.waitFor();
@@ -50,6 +50,9 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
       await page.waitForTimeout(300);
       assert.deepStrictEqual(await page.evaluate(() => window.calls), [true], 'repetir não descurte');
       await page.waitForFunction(() => !document.querySelector('.doke-publication-modal__burst'));
+      // Hashtag na descrição leva às publicações com ela.
+      assert.strictEqual(await page.locator('.doke-publication-modal__text a').getAttribute('href'), 'resultados.html?type=publications&q=%23pintura');
+
       // Compartilhar manda o link da publicação, pelo menu do aparelho.
       await page.evaluate(() => { window.shared = []; navigator.share = async (data) => window.shared.push(data.url); });
       await page.getByRole('button', { name: 'Compartilhar' }).locator('visible=true').click();
@@ -66,7 +69,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
         repository.list = async () => ({ total: 2, comments: [
           { id: 'c1', parent_id: null, author_id: 'a', body: 'Ficou ótimo, parabéns!', created_at: new Date().toISOString(), author: { name: '@ana' }, likes: 3, liked: true },
           { id: 'r1', parent_id: 'c1', author_id: 'b', body: 'Obrigada!', created_at: new Date().toISOString(), author: { name: '@maria' }, likes: 0, liked: false }] });
-        window.KontratPublications = { load: async () => [{ id: 'w1', professional_id: 'x', description: 'Pintura', video: '/nada.mp4', photo: '/assets/img/kontrat-logo-lockup.png' }] };
+        window.KontratPublications = { load: async () => [{ id: 'w1', professional_id: 'x', description: 'Pintura #parede', video: '/nada.mp4', photo: '/assets/img/kontrat-logo-lockup.png' }] };
         document.querySelectorAll('[data-list-kind="workers"]').forEach((list, index) => { if (index) list.removeAttribute('data-list-kind'); else delete list.dataset.workerPosts; });
         window.DokeHomeWorkers.create();
         for (let i = 0; i < 100 && !document.querySelector('[data-list-kind="workers"] article:not([aria-hidden])'); i += 1) await new Promise((done) => setTimeout(done, 50));
@@ -79,6 +82,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
       for (let i = 0; i < 2; i += 1) await (touch ? page.touchscreen.tap(rx, ry) : page.mouse.click(rx, ry));
       await page.locator('.worker-preview__reel .doke-publication-modal__burst').waitFor();
       await page.waitForFunction(() => window.calls.length === 1);
+      assert.strictEqual(await page.locator('.worker-preview__item.is-active .worker-preview__creator-copy a[href*="q=%23"]').getAttribute('href'), 'resultados.html?type=workers&q=%23parede');
       await page.getByRole('button', { name: 'Abrir comentários' }).locator('visible=true').first().click();
       await page.locator('.worker-preview__comments .doke-comment-panel__replies').waitFor();
       assert.strictEqual(await page.locator('.worker-preview__comments').getByRole('button', { name: 'Responder' }).count(), 2);

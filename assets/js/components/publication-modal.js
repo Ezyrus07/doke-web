@@ -112,7 +112,7 @@
     }
     const caption = element('figcaption', 'doke-publication-modal__caption');
     const author = element('div', 'doke-publication-modal__author');
-    const text = element('p', 'doke-publication-modal__text', post.description);
+    const text = fillWithTags(element('p', 'doke-publication-modal__text'), post.description, post.video ? 'workers' : 'publications');
     const more = element('button', 'doke-publication-modal__more', 'ver mais');
     more.type = 'button';
     more.setAttribute('aria-expanded', 'false');
@@ -311,6 +311,17 @@
     });
   }
 
+  // Cada #palavra da descrição abre a busca com ela.
+  function fillWithTags(node, value, type) {
+    node.replaceChildren(...String(value || '').split(/(#[\p{L}\p{N}_]+)/u).filter(Boolean).map(part => {
+      if (!/^#[\p{L}\p{N}_]+$/u.test(part)) return part;
+      const link = element('a', 'doke-publication-modal__tag', part);
+      link.href = 'resultados.html?type=' + type + '&q=' + encodeURIComponent(part);
+      return link;
+    }));
+    return node;
+  }
+
   // Publicação e worker mandam o mesmo link, pelo menu de compartilhar do aparelho.
   async function share(post) {
     const url = new URL('inicio.html?publicacao=' + encodeURIComponent(post.id), root.location.href).href;
@@ -340,5 +351,5 @@
     ]);
   }
 
-  root.DokePublicationModal = Object.freeze({ open, mountActions, likeOnDoubleTap, share, playRange });
+  root.DokePublicationModal = Object.freeze({ open, mountActions, likeOnDoubleTap, share, playRange, fillWithTags });
 })(window);
