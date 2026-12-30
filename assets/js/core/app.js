@@ -1162,19 +1162,19 @@ const preloadedStyleHrefs = new Set();
 
 const INTERNAL_VIEW_SCRIPT_HINTS = {
   "/inicio.html": [
-    "assets/js/pages/search-data.js?v=20261230-guia-2",
+    "assets/js/pages/search-data.js?v=20261230-acentos-1",
     "assets/js/pages/home/filters.js?v=20261214-cep-v1",
     "assets/js/pages/home/search.js",
     "assets/js/pages/search/ai-search.js?v=20261230-ia-1",
     "assets/js/pages/home/search-guide.js?v=20261230-paginas-1",
     "assets/js/pages/home/search-panel.js?v=20261230-ia-8",
     "assets/js/components/cep-dialog.js?v=20261214-cep-v1",
-    "assets/js/pages/home.js?v=20261225-bairros-v1"
+    "assets/js/pages/home.js?v=20261230-acentos-1"
   ],
   "/resultados.html": [
     "assets/js/services/postal-code-service.js?v=20261230-uma-versao-1",
     "assets/js/services/search-demand-service.js?v=20261225-registro-v1",
-    "assets/js/pages/search-data.js?v=20261230-guia-2",
+    "assets/js/pages/search-data.js?v=20261230-acentos-1",
     "assets/js/components/publication-viewer.js?v=20261215-modal-v1",
     "assets/js/pages/home/before-after.js?v=20261220-home-v1",
     "assets/js/pages/home/workers.js?v=20261228-inicio-v1",

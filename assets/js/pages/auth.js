@@ -253,7 +253,7 @@ if (authService && signupForm) {
     }
 
     if (!authService.isEmail(email)) {
-      setFeedback(feedback, "error", "Digite um e-mail valido para continuar.");
+      setFeedback(feedback, "error", "Digite um e-mail válido para continuar.");
       return;
     }
 
@@ -422,7 +422,7 @@ if (authService && recoveryForm) {
       recoveryStaté.method === "email" &&
       !authService.isEmail(contact)
     ) {
-      setFeedback(feedback, "error", "Digite um e-mail valido para recuperar o acesso.");
+      setFeedback(feedback, "error", "Digite um e-mail válido para recuperar o acesso.");
       return;
     }
 
@@ -430,7 +430,7 @@ if (authService && recoveryForm) {
       recoveryStaté.method === "phone" &&
       !authService.isPhone(contact)
     ) {
-      setFeedback(feedback, "error", "Digite um telefone valido com DDD.");
+      setFeedback(feedback, "error", "Digite um telefone válido com DDD.");
       return;
     }
 
@@ -442,8 +442,8 @@ if (authService && recoveryForm) {
       });
 
       const message = result.debugCode
-        ? `Codigo enviado para ${result.maskedContact}. Ambiente local: use ${result.debugCode} para redefinir a senha.`
-        : `Codigo enviado para ${result.maskedContact}. Verifique seu contato para continuar a redefinicao.`;
+        ? `Código enviado para ${result.maskedContact}. Ambiente local: use ${result.debugCode} para redefinir a senha.`
+        : `Código enviado para ${result.maskedContact}. Verifique seu contato para criar a nova senha.`;
 
       setFeedback(
         feedback,
@@ -455,7 +455,7 @@ if (authService && recoveryForm) {
     } catch (error) {
       setFeedback(feedback, "error", error.message);
     } finally {
-      setButtonLoading(submitButton, false, "Enviar codigo");
+      setButtonLoading(submitButton, false, "Enviar código");
     }
   });
 
@@ -464,12 +464,12 @@ if (authService && recoveryForm) {
     const nextPassword = nextPasswordInput ? nextPasswordInput.value : "";
 
     if (!recoveryStaté.contact) {
-      setFeedback(feedback, "error", "Solicite o codigo primeiro.");
+      setFeedback(feedback, "error", "Peça o código primeiro.");
       return;
     }
 
     if (!code || !nextPassword) {
-      setFeedback(feedback, "error", "Preencha o codigo recebido e a nova senha.");
+      setFeedback(feedback, "error", "Preencha o código recebido e a nova senha.");
       return;
     }
 
@@ -487,7 +487,7 @@ if (authService && recoveryForm) {
         nextPassword
       });
 
-      setFeedback(feedback, "success", "Senha redefinida com sucesso. Voce ja pode entrar.");
+      setFeedback(feedback, "success", "Senha redefinida com sucesso. Você já pode entrar.");
       await navigateAuth('login.html', { replace: true, source: 'password-reset-success' });
     } catch (error) {
       setFeedback(feedback, "error", error.message);

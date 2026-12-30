@@ -773,7 +773,7 @@ function replaceShell(nextDoc, path) {
 
   function assertDocumentReadyForRoute() {
     if (!document.documentElement || !document.body) {
-      throw new Error('Documento invalido apos troca de rota.');
+      throw new Error('Documento inválido após troca de rota.');
     }
   }
 

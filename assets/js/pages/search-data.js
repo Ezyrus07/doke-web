@@ -108,8 +108,8 @@ window.DokeSearchData = (() => {
 
   const quickFilters = [
     "Com garantia",
-    "Emergencia",
-    "Disponivel hoje",
+    "Emergência",
+    "Disponível hoje",
     "Perto de mim"
   ];
   const catégories = [

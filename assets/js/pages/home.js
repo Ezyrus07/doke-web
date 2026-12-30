@@ -1103,7 +1103,7 @@ const closeOrderFeedback = () => {
 const openOrderFeedback = (payload) => {
   if (!orderFeedback || !payload) return;
   if (orderFeedbackProvider) orderFeedbackProvider.textContent = payload.provider || "Profissional";
-  if (orderFeedbackLocation) orderFeedbackLocation.textContent = payload.locationTitle || payload.location || "Endereco salvo";
+  if (orderFeedbackLocation) orderFeedbackLocation.textContent = payload.locationTitle || payload.location || "Endereço salvo";
   if (orderFeedbackUrgency) orderFeedbackUrgency.textContent = payload.urgency || "Sem pressa";
 
   orderFeedback.hidden = false;
