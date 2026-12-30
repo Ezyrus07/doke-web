@@ -19,8 +19,11 @@
 .profile-products__state[data-tone="danger"] { color: #9b1c1c; }
 .profile-products__note { color: var(--color-text-muted); }
 .profile-products__sides { display: flex; flex-wrap: wrap; gap: 8px; }
-.profile-owner-section-tools:has(> .profile-products__sides) { flex-wrap: wrap; }
-.profile-owner-section-tools > .profile-products__sides { inline-size: 100%; }
+/* No computador e no tablet: título e filtros à esquerda, anunciar à direita, numa linha só. */
+@media (min-width: 761px) {
+  .profile-owner-section-tools > .profile-products__sides { order: 1; margin-inline: 8px auto; }
+  .profile-owner-section-tools > div:has(> [data-product-add]) { order: 2; }
+}
 .profile-products__sides[hidden], .profile-products__item[hidden] { display: none; }
 .profile-products__rental { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; color: var(--color-heading); font-weight: 600; }
 .profile-products__rental > a { color: var(--color-primary); font-weight: 700; }
