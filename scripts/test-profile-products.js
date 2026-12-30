@@ -20,7 +20,7 @@ const FORM = () => fs.readFileSync(path.join(root, 'vender-produto.html'), 'utf8
 const PHOTO = { name: 'a.png', mimeType: 'image/png', buffer: fs.readFileSync(path.join(root, 'assets/img/kontrat-favicon.png')) };
 
 // Banco de mentira, só o que a tela usa.
-function fake({ viewer, rows = [], failUpload = false, seller = true, penalties = [], pauses = [] }) {
+function fake({ viewer, offline = false, rows = [], failUpload = false, seller = true, penalties = [], pauses = [] }) {
   const log = window.log = [];
   const db = { products: rows, product_categories: [{ id: 'comidas', name: 'Comidas e doces' }], product_variants: [], product_media: [], seller_penalties: penalties, seller_suspensions: pauses };
   function query(table) {
@@ -63,7 +63,7 @@ function fake({ viewer, rows = [], failUpload = false, seller = true, penalties 
         if (variant.stock !== args.p_expected_stock) return { error: new Error('DOKE_STOCK_CHANGED') };
         variant.stock = args.p_stock;
       }
-      return { data: seller, error: null };
+      return offline ? { data: null, error: new Error('sem conexão') } : { data: seller, error: null };
     },
     storage: { from: () => ({
       upload: async (p) => { log.push(['upload', p]); await window.hold; return { error: failUpload ? new Error('falhou') : null }; },
@@ -124,8 +124,19 @@ function fake({ viewer, rows = [], failUpload = false, seller = true, penalties 
   const publish = (page) => page.getByRole('button', { name: 'Publicar' }).click();
   const log = (page) => page.evaluate(() => window.log);
   try {
+    // Sem conexão: botão para tentar de novo. Quando o motivo não é a conexão, tentar não ajuda e o botão não aparece.
+    let page = await openForm({ viewer: 'dono', offline: true });
+    const retry = page.locator('[data-product-blocked]').getByRole('button', { name: 'Tentar novamente' });
+    assert.strictEqual(await page.locator('[data-product-blocked-message]').textContent(), 'Não foi possível conferir sua conta.');
+    await Promise.all([page.waitForNavigation(), retry.click()]);
+    await page.close();
+    page = await openForm({ viewer: '' });
+    assert.strictEqual(await page.locator('[data-product-blocked]').isVisible(), true);
+    assert.strictEqual(await page.locator('[data-product-retry]').isVisible(), false);
+    await page.close();
+
     // Erro de preenchimento: nada é gravado e o cursor vai ao campo.
-    let page = await openForm({ viewer: 'dono' });
+    page = await openForm({ viewer: 'dono' });
     assert.strictEqual(await page.evaluate(() => [window.KontratProfileProducts.cents('1.234,50'),
       window.KontratProfileProducts.cents('35'), Number.isNaN(window.KontratProfileProducts.cents('abc'))].join()), '123450,3500,true');
     await next(page);

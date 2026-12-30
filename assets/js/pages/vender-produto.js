@@ -58,8 +58,10 @@
     document.querySelector('[data-post-service-access-pending]')?.setAttribute('hidden', '');
   }
 
-  function block(message) {
+  // Só a falha de conexão ganha o botão: nos outros motivos, tentar de novo não muda nada.
+  function block(message, offline = false) {
     ready();
+    find('[data-product-retry]').hidden = !offline;
     find('[data-product-blocked-message]').textContent = message;
     find('[data-product-blocked]').hidden = false;
     document.documentElement.dataset.professionalAccessState = 'denied';
@@ -286,12 +288,12 @@
 
   async function start() {
     const api = root.DokeSupabase?.getClient();
-    if (!api) return block('Produtos indisponíveis agora. Tente novamente.');
+    if (!api) return block('Não foi possível carregar.', true);
     const ownerId = (await api.auth.getSession()).data?.session?.user?.id;
     if (ownerId) api.from('user_profiles').select('user_id,username,avatar_url').in('user_id', [ownerId]).then((found) => { seller = found.data?.[0] || null; preview(); });
     if (!ownerId) return block('Entre na sua conta para vender um produto.');
     const allowed = await api.rpc('can_sell_products', { p_user_id: ownerId });
-    if (allowed.error) return block('Não foi possível conferir sua conta. Atualize a página.');
+    if (allowed.error) return block('Não foi possível conferir sua conta.', true);
     canSell = Boolean(allowed.data);
     // Sem perfil profissional ainda dá para alugar; conta pausada não anuncia nada.
     if (!canSell && (await root.KontratProfileProducts.standing(api, ownerId)).suspended) {
@@ -299,7 +301,7 @@
     }
 
     const categories = await api.from('product_categories').select('id,name').order('sort_order');
-    if (categories.error) return block('Não foi possível carregar as categorias. Atualize a página.');
+    if (categories.error) return block('Não foi possível carregar as categorias.', true);
     const category = form.elements.namedItem('category_id');
     (categories.data || []).forEach((item) => category.append(new Option(item.name, item.id)));
 
@@ -425,8 +427,9 @@
     });
   }
 
+  find('[data-product-retry]').addEventListener('click', () => root.location.reload());
   start().catch((error) => {
     console.warn('[KontratProducts:start]', error);
-    block('Não foi possível abrir o formulário. Atualize a página.');
+    block('Não foi possível abrir o formulário.', true);
   });
 })(window);
