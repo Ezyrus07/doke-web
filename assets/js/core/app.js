@@ -1095,7 +1095,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/components/profile-products.css?v=20261230-cores-2",
     "assets/css/components/store-card.css?v=20261230-cores-2",
     "assets/css/pages/home/products-row.css?v=20261229-anuncio-v2",
-    "assets/css/pages/search-results.css?v=20261230-campo-2"
+    "assets/css/pages/search-results.css?v=20261230-iphone-1"
   ],
   "/pedidos.html": [
     "assets/css/pages/pedidos-foundation.css?v=20261230-cpf-3",
@@ -1136,13 +1136,13 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/comunidade-interna-foundation.css?v=20261230-campo-2"
   ],
   "/produtos.html": [
-    "assets/css/pages/produtos-foundation.css?v=20261230-tag-2",
+    "assets/css/pages/produtos-foundation.css?v=20261230-iphone-1",
     "assets/css/components/cart.css?v=20261230-cores-2",
     "assets/css/components/product-orders.css?v=20261230-cores-2",
     "assets/css/components/overlays/test-payment-dialog.css?v=20261230-uma-versao-1"
   ],
   "/perfil.html": [
-    "assets/css/pages/profile-foundation.css?v=20261230-tag-2"
+    "assets/css/pages/profile-foundation.css?v=20261230-iphone-1"
   ],
   "/configuracoes.html": [
     "assets/css/pages/configuracoes-foundation.css?v=20261230-cpf-3"

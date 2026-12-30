@@ -374,7 +374,7 @@
    in the immersive mobile preview, not in shared buttons or global shell. */
 @media (max-width: 760px) {
   body.worker-preview-open .worker-preview__actions {
-    right: max(18px, calc(env(safe-area-inset-right) + 14px));
+    right: max(4px, env(safe-area-inset-right));
     /* Acima do bloco de nome, curtir e orçamento, que usa a largura toda. */
     bottom: calc(max(8px, env(safe-area-inset-bottom)) + 136px);
     width: 58px;
@@ -407,7 +407,7 @@
 
 @media (max-width: 380px) {
   body.worker-preview-open .worker-preview__actions {
-    right: max(16px, calc(env(safe-area-inset-right) + 12px));
+    right: max(4px, env(safe-area-inset-right));
     width: 58px;
     gap: 10px;
   }

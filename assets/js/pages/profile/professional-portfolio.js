@@ -62,12 +62,6 @@
     cover.addEventListener('click', () => root.DokePublicationModal.open(post, { ownerId: post.professional_id, trigger: cover }));
     const info = element('div', 'profile-portfolio-post__info');
     info.append(element('p', 'profile-portfolio-post__text', post.description));
-    if (post.published_at) {
-      const date = element('time', 'profile-portfolio-post__date',
-        new Date(post.published_at).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' }));
-      date.dateTime = post.published_at;
-      info.append(date);
-    }
     card.append(cover, info);
     if (menu) card.append(renderMenu());
     return card;
@@ -85,7 +79,7 @@
     const card = element('article', 'profile-portfolio-post profile-portfolio-post--loading');
     card.setAttribute('aria-hidden', 'true');
     const info = element('div', 'profile-portfolio-post__info');
-    info.append(element('span', 'doke-skeleton-line'), element('span', 'doke-skeleton-line'), element('span', 'doke-skeleton-line'));
+    info.append(element('span', 'doke-skeleton-line'));
     card.append(element('span', 'doke-skeleton-line profile-portfolio-post__cover'), info);
     return card;
   }

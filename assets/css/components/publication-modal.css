@@ -207,6 +207,8 @@
 .doke-publication-modal__caption {
   display: grid;
   grid-row: 3;
+  /* A coluna nunca passa da largura da tela. */
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 12px;
   /* A altura acompanha o conteúdo: sem sobra em branco, e a foto ocupa o resto. */
@@ -343,6 +345,12 @@
 .doke-publication-modal__like,
 .doke-publication-modal__open-comments,
 .doke-publication-modal__share {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 6px 12px;
   border: 0;
   border-radius: 999px;
@@ -362,9 +370,13 @@
   gap: 6px;
 }
 
-.doke-publication-modal__like svg {
-  inline-size: 18px;
-  block-size: 18px;
+.doke-publication-modal__like svg,
+.doke-publication-modal__open-comments svg,
+.doke-publication-modal__share svg {
+  /* Sem isto o iPhone encolhia o desenho até sumir. */
+  flex: none;
+  inline-size: 20px;
+  block-size: 20px;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;

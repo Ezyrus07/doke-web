@@ -80,18 +80,16 @@
     link.href = 'perfil.html?id=' + encodeURIComponent(post.professional_id);
     const name = post.author?.username ? '@' + post.author.username : 'Ver perfil';
     if (post.author) link.append(root.DokeCommentPanel.avatar({ name, avatar: post.author.avatar_url }));
-    // Usuário e data em duas linhas ao lado da foto: lado a lado, os dois quebravam no celular.
     const copy = document.createElement('span');
     copy.className = 'profile-portfolio-post__author';
     const handle = document.createElement('span');
     handle.className = 'profile-portfolio-post__handle';
     handle.textContent = name;
     copy.append(handle);
-    const date = node.querySelector('time');
-    if (date) copy.append(date);
     link.append(copy);
     meta.append(link);
-    node.querySelector('.profile-portfolio-post__info').append(meta);
+    // Na vitrine a foto fala por si: embaixo vai só quem publicou. O texto aparece ao abrir.
+    node.querySelector('.profile-portfolio-post__info').replaceChildren(meta);
     return node;
   }
 

@@ -129,11 +129,15 @@
     const reportSlot = element('div');
     actions.setAttribute('aria-busy', 'true');
     actions.append(skeleton('doke-publication-modal__skeleton-action'), likeSlot, quoteSlot, reportSlot);
-    const toggle = element('button', 'doke-publication-modal__open-comments', 'Comentários');
+    const toggle = element('button', 'doke-publication-modal__open-comments');
     toggle.type = 'button';
+    toggle.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.7 8.2 9.2 9.2 0 0 1-3.7-.8L3 20l1.4-4.8A8 8 0 0 1 3.6 12a8.4 8.4 0 0 1 8.7-8.2 8.4 8.4 0 0 1 8.7 7.7Z"></path></svg>';
+    toggle.setAttribute('aria-label', 'Comentários');
     toggle.addEventListener('click', () => dialog.toggleAttribute('data-comments'));
-    const send = element('button', 'doke-publication-modal__share', 'Compartilhar');
+    const send = element('button', 'doke-publication-modal__share');
     send.type = 'button';
+    send.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"></path><path d="m22 2-7 20-4-9-9-4 20-7Z"></path></svg>';
+    send.setAttribute('aria-label', 'Compartilhar');
     send.addEventListener('click', () => share(post));
     actions.append(toggle, send);
     const close = element('button', 'doke-publication-modal__close doke-close-button doke-icon-btn doke-icon-btn--flat');
