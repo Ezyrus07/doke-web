@@ -825,7 +825,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
           ${row.edited_at ? '<span class="community-room__edited">editada</span>' : ''}
         </header>
         ${quoteHtml(row)}
-        <p data-community-post-body>${mentionHtml(row.body)}</p>
+        <p data-community-post-body>${window.DokePublicationLink?.identify(row.body) ? '' : mentionHtml(row.body)}</p>
         ${pollHtml(row, item)}
         ${postImageHtml(row)}
         ${fileHtml(row)}
@@ -841,6 +841,12 @@ window.DokeInitCommunity = function DokeInitCommunity() {
         <div class="community-room__comments" data-community-comments hidden></div>
         </div>
       </article>`).join('');
+    if (window.DokePublicationLink) {
+      const bodyById = new Map(rows.map((row) => [String(row.id), row.body]));
+      roomNode('[data-community-room-posts]').querySelectorAll('[data-community-post-body]').forEach((node) => {
+        window.DokePublicationLink.render(node, bodyById.get(node.closest('[data-community-post-id]').dataset.communityPostId));
+      });
+    }
     window.DokeChatAudio?.restoreState(roomNode('[data-community-room-posts]'), playing);
     if (toEnd) {
       // Depois do quadro: a sala ainda está sendo montada (cabeçalho, caixa de escrever, salas).
@@ -854,7 +860,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     roomNode('[data-community-room-posts-empty] span').textContent = state.query.search ? 'Tente outras palavras.' : emptyPostsText(item);
   };
 
-  const loadRoom = async (id) => {
+  const loadRoom = async (id, preferredChannel) => {
     const [item] = await repository.list({ id, limit: 1 });
     if (!item) return null;
     const leader = item.my_role === 'owner' || item.my_role === 'moderator';
@@ -867,7 +873,8 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       repository.serviceCategory(id).catch(() => '')
     ]);
     item.service_category = serviceCategory;
-    const channel = channels.find((row) => row.id === state.channelId) || channels.find((row) => row.is_default) || null;
+    const channel = channels.find((row) => row.id === preferredChannel)
+      || channels.find((row) => row.id === state.channelId) || channels.find((row) => row.is_default) || null;
     const [code, members, posts, bans, reports, banned, memberRoles] = await Promise.all([
       item.my_role === 'owner' || item.my_role === 'moderator' ? repository.inviteCode(id).catch(() => '') : '',
       item.is_member ? repository.members(id) : [],
@@ -935,7 +942,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       if (attempt) await new Promise((resolve) => window.setTimeout(resolve, retries[attempt - 1]));
       if (!isCurrent()) return;
       try {
-        data = await loadRoom(id);
+        data = await loadRoom(id, !push ? new URLSearchParams(window.location.search).get('canal') : null);
         failed = false;
       } catch (error) {
         failed = true;
@@ -963,6 +970,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     if (push) {
       const url = new URL(window.location.href);
       url.searchParams.set('c', id);
+      url.searchParams.delete('canal');
       window.history.pushState({ community: id }, '', `${url.pathname}${url.search}${url.hash}`);
     }
     if (!splitView.matches) roomView.scrollIntoView?.({ block: 'start' });
@@ -973,6 +981,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     if (push || replace) {
       const url = new URL(window.location.href);
       url.searchParams.delete('c');
+      url.searchParams.delete('canal');
       window.history[replace ? 'replaceState' : 'pushState']({}, '', `${url.pathname}${url.search}${url.hash}`);
     }
     refreshListing();

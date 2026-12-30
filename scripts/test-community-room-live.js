@@ -60,8 +60,10 @@ const fake = ({ me, tables }) => {
   const C = id(6);
   const rpc = {
     list_communities: [{ id: C, name: 'Moradores do Centro', description: 'Vizinhos', category: 'vizinhanca', city: 'São Paulo', state: 'SP', visibility: 'public', member_count: 12, is_member: true, my_role: 'member', created_at: at }],
-    list_community_channels: [{ id: id(7), name: 'Publicações', is_default: true, read_only: false, unread_count: 0 }],
-    list_community_posts: [{ id: id(8), community_id: C, channel_id: id(7), author_id: PRO, author_name: 'Carlos', author_username: 'carlos', body: 'Alguém indica um pintor?', created_at: at, can_delete: false }],
+    list_community_channels: [{ id: id(7), name: 'Publicações', is_default: true, read_only: false, unread_count: 0 },
+      { id: id(9), name: 'Compartilhados', is_default: false, read_only: false, unread_count: 0 }],
+    list_community_posts: [{ id: id(8), community_id: C, channel_id: id(9), author_id: PRO, author_name: 'Carlos', author_username: 'carlos',
+      body: 'https://staging.example/inicio.html?publicacao=publicacao-1', created_at: at, can_delete: false }],
     list_community_members: [{ user_id: CLIENT, username: 'ana', role: 'member' }, { user_id: PRO, username: 'carlos', role: 'member' }],
     my_community_permissions: [], list_community_member_roles: [], community_service_category: '', list_community_events: [], list_community_recommendations: []
   };
@@ -77,12 +79,14 @@ const fake = ({ me, tables }) => {
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto(base + '/comunidade.html?c=' + C, { waitUntil: 'commit' });
+    await page.goto(base + '/comunidade.html?c=' + C + '&canal=' + id(9), { waitUntil: 'commit' });
     // Por link: o que aparece primeiro é o formato da sala, não a lista de comunidades.
     await page.locator('[data-community-room-skeleton]').waitFor({ state: 'visible' });
     const meta = page.locator('[data-community-room-meta]');
     await meta.waitFor({ state: 'visible', timeout: 15000 });
     await page.locator('[data-community-room-skeleton]').waitFor({ state: 'hidden' });
+    assert.equal(await page.locator('[data-channel-id="' + id(9) + '"]').first().getAttribute('aria-current'), 'page');
+    assert.equal(await page.getByRole('link', { name: 'Abrir publicação' }).getAttribute('href'), base + '/inicio.html?publicacao=publicacao-1');
     await page.waitForFunction(() => window.__topic);
     assert.equal(await page.evaluate(() => window.__topic), 'doke:community:' + C + ':ephemeral');
     assert.equal(await page.evaluate(() => window.__private), true);

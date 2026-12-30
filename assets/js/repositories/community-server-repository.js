@@ -137,8 +137,9 @@
     return file.size > FILE_MAX_BYTES ? 'O arquivo pode ter no máximo 10 MB.' : '';
   };
 
-  async function publish(communityId, body, channelId = null, file = null, pollOptions = null, replyTo = null) {
+  async function publish(communityId, body, channelId = null, file = null, pollOptions = null, replyTo = null, options = {}) {
     const authorId = await viewerId();
+    if (options.expectedAuthorId && options.expectedAuthorId !== authorId) throw new Error('share-session-changed');
     const image = !!file && file.type.startsWith('image/');
     const bucket = client().storage.from(image ? IMAGE_BUCKET : FILE_BUCKET);
     let path = null;
