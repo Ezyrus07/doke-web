@@ -83,18 +83,28 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
       await page.locator('.worker-preview__reel .doke-publication-modal__burst').waitFor();
       await page.waitForFunction(() => window.calls.length === 1);
       assert.strictEqual(await page.locator('.worker-preview__item.is-active .worker-preview__creator-copy a[href*="q=%23"]').getAttribute('href'), 'resultados.html?type=workers&q=%23parede');
-      const speed = page.locator('.worker-preview__item.is-active').getByRole('button', { name: /Velocidade/ });
-      for (const next of ['1,5x', '2x', '', '1,5x']) { await speed.click(); assert.strictEqual(await speed.textContent(), next); }
-      assert.strictEqual(await page.evaluate(() => document.querySelector('.worker-preview__item.is-active video').playbackRate), 1.5);
-      // Segurar no vídeo acelera só enquanto o dedo está ali, sem pausar nem curtir.
-      const rateNow = () => page.evaluate(() => document.querySelector('.worker-preview__item.is-active video').playbackRate);
-      await page.evaluate(() => Object.defineProperty(document.querySelector('.worker-preview__item.is-active video'), 'paused', { configurable: true, get: () => false }));
-      await page.mouse.move(rx, ry);
-      await page.mouse.down();
-      await page.waitForTimeout(500);
-      assert.strictEqual(await rateNow(), 2);
+      // Como no Instagram: segurar no lado acelera, segurar no meio pausa; soltar volta, sem curtir de novo.
+      await page.evaluate(() => {
+        const video = document.querySelector('.worker-preview__item.is-active video');
+        window.played = [];
+        Object.defineProperty(video, 'paused', { configurable: true, get: () => false });
+        video.pause = () => window.played.push('pause');
+        video.play = async () => { window.played.push('play'); };
+      });
+      const fast = page.locator('.worker-preview__item.is-active .doke-publication-modal__fast');
+      const rate = () => page.evaluate(() => document.querySelector('.worker-preview__item.is-active video').playbackRate);
+      const hold = async (x) => { await page.mouse.move(x, ry); await page.mouse.down(); await page.waitForTimeout(500); };
+      await hold(reel.x + reel.width * 0.1);
+      assert.strictEqual(await rate(), 2);
+      assert.strictEqual(await fast.isVisible(), true);
       await page.mouse.up();
-      assert.strictEqual(await rateNow(), 1.5);
+      assert.strictEqual(await rate(), 1);
+      assert.strictEqual(await fast.isVisible(), false);
+      await hold(rx);
+      assert.deepStrictEqual(await page.evaluate(() => window.played), ['pause']);
+      await page.mouse.up();
+      assert.deepStrictEqual(await page.evaluate(() => window.played), ['pause', 'play']);
+      assert.strictEqual(await page.evaluate(() => window.calls.length), 1);
       await page.getByRole('button', { name: 'Abrir comentários' }).locator('visible=true').first().click();
       await page.locator('.worker-preview__comments .doke-comment-panel__replies').waitFor();
       assert.strictEqual(await page.locator('.worker-preview__comments').getByRole('button', { name: 'Responder' }).count(), 2);
@@ -119,7 +129,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
         window.DokePublicationModal.mountActions(holder, { id: 'p3', professional_id: 'x' }, holder);
       });
       assert.strictEqual(await page.locator('#held .doke-publication-modal__like').count(), 1);
-      await page.locator('dialog.doke-publication-modal').getByRole('button', { name: /Velocidade/ }).waitFor();
+      await page.locator('dialog.doke-publication-modal .doke-publication-modal__fast').waitFor({ state: 'attached' });
       await page.evaluate(() => document.querySelector('dialog.doke-publication-modal').close());
       await page.locator('#held .doke-publication-modal__report').dispatchEvent('click');
       await page.getByRole('button', { name: 'Golpe ou propaganda enganosa' }).click();

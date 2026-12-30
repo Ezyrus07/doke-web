@@ -15,50 +15,36 @@
     return node;
   }
 
-  const RATES = [1, 1.5, 2];
-  let rate = 1;
-
-  // Um toque no símbolo troca a velocidade, e vale para o próximo vídeo também.
-  // Segurar no vídeo acelera para 2x só enquanto o dedo está ali.
-  function speedButton(video, className, iconClass) {
-    const button = element('button', className);
-    button.type = 'button';
-    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5v11l7.5-5.5L4 6.5Z"></path><path d="M12.5 6.5v11L20 12l-7.5-5.5Z"></path></svg>';
-    if (iconClass) {
-      const icon = element('span', iconClass);
-      icon.append(button.firstChild);
-      button.append(icon);
-    }
-    const label = element('span');
-    button.append(label);
-    let held = false;
+  // Como no Instagram: segurar num dos lados acelera para 2x; segurar no meio pausa.
+  // Soltar volta ao normal. Devolve o aviso "2x", que flutua sobre o vídeo sem mexer em nada.
+  function holdVideo(video) {
+    const badge = element('span', 'doke-publication-modal__fast', '2x ▸▸');
+    badge.hidden = true;
+    badge.setAttribute('aria-hidden', 'true');
+    let held = '';
     let timer;
     let start;
     let swallow = false;
-    const paint = () => {
-      const now = held ? 2 : rate;
-      const text = String(now).replace('.', ',') + 'x';
-      video.defaultPlaybackRate = video.playbackRate = now;
-      // Na velocidade normal fica só o símbolo.
-      label.textContent = now === 1 ? '' : text;
-      button.setAttribute('aria-label', 'Velocidade do vídeo: ' + text);
-    };
-    button.addEventListener('click', () => {
-      rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length];
-      paint();
-    });
     const release = () => {
       clearTimeout(timer);
       if (!held) return false;
-      held = false;
-      paint();
+      if (held === 'fast') video.playbackRate = 1;
+      else video.play().catch(() => {});
+      held = '';
+      badge.hidden = true;
       return true;
     };
     video.addEventListener('pointerdown', event => {
       // A barra de controles do vídeo continua só dela.
       if (event.button !== 0 || video.paused || (video.controls && event.offsetY > video.clientHeight - 60)) return;
+      const side = Math.abs(event.offsetX / video.clientWidth - .5) > .2;
       start = { x: event.clientX, y: event.clientY };
-      timer = setTimeout(() => { held = true; paint(); }, 350);
+      timer = setTimeout(() => {
+        held = side ? 'fast' : 'pause';
+        if (side) video.playbackRate = 2;
+        else video.pause();
+        badge.hidden = !side;
+      }, 350);
     });
     video.addEventListener('pointermove', event => {
       if (!held && start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) clearTimeout(timer);
@@ -78,9 +64,7 @@
       event.stopImmediatePropagation();
     }, true);
     video.addEventListener('contextmenu', event => event.preventDefault());
-    video.addEventListener('play', paint);
-    paint();
-    return button;
+    return badge;
   }
 
   // O enquadramento escolhido é aplicado na exibição; o arquivo não é recortado.
@@ -169,7 +153,7 @@
     const media = element('figure', 'doke-publication-modal__media');
     if (post.video) {
       const video = player(post);
-      media.append(video, speedButton(video, 'doke-publication-modal__speed'));
+      media.append(video, holdVideo(video));
     } else if (post.before_after && post.photos?.length === 2) {
       media.append(compare(post));
     } else if (post.photo) {
@@ -463,5 +447,5 @@
     ]);
   }
 
-  root.DokePublicationModal = Object.freeze({ open, mountActions, holdLike, speedButton, likeOnDoubleTap, share, playRange, fillWithTags });
+  root.DokePublicationModal = Object.freeze({ open, mountActions, holdLike, holdVideo, likeOnDoubleTap, share, playRange, fillWithTags });
 })(window);

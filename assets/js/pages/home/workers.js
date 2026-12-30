@@ -144,7 +144,7 @@ window.DokeHomeWorkers = (() => {
     creator.append(avatar, copy);
     const actions = element('div', 'doke-publication-modal__actions');
     caption.append(creator, actions);
-    reel.append(video, element('div', 'worker-preview__shade'), play, caption);
+    reel.append(video, element('div', 'worker-preview__shade'), play, caption, window.DokePublicationModal.holdVideo(video));
 
     const side = element('aside', 'worker-preview__actions');
     side.setAttribute('aria-label', 'Ações do vídeo');
@@ -154,8 +154,7 @@ window.DokeHomeWorkers = (() => {
     send.addEventListener('click', () => window.DokePublicationModal.share(post));
     const like = element('div', 'worker-preview__like');
     window.DokePublicationModal.holdLike(like, 'worker-preview__action-icon');
-    const speed = window.DokePublicationModal.speedButton(video, 'worker-preview__action', 'worker-preview__action-icon');
-    side.append(like, comments, send, speed);
+    side.append(like, comments, send);
     item.append(reel, side);
 
     // Curtir, orçamento e denúncia são os mesmos da publicação; só chegam quando o vídeo aparece.

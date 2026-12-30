@@ -60,33 +60,33 @@
   object-fit: contain;
 }
 
-.doke-publication-modal__speed {
-  position: relative;
+.doke-publication-modal__fast {
   grid-area: 2 / 1;
-  align-self: start;
-  justify-self: end;
-  margin: 12px;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-inline-size: 44px;
-  min-block-size: 44px;
-  padding-inline: 11px;
-  border: 0;
+  align-self: end;
+  justify-self: center;
+  position: relative;
+  z-index: 3;
+  margin-block-end: 64px;
+  padding: 6px 14px;
   border-radius: 999px;
   background: rgb(15 23 42 / 62%);
   color: #fff;
-  font: inherit;
+  font-size: var(--font-size-sm);
   font-weight: 800;
-  cursor: pointer;
+  pointer-events: none;
 }
 
-.doke-publication-modal__speed svg {
-  inline-size: 20px;
-  block-size: 20px;
-  fill: currentColor;
+.doke-publication-modal__fast[hidden] {
+  display: none;
+}
+
+/* No worker o aviso fica acima da legenda. */
+.worker-preview__reel > .doke-publication-modal__fast {
+  position: absolute;
+  inset-block-end: 132px;
+  inset-inline-start: 50%;
+  margin: 0;
+  transform: translateX(-50%);
 }
 
 /* Segurar no vídeo acelera: o telefone não abre o menu de salvar por cima. */
