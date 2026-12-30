@@ -332,6 +332,26 @@ body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-a
   border-radius: 6px;
 }
 
+/* Dois dedos aproximam a foto; a janela continua rolando para cima e para baixo. */
+.portfolio-stage canvas {
+  touch-action: pan-y;
+}
+
+.portfolio-stage[data-pair] {
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.portfolio-stage canvas[data-off] {
+  opacity: 0.55;
+}
+
+.portfolio-tools:not([hidden]) {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--doke-space-2, 8px);
+}
+
 .portfolio-stage video {
   height: min(38dvh, 320px);
 }

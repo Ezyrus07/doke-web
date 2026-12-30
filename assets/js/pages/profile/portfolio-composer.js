@@ -14,7 +14,21 @@
     return node;
   }
 
-  const size = source => ({ width: source.naturalWidth || source.videoWidth, height: source.naturalHeight || source.videoHeight });
+  const size = source => ({ width: source.naturalWidth || source.videoWidth || source.width, height: source.naturalHeight || source.videoHeight || source.height });
+
+  // Girar gera outra imagem na tela; a foto escolhida continua como veio.
+  function turned(source, degrees) {
+    if (!degrees) return source;
+    const { width, height } = size(source);
+    const canvas = document.createElement('canvas');
+    canvas.width = degrees % 180 ? height : width;
+    canvas.height = degrees % 180 ? width : height;
+    const context = canvas.getContext('2d');
+    context.translate(canvas.width / 2, canvas.height / 2);
+    context.rotate(degrees * Math.PI / 180);
+    context.drawImage(source, -width / 2, -height / 2);
+    return canvas;
+  }
 
   // Retângulo da imagem original que o enquadramento escolhido deixa visível.
   function cropArea(item) {
@@ -58,7 +72,7 @@
     draw(item, canvas);
     const small = await encode(canvas);
     const { width, height } = size(item.media);
-    const untouched = !Number(item.format) && item.zoom === 1 && Math.max(width, height) <= limits.side;
+    const untouched = !Number(item.format) && item.zoom === 1 && !item.turn && Math.max(width, height) <= limits.side;
     return untouched && item.file.size <= small.size ? item.file : small;
   }
 
@@ -93,6 +107,14 @@
     const editor = find('[data-portfolio-editor]');
     const stage = find('[data-portfolio-stage]');
     const canvas = stage.querySelector('canvas');
+    // Segunda tela do antes e depois, lado a lado com a primeira.
+    const mate = element('canvas');
+    canvas.after(mate);
+    const tools = find('[data-portfolio-tools]');
+    const turnButton = find('[data-portfolio-turn]');
+    const resetButton = find('[data-portfolio-reset]');
+    const fingers = new Map();
+    let pinch;
     const controls = find('[data-portfolio-controls]');
     const zoomField = find('[data-portfolio-zoom]');
     const play = find('[data-portfolio-play]');
@@ -118,11 +140,20 @@
 
     const current = () => items[selected];
     const isVideo = () => items[0]?.kind === 'video';
+    const pairing = () => !writing && beforeAfter.checked && items.length === 2;
+    const screenOf = () => pairing() && selected === 1 ? mate : canvas;
+    const changed = item => Boolean(Number(item.format)) || item.zoom !== 1 || item.x !== 50 || item.y !== 50 || Boolean(item.turn);
+    const syncReset = () => { resetButton.disabled = !current() || !changed(current()); };
 
     function paintStage() {
       const item = current();
       stage.querySelector('video')?.remove();
       canvas.hidden = !item || item.kind === 'video';
+      mate.hidden = !pairing();
+      stage.toggleAttribute('data-pair', pairing());
+      canvas.toggleAttribute('data-off', pairing() && selected !== 0);
+      mate.toggleAttribute('data-off', pairing() && selected !== 1);
+      syncReset();
       play.hidden = writing || item?.kind !== 'video';
       play.textContent = 'Tocar vídeo';
       if (!item) return;
@@ -133,7 +164,8 @@
         video.onplay = () => { play.textContent = 'Pausar'; };
         video.onpause = () => { play.textContent = 'Tocar vídeo'; };
         stage.prepend(video);
-      } else draw(item, canvas);
+      } else if (pairing()) { draw(items[0], canvas); draw(items[1], mate); }
+      else draw(item, canvas);
       // Só há o que arrastar quando o formato ou o zoom cortam a imagem.
       stage.toggleAttribute('data-can-pan', !writing && (Boolean(Number(item.format)) || item.zoom > 1));
     }
@@ -217,6 +249,8 @@
       pair.hidden = writing || isVideo() || items.length !== 2;
       swap.hidden = !beforeAfter.checked;
       zoomField.hidden = isVideo();
+      tools.hidden = writing || !items.length;
+      turnButton.hidden = isVideo();
       details.hidden = submit.hidden = !writing;
       next.hidden = writing;
       next.disabled = !items.length;
@@ -272,7 +306,7 @@
           continue;
         }
         if (signal.aborted || !dialog.open) { URL.revokeObjectURL(url); return; }
-        items.push({ file, url, media, kind: video ? 'video' : 'photo', format: 'original', zoom: 1, x: 50, y: 50 });
+        items.push({ file, url, media, original: media, kind: video ? 'video' : 'photo', format: 'original', zoom: 1, x: 50, y: 50, turn: 0 });
         selected = items.length - 1;
       }
       paint();
@@ -283,8 +317,18 @@
       item.x = Math.max(0, Math.min(100, x));
       item.y = Math.max(0, Math.min(100, y));
       if (item.kind === 'video') frameVideo(item.media, item);
-      else draw(item, canvas);
+      else draw(item, screenOf());
+      syncReset();
     }
+
+    function zoomTo(value) {
+      const item = current();
+      item.zoom = Math.max(1, Math.min(3, Math.round(value * 20) / 20));
+      cropZoom.value = String(item.zoom);
+      paintStage();
+    }
+
+    const spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
 
     function reset() {
       items.forEach(item => { URL.revokeObjectURL(item.url); dropCover(item); });
@@ -330,16 +374,40 @@
       if (!writing && !busy) addFiles(event.dataTransfer.files);
     }, options);
     cropFormat.addEventListener('change', () => { current().format = cropFormat.value; paintStage(); }, options);
+    turnButton.addEventListener('click', () => {
+      const item = current();
+      item.turn = (item.turn + 90) % 360;
+      item.media = turned(item.original, item.turn);
+      item.x = item.y = 50;
+      paint();
+    }, options);
+    resetButton.addEventListener('click', () => {
+      Object.assign(current(), { media: current().original, format: 'original', zoom: 1, x: 50, y: 50, turn: 0 });
+      paint();
+    }, options);
     cropZoom.addEventListener('input', () => { current().zoom = Number(cropZoom.value); paintStage(); }, options);
     beforeAfter.addEventListener('change', paint, options);
     swap.addEventListener('click', () => { items.reverse(); selected = 1 - selected; paint(); }, options);
     stage.addEventListener('pointerdown', event => {
+      if (!writing && event.button === 0 && current() && !isVideo() && !event.target.closest('button')) {
+        if (pairing() && (event.target === canvas || event.target === mate) && event.target !== screenOf()) {
+          selected = event.target === mate ? 1 : 0;
+          paint();
+        }
+        fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        if (fingers.size === 2) { drag = undefined; pinch = { from: spread() || 1, zoom: current().zoom }; return; }
+      }
       if (!stage.hasAttribute('data-can-pan') || event.button !== 0 || event.target.closest('button')) return;
       const bounds = event.target.getBoundingClientRect();
       drag = { id: event.pointerId, x: event.clientX, y: event.clientY, startX: current().x, startY: current().y, bounds };
       stage.setPointerCapture(event.pointerId);
     }, options);
+    for (const type of ['pointerup', 'pointercancel']) {
+      stage.addEventListener(type, event => { fingers.delete(event.pointerId); if (fingers.size < 2) pinch = undefined; }, options);
+    }
     stage.addEventListener('pointermove', event => {
+      if (fingers.has(event.pointerId)) fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (pinch) { if (fingers.size === 2) zoomTo(pinch.zoom * spread() / pinch.from); return; }
       if (drag?.id !== event.pointerId) return;
       // Arrastar a imagem para um lado mostra o que está do outro.
       move(drag.startX - (event.clientX - drag.x) / drag.bounds.width * 100,
@@ -386,7 +454,7 @@
         return;
       }
       // A mesma escolha reaproveita o envio; qualquer mudança começa outro.
-      const signature = JSON.stringify([beforeAfter.checked, items.map(item => [item.file.name, item.file.size, item.format, item.zoom, item.x, item.y, item.cover?.file.name, item.cover?.file.size])]);
+      const signature = JSON.stringify([beforeAfter.checked, items.map(item => [item.file.name, item.file.size, item.format, item.zoom, item.x, item.y, item.turn, item.cover?.file.name, item.cover?.file.size])]);
       busy = submit.disabled = cancel.disabled = description.disabled = true;
       message.textContent = isVideo() ? 'Enviando o vídeo…' : 'Publicando…';
       try {
