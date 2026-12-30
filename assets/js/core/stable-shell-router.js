@@ -206,7 +206,7 @@
     '/ajuda.html'
   ];
 
-  var MENU_WARM_ROUTES = ['/pedidos.html', '/mensagens.html'];
+  var MENU_WARM_ROUTES = ['/pedidos.html', '/mensagens.html', '/produtos.html', '/comunidade.html', '/notificacoes.html'];
 
   function isEnabled() {
     try {
@@ -1288,7 +1288,7 @@ function replaceShell(nextDoc, path) {
     return preparation;
   }
 
-  // Quem entrou usa Pedidos e Mensagens o tempo todo: com a tela parada, os estilos delas já chegam,
+  // Quem entrou usa os destinos do menu o tempo todo: com a tela parada, os estilos deles já chegam,
   // uma de cada vez, e o clique não precisa esperar. Visitante não baixa nada a mais.
   async function warmMenuRoutes(current) {
     var client = window.DokeSupabase && window.DokeSupabase.getClient();

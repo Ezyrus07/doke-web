@@ -1,4 +1,4 @@
-// Parado no Início, quem entrou já recebe os estilos de Pedidos e Mensagens: o clique abre a página sem esperar.
+// Parado no Início, quem entrou já recebe os estilos dos destinos do menu: o clique abre a página sem esperar.
 const assert = require('node:assert'), fs = require('node:fs'), http = require('node:http'), path = require('node:path');
 const { chromium } = require('playwright');
 
@@ -33,7 +33,7 @@ const fake = (user) => "window.DokeSupabase={getClient:()=>({auth:{getSession:as
   try {
     let page = await open(true);
     const early = await waiting(page);
-    for (const part of ['pedidos-foundation.css', 'messaging-foundation.css']) assert.ok(early.some((href) => href.includes(part)), 'adiantado: ' + part);
+    for (const part of ['pedidos-foundation.css', 'messaging-foundation.css', 'produtos-foundation.css', 'comunidade-foundation.css', 'notificacoes-foundation.css']) assert.ok(early.some((href) => href.includes(part)), 'adiantado: ' + part);
     slow = true;
     const took = await page.evaluate(async (address) => {
       const log = window.__dokeRouteTransitions;
