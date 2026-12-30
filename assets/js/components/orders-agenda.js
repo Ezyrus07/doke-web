@@ -77,18 +77,6 @@
     return item;
   }
 
-  // O formato que todo calendário lê (iPhone, Google, Outlook). O mesmo código de cada item evita repetir ao baixar de novo.
-  function calendarFile(events) {
-    const compact = (value) => value.replace(/[-:]|\.\d+/g, '');
-    const clean = (value) => String(value).replace(/([\\;,])/g, '\\$1').replace(/\s+/g, ' ');
-    const stamp = compact(new Date().toISOString());
-    const lines = events.flatMap((event) => ['BEGIN:VEVENT', 'UID:' + event.id + '@kontrat', 'DTSTAMP:' + stamp,
-      ...(event.at ? ['DTSTART:' + compact(new Date(event.at).toISOString()), 'DURATION:PT1H'] : ['DTSTART;VALUE=DATE:' + compact(event.day)]),
-      'SUMMARY:' + clean(event.at ? event.name : event.when + ': ' + event.name), 'DESCRIPTION:' + clean(event.text),
-      'URL:' + new URL(event.href, root.location.href).href, 'END:VEVENT']);
-    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Kontrat//Agenda//PT', ...lines, 'END:VCALENDAR', ''].join('\r\n');
-  }
-
   // Calendário do mês ao lado da lista: os dias com compromisso vêm marcados e tocar num dia mostra só ele.
   function draw(box, today, events) {
     let chosen = '';
@@ -122,7 +110,7 @@
     const side = node('div', 'orders-agenda__calendar');
     const keep = node('button', 'doke-btn doke-btn--tonal orders-agenda__keep', 'Pôr no meu calendário');
     keep.type = 'button';
-    keep.addEventListener('click', () => root.KontratDeviceShare.save('agenda-kontrat.ics', 'text/calendar', calendarFile(events)));
+    keep.addEventListener('click', () => root.KontratDeviceShare.calendar('agenda-kontrat.ics', events.map((event) => ({ ...event, title: event.at ? event.name : event.when + ': ' + event.name }))));
     side.append(calendar.box, keep);
     fill();
     box.replaceChildren(side, list);

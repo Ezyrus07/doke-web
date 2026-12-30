@@ -525,6 +525,25 @@
   };
 
   // As mesmas ações do cartão, sem criar outro caminho: quem responde ao toque continua o mesmo.
+  // Serviço concluído: um lembrete no calendário de quem contratou, com o caminho para contratar de novo.
+  const remindButton = (order, rehire) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'doke-btn doke-btn--ghost';
+    button.textContent = 'Lembrar de refazer';
+    button.addEventListener('click', async () => {
+      const months = Number(await window.DokeChatDialog.open({ title: 'Quando quer ser lembrado?',
+        bodyHtml: '<p class="doke-chat-dialog__empty">O lembrete vai para o calendário deste aparelho.</p><div class="doke-chat-dialog__list">'
+          + [[3, 'Daqui a 3 meses'], [6, 'Daqui a 6 meses'], [12, 'Daqui a 1 ano']].map(([id, label]) =>
+            '<button type="button" class="doke-chat-dialog__option" data-dialog-option="' + id + '"><span>' + label + '</span></button>').join('') + '</div>' }));
+      if (!months) return;
+      const name = clean(order.card.querySelector('h3, .order-card__title')?.textContent) || 'serviço';
+      window.KontratDeviceShare.calendar('lembrete-kontrat.ics', [{ id: 'refazer-' + order.card.dataset.remoteOrderId, alarm: true,
+        day: window.KontratDeviceShare.monthsAhead(months), title: 'Refazer: ' + name, text: 'Contratar de novo pela Kontrat', href: rehire.getAttribute('href') }]);
+    });
+    return button;
+  };
+
   const renderTurn = (layer, order) => {
     const block = layer.querySelector('[data-detail-turn]');
     const target = layer.querySelector('[data-detail-turn-actions]');
@@ -545,6 +564,8 @@
         if (button.hasAttribute('data-order-pay')) copy.querySelector('span').textContent = `Pagar ${order.card.dataset.detailBudget}`;
         return copy;
       });
+    const rehire = order.card.querySelector('[data-order-rehire]');
+    if (rehire && window.KontratDeviceShare) buttons.push(remindButton(order, rehire));
     target.replaceChildren(...buttons);
     block.hidden = !buttons.length;
     // Com uma ação na vez, a conversa do rodapé deixa de disputar atenção.

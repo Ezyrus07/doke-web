@@ -74,7 +74,7 @@ async function openDetail(browser, origin, { width, role, status, budget, readEr
       } },
     };
   }, { orderId: ORDER, role, status, budget, readError, chats });
-  for (const file of ['core/order-turn.js', 'ui/system-dialog.js', 'components/chat-dialog.js', 'components/decline-reason-dialog.js', 'components/payment/test-payment-dialog.js', 'pages/order-visit.js', 'pages/pedidos-local-orders.js',
+  for (const file of ['core/order-turn.js', 'ui/system-dialog.js', 'components/chat-dialog.js', 'components/device-share.js', 'components/decline-reason-dialog.js', 'components/payment/test-payment-dialog.js', 'pages/order-visit.js', 'pages/pedidos-local-orders.js',
     'pages/pedidos/orders-data.js', 'pages/pedidos/orders-intelligence.js', 'pages/pedidos/orders-detail-talk.js', 'pages/pedidos/orders-details.js']) {
     await page.addScriptTag({ path: path.join(root, 'assets/js', file) });
   }
@@ -143,6 +143,26 @@ async function openDetail(browser, origin, { width, role, status, budget, readEr
     await page.close();
     page = await openDetail(browser, origin, { width: 390, role: 'client', status: 'cancelled', budget: null });
     assert.strictEqual(await page.locator('[data-detail-turn]').isHidden(), true, 'pedido encerrado não mostra o bloco');
+    await page.close();
+    // Serviço concluído: quem contratou leva um lembrete para o próprio calendário, só se quiser.
+    page = await openDetail(browser, origin, { width: 390, role: 'client', status: 'completed', budget });
+    const remind = page.locator('[data-detail-turn]').getByRole('button', { name: 'Lembrar de refazer' });
+    await remind.click();
+    if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, 'lembrar-390.png') });
+    let files = 0;
+    page.on('download', () => { files += 1; });
+    await page.keyboard.press('Escape');
+    await page.locator('[data-doke-chat-dialog]').waitFor({ state: 'detached' });
+    await remind.click();
+    const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Daqui a 6 meses' }).click()]);
+    const ics = fs.readFileSync(await file.path(), 'utf8');
+    const day = await page.evaluate(() => window.KontratDeviceShare.monthsAhead(6));
+    assert.ok(ics.includes('SUMMARY:Refazer: Pintura da sala') && ics.includes('DTSTART;VALUE=DATE:' + day.replaceAll('-', '')), ics);
+    assert.ok(ics.includes('perfil.html?id=other') && ics.includes('BEGIN:VALARM') && ics.includes('UID:refazer-' + ORDER));
+    assert.strictEqual(files, 1, 'fechar não baixa nada');
+    await page.close();
+    page = await openDetail(browser, origin, { width: 390, role: 'professional', status: 'completed', budget });
+    assert.strictEqual(await page.getByRole('button', { name: 'Lembrar de refazer' }).count(), 0);
     await page.close();
     // Banco que não deixa ler a proposta: a tela segue com o que já tem, sem linhas vazias.
     page = await openDetail(browser, origin, { width: 390, role: 'client', status: 'quoted', budget, readError: true });

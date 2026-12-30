@@ -27,6 +27,9 @@ assert.ok(!/doke-extrato/.test(read('assets/js/pages/carteira.js')), 'o extrato 
     // Planilha: nada vira fórmula, e dinheiro negativo continua dinheiro.
     const cells = await page.evaluate(() => ['=1+1', '@a', '+x', '-cmd', '-R$ 5,00', '-3', 'Pintura; sala', 'a "b"', null].map(window.KontratDeviceShare.cell));
     assert.deepStrictEqual(cells, ["'=1+1", "'@a", "'+x", "'-cmd", '-R$ 5,00', '-3', '"Pintura; sala"', '"a ""b"""', '']);
+    // Fim de mês não pula para o mês seguinte.
+    const ahead = await page.evaluate(() => [['2026-08-31', 6], ['2026-12-30', 3], ['2028-02-29', 12]].map(([day, months]) => window.KontratDeviceShare.monthsAhead(months, day)));
+    assert.deepStrictEqual(ahead, ['2027-02-28', '2027-03-30', '2029-02-28']);
     const [file] = await Promise.all([page.waitForEvent('download'), page.evaluate(() => window.KontratDeviceShare.save('kontrat.csv', 'text/csv', 'olá'))]);
     assert.strictEqual(file.suggestedFilename(), 'kontrat.csv');
     assert.strictEqual(fs.readFileSync(await file.path(), 'utf8'), 'olá');
