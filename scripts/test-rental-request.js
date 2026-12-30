@@ -41,6 +41,8 @@ function fake({ viewer, requests = [], busy = [], error = null, week = null, tim
       if (name === 'rental_busy_dates') return { data: busy, error: null };
       if (name === 'sync_rentals') return { data: null, error: null };
       if (name === 'rental_times') return { data: times, error: null };
+      if (name === 'list_rental_renter_ratings') return window.noRenterRatings ? { data: null, error: { message: 'sem a função' } }
+        : { data: requests.filter((r) => r.owner_id === viewer && args.p_rental_ids.includes(r.id)).map((r) => ({ rental_id: r.id, ...(window.renterRatings?.[r.id] || { total: 0 }) })), error: null };
       if (name === 'list_my_rental_reviews') return { data: ratings.filter((entry) => args.p_rental_ids.includes(entry.rental_id)), error: null };
       window.log.push([name, args]);
       if (error) return { data: null, error: { message: error } };
@@ -74,7 +76,7 @@ function fake({ viewer, requests = [], busy = [], error = null, week = null, tim
   }) };
   // A janela e o envio de fotos têm teste próprio: aqui ela confirma na hora, sem foto.
   window.DokeChatDialog = { chooseOne: async ({ options }) => { window.offered = options.map((item) => item.label); return window.pick || options[0].id; }, open: async (options) => { window.asked = options.title; await options.submit(window.answers || { files: [] }); return true; } };
-  window.DokeReview = { withPhotos: async (api, bucket, files, save) => { window.bucket = bucket; return save([]); },
+  window.DokeReview = { askRenter: async (api, id, name) => { window.ratedRenter = [id, name]; window.renterRatings = { [id]: { my_rating: 5, average: 5, total: 1 } }; return true; }, withPhotos: async (api, bucket, files, save) => { window.bucket = bucket; return save([]); },
     starsText: (rating) => '★'.repeat(rating), askRental: async (api, id, name) => { window.rated = [id, name]; ratings.push({ rental_id: id, rating: 5 }); return true; } };
   // A janela de pagamento tem teste próprio: aqui só se confere o que o aluguel pede a ela.
   window.DokeTestPayment = { open: (options) => { window.paying = options; } };
@@ -143,6 +145,49 @@ for (const name of fs.readdirSync(root).filter((file) => file.endsWith('.html'))
     await (await day(box, to)).click();
   };
   try {
+    // O dono vê a nota de quem pede e, depois da devolução, avalia a pessoa.
+    const lent = (extra) => ({ id: 'r9', product_id: 'Furadeira', item_name: 'Furadeira', renter_id: 'ana', owner_id: 'dono', starts_on: isoDay(5), ends_on: isoDay(7), day_cents: 3500, rent_cents: 7000, deposit_cents: 15000, status: 'requested', ...extra });
+    const scored = async (extra, ratings, broken) => {
+      const view = await open({ viewer: 'dono', requests: [lent(extra)] });
+      await view.evaluate(({ ratings, broken }) => {
+        window.renterRatings = ratings; window.noRenterRatings = broken;
+        return window.KontratRentalBox.renderList(document.getElementById('aluguel'), window.DokeSupabase.getClient(), 'dono');
+      }, { ratings, broken });
+      return view;
+    };
+    let view = await scored({}, { r9: { total: 3, average: 4.7, last_comment: 'Devolveu limpo.' } });
+    if (process.env.SHOTS) await view.screenshot({ path: process.env.SHOTS + '/nota-de-quem-pede.png' });
+    assert.match(await view.locator('#aluguel').textContent(), /Nota de .*: ★ 4,7 em 3 aluguéis.*Devolveu limpo\./s);
+    assert.strictEqual(await view.getByRole('button', { name: 'Avaliar quem alugou' }).count(), 0, 'ainda não usou');
+    await view.close();
+    const done = { status: 'accepted', starts_on: isoDay(-6), ends_on: isoDay(-4), paid_at: '2026-12-20T12:00:00Z', received_at: '2026-12-21T12:00:00Z', returned_at: '2026-12-23T12:00:00Z', deposit_returned_at: '2026-12-23T13:00:00Z' };
+    view = await scored(done, {});
+    await view.getByRole('button', { name: 'Avaliar quem alugou' }).click();
+    await view.locator('#aluguel').getByText(/Sua nota para .*: ★★★★★/).waitFor();
+    assert.strictEqual((await view.evaluate(() => window.ratedRenter))[0], 'r9');
+    await view.close();
+    view = await scored(done, {}, true);
+    assert.strictEqual(await view.getByRole('button', { name: 'Avaliar quem alugou' }).count(), 0, 'sem a resposta não oferece o que pode falhar');
+    await view.close();
+
+    // A janela de verdade: sem estrela não envia; com estrela, grava a nota e o comentário.
+    view = await open({ viewer: 'dono' });
+    await view.evaluate(() => { delete window.DokeReview; delete window.DokeChatDialog; });
+    for (const script of ['components/chat-dialog.js', 'components/review-dialog.js']) await view.addScriptTag({ url: origin + '/assets/js/' + script });
+    await view.evaluate(() => {
+      window.DokeReview.askRenter(window.DokeSupabase.getClient(), 'r9', '@ana').then((sent) => { window.sent = sent; });
+    });
+    const form = view.getByRole('dialog');
+    const send = form.getByRole('button', { name: 'Enviar avaliação' });
+    assert.strictEqual(await send.isDisabled(), true);
+    await form.locator('label[for="doke-review-rating-4"]').click();
+    await form.locator('textarea').fill('Devolveu no dia.');
+    if (process.env.SHOTS) await view.screenshot({ path: process.env.SHOTS + '/avaliar-locatario.png' });
+    await send.click();
+    await view.waitForFunction(() => window.sent === true);
+    assert.deepStrictEqual((await log(view)).pop(), ['rate_renter', { p_rental_id: 'r9', p_rating: 4, p_comment: 'Devolveu no dia.' }]);
+    await view.close();
+
     // Pedir: o total acompanha as datas e nada de valor vai ao servidor.
     let tab = await open({ viewer: 'ana', busy: [{ starts_on: isoDay(20), ends_on: isoDay(22) }] });
     let box = tab.locator('#aluguel');

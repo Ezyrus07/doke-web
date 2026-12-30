@@ -57,6 +57,7 @@ function fake({ viewer, admin = false, more = false, queue = 0, rentals = [] }) 
     rpc: async (name, args) => {
       if (name === 'can_review_products') return { data: admin };
       if (name === 'sync_rentals' || name === 'sync_product_refunds') return { error: null };
+      if (name === 'list_rental_renter_ratings') return { data: [], error: null };
       window.log.push([name, args]);
       if (name === 'hide_rental') { db.rental_hidden.push({ rental_id: args.p_id, state: 'declined' }); return { error: null }; }
       const found = db.products.find((r) => r.id === args.p_id);

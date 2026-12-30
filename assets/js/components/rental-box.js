@@ -223,8 +223,15 @@
   const wasUsed = (request) => Boolean(request.paid_at && (request.rent_refund_cents || 0) < request.rent_cents
     && (request.returned_at || (request.deposit_returned_at && request.received_at && !request.problem_at)));
 
-  // As notas que quem está vendo já deu aos aluguéis que pediu.
+  // As notas que quem está vendo já deu aos aluguéis que pediu e, para os donos, a nota de quem pede.
   const withRatings = async (api, requests, viewer) => {
+    const lent = requests.filter((request) => request.owner_id === viewer);
+    if (lent.length) {
+      const found = await api.rpc('list_rental_renter_ratings', { p_rental_ids: lent.map((request) => request.id) });
+      // Sem a resposta não se mostra nota nem se oferece avaliar.
+      if (found.error) console.warn('[KontratRental:renter]', found.error);
+      else lent.forEach((request) => { request.renter = (found.data || []).find((entry) => entry.rental_id === request.id); });
+    }
     const used = requests.filter((request) => request.renter_id === viewer && wasUsed(request));
     if (!used.length) return requests;
     const { data, error } = await api.rpc('list_my_rental_reviews', { p_rental_ids: used.map((request) => request.id) });
@@ -345,6 +352,20 @@
         note('Caução: ' + money(kept) + ' para o dono, ' + money(request.deposit_cents - kept) + ' de volta'
           + (request.rent_refund_cents ? ', e ' + money(request.rent_refund_cents) + ' das diárias devolvidos' : '') + ' (teste).');
         if (request.team_decision_reason) note('Decisão da equipe: ' + request.team_decision_reason);
+      }
+    }
+    const renter = owner ? request.renter : null;
+    // A nota de quem pede ajuda o dono a decidir; some depois que o aluguel acaba.
+    if (renter?.total && ['requested', 'awaiting_payment', 'paid'].includes(current)) {
+      note('Nota de ' + who + ': ★ ' + Number(renter.average).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' em ' + renter.total
+        + (renter.total > 1 ? ' aluguéis.' : ' aluguel.') + (renter.last_comment ? ' "' + renter.last_comment + '"' : ''));
+    }
+    if (renter && wasUsed(request)) {
+      if (renter.my_rating) note('Sua nota para ' + who + ': ' + root.DokeReview.starsText(renter.my_rating));
+      else {
+        actions.append(button('primary doke-btn--sm', 'Avaliar quem alugou', async () => {
+          if (await root.DokeReview.askRenter(api, request.id, who)) await reload();
+        }));
       }
     }
     if (!owner && request.my_rating === 0) {
@@ -539,7 +560,7 @@
         return data || [];
       };
       const [asked, received] = await Promise.all([read('asked'), read('received')]);
-      await withRatings(api, asked, viewer);
+      await withRatings(api, [...asked, ...received], viewer);
       const people = received.length
         ? await api.from('user_profiles').select('user_id,username').in('user_id', received.map((r) => r.renter_id)) : { data: [] };
       const names = new Map((people.data || []).map((p) => [p.user_id, p.username]));

@@ -233,6 +233,30 @@
   const askRental = (api, rentalId, name) => askItem(api, { title: 'Como foi o aluguel?', name, photosLabel: 'Fotos do item',
     repeated: 'Você já avaliou este aluguel.', rpc: 'rate_rental', ids: { p_rental_id: rentalId } });
 
+  // O dono avalia quem alugou: nota e um comentário curto, que só outros donos com pedido dessa pessoa leem.
+  const askRenter = (api, rentalId, name) => window.DokeChatDialog.open({
+    title: 'Como foi alugar para essa pessoa?',
+    confirmText: 'Enviar avaliação',
+    cancelText: 'Avaliar depois',
+    bodyHtml: `<p class="doke-chat-dialog__empty">${escapeText(name)}</p>${stars('rating', 'Nota')}
+      <textarea class="doke-chat-dialog__text" rows="3" maxlength="500" aria-label="Comentário (opcional)" placeholder="Devolveu no dia e em bom estado? (opcional)"></textarea>
+      <p class="doke-chat-dialog__empty">Só o dono que receber um pedido dessa pessoa vê. Não dá para editar.</p>`,
+    busyText: 'Enviando...',
+    errorText: (failure) => String(failure?.message).includes('REVIEW_EXISTS') ? 'Você já avaliou este aluguel.'
+      : 'Não foi possível enviar a avaliação. Confira a internet e tente novamente.',
+    submit: async (form) => {
+      const result = await api.rpc('rate_renter', { p_rental_id: rentalId, p_rating: form.rating, p_comment: form.comment });
+      if (result.error) throw result.error;
+      return true;
+    },
+    collect: (dialog) => ({ rating: score(dialog, 'rating'), comment: dialog.querySelector('textarea').value.trim() }),
+    onMount: (dialog) => {
+      const confirm = dialog.querySelector('[data-dialog-confirm]');
+      confirm.disabled = true;
+      dialog.addEventListener('change', () => { confirm.disabled = !score(dialog, 'rating'); });
+    }
+  });
+
   // Toque no lembrete "Conte como foi": abre a avaliação do pedido que veio no endereço.
   async function openFromAddress() {
     const url = new URL(window.location.href);
@@ -274,5 +298,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fromAddress);
   else fromAddress();
 
-  window.DokeReview = Object.freeze({ load, ask, askProduct, askRental, openFromAddress, withPhotos, starsText, serviceDidNotHappen, SKILLS });
+  window.DokeReview = Object.freeze({ load, ask, askProduct, askRental, askRenter, openFromAddress, withPhotos, starsText, serviceDidNotHappen, SKILLS });
 })();

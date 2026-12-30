@@ -53,6 +53,7 @@ function fake({ viewer, fail = false, empty = false }) {
       }
       // A atualização dos aluguéis vencidos não é um comando da pessoa.
       if (name === 'sync_rentals' || name === 'sync_product_refunds') return { error: null };
+      if (name === 'list_rental_renter_ratings') return { data: [], error: null };
       window.log.push([name, args]);
       if (fail) return { error: { message: 'fora do ar' } };
       const found = db.product_orders.find((r) => r.id === args.p_order_id);
