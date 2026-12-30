@@ -178,7 +178,7 @@
   border-radius: var(--radius-pill, var(--radius-pill));
   background: var(--doke-search-pill-button-bg);
   color: #fff;
-  box-shadow: var(--doke-search-pill-button-shadow);
+  box-shadow: none;
   cursor: pointer;
   transform: translateY(-50%);
   transition: transform var(--transition-fast, 160ms ease), box-shadow var(--transition-fast, 160ms ease), filter var(--transition-fast, 160ms ease), background var(--transition-fast, 160ms ease);
@@ -265,7 +265,7 @@ html[data-doke-input-modality="keyboard"] .doke-search-pill--embedded .doke-sear
   font-weight: 800;
   line-height: var(--doke-hero-cta-line-height);
   text-decoration: none;
-  box-shadow: var(--doke-hero-cta-shadow);
+  box-shadow: none;
   white-space: nowrap;
   transition: transform var(--transition-fast, 160ms ease), box-shadow var(--transition-fast, 160ms ease), background var(--transition-fast, 160ms ease);
 }
