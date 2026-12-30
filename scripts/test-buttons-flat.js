@@ -7,7 +7,8 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 const PAGES = ['inicio', 'resultados', 'produtos', 'detalhe-anuncio', 'comunidade', 'mensagens', 'meu-perfil', 'configuracoes', 'ajuda', 'auth/login', 'auth/cadastro'];
 // Botões que só aparecem com dados: montados na própria página para ler o estilo dela.
 const SAMPLES = ['pro-card__cta', 'service-card__cta', 'doke-btn doke-btn--primary', 'doke-btn doke-btn--success', 'doke-button--primary',
-  'order-card__button order-card__button--primary', 'ui-modal__button--primary', 'doke-modal__button--primary', 'button button--primary'];
+  'order-card__button order-card__button--primary', 'ui-modal__button--primary', 'doke-modal__button--primary', 'button button--primary',
+  'message-bubble__charge-pay doke-btn doke-btn--primary', 'message-bubble__charge-pay is-complete', 'message-bubble__charge-pay is-done'];
 
 (async () => {
   const server = http.createServer((request, response) => {

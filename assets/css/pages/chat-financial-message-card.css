@@ -202,7 +202,7 @@ body[data-page="mensagens"] .message-bubble__charge-pay {
   padding: 0 18px;
   border: 0;
   border-radius: var(--radius-pill);
-  background: linear-gradient(135deg, #2167ae 0%, #1a5d9f 100%);
+  background: var(--color-primary, #1f5d92);
   color: #fff;
   font: inherit;
   font-size: var(--k-text-small);
@@ -221,11 +221,11 @@ body[data-page="mensagens"] .message-bubble__charge-pay:focus-visible {
 }
 
 body[data-page="mensagens"] .message-bubble__charge-pay.is-complete {
-  background: linear-gradient(135deg, #2a8f7f 0%, #187e70 100%);
+  background: var(--color-secondary, #168c7d);
 }
 
 body[data-page="mensagens"] .message-bubble__charge-pay.is-done {
-  background: linear-gradient(135deg, #6f87a3 0%, #546f8d 100%);
+  background: #546f8d;
 }
 
 @media (max-width: 720px) {
