@@ -153,6 +153,7 @@
       dialog.remove();
       trigger?.focus({ preventScroll: true });
     }, { once: true });
+    likeOnDoubleTap(media, dialog);
     dialog.showModal();
     dialog.focus({ preventScroll: true });
     // Só oferece “ver mais” quando o texto foi mesmo cortado; a medida exige a janela aberta.
@@ -272,6 +273,31 @@
     slot.append(button);
   }
 
+  // Dois toques (ou cliques) seguidos curtem, com um coração onde a pessoa tocou.
+  // Medido à mão porque o iPhone nem sempre avisa o duplo clique.
+  function likeOnDoubleTap(surface, scope) {
+    let down;
+    let last;
+    surface.addEventListener('pointerdown', event => { down = { x: event.clientX, y: event.clientY }; });
+    surface.addEventListener('pointerup', event => {
+      const moved = !down || Math.hypot(event.clientX - down.x, event.clientY - down.y) > 10;
+      if (event.button !== 0 || moved || event.target.closest('button, a, figcaption, .doke-publication-modal__head')) { last = undefined; return; }
+      const again = last && event.timeStamp - last.time < 350 && Math.hypot(event.clientX - last.x, event.clientY - last.y) < 30;
+      last = again ? undefined : { time: event.timeStamp, x: event.clientX, y: event.clientY };
+      const like = again && scope.querySelector('.doke-publication-modal__like');
+      if (!like) return;
+      if (like.getAttribute('aria-pressed') !== 'true') like.click();
+      const bounds = surface.getBoundingClientRect();
+      const burst = element('span', 'doke-publication-modal__burst');
+      burst.setAttribute('aria-hidden', 'true');
+      burst.innerHTML = like.querySelector('svg').outerHTML;
+      burst.style.left = event.clientX - bounds.left + 'px';
+      burst.style.top = event.clientY - bounds.top + 'px';
+      burst.addEventListener('animationend', () => burst.remove());
+      surface.append(burst);
+    });
+  }
+
   // Curtir, orçamento e denúncia, para o visualizador de vídeos.
   // Quem tem coluna de botões ao lado passa likeSlot, e o coração vai para lá.
   function mountActions(container, post, likeSlot) {
@@ -286,5 +312,5 @@
     ]);
   }
 
-  root.DokePublicationModal = Object.freeze({ open, mountActions });
+  root.DokePublicationModal = Object.freeze({ open, mountActions, likeOnDoubleTap });
 })(window);

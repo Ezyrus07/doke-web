@@ -176,6 +176,7 @@ window.DokeHomeWorkers = (() => {
       if (loaded) return;
       loaded = true;
       window.DokePublicationModal.mountActions(actions, post, like);
+      window.DokePublicationModal.likeOnDoubleTap(reel, item);
     };
     item.deactivate = () => video.pause();
     return item;

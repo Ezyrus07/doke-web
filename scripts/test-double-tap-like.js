@@ -1,0 +1,89 @@
+'use strict';
+// Dois toques ou dois cliques na publicação curtem. Nunca descurtem: para isso há o coração.
+const assert = require('node:assert');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const { chromium } = require('playwright');
+const root = path.resolve(__dirname, '..');
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css' };
+
+(async () => {
+  const server = http.createServer((request, response) => {
+    const file = path.join(root, decodeURIComponent(request.url.split('?')[0]));
+    if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { response.writeHead(404); return response.end(); }
+    response.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
+    fs.createReadStream(file).pipe(response);
+  });
+  await new Promise((done) => server.listen(0, done));
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  const browser = await chromium.launch();
+  try {
+    for (const touch of [true, false]) {
+      const context = await browser.newContext({ viewport: touch ? { width: 390, height: 780 } : { width: 1280, height: 800 }, hasTouch: touch });
+      await context.route((url) => !url.href.startsWith(origin), (route) => route.abort());
+      const page = await context.newPage();
+      await page.goto(origin + '/inicio.html');
+      await page.waitForFunction(() => window.DokePublicationModal && window.DokeCommentPanel);
+      await page.evaluate(() => {
+        let liked = false;
+        window.calls = [];
+        window.DokePublicationCommentsRepository = { viewerId: async () => 'eu', people: async () => new Map(),
+          list: async () => ({ total: 0, comments: [] }), quotableService: async () => '',
+          likes: async () => ({ liked, total: liked ? 1 : 0 }), setLike: async (id, value) => { window.calls.push(value); liked = value; } };
+        window.DokePublicationModal.open({ id: 'p1', description: 'Sala', photo: '/assets/img/kontrat-logo-lockup.png' }, { ownerId: 'x' });
+      });
+      const like = page.locator('.doke-publication-modal__like');
+      await like.waitFor();
+      const box = await page.locator('.doke-publication-modal__media > img').boundingBox();
+      const x = box.x + box.width / 2;
+      const y = box.y + box.height / 2;
+      const tap = () => (touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
+      await tap();
+      await page.waitForTimeout(500);
+      assert.deepStrictEqual(await page.evaluate(() => window.calls), [], 'um toque só não curte');
+      await tap(); await tap();
+      await page.locator('.doke-publication-modal__burst').waitFor();
+      await page.waitForFunction(() => document.querySelector('.doke-publication-modal__like').getAttribute('aria-pressed') === 'true');
+      await page.waitForTimeout(500);
+      await tap(); await tap();
+      await page.waitForTimeout(300);
+      assert.deepStrictEqual(await page.evaluate(() => window.calls), [true], 'repetir não descurte');
+      await page.waitForFunction(() => !document.querySelector('.doke-publication-modal__burst'));
+      // O mesmo vale no visualizador de workers, comentários incluídos.
+      await page.evaluate(async () => {
+        document.querySelector('dialog[open]').close();
+        window.calls = [];
+        const repository = window.DokePublicationCommentsRepository;
+        let liked = false;
+        repository.likes = async () => ({ liked, total: liked ? 1 : 0 });
+        repository.setLike = async (id, value) => { window.calls.push(value); liked = value; };
+        repository.list = async () => ({ total: 2, comments: [
+          { id: 'c1', parent_id: null, author_id: 'a', body: 'Ficou ótimo, parabéns!', created_at: new Date().toISOString(), author: { name: '@ana' }, likes: 3, liked: true },
+          { id: 'r1', parent_id: 'c1', author_id: 'b', body: 'Obrigada!', created_at: new Date().toISOString(), author: { name: '@maria' }, likes: 0, liked: false }] });
+        window.KontratPublications = { load: async () => [{ id: 'w1', professional_id: 'x', description: 'Pintura', video: '/nada.mp4', photo: '/assets/img/kontrat-logo-lockup.png' }] };
+        document.querySelectorAll('[data-list-kind="workers"]').forEach((list, index) => { if (index) list.removeAttribute('data-list-kind'); else delete list.dataset.workerPosts; });
+        window.DokeHomeWorkers.create();
+        for (let i = 0; i < 100 && !document.querySelector('[data-list-kind="workers"] article:not([aria-hidden])'); i += 1) await new Promise((done) => setTimeout(done, 50));
+        document.querySelector('[data-list-kind="workers"] article:not([aria-hidden])').click();
+      });
+      await page.locator('.worker-preview__like .doke-publication-modal__like').waitFor();
+      const reel = await page.locator('.worker-preview__item.is-active .worker-preview__reel').boundingBox();
+      const rx = reel.x + reel.width / 2;
+      const ry = reel.y + reel.height / 3;
+      for (let i = 0; i < 2; i += 1) await (touch ? page.touchscreen.tap(rx, ry) : page.mouse.click(rx, ry));
+      await page.locator('.worker-preview__reel .doke-publication-modal__burst').waitFor();
+      await page.waitForFunction(() => window.calls.length === 1);
+      await page.getByRole('button', { name: 'Abrir comentários' }).locator('visible=true').first().click();
+      await page.locator('.worker-preview__comments .doke-comment-panel__replies').waitFor();
+      assert.strictEqual(await page.locator('.worker-preview__comments').getByRole('button', { name: 'Responder' }).count(), 2);
+      await page.waitForTimeout(600);
+      await page.screenshot({ path: path.join(require('os').tmpdir(), 'workers-comentarios-' + (touch ? '390' : '1280') + '.png') });
+      await context.close();
+    }
+    console.log('Double tap like: PASS');
+  } finally {
+    await browser.close();
+    server.close();
+  }
+})().catch((error) => { console.error(error.message.split('\n').slice(0, 3).join(' ')); process.exit(1); });
