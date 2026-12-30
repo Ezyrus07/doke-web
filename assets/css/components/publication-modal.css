@@ -147,6 +147,8 @@
 }
 
 .doke-publication-modal__author {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -326,8 +328,7 @@
   border-block-end: var(--border-muted);
 }
 
-.doke-comment-panel__title,
-.doke-publication-modal__title {
+.doke-comment-panel__title {
   margin: 0;
   color: var(--color-heading);
   font-size: 1rem;

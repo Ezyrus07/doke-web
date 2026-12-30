@@ -31,6 +31,9 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
       await page.evaluate(() => {
         window.DokePublicationModal.open({ id: 'p1', description: 'Sala pintada', photo: '/assets/img/kontrat-logo-lockup.png' }, { ownerId: 'x' });
       });
+      // Quem publicou fica no topo, e a janela abre sem o ✕ marcado.
+      assert.deepStrictEqual(await page.evaluate(() => [Boolean(document.querySelector('.doke-publication-modal__head .doke-publication-modal__author')),
+        document.activeElement.classList.contains('doke-publication-modal__close')]), [true, false]);
       await page.click('.doke-publication-modal__open-comments');
       const box = await page.evaluate(() => {
         const rect = (selector) => document.querySelector(selector).getBoundingClientRect();

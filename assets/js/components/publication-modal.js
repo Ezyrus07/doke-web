@@ -90,14 +90,14 @@
     const close = element('button', 'doke-publication-modal__close doke-close-button doke-icon-btn doke-icon-btn--flat');
     close.type = 'button';
     close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>';
-    close.autofocus = true;
     close.setAttribute('aria-label', 'Fechar');
     close.addEventListener('click', () => dialog.close());
-    // Mesmo cabeçalho do painel de comentários: título e ✕, fora da foto.
+    // Quem publicou e o ✕, fora da foto. O foco entra na janela, sem marcar botão nenhum.
+    dialog.tabIndex = -1;
     const head = element('div', 'doke-publication-modal__head');
-    head.append(element('h2', 'doke-publication-modal__title', 'Publicação'), close);
+    head.append(author, close);
     media.prepend(head);
-    caption.append(text, more, author, actions);
+    caption.append(text, more, actions);
     media.append(caption);
 
     const panel = element('aside', 'doke-publication-modal__comments');
@@ -109,6 +109,7 @@
       trigger?.focus({ preventScroll: true });
     }, { once: true });
     dialog.showModal();
+    dialog.focus({ preventScroll: true });
     // Só oferece “ver mais” quando o texto foi mesmo cortado; a medida exige a janela aberta.
     more.hidden = text.scrollHeight <= text.clientHeight;
 

@@ -1136,13 +1136,13 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/comunidade-interna-foundation.css?v=20261230-cpf-3"
   ],
   "/produtos.html": [
-    "assets/css/pages/produtos-foundation.css?v=20261230-cpf-3",
+    "assets/css/pages/produtos-foundation.css?v=20261230-modal-2",
     "assets/css/components/cart.css?v=20261230-cores-2",
     "assets/css/components/product-orders.css?v=20261230-cores-2",
     "assets/css/components/overlays/test-payment-dialog.css?v=20261230-uma-versao-1"
   ],
   "/perfil.html": [
-    "assets/css/pages/profile-foundation.css?v=20261230-uma-versao-1"
+    "assets/css/pages/profile-foundation.css?v=20261230-modal-2"
   ],
   "/configuracoes.html": [
     "assets/css/pages/configuracoes-foundation.css?v=20261230-cpf-3"
