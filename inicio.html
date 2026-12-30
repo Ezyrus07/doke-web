@@ -707,115 +707,8 @@
 
 
 
-  <section class="before-after-preview doke-media-card doke-card doke-page-section doke-overlay doke-overlay--media" data-before-after-preview hidden aria-hidden="true">
-    <div class="before-after-preview__scrim doke-overlay__backdrop" data-before-after-close></div>
 
-    <div class="before-after-preview__dialog doke-overlay__surface doke-modal-surface doke-modal-surface--media" role="dialog" aria-modal="true" aria-label="Detalhes do caso antes e depois">
-      <button class="before-after-preview__close doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-before-after-close aria-label="Fechar caso antes e depois">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M6 6l12 12M18 6 6 18"></path>
-        </svg>
-      </button>
-
-      <div class="before-after-preview__stage doke-badge">
-        <div class="before-after-preview__media-shell">
-          <div class="before-after-preview__media-card doke-card doke-worker-card doke-media-card">
-            <div class="before-after-preview__media" data-before-after-preview-media></div>
-            <div class="before-after-preview__stats">
-              <article class="before-after-preview__stat">
-                <span>Prazo</span>
-                <strong data-before-after-preview-timeline>—</strong>
-              </article>
-              <article class="before-after-preview__stat">
-                <span>Ganhos</span>
-                <strong data-before-after-preview-gain>—</strong>
-              </article>
-              <article class="before-after-preview__stat">
-                <span>Nível</span>
-                <strong data-before-after-preview-impact>—</strong>
-              </article>
-            </div>
-          </div>
-        </div>
-
-        <aside class="before-after-preview__panel">
-          <div class="before-after-preview__eyebrow">Antes e depois</div>
-          <h2 class="before-after-preview__title" data-before-after-preview-title>—</h2>
-
-          <div class="before-after-preview__provider">
-            <span class="before-after-preview__avatar doke-avatar" data-before-after-preview-avatar>K</span>
-            <div class="before-after-preview__provider-copy">
-              <strong data-before-after-preview-provider>—</strong>
-              <span data-before-after-preview-meta>—</span>
-            </div>
-          </div>
-
-          <p class="before-after-preview__description" data-before-after-preview-description>—</p>
-
-          <div class="before-after-preview__actions" aria-label="Ações do caso">
-            <button class="before-after-preview__action before-after-preview__action--like doke-btn" type="button" data-before-after-like-button data-like-count="0" aria-label="Curtir caso">
-              <span class="before-after-preview__action-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M20.8 4.7a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.7 1-1a5.5 5.5 0 0 0 0-7.8Z"></path></svg>
-              </span>
-              <strong data-before-after-like-count>0</strong>
-            </button>
-            <button class="before-after-preview__action before-after-preview__action--comments doke-btn" type="button" data-before-after-comments-button aria-label="Abrir comentários">
-              <span class="before-after-preview__action-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-8.7 8.2 9.2 9.2 0 0 1-3.7-.8L3 20l1.4-4.8A8 8 0 0 1 3.6 12 8.4 8.4 0 0 1 12.3 3.8 8.4 8.4 0 0 1 21 11.5Z"></path></svg>
-              </span>
-              <strong data-before-after-comment-count>0</strong>
-            </button>
-            <button class="before-after-preview__action doke-btn" type="button" data-before-after-save-button data-action-state="idle" data-action-loading-label="Salvando" aria-busy="false" aria-label="Salvar caso">
-              <span class="before-after-preview__action-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M6.5 4.5h11A1.5 1.5 0 0 1 19 6v14l-7-4-7 4V6a1.5 1.5 0 0 1 1.5-1.5Z"></path></svg>
-              </span>
-              <strong data-before-after-save-count>0</strong>
-            </button>
-            <button class="before-after-preview__action doke-btn" type="button" aria-label="Compartilhar caso">
-              <span class="before-after-preview__action-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M22 2 11 13"></path><path d="m22 2-7 20-4-9-9-4 20-7Z"></path></svg>
-              </span>
-              <strong>Enviar</strong>
-            </button>
-          </div>
-
-          <div class="before-after-preview__section">
-            <span class="before-after-preview__section-label doke-label">O que mudou</span>
-            <ul class="before-after-preview__highlights" data-before-after-preview-highlights></ul>
-          </div>
-
-          <div class="before-after-preview__section">
-            <span class="before-after-preview__section-label doke-label">Destaques</span>
-            <div class="before-after-preview__tags doke-badge" data-before-after-preview-tags></div>
-          </div>
-
-          <div class="before-after-preview__footer">
-            <a class="before-after-preview__cta before-after-preview__cta--primary doke-btn doke-btn--primary" data-before-after-preview-service href="detalhe-anuncio.html">Ver serviço</a>
-            <a class="before-after-preview__cta before-after-preview__cta--ghost doke-btn doke-btn--ghost" data-before-after-preview-profile href="perfil.html">Ver perfil</a>
-          </div>
-        </aside>
-
-        <aside class="before-after-preview__comments" id="before-after-comments-panel" data-before-after-comments aria-label="Comentários do antes e depois">
-          <div class="before-after-preview__comments-head">
-            <span class="before-after-preview__comments-count" data-before-after-comments-label>0 comentários</span>
-            <button class="publication-comments-toggle doke-icon-btn doke-icon-btn--flat" type="button" data-before-after-comments-close aria-label="Ocultar comentários" aria-expanded="true" aria-controls="before-after-comments-panel">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
-            </button>
-          </div>
-
-          <div class="before-after-preview__comments-list doke-list" data-before-after-comments-list></div>
-
-          <div class="before-after-preview__comment-input">
-            <span class="before-after-preview__mini-avatar doke-avatar" aria-hidden="true">K</span>
-            <input class="doke-input" type="text" placeholder="Adicionar comentário..." aria-label="Adicionar comentário">
-          </div>
-        </aside>
-      </div>
-    </div>
-  </section>
-
-
-  <dialog class="doke-system-dialog" data-professional-welcome aria-labelledby="professional-welcome-title" aria-describedby="professional-welcome-message">
+<dialog class="doke-system-dialog" data-professional-welcome aria-labelledby="professional-welcome-title" aria-describedby="professional-welcome-message">
     <form class="doke-system-dialog__surface" method="dialog">
       <header class="doke-system-dialog__header">
         <h2 class="doke-system-dialog__title" id="professional-welcome-title">Parabéns! Você já é profissional na Kontrat</h2>
@@ -908,7 +801,7 @@
 
   <script src="assets/js/core/navigation-registry.js?v=20261229-barra-1"></script>
   <script src="assets/js/core/navigation-lifecycle.js?v=20261228-inicio-v1" defer></script>
-  <script src="assets/js/core/app.js?v=20261230-cidade-1" defer></script>
+  <script src="assets/js/core/app.js?v=20261230-exemplo-1" defer></script>
   <script src="assets/js/components/support-tickets.js?v=20261230-erro-claro-1" defer></script>
   <script src="assets/js/components/operational-event-toast.js?v=20261230-textos-1" defer></script>
   <script src="assets/js/core/page-hydration.js?v=20261228-inicio-v1" defer></script>
@@ -936,13 +829,12 @@
   <script defer src="assets/js/components/publication-modal.js?v=20261224-janela-v1"></script>
   <script defer src="assets/js/pages/profile/professional-portfolio.js?v=20261227-foto-v1"></script>
   <script defer src="assets/js/pages/home/publications.js?v=20261225-links-v2"></script>
-  <script src="assets/js/pages/home/before-after.js?v=20261220-home-v1"></script>
   <script src="assets/js/pages/home/workers.js?v=20261230-copiar-1"></script>
   <script src="assets/js/pages/home/rail-scroll-state.js?v=20260807-ux-home-003-v1"></script>
   <script src="assets/js/pages/home/rail-scroll-controller.js?v=20260807-ux-home-003-v1"></script>
   <script src="assets/js/components/rail-arrows.js?v=20261229-setas-v1" defer></script>
   <script src="assets/js/components/cep-dialog.js?v=20261214-cep-v1"></script>
-  <script src="assets/js/pages/home.js?v=20261230-texto-seguro-1"></script>
+  <script src="assets/js/pages/home.js?v=20261230-exemplo-1"></script>
   <script src="assets/js/services/mock-data-boundary.js?v=20261230-uma-versao-1" defer></script>
   <script src="assets/js/services/repository-boundary.js?v=20261230-uma-versao-1" defer></script>
   <script src="assets/js/services/mock-repository-provider.js?v=20261230-uma-versao-1" defer></script>

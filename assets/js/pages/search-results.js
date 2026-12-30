@@ -372,7 +372,6 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     previewController?.abort();
     previewController = new AbortController();
     const previewSignal = previewController.signal;
-    window.DokeHomeBeforeAfter?.create({ signal: previewSignal });
     window.DokeHomeWorkers?.create({ signal: previewSignal });
   };
 

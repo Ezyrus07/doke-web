@@ -390,7 +390,6 @@ const uiSelectApi = window.DokeUiSelect;
 
 const initMobileHomeDrawer = window.DokeHomeDrawer?.create({ signal }) || (() => {});
 const initHomeSearch = window.DokeHomeSearch?.create({ signal }) || (() => {});
-const initHomeBeforeAfter = window.DokeHomeBeforeAfter?.create({ signal }) || (() => {});
 const initHomeWorkers = window.DokeHomeWorkers?.create({ signal }) || (() => {});
 const initHomeRailScroll = window.DokeHomeRailScroll?.create({ signal }) || (() => {});
 

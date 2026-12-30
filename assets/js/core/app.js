@@ -1169,20 +1169,19 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/home/search-guide.js?v=20261230-paginas-1",
     "assets/js/pages/home/search-panel.js?v=20261230-ia-8",
     "assets/js/components/cep-dialog.js?v=20261214-cep-v1",
-    "assets/js/pages/home.js?v=20261230-texto-seguro-1"
+    "assets/js/pages/home.js?v=20261230-exemplo-1"
   ],
   "/resultados.html": [
     "assets/js/services/postal-code-service.js?v=20261230-uma-versao-1",
     "assets/js/services/search-demand-service.js?v=20261225-registro-v1",
     "assets/js/pages/search-data.js?v=20261230-acentos-1",
     "assets/js/components/publication-viewer.js?v=20261215-modal-v1",
-    "assets/js/pages/home/before-after.js?v=20261220-home-v1",
     "assets/js/pages/home/workers.js?v=20261230-copiar-1",
     "assets/js/components/cep-dialog.js?v=20261214-cep-v1",
     "assets/js/pages/search/results-match.js?v=20261228-match-v1",
     "assets/js/pages/search/results-skeleton-shape.js?v=20261228-workers-v1",
     "assets/js/pages/search/ai-search.js?v=20261230-ia-1",
-    "assets/js/pages/search-results.js?v=20261230-cidade-1"
+    "assets/js/pages/search-results.js?v=20261230-exemplo-1"
   ],
   "/pedidos.html": [
     "assets/js/components/load-failed.js?v=20261230-tentar-1",
@@ -1257,7 +1256,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/components/profile-products.js?v=20261230-tentar-1",
     "assets/js/components/store-card.js?v=20261229-aluguel-v1",
     "assets/js/pages/home/products-row.js?v=20261229-anuncio-v2",
-    "assets/js/pages/detalhe-anuncio.js?v=20261230-copiar-1"
+    "assets/js/pages/detalhe-anuncio.js?v=20261230-exemplo-1"
   ],
   "/orcamento.html": [
     "assets/js/pages/orcamento.js?v=20261230-copiar-1"

@@ -335,11 +335,8 @@
 
   const updateRelatedSections = (root, payload) => {
     const workers = Array.isArray(payload?.data?.workers) ? payload.data.workers : [];
-    const publications = Array.isArray(payload?.data?.publications) ? payload.data.publications : [];
     const workerSection = root.querySelector('[data-announcement-related="workers"]');
-    const publicationSection = root.querySelector('[data-announcement-related="publications"]');
     if (workerSection) workerSection.hidden = workers.length === 0;
-    if (publicationSection) publicationSection.hidden = publications.length === 0;
   };
 
   const updateListingStatus = (root, service) => {

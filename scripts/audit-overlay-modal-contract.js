@@ -29,16 +29,6 @@ function hasClassInElement(html, token, required) {
 }
 
 const expectations = {
-  'inicio.html': [
-    ['before-after-preview', ['doke-overlay']],
-    ['before-after-preview__scrim', ['doke-overlay__backdrop']],
-    ['before-after-preview__dialog', ['doke-overlay__surface']],
-  ],
-  'resultados.html': [
-    ['before-after-preview', ['doke-overlay']],
-    ['before-after-preview__scrim', ['doke-overlay__backdrop']],
-    ['before-after-preview__dialog', ['doke-overlay__surface']],
-  ],
   'pagamento-profissional.html': [
     ['doke-system-dialog', ['doke-system-dialog']],
     ['doke-system-dialog__surface', ['doke-system-dialog__surface']],

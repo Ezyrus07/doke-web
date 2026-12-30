@@ -116,9 +116,6 @@ const expectations = {
   'orcamento.html': [
     ['budget-success-modal__dialog', ['doke-modal-surface', 'doke-modal-surface--feedback']]
   ],
-  'resultados.html': [
-    ['before-after-preview__dialog', ['doke-modal-surface', 'doke-modal-surface--media']]
-  ],
   'pagamento-profissional.html': [
     ['doke-system-dialog', ['doke-system-dialog']],
     ['payment-finish-modal__card', ['doke-modal-surface', 'doke-modal-surface--feedback']],
