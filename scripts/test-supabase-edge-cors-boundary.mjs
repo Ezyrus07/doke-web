@@ -173,7 +173,7 @@ const consumers = readdirSync(functionsRoot, { withFileTypes: true })
 const expectedConsumers = [
   'financial-operations', 'order-event-operations',
   'order-evidence-upload', 'professional-verification-operations',
-  'quote-template-ai', 'search-public-services-v2', 'self-service-operations',
+  'quote-template-ai', 'search-guide-ai', 'search-public-services-v2', 'self-service-operations',
   'service-moderation-operations', 'staging-finance-sandbox'
 ];
 assert.deepEqual(consumers.map((entry) => entry.name).sort(), expectedConsumers.sort());

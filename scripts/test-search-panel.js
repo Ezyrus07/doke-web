@@ -14,15 +14,21 @@ const PANEL = '[data-search-panel]';
 const GUIDE = 'dialog[data-search-guide]';
 const FIELD = '#doke-shell-search-input';
 
-const open = async (browser, origin, { width = 390, user = null, tables = {}, broken = [], services = [], searchFails = false } = {}) => {
+const open = async (browser, origin, { width = 390, user = null, tables = {}, broken = [], services = [], searchFails = false, ai = null } = {}) => {
   const page = await browser.newPage({ viewport: { width, height: 800 } });
   await page.route('**/*', (route) => (route.request().url().startsWith(origin) ? route.continue() : route.abort()));
   await page.addInitScript(() => localStorage.setItem('doke.search.history', JSON.stringify(['Encanador', 'Pintura de sala'])));
   await page.goto(`${origin}/inicio.html`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.KontratSearchPanel && window.DokeSearchData);
-  await page.evaluate(({ user, tables, broken, services, searchFails }) => {
+  await page.evaluate(({ user, tables, broken, services, searchFails, ai }) => {
+    window.__told = [];
     document.querySelectorAll('[data-doke-document-preloader]').forEach((node) => node.remove());
     window.DokeSupabase = { getClient: () => ({
+      functions: { invoke: async (name, { body }) => {
+        window.__told.push({ name, ...body });
+        const reply = ai?.[window.__told.length - 1];
+        return reply ? { data: reply, error: null } : { data: null, error: new Error('IA fora do ar') };
+      } },
       auth: { getSession: async () => ({ data: { session: user ? { user: { id: user } } : null } }) },
       from: (table) => {
         const tests = [];
@@ -44,7 +50,7 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
       if (searchFails) throw new Error('sem rede');
       return { items: services };
     } } };
-  }, { user, tables, broken, services, searchFails });
+  }, { user, tables, broken, services, searchFails, ai });
   return page;
 };
 
@@ -192,6 +198,49 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
     assert.ok(!(await page.isVisible(PANEL)), 'no computador não há tela cheia');
     await page.click('[data-search-guide-open]');
     await page.waitForSelector(GUIDE, { state: 'visible' });
+    await page.close();
+
+    // IA: quem entrou recebe as perguntas dela; visitante e IA fora do ar ficam nas palavras conhecidas.
+    const tell = async (current, text) => {
+      await current.click(FIELD);
+      await current.click('[data-search-guide-open]');
+      await current.fill(`${GUIDE} textarea`, text);
+      await current.click(`${GUIDE} [data-guide-suggest]`);
+    };
+    const shows = (current, text) => current.waitForSelector(`${GUIDE} >> text=${text}`);
+    page = await open(browser, origin, { user: ME, ai: [
+      { kind: 'question', question: 'O aparelho é elétrico ou a gás?', options: ['Elétrico', 'A gás'] },
+      { kind: 'service', service: 'Encanador' }
+    ] });
+    await tell(page, 'a água do banho sai gelada');
+    await shows(page, 'O aparelho é elétrico ou a gás?');
+    await page.click(`${GUIDE} >> text="A gás"`);
+    await shows(page, 'Para quando?');
+    await page.click(`${GUIDE} >> text=Hoje`);
+    await shows(page, 'Você precisa de um encanador');
+    assert.deepStrictEqual(await page.evaluate(() => window.__told), [
+      { name: 'search-guide-ai', text: 'a água do banho sai gelada', answers: [] },
+      { name: 'search-guide-ai', text: 'a água do banho sai gelada', answers: [{ question: 'O aparelho é elétrico ou a gás?', answer: 'A gás' }] }
+    ]);
+    await page.close();
+
+    page = await open(browser, origin, { user: ME, ai: [{ kind: 'unknown' }] });
+    await tell(page, 'quero abrir um processo');
+    await shows(page, 'Ainda não entendi');
+    await page.close();
+
+    page = await open(browser, origin, { user: ME });
+    await tell(page, 'Meu chuveiro parou');
+    await shows(page, 'O que acontece?');
+    await page.close();
+
+    page = await open(browser, origin);
+    await tell(page, 'quero cortar o cabelo');
+    await shows(page, 'O que quer fazer?');
+    assert.strictEqual(await page.evaluate(() => window.__told.length), 0, 'visitante não gasta IA');
+    await page.click(`${GUIDE} >> text=Cabelo`);
+    await page.click(`${GUIDE} >> text=Sem pressa`);
+    await shows(page, 'Você precisa de um profissional de beleza');
     await page.close();
     console.log('search panel: ok');
   } finally {

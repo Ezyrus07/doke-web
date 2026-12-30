@@ -125,7 +125,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 4/6; UI hybrid; servidor canonical; staging staging operational; segurança partial; produção candidate.
 
-**Evidência estática observada:** 1481 arquivos no escopo; 378 referências a localStorage; 91 a sessionStorage; 615 referências mock; 297 referências de rede/Supabase; 47 marcadores de implementação pendente.
+**Evidência estática observada:** 1483 arquivos no escopo; 379 referências a localStorage; 93 a sessionStorage; 615 referências mock; 297 referências de rede/Supabase; 47 marcadores de implementação pendente.
 
 **Evidências:**
 - The machine-readable domain completion matrix and generated living document are active and drift-audited.
@@ -305,7 +305,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 4/6; UI remote; servidor canonical; staging staging operational; segurança partial; produção blocked.
 
-**Evidência estática observada:** 26 arquivos no escopo; 4 referências a localStorage; 4 a sessionStorage; 0 referências mock; 51 referências de rede/Supabase; 0 marcadores de implementação pendente.
+**Evidência estática observada:** 28 arquivos no escopo; 4 referências a localStorage; 5 a sessionStorage; 0 referências mock; 55 referências de rede/Supabase; 0 marcadores de implementação pendente.
 
 **Páginas:** `anunciar-servico.html`, `detalhe-anuncio.html`, `admin-anuncio-revisao.html`, `inicio.html`, `resultados.html`.
 
@@ -357,7 +357,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Tabelas/autoridades de dados:** `services`, `service_categories`, `favorites`, `service_metric_events`.
 
-**Edge Functions:** `search-public-services-v2`.
+**Edge Functions:** `search-public-services-v2`, `search-guide-ai`.
 
 **Evidências:**
 - SEARCH-A01 through SEARCH-A03 established authority boundaries and canonical identity-scoped favorites across discovery surfaces.
@@ -558,7 +558,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 3/6; UI local; servidor partial; staging staging canary; segurança partial; produção blocked.
 
-**Evidência estática observada:** 1558 arquivos no escopo; 305 referências a localStorage; 81 a sessionStorage; 341 referências mock; 299 referências de rede/Supabase; 27 marcadores de implementação pendente.
+**Evidência estática observada:** 1560 arquivos no escopo; 306 referências a localStorage; 83 a sessionStorage; 341 referências mock; 299 referências de rede/Supabase; 27 marcadores de implementação pendente.
 
 **Páginas:** `anunciar-servico.html`, `pedidos.html`, `orcamento.html`.
 
@@ -1116,7 +1116,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 3/6; UI hybrid; servidor partial; staging local e2e; segurança partial; produção blocked.
 
-**Evidência estática observada:** 1014 arquivos no escopo; 280 referências a localStorage; 101 a sessionStorage; 238 referências mock; 561 referências de rede/Supabase; 10 marcadores de implementação pendente.
+**Evidência estática observada:** 1017 arquivos no escopo; 280 referências a localStorage; 104 a sessionStorage; 238 referências mock; 565 referências de rede/Supabase; 11 marcadores de implementação pendente.
 
 **Páginas:** `inicio.html`, `resultados.html`, `detalhe-anuncio.html`, `pedidos.html`, `mensagens.html`, `notificacoes.html`, `carteira.html`, `perfil.html`, `comunidade.html`.
 
@@ -1147,7 +1147,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 0/6; UI local; servidor none; staging absent; segurança blocked; produção blocked.
 
-**Evidência estática observada:** 3477 arquivos no escopo; 722 referências a localStorage; 210 a sessionStorage; 939 referências mock; 1094 referências de rede/Supabase; 104 marcadores de implementação pendente.
+**Evidência estática observada:** 3485 arquivos no escopo; 723 referências a localStorage; 215 a sessionStorage; 939 referências mock; 1100 referências de rede/Supabase; 106 marcadores de implementação pendente.
 
 **Evidências:**
 - The repository contains responsive web and mobile shell work, but no native/cross-platform app project.

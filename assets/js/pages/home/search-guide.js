@@ -1,12 +1,13 @@
 /* Guia da busca: a pessoa descreve (ou escolhe), responde poucas perguntas e recebe quem resolve.
-   As respostas seguem para o pedido de orçamento. Ainda por palavras conhecidas, sem inteligência artificial. */
+   As respostas seguem para o pedido de orçamento. Quem entrou na conta é atendido pela IA do servidor (search-guide-ai); visitante ou IA fora do ar
+   ficam nas palavras conhecidas. */
 (() => {
   if (window.KontratSearchGuide) return;
 
   const SERVICES = {
     Eletricista: 'um eletricista', Encanador: 'um encanador', Pintura: 'um pintor', Limpeza: 'um serviço de limpeza',
     Frete: 'um frete', Aulas: 'um professor', Montagem: 'um montador', Reforma: 'um profissional de reforma',
-    Tecnologia: 'um técnico de informática'
+    Tecnologia: 'um técnico de informática', Beleza: 'um profissional de beleza'
   };
   // Uma pergunta sobre o serviço, para quem escreveu; quem escolheu nas opções já respondeu.
   const DETAILS = {
@@ -18,7 +19,8 @@
     Aulas: ['Para quem são?', ['Para mim', 'Para uma criança']],
     Montagem: ['O que precisa?', ['Montar', 'Desmontar', 'Consertar']],
     Reforma: ['Quanto vai reformar?', ['Um reparo', 'Um cômodo', 'A casa toda']],
-    Tecnologia: ['O que acontece?', ['Não liga', 'Está lento', 'Quero instalar algo']]
+    Tecnologia: ['O que acontece?', ['Não liga', 'Está lento', 'Quero instalar algo']],
+    Beleza: ['O que quer fazer?', ['Cabelo', 'Unhas', 'Maquiagem ou sobrancelha']]
   };
   const START = ['O que está acontecendo?', [
     ['Algo quebrou', ['O que quebrou?', [
@@ -49,6 +51,19 @@
     element.onerror = () => { element.remove(); reject(new Error(`não carregou: ${source}`)); };
     document.head.append(element);
   });
+
+  // Sem login, erro ou função fora do ar devolvem null: o guia segue pelas palavras conhecidas.
+  async function think(text, answers) {
+    try {
+      const client = window.DokeSupabase?.getClient?.();
+      if (!client?.functions || !(await client.auth.getSession()).data?.session) return null;
+      const { data, error } = await client.functions.invoke('search-guide-ai', { body: { text, answers } });
+      return !error && data?.kind ? data : null;
+    } catch (error) {
+      console.warn('[KontratSearchGuide]', error);
+      return null;
+    }
+  }
 
   // A lista de resultados é a autoridade; a página inicial só a carrega quando o guia precisa.
   async function first(service, today) {
@@ -94,18 +109,44 @@
       field.addEventListener('input', () => { written = field.value; status.textContent = ''; });
       const status = node('p', 'doke-system-dialog__message search-guide__status');
       status.setAttribute('role', 'status');
-      const suggest = action('doke-btn doke-btn--primary doke-btn--pill', 'Ver sugestão', () => {
+      const unknown = () => { status.textContent = 'Ainda não entendi. Conte com outras palavras ou escolha em opções.'; };
+      const suggest = action('doke-btn doke-btn--primary doke-btn--pill', 'Ver sugestão', async () => {
         const text = written.trim();
-        const service = text && window.DokeSearchData?.problemCategory(text);
-        if (!service) {
-          status.textContent = text ? 'Ainda não entendi. Conte com outras palavras ou escolha em opções.' : 'Escreva o que você precisa.';
-          return;
-        }
-        const [question, options] = DETAILS[service];
-        show(() => choose(question, options.map((label) => [label, () => when(service, [text, label])])));
+        if (!text) { status.textContent = 'Escreva o que você precisa.'; return; }
+        suggest.disabled = true;
+        suggest.textContent = 'Analisando...';
+        const reply = await think(text, []);
+        // Quem saiu da tela enquanto esperava não é puxado de volta.
+        if (!suggest.isConnected) return;
+        suggest.disabled = false;
+        suggest.textContent = 'Ver sugestão';
+        if (reply?.kind === 'unknown') { unknown(); return; }
+        if (reply) { follow(reply, text, []); return; }
+        if (!byWords(text)) unknown();
       });
       suggest.setAttribute('data-guide-suggest', '');
       body.replaceChildren(field, status, suggest, action('doke-btn doke-btn--link', 'Prefiro escolher em opções', () => show(() => ask(START, []))));
+    };
+    const byWords = (text) => {
+      const service = window.DokeSearchData?.problemCategory(text);
+      if (!service) return false;
+      const [question, options] = DETAILS[service];
+      show(() => choose(question, options.map((label) => [label, () => when(service, [text, label])])));
+      return true;
+    };
+    const follow = (reply, text, answers) => {
+      if (reply.kind === 'service') { when(reply.service, [text, ...answers.map((item) => item.answer)]); return; }
+      show(() => choose(reply.question, reply.options.map((label) => [label, async () => {
+        const buttons = [...body.querySelectorAll('button')];
+        buttons.forEach((button) => { button.disabled = true; });
+        const next = [...answers, { question: reply.question, answer: label }];
+        const answer = await think(text, next);
+        if (!buttons[0].isConnected) return;
+        buttons.forEach((button) => { button.disabled = false; });
+        if (answer && answer.kind !== 'unknown') follow(answer, text, next);
+        // A IA parou no meio: segue por palavras ou pelas opções.
+        else if (!byWords(text)) show(() => ask(START, []));
+      }])));
     };
     const choose = (question, options) => {
       title.textContent = question;

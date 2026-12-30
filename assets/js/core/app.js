@@ -1124,7 +1124,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/search-data.js?v=20261230-guia-2",
     "assets/js/pages/home/filters.js?v=20261214-cep-v1",
     "assets/js/pages/home/search.js",
-    "assets/js/pages/home/search-guide.js?v=20261230-guia-2",
+    "assets/js/pages/home/search-guide.js?v=20261230-guia-3",
     "assets/js/pages/home/search-panel.js?v=20261230-guia-2",
     "assets/js/components/cep-dialog.js?v=20261214-cep-v1",
     "assets/js/pages/home.js?v=20261225-bairros-v1"
