@@ -1618,11 +1618,6 @@
       scheduleStatementQueryUpdate(headerSearchInput.value, headerSearchInput);
     });
 
-    const escapeCsvField = (value) => {
-      const text = String(value ?? '');
-      return /[";\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-    };
-
     const formatExportDate = (value) => {
       const date = value ? new Date(value) : null;
       if (!date || Number.isNaN(date.getTime())) return '';
@@ -1675,7 +1670,7 @@
       rows.push(['Taxas', formatCurrency(totals.fees)]);
       rows.push(['Saldo final do filtro', formatCurrency(totals.finalBalance)]);
       rows.push([]);
-      rows.push(['Data', 'Tipo', 'Status', 'Serviço/descrição', 'Referência', 'Método/Destino', 'Valor bruto', 'Taxa Kontrat', 'Valor líquido']);
+      rows.push(['Data', 'Tipo', 'Situação', 'Serviço/descrição', 'Referência', 'Método/Destino', 'Valor bruto', 'Taxa Kontrat', 'Valor líquido']);
 
       exportedTransactions.forEach((transaction) => {
         rows.push([
@@ -1691,23 +1686,13 @@
         ]);
       });
 
-      return rows.map((row) => row.map(escapeCsvField).join(';')).join('\n');
+      return rows.map((row) => row.map(window.KontratDeviceShare.cell).join(';')).join('\n');
     };
 
     const downloadStatementCsv = (csv, suffix = '') => {
-      const blob = new Blob([`﻿${csv}`], { type: 'text/csv;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
       const today = new Date().toISOString().slice(0, 10);
       const safeSuffix = String(suffix || '').replace(/[^a-z0-9-]+/gi, '-').replace(/^-+|-+$/g, '').toLowerCase();
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `doke-extrato${safeSuffix ? '-' + safeSuffix : ''}-${today}.csv`;
-      link.rel = 'noopener';
-      link.hidden = true;
-      document.body.append(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
+      window.KontratDeviceShare.save(`kontrat-extrato${safeSuffix ? '-' + safeSuffix : ''}-${today}.csv`, 'text/csv', '\uFEFF' + csv);
     };
 
     const exportStatement = () => {
@@ -1722,11 +1707,11 @@
       request
         .then((statementTransactions) => {
           downloadStatementCsv(buildStatementCsv(statementTransactions, { periodLabel: activeStatementMonthKey ? getMonthLabel(activeStatementMonthKey) : getPeriodLabel(activeStatementPeriod) }), activeStatementMonthKey || '');
-          showWalletToast('Extrato exportado em CSV.');
+          showWalletToast('Extrato baixado.');
         })
         .catch((error) => {
           console.warn('[DokeWallet:export]', error);
-          showWalletToast('Não foi possível exportar o extrato.', 'error');
+          showWalletToast('Não foi possível baixar o extrato.', 'error');
         })
         .finally(() => {
           statementExportButton?.removeAttribute('aria-busy');

@@ -173,6 +173,7 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
     for (const width of [1280, 390]) {
       tab = await open('/produto.html?id=Bolo', { viewer: 'outro', more: true }, ['components/profile-products.js', 'components/store-card.js', 'components/product-view.js', 'pages/produto.js'], width);
       await tab.locator('.product-view').waitFor();
+      await tab.getByRole('button', { name: 'Compartilhar', exact: true }).waitFor();
       // Relacionados: só o que está à venda, sem repetir o próprio produto.
       await tab.locator('.product-view__related .store-card').first().waitFor();
       const links = await tab.locator('.product-view__related a').evaluateAll((list) => list.map((a) => a.getAttribute('href')));

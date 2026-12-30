@@ -72,7 +72,7 @@ function fake({ data, fail, hang }) {
     await tab.route((u) => !u.href.startsWith(origin), (route) => route.abort());
     await tab.goto(origin + '/pedidos.html' + query);
     await tab.evaluate(fake, options);
-    for (const script of ['rental-calendar.js', 'orders-agenda.js', 'orders-products.js']) await tab.addScriptTag({ url: origin + '/assets/js/components/' + script });
+    for (const script of ['rental-calendar.js', 'device-share.js', 'orders-agenda.js', 'orders-products.js']) await tab.addScriptTag({ url: origin + '/assets/js/components/' + script });
     return tab;
   };
   try {
@@ -105,6 +105,16 @@ function fake({ data, fail, hang }) {
     assert.strictEqual(await agenda.getByRole('link', { name: 'Ver pedido' }).nth(0).getAttribute('href'), 'pedidos.html?tipo=alugueis');
     assert.strictEqual(await agenda.getByRole('link', { name: 'Ver pedido' }).nth(1).getAttribute('href'), 'pedidos.html?aba=vendas&tipo=alugueis');
     assert.strictEqual(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    // Um arquivo só leva todos os compromissos para o calendário do aparelho.
+    const [file] = await Promise.all([tab.waitForEvent('download'), agenda.getByRole('button', { name: 'Pôr no meu calendário' }).click()]);
+    assert.strictEqual(file.suggestedFilename(), 'agenda-kontrat.ics');
+    const ics = fs.readFileSync(await file.path(), 'utf8');
+    const compact = (value) => value.replaceAll('-', '');
+    assert.strictEqual(ics.split('BEGIN:VEVENT').length - 1, 5);
+    assert.ok(ics.startsWith('BEGIN:VCALENDAR\r\nVERSION:2.0\r\n') && ics.endsWith('END:VCALENDAR\r\n'));
+    assert.ok(ics.includes('UID:visita-o1@kontrat') && ics.includes('DTSTART:' + compact(isoDay(0)) + 'T170000Z'), 'visita com hora: ' + ics);
+    assert.ok(ics.includes('UID:retirada-r1@kontrat\r\n') && ics.includes('DTSTART;VALUE=DATE:' + compact(isoDay(1))), 'retirada no dia todo');
+    assert.ok(ics.includes('SUMMARY:Pintura de parede') && ics.includes('SUMMARY:Retirada: Furadeira') && ics.includes('DESCRIPTION:Entregar para @benedito'));
     // Calendário: dias com compromisso marcados; tocar num dia mostra só ele.
     const calendar = agenda.locator('.rental-calendar');
     const month = (value) => value.slice(0, 7);
@@ -124,6 +134,7 @@ function fake({ data, fail, hang }) {
     await agenda.getByRole('button', { name: 'Ver todos os dias' }).click();
     assert.strictEqual(await agenda.locator('article').count(), 5);
     assert.strictEqual(await calendar.locator('[aria-pressed="true"]').count(), 0);
+    assert.strictEqual(await agenda.getByRole('button', { name: 'Pôr no meu calendário' }).count(), 1, 'o botão fica depois de escolher um dia');
     const place = async (width) => {
       await tab.setViewportSize({ width, height: 900 });
       // As duas caixas na mesma leitura: a rolagem muda com o tamanho da janela.

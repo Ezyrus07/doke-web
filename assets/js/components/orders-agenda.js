@@ -45,7 +45,7 @@
       if (!order || closed.includes(order.status) || ![order.client_id, order.professional_id].includes(viewer)) continue;
       const serving = order.professional_id === viewer;
       const time = new Date(visit.starts_at).toLocaleTimeString('pt-BR', { timeZone: ZONE, hour: '2-digit', minute: '2-digit' });
-      events.push({ day: day(visit.starts_at), sort: time, when: time, name: order.title, person: serving ? order.client_id : order.professional_id,
+      events.push({ id: 'visita-' + order.id, at: visit.starts_at, day: day(visit.starts_at), sort: time, when: time, name: order.title, person: serving ? order.client_id : order.professional_id,
         text: serving ? 'Atender ' : 'Com ', action: 'Conversar', href: 'mensagens.html?order=' + order.id });
     }
     // Aluguel sem pagamento ainda não é compromisso.
@@ -54,11 +54,11 @@
       const base = { sort: 'z', name: rental.item_name, person: mine ? rental.renter_id : rental.owner_id, action: 'Ver pedido',
         href: 'pedidos.html?' + (mine ? 'aba=vendas&' : '') + 'tipo=alugueis' };
       if (!rental.received_at && rental.starts_on >= today) {
-        events.push({ ...base, day: rental.starts_on, when: 'Retirada', text: mine ? 'Entregar para ' : 'Retirar com ' });
+        events.push({ ...base, id: 'retirada-' + rental.id, day: rental.starts_on, when: 'Retirada', text: mine ? 'Entregar para ' : 'Retirar com ' });
       }
       const late = rental.ends_on < today;
       if (late && !rental.received_at) continue;
-      events.push({ ...base, day: late ? today : rental.ends_on, when: late ? 'Devolução atrasada' : 'Devolução', text: mine ? 'Receber de ' : 'Devolver para ' });
+      events.push({ ...base, id: 'devolucao-' + rental.id, day: late ? today : rental.ends_on, when: late ? 'Devolução atrasada' : 'Devolução', text: mine ? 'Receber de ' : 'Devolver para ' });
     }
     const ids = [...new Set(events.map((event) => event.person).filter(Boolean))];
     const people = ids.length ? await api.from('user_profiles').select('user_id,username').in('user_id', ids).then(rows) : [];
@@ -75,6 +75,18 @@
     link.href = event.href;
     item.append(info, link);
     return item;
+  }
+
+  // O formato que todo calendário lê (iPhone, Google, Outlook). O mesmo código de cada item evita repetir ao baixar de novo.
+  function calendarFile(events) {
+    const compact = (value) => value.replace(/[-:]|\.\d+/g, '');
+    const clean = (value) => String(value).replace(/([\\;,])/g, '\\$1').replace(/\s+/g, ' ');
+    const stamp = compact(new Date().toISOString());
+    const lines = events.flatMap((event) => ['BEGIN:VEVENT', 'UID:' + event.id + '@kontrat', 'DTSTAMP:' + stamp,
+      ...(event.at ? ['DTSTART:' + compact(new Date(event.at).toISOString()), 'DURATION:PT1H'] : ['DTSTART;VALUE=DATE:' + compact(event.day)]),
+      'SUMMARY:' + clean(event.at ? event.name : event.when + ': ' + event.name), 'DESCRIPTION:' + clean(event.text),
+      'URL:' + new URL(event.href, root.location.href).href, 'END:VEVENT']);
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Kontrat//Agenda//PT', ...lines, 'END:VCALENDAR', ''].join('\r\n');
   }
 
   // Calendário do mês ao lado da lista: os dias com compromisso vêm marcados e tocar num dia mostra só ele.
@@ -106,9 +118,14 @@
       }
       list.replaceChildren(...content);
     }
-    calendar.box.classList.add('orders-agenda__calendar');
+    // O calendário se redesenha a cada toque; o botão fica ao lado dele, não dentro.
+    const side = node('div', 'orders-agenda__calendar');
+    const keep = node('button', 'doke-btn doke-btn--tonal orders-agenda__keep', 'Pôr no meu calendário');
+    keep.type = 'button';
+    keep.addEventListener('click', () => root.KontratDeviceShare.save('agenda-kontrat.ics', 'text/calendar', calendarFile(events)));
+    side.append(calendar.box, keep);
     fill();
-    box.replaceChildren(calendar.box, list);
+    box.replaceChildren(side, list);
   }
 
   function waiting() {

@@ -6,6 +6,7 @@
 .orders-agenda__calendar .has-event { background: #dce9f8; font-weight: 800; }
 .orders-agenda__calendar [aria-pressed="true"] { background: var(--color-primary); color: var(--k-on-accent); }
 .orders-agenda__all { justify-self: start; }
+.orders-agenda__keep { inline-size: 100%; margin-block-start: 12px; }
 @media (min-width: 1100px) {
   .orders-agenda { grid-template-columns: minmax(0, 640px) 320px; }
   .orders-agenda__calendar { grid-column: 2; grid-row: 1; }

@@ -278,6 +278,11 @@
       }
       ad = root.KontratProductView.build(row, { urls, person: people.data?.[0], actions });
       const { layout, about } = ad;
+      const share = node('button', 'doke-btn doke-btn--ghost doke-btn--sm product-view__share', 'Compartilhar');
+      share.type = 'button';
+      share.addEventListener('click', () => root.KontratDeviceShare.link(row.name, 'do produto'));
+      // Só faz sentido mandar para alguém o que os outros conseguem abrir.
+      if (row.review_status === 'approved') layout.querySelector('.product-view__info').append(share);
       const crumbs = node('nav', 'product-view__crumbs');
       crumbs.setAttribute('aria-label', 'Você está em');
       const back = node('a', '', 'Produtos');

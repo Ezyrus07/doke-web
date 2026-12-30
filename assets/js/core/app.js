@@ -1213,7 +1213,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
   ],
   "/carteira.html": [
     "assets/js/components/wallet-rentals.js?v=20261229-carteira-aluguel-1",
-    "assets/js/pages/carteira.js?v=20261229-topo-1"
+    "assets/js/pages/carteira.js?v=20261230-guardar-2"
   ],
   "/admin.html": [
     "assets/js/ui/admin-view-tabs.js?v=20261219-abas-v1",
@@ -1255,7 +1255,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/components/profile-products.js?v=20261229-itens-1",
     "assets/js/components/store-card.js?v=20261229-aluguel-v1",
     "assets/js/pages/home/products-row.js?v=20261229-anuncio-v2",
-    "assets/js/pages/detalhe-anuncio.js?v=20261230-textos-1"
+    "assets/js/pages/detalhe-anuncio.js?v=20261230-guardar-2"
   ],
   "/orcamento.html": [
     "assets/js/pages/orcamento.js?v=20261225-textos-v1"
