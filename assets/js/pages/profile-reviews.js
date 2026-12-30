@@ -40,6 +40,35 @@
     </article>`;
   };
 
+  // Conquistas: só o que as avaliações de pedidos reais provam. Menos de cinco avaliações ainda é pouco para elogiar.
+  const ENOUGH = 5;
+  const HIGH = 4.5;
+  const achievements = (data) => {
+    const list = [];
+    const step = [100, 50, 10, 1].find((value) => data.count >= value);
+    if (step) list.push(['★', step === 1 ? 'Primeira avaliação' : `${step} avaliações`, 'De clientes com pedido concluído.']);
+    if (data.count >= ENOUGH && data.average >= HIGH) list.push(['★', 'Nota alta', `Média ${decimal(data.average)} em ${total(data.count)}.`]);
+    Object.entries(SKILLS).forEach(([key, label]) => {
+      const scores = data.items.map((item) => Number(item.criteria?.[key])).filter(Boolean);
+      const mean = scores.reduce((sum, value) => sum + value, 0) / scores.length;
+      if (scores.length >= ENOUGH && mean >= HIGH) list.push([key, label, `Nota ${decimal(mean)} em ${total(scores.length)}.`]);
+    });
+    return list;
+  };
+
+  const showAchievements = (data) => {
+    const area = document.getElementById('profile-achievements');
+    if (!area) return;
+    const list = achievements(data);
+    area.querySelector('[data-profile-achievements]')?.remove();
+    area.querySelector('[data-profile-empty-state]').hidden = list.length > 0;
+    if (!list.length) return;
+    area.insertAdjacentHTML('beforeend', `<div class="profile-chip-grid" data-profile-achievements>${list.map(([icon, title, copy]) => `<article class="profile-chip-card">
+      <span class="profile-chip-card__icon" aria-hidden="true"${icon === '★' ? '>★' : ` data-skill="${icon}"><i class="doke-skill-icon"></i>`}</span>
+      <div><strong>${title}</strong><p>${escapeHtml(copy)}</p></div>
+    </article>`).join('')}</div>`);
+  };
+
   // Textos longos ficam em 4 linhas; o botão só existe quando o texto é cortado.
   const addExpanders = (root) => root.querySelectorAll('.profile-reviews-item__text').forEach((text) => {
     if (text.scrollHeight <= text.clientHeight + 1) return;
@@ -63,10 +92,11 @@
     const id = section?.dataset.professionalId || '';
     if (!client || !/^[0-9a-f-]{36}$/i.test(id)) return;
     const { data, error } = await client.rpc('list_professional_reviews', { p_professional_id: id });
-    if (error || !data) {
+    if (error || !Array.isArray(data?.items)) {
       console.warn('[DokeProfileReviews]', error);
       return;
     }
+    if (section.id === 'profile-reviews') showAchievements(data);
     section.querySelector('[data-profile-reviews]')?.remove();
     if (section.hasAttribute('data-professional-reviews')) section.hidden = !data.count;
     const empty = section.querySelector('[data-profile-empty-state="profile-reviews"]');
