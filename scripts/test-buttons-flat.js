@@ -4,11 +4,40 @@ const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json' };
-const PAGES = ['inicio', 'resultados', 'produtos', 'detalhe-anuncio', 'comunidade', 'mensagens', 'meu-perfil', 'configuracoes', 'ajuda', 'auth/login', 'auth/cadastro'];
+const PAGES = ['inicio', 'resultados', 'produtos', 'detalhe-anuncio', 'comunidade', 'mensagens', 'meu-perfil', 'configuracoes', 'ajuda', 'auth/login', 'auth/cadastro',
+  'anunciar-servico', 'vender-produto', 'tornar-profissional', 'verificacao-profissional', 'carteira', 'pedidos'];
 // Botões que só aparecem com dados: montados na própria página para ler o estilo dela.
 const SAMPLES = ['pro-card__cta', 'service-card__cta', 'doke-btn doke-btn--primary', 'doke-btn doke-btn--success', 'doke-button--primary',
   'order-card__button order-card__button--primary', 'ui-modal__button--primary', 'doke-modal__button--primary', 'button button--primary',
   'message-bubble__charge-pay doke-btn doke-btn--primary', 'message-bubble__charge-pay is-complete', 'message-bubble__charge-pay is-done'];
+
+// Primeiro as regras: alcança também as peças que o JavaScript monta e nenhuma tela mostra sem dados.
+const sheets = new Set();
+const visit = (file) => {
+  if (sheets.has(file) || !fs.existsSync(file)) return;
+  sheets.add(file);
+  for (const [, link] of fs.readFileSync(file, 'utf8').matchAll(/@import\s+(?:url\()?["']([^"')?]+)/g)) visit(path.join(path.dirname(file), link));
+};
+const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((item) => (item.isDirectory() ? walk(path.join(dir, item.name)) : path.join(dir, item.name)));
+const sources = [...['', 'auth'].flatMap((dir) => fs.readdirSync(path.join(root, dir)).filter((file) => file.endsWith('.html')).map((file) => path.join(root, dir, file))),
+  ...walk(path.join(root, 'assets/js')).filter((file) => file.endsWith('.js'))];
+for (const file of sources) for (const [, link] of fs.readFileSync(file, 'utf8').matchAll(/(assets\/css\/[^"'`?]+\.css)/g)) visit(path.join(root, link));
+
+const wrong = [];
+for (const file of sheets) {
+  const css = fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (!/(btn|button|action|cta|submit)[\w-]*--primary|-primary-btn|__submit\b/.test(selector.replace(/:not\([^)]*\)/g, '')) || /::|:focus(?!.*:hover)/.test(selector)) continue;
+    const shadow = (body.match(/(?:^|[;\s])box-shadow:\s*([^;]+)/) || [])[1] || 'none';
+    const where = `${path.relative(root, file)} {${selector.trim().replace(/\s+/g, ' ').slice(0, 110)}}`;
+    if (!/^none|focus|inset|^var\(--(shadow-action-primary|doke-overlay-action-shadow|doke-flat)/.test(shadow.trim())) wrong.push(`${where} sombra ${shadow.trim()}`);
+    if (/background[\w-]*:[^;]*gradient\(/.test(body)) wrong.push(`${where} degradê`);
+  }
+}
+const tokens = fs.readFileSync(path.join(root, 'assets/css/core/tokens.css'), 'utf8');
+for (const name of ['shadow-action-primary', 'doke-overlay-action-shadow', 'doke-flat-control-shadow']) assert.match(tokens, new RegExp(`--${name}: none;`), name);
+assert.ok(sheets.size > 300, 'leu ' + sheets.size);
+assert.deepStrictEqual(wrong, []);
 
 (async () => {
   const server = http.createServer((request, response) => {
@@ -23,8 +52,9 @@ const SAMPLES = ['pro-card__cta', 'service-card__cta', 'doke-btn doke-btn--prima
   const found = [];
   const shadows = [];
   try {
-    for (const width of [390, 820, 1280]) for (const name of PAGES) {
-      if (!fs.existsSync(path.join(root, name + '.html'))) continue;
+    const queue = [390, 820, 1280].flatMap((width) => PAGES.filter((name) => fs.existsSync(path.join(root, name + '.html'))).map((name) => [width, name]));
+    const worker = async () => { for (let item; (item = queue.shift());) await check(...item); };
+    const check = async (width, name) => {
       const page = await browser.newPage({ viewport: { width, height: 844 } });
       await page.route((url) => !url.href.startsWith(origin), (route) => route.abort());
       await page.goto(origin + '/' + name + '.html', { waitUntil: 'load' });
@@ -57,7 +87,8 @@ const SAMPLES = ['pro-card__cta', 'service-card__cta', 'doke-btn doke-btn--prima
         .map((node) => String(node.className).slice(0, 80) + ' ' + getComputedStyle(node).boxShadow.slice(0, 60)));
       shaded.forEach((item) => shadows.push(name + ' ' + width + ': ' + item));
       await page.close();
-    }
+    };
+    await Promise.all([worker(), worker(), worker(), worker(), worker()]);
     assert.deepStrictEqual([...new Set(found)], [], 'há botão com degradê');
     assert.deepStrictEqual([...new Set(shadows)], [], 'há botão azul com sombra');
     console.log('buttons flat: ok');

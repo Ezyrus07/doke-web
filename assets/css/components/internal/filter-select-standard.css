@@ -789,20 +789,20 @@ body.home-index-shell .more-services__tabs-track > .filter-toggle.filter-toggle-
   justify-content: center;
   border: 0;
   border-radius: var(--radius-pill);
-  background: linear-gradient(180deg, var(--k-surface) 0%, var(--k-surface-soft) 100%);
+  background: var(--k-surface);
   color: var(--k-accent);
   box-shadow: var(--doke-elevation-control);
 }
 
 body.home-index-shell .more-services__tabs-track > .filter-toggle.filter-toggle--icon-only:hover {
   border-color: transparent;
-  background: linear-gradient(180deg, var(--k-surface) 0%, var(--k-tint) 100%);
+  background: var(--k-tint);
   color: #164f84;
 }
 
 body.home-index-shell .more-services__tabs-track > .filter-toggle.filter-toggle--icon-only[aria-expanded="true"] {
   border-color: transparent;
-  background: linear-gradient(180deg, var(--k-surface) 0%, var(--k-tint) 100%);
+  background: var(--k-tint);
   color: #164f84;
   box-shadow: var(--toolbar-shadow-hover);
 }

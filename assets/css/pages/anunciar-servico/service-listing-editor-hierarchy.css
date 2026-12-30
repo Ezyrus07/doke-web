@@ -129,7 +129,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-serv
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-actions { position: sticky; z-index: 4; bottom: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; margin: 0; padding: 16px clamp(18px, 2.4vw, 32px) calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--listing-divider); background: rgba(var(--k-surface-rgb), 0.94); backdrop-filter: blur(14px); }
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-actions .post-service-btn { min-height: 46px; }
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-actions .doke-btn--ghost { padding-inline: 14px; border: 0; background: transparent; color: #657d94; box-shadow: none; }
-body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-actions .doke-btn--primary { justify-self: end; min-width: min(240px, 100%); box-shadow: 0 10px 24px rgba(35, 99, 146, 0.16); }
+body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-actions .doke-btn--primary { justify-self: end; min-width: min(240px, 100%); box-shadow: none; }
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-actions .post-service-btn:focus-visible { outline: 2px solid var(--listing-accent); outline-offset: 2px; }
 
 /* Guidance rail stays quieter than the editor. */

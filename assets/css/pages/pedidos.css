@@ -1778,10 +1778,10 @@ body.orders-overlay-open {
 
   body.orders-page-shell .orders-page:not(.is-agenda-collapsed) [data-orders-agenda-toggle],
   body.orders-page-shell [data-orders-agenda-toggle][aria-expanded="true"] {
-    background: linear-gradient(135deg, #21b984 0%, #179a73 100%);
+    background: var(--color-secondary);
     border-color: transparent;
     color: var(--color-white);
-    box-shadow: 0 6px 16px rgba(23, 154, 115, 0.16);
+    box-shadow: none;
   }
 
   body.orders-page-shell .orders-page-header__search.orders-page-header__search--hero {

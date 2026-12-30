@@ -87,10 +87,10 @@ html body[data-page="resultados"].search-results-body.internal-shell-page {
 }
 
 body.results-filters-open .doke-results-search__mobile-filter {
-  background: linear-gradient(135deg, #239785 0%, #1b8a78 100%);
+  background: var(--color-secondary);
   border-color: transparent;
   color: var(--k-on-accent);
-  box-shadow: 0 12px 24px rgba(27, 138, 120, 0.18);
+  box-shadow: none;
 }
 
 .results-layout.is-filters-collapsed .results-filters {
