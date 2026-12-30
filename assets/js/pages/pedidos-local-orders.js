@@ -371,7 +371,7 @@
       return {
         authority: 'incomplete_projection',
         label: 'Agenda indisponível: atualize o pedido',
-        detail: 'A projeção de agenda está incompleta. Nenhum horário deve ser tratado como confirmado.'
+        detail: 'O horário ainda não foi confirmado. Atualize a página para conferir.'
       };
     }
     if (authority === 'client_intent') {
@@ -434,7 +434,7 @@
 
   function getDetailFlow(order, professionalView) {
     var status = order.status || 'pending';
-    if (order.scheduleAuthority === 'incomplete_projection') return 'A projeção de agenda está incompleta. Atualize o pedido antes de considerar qualquer horário confirmado.';
+    if (order.scheduleAuthority === 'incomplete_projection') return 'O horário ainda não foi confirmado. Atualize a página para conferir.';
     if (order.scheduleAuthority === 'canonical_confirmed' && order.hasCanonicalSchedule === true) return 'O horário foi confirmado.';
     if (status === 'accepted' || status === 'conversation' || status === 'responded') return 'Pedido aceito. A conversa está liberada para alinhar proposta e próximos passos.';
     if (status === 'quoted') return 'Proposta enviada pelo profissional. O cliente precisa aprovar para liberar o atendimento.';

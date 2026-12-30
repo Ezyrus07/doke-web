@@ -61,7 +61,7 @@ expect(api?.getOwnerStatusPresentation('inactive')?.label === 'Inativo', 'Inacti
 expect(api?.getOwnerStatusPresentation('inactive')?.nextStatus === 'active', 'Inactive listing must allow reactivation.');
 expect(api?.getOwnerStatusPresentation('archived')?.nextStatus === '', 'Archived listing must not expose an invalid direct transition.');
 expect(api?.getOwnerSyncPresentation({ syncStatus: 'pending' })?.label === 'Salvo neste dispositivo', 'Pending remote sync must preserve the local-save state without showing a destructive failure.');
-expect(api?.getOwnerSyncPresentation({ syncStatus: 'synced' })?.label === 'Sincronizado', 'Synced listing must expose its remote state.');
+expect(api?.getOwnerSyncPresentation({ syncStatus: 'synced' })?.label === 'Salvo', 'Synced listing must expose its remote state.');
 expect(api?.getOwnerSyncPresentation({ syncError: 'network' })?.label === 'Salvo neste dispositivo', 'A recoverable remote error must not be presented as data loss.');
 expect(api?.getOwnerSyncPresentation({})?.label === 'Salvo neste dispositivo', 'Local-only listing must not claim remote synchronization.');
 

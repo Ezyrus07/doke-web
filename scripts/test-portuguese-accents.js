@@ -15,6 +15,7 @@ const files = fs.readdirSync(root).filter((name) => name.endsWith('.html') && na
 
 const wrong = [];
 const twoWays = [];
+const internal = [];
 for (const file of files) {
   const page = file.endsWith('.html');
   let source = fs.readFileSync(path.join(root, file), 'utf8').replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g, blank);
@@ -26,6 +27,7 @@ for (const file of files) {
       : [...line.matchAll(/(['"`])((?:\\.|(?!\1).)*)\1/g)].map((found) => found[2]).filter((text) => /\s/.test(text.trim()));
     // "1 arquivo(s)" não se lê: ou um, ou vários. A operação de pedidos é ferramenta da equipe.
     if (!file.endsWith('admin-order-operations.js')) texts.filter((text) => /[a-zç]\((s|ns|is|es)\)(?![\w(])/.test(text || '')).forEach((text) => twoWays.push(file + ':' + (index + 1) + ' ' + text.trim().slice(0, 90)));
+    texts.filter((text) => /^\s*[A-ZÀ-Ú]/.test(text || '') && /projeção|sincronização d|catálogo compartilhado|confirmação remota|autoridade ativa/i.test(text || '')).forEach((text) => internal.push(file + ':' + (index + 1) + ' ' + text.trim().slice(0, 90)));
     // Frase para a pessoa começa com maiúscula; listas de busca e seletores, não.
     texts.filter((text) => text && /^\s*[A-ZÀ-Ú]/.test(text) && missing.test(text)).forEach((text) => wrong.push(file + ':' + (index + 1) + ' ' + text.trim().slice(0, 90)));
   });
@@ -33,4 +35,5 @@ for (const file of files) {
 assert.ok(files.length > 200, 'leu poucos arquivos');
 assert.deepStrictEqual(wrong, [], 'falta acento');
 assert.deepStrictEqual(twoWays, [], 'singular ou plural, nunca os dois');
+assert.deepStrictEqual(internal, [], 'palavra de dentro do sistema');
 console.log('Portuguese accents: PASS (' + files.length + ')');

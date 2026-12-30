@@ -1101,7 +1101,7 @@
     }
     var wallet = walletService();
     if (!wallet || typeof wallet.resolveWithdraw !== 'function') {
-      showToast('Resolução de saque indisponível. Esta ação administrativa ainda não possui autoridade ativa.');
+      showToast('Ainda não dá para decidir saques por aqui.');
       return;
     }
     var transactionId = clean(withdrawModal.dataset.transactionId || '');
@@ -1247,7 +1247,7 @@
     if (!canUseAdmin()) return;
     var wallet = walletService();
     if (!wallet || typeof wallet.resolveDispute !== 'function') {
-      showToast('Resolução indisponível. Esta ação administrativa ainda não possui autoridade ativa.');
+      showToast('Ainda não dá para decidir isso por aqui.');
       return;
     }
     if (!disputeId || !resolution) return;

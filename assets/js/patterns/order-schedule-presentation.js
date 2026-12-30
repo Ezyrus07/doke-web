@@ -132,10 +132,10 @@
   function incompletePresentation() {
     return Object.freeze({
       authority: 'incomplete_projection',
-      title: 'Sincronização da agenda pendente',
+      title: 'Horário ainda não confirmado',
       value: 'Nenhum horário confirmado',
       label: 'Agenda indisponível: atualize o pedido',
-      detail: 'A projeção de agenda está incompleta. Nenhum horário deve ser tratado como confirmado.',
+      detail: 'O horário ainda não foi confirmado. Atualize a página para conferir.',
       badgeLabel: 'Agenda indisponível',
       tone: 'warning',
       visible: true,

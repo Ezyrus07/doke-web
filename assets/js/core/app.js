@@ -1224,7 +1224,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/admin-search-demand.js?v=20261225-procuras-v1",
     "assets/js/components/support-tickets.js?v=20261230-erro-claro-1",
     "assets/js/pages/admin-support-tickets.js?v=20261219-aviso-v1",
-    "assets/js/pages/admin.js?v=20261230-erro-claro-1",
+    "assets/js/pages/admin.js?v=20261230-palavras-1",
     "assets/js/components/doke-lite-select.js?v=20261229-topo-1",
     "assets/js/components/platform-news.js?v=20261219-novidades-v1",
     "assets/js/pages/admin-news.js?v=20261230-erro-claro-1",
@@ -1257,7 +1257,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/components/profile-products.js?v=20261230-tentar-1",
     "assets/js/components/store-card.js?v=20261229-aluguel-v1",
     "assets/js/pages/home/products-row.js?v=20261229-anuncio-v2",
-    "assets/js/pages/detalhe-anuncio.js?v=20261230-preco-1"
+    "assets/js/pages/detalhe-anuncio.js?v=20261230-palavras-1"
   ],
   "/orcamento.html": [
     "assets/js/pages/orcamento.js?v=20261230-preco-1"

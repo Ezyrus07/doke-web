@@ -774,7 +774,7 @@
 
   function savePaymentDisputeProjection(payment, metadata) {
     var repository = getPaymentsRepository();
-    if (!repository || typeof repository.save !== 'function') return Promise.reject(new Error('Pagamento indisponível para sincronização da contestação.'));
+    if (!repository || typeof repository.save !== 'function') return Promise.reject(new Error('Não encontramos o pagamento desta contestação.'));
     return repository.save(Object.assign({}, payment, metadata || {})).then(function (result) { return result.payment; });
   }
 

@@ -58,7 +58,7 @@
   const getOwnerSyncPresentation = (service) => {
     const syncStatus = String(service?.syncStatus || '').trim().toLowerCase();
     if (syncStatus === 'synced' || service?.remoteId) {
-      return { label: 'Sincronizado', tone: 'success', detail: 'O anúncio está salvo no catálogo compartilhado da Kontrat.' };
+      return { label: 'Salvo', tone: 'success', detail: 'O anúncio está salvo na Kontrat.' };
     }
     if (syncStatus === 'pending' || service?.syncError) {
       return {
@@ -67,7 +67,7 @@
         detail: 'O anúncio está salvo neste aparelho e será publicado quando a conexão voltar.'
       };
     }
-    return { label: 'Salvo neste dispositivo', tone: 'neutral', detail: 'O anúncio ainda não possui confirmação remota.' };
+    return { label: 'Salvo neste dispositivo', tone: 'neutral', detail: 'Por enquanto, o anúncio está só neste aparelho.' };
   };
 
   const getDetailHref = (service) => {
