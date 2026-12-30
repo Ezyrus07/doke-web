@@ -22,12 +22,13 @@
   }
 }
 
+/* Na vitrine cabe mais de um cartão; no perfil, cada publicação ocupa a largura. */
 @media (max-width: 560px) {
-  body:is([data-page="home"], [data-page="perfil"], [data-page="perfil-profissional"]) {
+  body[data-page="home"] {
     --doke-publication-card-mobile-max: 236px;
   }
 
-  body:is([data-page="home"], [data-page="perfil"], [data-page="perfil-profissional"]) .profile-portfolio-post:not(.profile-portfolio-post--video) {
+  body[data-page="home"] .profile-portfolio-post:not(.profile-portfolio-post--video) {
     max-inline-size: var(--doke-publication-card-mobile-max);
   }
 }

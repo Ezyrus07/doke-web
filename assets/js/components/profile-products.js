@@ -194,6 +194,10 @@
     if (!api) { status.textContent = 'Produtos indisponíveis agora.'; return; }
     const owner = (await api.auth.getSession()).data?.session?.user?.id === ownerId;
     const add = section.querySelector('[data-product-add]');
+    // Para o dono, os filtros ficam no mesmo bloco do título e do botão de anunciar.
+    const tools = section.querySelector('.profile-owner-section-tools');
+    tools?.querySelector('.profile-products__sides')?.remove();
+    if (owner && tools) tools.append(sides);
     let urls = new Map();
 
     async function act(task, failure) {

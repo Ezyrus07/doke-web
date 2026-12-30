@@ -503,7 +503,7 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-feed {
 
 @media (max-width: 560px) {
   .profile-portfolio-grid[data-portfolio-list] {
-    grid-template-columns: min(100%, var(--doke-publication-card-mobile-max, 330px));
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

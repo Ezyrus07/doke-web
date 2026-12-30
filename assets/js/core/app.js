@@ -1092,7 +1092,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/components/search-panel.css?v=20261230-paginas-1"
   ],
   "/resultados.html": [
-    "assets/css/components/profile-products.css?v=20261230-cores-2",
+    "assets/css/components/profile-products.css?v=20261230-perfil-2",
     "assets/css/components/store-card.css?v=20261230-cores-2",
     "assets/css/pages/home/products-row.css?v=20261229-anuncio-v2",
     "assets/css/pages/search-results.css?v=20261230-teclado-1"
@@ -1119,7 +1119,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/carteira-foundation.css?v=20261230-uma-versao-1"
   ],
   "/admin.html": [
-    "assets/css/components/profile-products.css?v=20261230-cores-2",
+    "assets/css/components/profile-products.css?v=20261230-perfil-2",
     "assets/css/components/product-view.css?v=20261230-cores-2",
     "assets/css/pages/admin-foundation.css?v=20261230-cpf-3"
   ],
@@ -1136,13 +1136,13 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/comunidade-interna-foundation.css?v=20261230-teclado-1"
   ],
   "/produtos.html": [
-    "assets/css/pages/produtos-foundation.css?v=20261230-esqueleto-2",
+    "assets/css/pages/produtos-foundation.css?v=20261230-perfil-2",
     "assets/css/components/cart.css?v=20261230-cores-2",
     "assets/css/components/product-orders.css?v=20261230-cores-2",
     "assets/css/components/overlays/test-payment-dialog.css?v=20261230-uma-versao-1"
   ],
   "/perfil.html": [
-    "assets/css/pages/profile-foundation.css?v=20261230-esqueleto-2"
+    "assets/css/pages/profile-foundation.css?v=20261230-perfil-2"
   ],
   "/configuracoes.html": [
     "assets/css/pages/configuracoes-foundation.css?v=20261230-cpf-3"
@@ -1152,7 +1152,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
   ],
   "/detalhe-anuncio.html": [
     "assets/css/pages/marketplace-detail-foundation.css?v=20261230-uma-versao-1",
-    "assets/css/components/profile-products.css?v=20261230-cores-2",
+    "assets/css/components/profile-products.css?v=20261230-perfil-2",
     "assets/css/components/store-card.css?v=20261230-cores-2",
     "assets/css/pages/home/products-row.css?v=20261229-anuncio-v2"
   ]
@@ -1187,7 +1187,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/components/load-failed.js?v=20261230-tentar-1",
     "assets/js/components/decline-reason-dialog.js?v=20261229-motivo-1",
     "assets/js/components/live-reload.js?v=20261229-motivo-1",
-    "assets/js/components/profile-products.js?v=20261230-tentar-1",
+    "assets/js/components/profile-products.js?v=20261230-perfil-2",
     "assets/js/components/payment/test-payment-dialog.js?v=20261230-cpf-3",
     "assets/js/components/product-orders.js?v=20261230-denovo-1",
     "assets/js/components/orders-products.js?v=20261230-tentar-1",
@@ -1229,7 +1229,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/admin-news.js?v=20261230-erro-claro-1",
     "assets/js/components/media-lightbox.js?v=20261230-texto-seguro-1",
     "assets/js/pages/admin-certificates.js?v=20261225-padrao-v3",
-    "assets/js/components/profile-products.js?v=20261230-tentar-1",
+    "assets/js/components/profile-products.js?v=20261230-perfil-2",
     "assets/js/components/product-view.js?v=20261229-semana-v1",
     "assets/js/pages/admin-products.js?v=20261229-aluguel-v1"
   ],
@@ -1253,7 +1253,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/controllers/perfil-controller.js?v=20260501-stage31-domain-services"
   ],
   "/detalhe-anuncio.html": [
-    "assets/js/components/profile-products.js?v=20261230-tentar-1",
+    "assets/js/components/profile-products.js?v=20261230-perfil-2",
     "assets/js/components/store-card.js?v=20261229-aluguel-v1",
     "assets/js/pages/home/products-row.js?v=20261229-anuncio-v2",
     "assets/js/pages/detalhe-anuncio.js?v=20261230-exemplo-1"
