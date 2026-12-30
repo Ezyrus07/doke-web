@@ -2171,7 +2171,7 @@
           riskTone: "info",
           actionTitle: professionalView ? "Enviar proposta" : "Acompanhar resposta",
           actionNote: professionalView
-            ? "Formalize a proposta para registrar valor, prazo e condições antes da decisão do cliente."
+            ? "Envie a proposta com valor, prazo e condições. O cliente decide depois."
             : "Acompanhe a negociação e confirme os detalhes antes do pagamento.",
         },
         quoted: {
@@ -4424,7 +4424,7 @@
       if (title) title.textContent = isCharge ? "Nova cobrança" : "Nova proposta";
       if (description) description.textContent = isCharge
         ? "Cobre um valor adicional deste pedido."
-        : "Formalize o valor para aprovação do cliente.";
+        : "O cliente vê o valor e decide.";
       if (amountLabel) amountLabel.textContent = isCharge ? "Valor da cobrança" : "Valor da proposta";
       if (submit) {
         submit.textContent = isCharge ? "Enviar cobrança" : "Enviar proposta";

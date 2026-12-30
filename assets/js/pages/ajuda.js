@@ -1,4 +1,13 @@
 (() => {
+  // Um link pode levar direto a uma resposta: ela já chega aberta.
+  const showRequested = () => {
+    const target = document.getElementById(window.location.hash.slice(1));
+    if (!target?.closest('[data-help-center]')) return;
+    if (target.matches('details')) target.open = true;
+    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+  window.addEventListener('hashchange', showRequested);
+
   const initHelpCenter = () => {
     const root = document.querySelector('[data-help-center]');
     if (!root || root.dataset.ready === 'true') return;
@@ -74,11 +83,7 @@
       });
     });
 
-    const requestedHash = window.location.hash.replace('#', '');
-    if (requestedHash) {
-      const target = document.getElementById(requestedHash);
-      target?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
-    }
+    showRequested();
 
 
     const supportExperience = window.Doke?.supportHelpExperience;

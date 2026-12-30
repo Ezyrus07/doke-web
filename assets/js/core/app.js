@@ -1098,16 +1098,16 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/search-results.css?v=20261230-cores-2"
   ],
   "/pedidos.html": [
-    "assets/css/pages/pedidos-foundation.css?v=20261230-cores-2",
+    "assets/css/pages/pedidos-foundation.css?v=20261230-dicas-2",
     "assets/css/components/compare-proposals.css?v=20261230-cores-2",
     "assets/css/components/product-orders.css?v=20261230-cores-2",
     "assets/css/components/overlays/test-payment-dialog.css?v=20261229-pagar-v1"
   ],
   "/mensagens.html": [
-    "assets/css/pages/messaging-foundation.css?v=20261230-cores-2"
+    "assets/css/pages/messaging-foundation.css?v=20261230-dicas-2"
   ],
   "/notificacoes.html": [
-    "assets/css/pages/notificacoes-foundation.css?v=20261230-cores-2"
+    "assets/css/pages/notificacoes-foundation.css?v=20261230-dicas-2"
   ],
   "/novidades.html": [
     "assets/css/pages/novidades-foundation.css?v=20261230-cores-2"
@@ -1116,24 +1116,24 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/ajuda-foundation.css?v=20261230-cores-2"
   ],
   "/carteira.html": [
-    "assets/css/pages/carteira-foundation.css?v=20261230-cores-2"
+    "assets/css/pages/carteira-foundation.css?v=20261230-dicas-2"
   ],
   "/admin.html": [
     "assets/css/components/profile-products.css?v=20261230-cores-2",
     "assets/css/components/product-view.css?v=20261230-cores-2",
-    "assets/css/pages/admin-foundation.css?v=20261230-cores-2"
+    "assets/css/pages/admin-foundation.css?v=20261230-dicas-2"
   ],
   "/admin-pedidos-operacao.html": [
-    "assets/css/pages/admin-foundation.css?v=20261230-cores-2",
+    "assets/css/pages/admin-foundation.css?v=20261230-dicas-2",
     "assets/css/pages/admin-order-operations.css?v=20261230-cores-2"
   ],
   "/comunidade.html": [
-    "assets/css/pages/comunidade-foundation.css?v=20261230-cores-2",
+    "assets/css/pages/comunidade-foundation.css?v=20261230-dicas-2",
     "assets/css/pages/comunidade-ui-foundation.css?v=20261230-cores-2",
     "assets/css/pages/comunidade-post-shell-foundation.css?v=20261230-cores-2"
   ],
   "/comunidade-interna.html": [
-    "assets/css/pages/comunidade-interna-foundation.css?v=20261230-cores-2"
+    "assets/css/pages/comunidade-interna-foundation.css?v=20261230-dicas-2"
   ],
   "/produtos.html": [
     "assets/css/pages/produtos-foundation.css?v=20261230-cores-2",
@@ -1142,10 +1142,10 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/components/overlays/test-payment-dialog.css?v=20261229-pagar-v1"
   ],
   "/perfil.html": [
-    "assets/css/pages/profile-foundation.css?v=20261230-cores-2"
+    "assets/css/pages/profile-foundation.css?v=20261230-dicas-2"
   ],
   "/configuracoes.html": [
-    "assets/css/pages/configuracoes-foundation.css?v=20261230-cores-2"
+    "assets/css/pages/configuracoes-foundation.css?v=20261230-dicas-2"
   ],
   "/verificacao-profissional.html": [
     "assets/css/pages/verificacao-profissional-foundation.css?v=20261230-cores-2"
@@ -1196,7 +1196,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
   ],
   "/mensagens.html": [
     "assets/js/components/chat-composer-tools.js?v=20261219-mais-v1",
-    "assets/js/pages/mensagens.js?v=20261230-textos-1"
+    "assets/js/pages/mensagens.js?v=20261230-dicas-2"
   ],
   "/notificacoes.html": [
     "assets/js/pages/notificacoes.js?v=20261225-textos-v1"
@@ -1208,7 +1208,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
   "/ajuda.html": [
     "assets/js/ui/system-dialog.js?v=20261231-motivo-no-campo",
     "assets/js/components/support-tickets.js?v=20261222-atendimento-v2",
-    "assets/js/pages/ajuda.js?v=20261225-entrar-v3",
+    "assets/js/pages/ajuda.js?v=20261230-dicas-2",
     "assets/js/components/doke-lite-select.js?v=20261229-topo-1"
   ],
   "/carteira.html": [
