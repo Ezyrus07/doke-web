@@ -9,12 +9,12 @@ const root = path.join(__dirname, '..');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css' };
 const ORDER = '11111111-1111-1111-1111-111111111111';
 
-async function openDetail(browser, origin, { width, role, status, budget, readError = false }) {
+async function openDetail(browser, origin, { width, role, status, budget, readError = false, chats = null }) {
   const page = await browser.newPage({ viewport: { width, height: 900 } });
   await page.route('**/*', (route) => (/\.(html|css)(\?|$)/.test(route.request().url()) && route.request().url().startsWith(origin)
     ? route.continue() : route.abort()));
   await page.goto(origin + '/pedidos.html');
-  await page.evaluate(({ orderId, role, status, budget, readError }) => {
+  await page.evaluate(({ orderId, role, status, budget, readError, chats }) => {
     document.querySelectorAll('[data-doke-document-preloader],[class*="skeleton"]').forEach((node) => node.remove());
     document.documentElement.removeAttribute('data-auth-guard');
     document.documentElement.classList.remove('doke-mobile-shell-pending');
@@ -28,6 +28,13 @@ async function openDetail(browser, origin, { width, role, status, budget, readEr
     window.DokeSupabase = { getClient: () => ({ from, rpc: async () => ({ data: null }) }) };
     const user = { id: 'me', role, name: 'Ana' };
     window.paid = [];
+    window.sent = [];
+    window.chats = chats === 'none' ? [] : chats || [{ id: 'conv-1', orderId, messages: [
+      { id: 'm1', senderId: 'other', body: 'primeira, fora do resumo', createdAt: '2026-12-01T10:00:00Z' },
+      { id: 'm2', senderId: 'me', body: 'Pode ser sábado?', createdAt: '2026-12-01T10:01:00Z' },
+      { id: 'm3', senderId: 'other', body: 'apagada', status: 'removed', createdAt: '2026-12-01T10:02:00Z' },
+      { id: 'm4', senderId: 'other', body: '<img src=x onerror="window.hacked=1">Sábado às 9h', createdAt: '2026-12-01T10:03:00Z' },
+    ] }];
     window.Doke = {
       financeRepository: {
         // Proposta de R$ 300 mais uma cobrança extra de R$ 50: é a soma guardada que se libera.
@@ -37,8 +44,17 @@ async function openDetail(browser, origin, { width, role, status, budget, readEr
         uploadOrderEvidence: async () => 'foto',
         approveOrderCompletion: async (...args) => { window.released = args; return {}; },
       },
+      messageCommandReliability: { createCommandId: () => 'cmd-' + (window.ids = (window.ids || 0) + 1) },
       session: { getSession: () => ({ user }), getCurrentUser: () => user },
-      services: { orders: {
+      services: { messages: {
+        listConversations: async (filters) => { window.asked = filters; return window.chats; },
+        sendMessage: async (id, payload) => {
+          window.sent.push([id, payload.body, payload.clientMutationId]);
+          if (window.sendError) throw new Error('sem rede');
+          window.chats[0].messages.push({ id: 'n' + window.sent.length, senderId: 'me', body: payload.body, createdAt: new Date().toISOString() });
+          return {};
+        },
+      }, orders: {
         canAccept: (order) => order.status === 'pending' && role === 'professional',
         canDecline: (order) => order.status === 'pending' && role === 'professional',
         canApproveProposal: (order) => order.status === 'quoted' && role === 'client',
@@ -57,9 +73,9 @@ async function openDetail(browser, origin, { width, role, status, budget, readEr
           providerName: '@pintor', budgetId: 'budget-1', clientName: '@cliente', budget: 'R$ 300,00', createdAt: new Date().toISOString() }],
       } },
     };
-  }, { orderId: ORDER, role, status, budget, readError });
+  }, { orderId: ORDER, role, status, budget, readError, chats });
   for (const file of ['core/order-turn.js', 'ui/system-dialog.js', 'components/chat-dialog.js', 'components/decline-reason-dialog.js', 'components/payment/test-payment-dialog.js', 'pages/order-visit.js', 'pages/pedidos-local-orders.js',
-    'pages/pedidos/orders-data.js', 'pages/pedidos/orders-intelligence.js', 'pages/pedidos/orders-details.js']) {
+    'pages/pedidos/orders-data.js', 'pages/pedidos/orders-intelligence.js', 'pages/pedidos/orders-detail-talk.js', 'pages/pedidos/orders-details.js']) {
     await page.addScriptTag({ path: path.join(root, 'assets/js', file) });
   }
   // Na página de Pedidos a janela tem endereço próprio; o Esc é dela ou da janela que estiver por cima.
@@ -179,6 +195,56 @@ async function openDetail(browser, origin, { width, role, status, budget, readEr
     page = await openDetail(browser, origin, { width: 390, role: 'professional', status: 'quoted', budget });
     assert.strictEqual(await page.getByRole('button', { name: /^Pagar R|Confirmar conclusão/ }).count(), 0);
     await page.close();
+    // A conversa dentro do pedido: as três últimas, envio, falha e quem não tem conversa.
+    for (const width of [390, 1280]) {
+      page = await openDetail(browser, origin, { width, role: 'client', status: 'quoted', budget });
+      const talk = page.locator('[data-detail-talk]');
+      await talk.getByText('Sábado às 9h').waitFor();
+      const text = await talk.innerText();
+      assert.ok(text.includes('Pode ser sábado?') && text.includes('Mensagem apagada') && !text.includes('fora do resumo'));
+      assert.strictEqual(await page.evaluate(() => window.hacked || null), null, 'texto não vira código');
+      // Os balões são como os de Mensagens: hora em cima, sem nome à vista, azul claro no meu e quase branco no outro.
+      const bubbles = await talk.locator('li').evaluateAll((items) => items.map((item) => {
+        const look = getComputedStyle(item);
+        const author = item.querySelector('strong').getBoundingClientRect();
+        return [look.backgroundColor, look.borderTopLeftRadius, author.width <= 1, item.querySelector('time').textContent];
+      }));
+      assert.deepStrictEqual(bubbles.map((bubble) => bubble.slice(0, 3)), [
+        ['rgb(228, 240, 253)', '20px', true], ['rgb(247, 250, 252)', '20px', true], ['rgb(247, 250, 252)', '20px', true]]);
+      assert.ok(bubbles.every((bubble) => /^\d{2}:\d{2}$/.test(bubble[3])), 'hora em cada balão');
+      assert.deepStrictEqual(await page.evaluate(() => window.asked), { orderId: ORDER });
+      const field = talk.getByRole('textbox', { name: 'Escrever mensagem' });
+      await page.evaluate(() => { window.sendError = true; });
+      await field.fill('Fechado');
+      await field.press('Enter');
+      await talk.getByText('Não foi possível enviar').waitFor();
+      assert.strictEqual(await field.inputValue(), 'Fechado', 'o texto não se perde');
+      await page.evaluate(() => { window.sendError = false; });
+      await talk.getByRole('button', { name: 'Enviar' }).click();
+      await page.waitForFunction(() => document.querySelector('[data-detail-talk] input').value === '');
+      await talk.getByText('Fechado').waitFor();
+      assert.strictEqual(await talk.locator('li.is-mine').last().evaluate((item) => getComputedStyle(item).backgroundColor), 'rgb(228, 240, 253)');
+      const sent = await page.evaluate(() => window.sent);
+      assert.strictEqual(sent[0][2], sent[1][2], 'tentar de novo não duplica');
+      assert.strictEqual(await page.getByRole('button', { name: 'Ver a conversa inteira' }).count(), 1);
+      if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `conversa-${width}.png`) });
+      if (width === 1280) {
+        const [left, right] = await Promise.all(['[data-detail-turn]', '[data-detail-talk]'].map((selector) => page.locator(selector).boundingBox()));
+        assert.ok(right.x > left.x + left.width - 1, 'no computador a conversa fica ao lado');
+      }
+      await page.close();
+    }
+    for (const [status, chats, label] of [
+      ['quoted', 'none', 'sem conversa'],
+      ['pending', null, 'pedido ainda não aceito'],
+      ['quoted', [{ id: 'x', orderId: 'outro-pedido', messages: [{ id: '1', body: 'de outro pedido' }] }], 'conversa de outro pedido'],
+    ]) {
+      page = await openDetail(browser, origin, { width: 390, role: 'client', status, budget, chats });
+      await page.waitForTimeout(150);
+      assert.strictEqual(await page.locator('[data-detail-talk]').isHidden(), true, label);
+      assert.strictEqual(await page.getByRole('button', { name: 'Abrir conversa' }).count(), 1, label);
+      await page.close();
+    }
     console.log('order single screen: ok');
   } finally {
     await browser.close();

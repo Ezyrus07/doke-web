@@ -439,6 +439,73 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-agreed {
   font-size: 1rem;
 }
 
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-side:not(:has(> section:not([hidden]))) {
+  display: none;
+}
+
+/* Os balões são os mesmos de Mensagens: cores, cantos, hora e letra. */
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-talk__list {
+  display: grid;
+  gap: 14px;
+  margin: var(--space-2) 0;
+  padding: var(--space-3);
+  border-radius: var(--k-radius-card);
+  background: linear-gradient(180deg, rgba(251, 253, 255, 0.92) 0%, rgba(240, 246, 255, 0.98) 100%);
+  list-style: none;
+}
+
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-talk__message {
+  display: grid;
+  justify-self: start;
+  gap: 6px;
+  min-inline-size: 148px;
+  max-inline-size: 85%;
+  padding: 8px 12px;
+  border-radius: 20px;
+  background: rgb(247, 250, 252);
+  color: rgb(7, 50, 100);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-talk__message.is-mine {
+  justify-self: end;
+  background: rgb(228, 240, 253);
+}
+
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-talk__message time {
+  justify-self: end;
+  color: rgb(95, 118, 145);
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-talk__form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-talk__form input {
+  min-block-size: 48px;
+  block-size: 48px;
+  padding-block: 0;
+  background: var(--color-bg);
+}
+
+/* Com a conversa na coluna, uma caixa de anexos vazia só ocupa espaço. */
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-talk:not([hidden]) ~ [data-detail-attachments-section]:has(.orders-detail-attachments__placeholder) {
+  display: none;
+}
+
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-talk__error:not(:empty) {
+  margin: var(--space-2) 0 0;
+  color: var(--color-danger);
+}
+
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-row + .orders-detail-row {
   border-top: 1px solid rgba(24, 75, 118, 0.075);
 }
@@ -1198,32 +1265,41 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-attachments__pl
     aspect-ratio: 4 / 3;
   }
 
-  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer:has([data-detail-attachments-section]:not([hidden])) {
+  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer:has(.orders-detail-side > section:not([hidden])) {
     width: min(960px, calc(100vw - 48px));
   }
 
-  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer__body:has([data-detail-attachments-section]:not([hidden])) {
+  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer__body:has(.orders-detail-side > section:not([hidden])) {
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
     align-content: start;
     column-gap: 24px;
   }
 
-  body:is(.orders-page-shell, .messages-page-shell) .doke-system-dialog__surface:has([data-detail-attachments-section]:not([hidden])) {
+  body:is(.orders-page-shell, .messages-page-shell) .doke-system-dialog__surface:has(.orders-detail-side > section:not([hidden])) {
     --doke-system-dialog-width: 960px;
   }
 
-  body:is(.orders-page-shell, .messages-page-shell) .doke-system-dialog__surface:has([data-detail-attachments-section]:not([hidden])) > .doke-system-dialog__body {
+  body:is(.orders-page-shell, .messages-page-shell) .doke-system-dialog__surface:has(.orders-detail-side > section:not([hidden])) > .doke-system-dialog__body {
     display: grid;
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
     align-content: start;
     column-gap: 24px;
   }
 
-  body:is(.orders-page-shell, .messages-page-shell) :is(.orders-detail-drawer__body, .doke-system-dialog__body) > [data-detail-attachments-section] {
+  body:is(.orders-page-shell, .messages-page-shell) :is(.orders-detail-drawer__body, .doke-system-dialog__body) > .orders-detail-side {
     grid-column: 2;
     grid-row: 1 / span 3;
     align-self: start;
+  }
+
+  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-side > .orders-detail-section:not([hidden]) {
+    margin-top: 0;
+    padding-top: 0;
     border-top: 0;
+  }
+
+  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-side > .orders-detail-talk:not([hidden]) ~ .orders-detail-section {
+    padding-top: var(--space-3);
   }
 }
 

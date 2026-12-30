@@ -193,10 +193,22 @@
             </dl>
           </section>
 
-          <section class="orders-detail-section" data-detail-attachments-section hidden>
-            <span class="orders-detail-section__eyebrow">Anexos enviados</span>
-            <div class="orders-detail-attachments" data-detail-attachments></div>
-          </section>
+          <div class="orders-detail-side">
+            <section class="orders-detail-section orders-detail-talk" data-detail-talk hidden>
+              <h3 class="orders-detail-agreed">Conversa</h3>
+              <ol class="orders-detail-talk__list"></ol>
+              <form class="orders-detail-talk__form" data-detail-talk-form>
+                <input class="doke-system-dialog__input" type="text" maxlength="4000" autocomplete="off" placeholder="Escrever mensagem" aria-label="Escrever mensagem">
+                <button class="doke-btn doke-btn--tonal" type="submit">Enviar</button>
+              </form>
+              <p class="orders-detail-talk__error" role="alert"></p>
+            </section>
+
+            <section class="orders-detail-section" data-detail-attachments-section hidden>
+              <span class="orders-detail-section__eyebrow">Anexos enviados</span>
+              <div class="orders-detail-attachments" data-detail-attachments></div>
+            </section>
+          </div>
 
         </div>
 
@@ -630,6 +642,7 @@
     });
     renderTurn(layer, order);
     renderProposal(layer, order);
+    ns.talk?.render(layer, order);
     renderDispute(layer, order);
     const wallet = window.Doke?.services?.wallet;
     if ((['disputed', 'completed', 'cancelled'].includes(order.status) || order.dispute?.status) && wallet?.getWalletProviderStatus?.()?.walletApiActive) {
