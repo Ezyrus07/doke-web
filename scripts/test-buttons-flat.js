@@ -1,6 +1,7 @@
 // Botões coloridos e o item marcado do menu têm cor lisa, sem degradê; os azuis, também sem sombra.
 const assert = require('node:assert'), fs = require('node:fs'), http = require('node:http'), path = require('node:path');
 const { chromium } = require('playwright');
+const { reachableCss } = require('./lib/css-assets');
 
 const root = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json' };
@@ -12,31 +13,22 @@ const SAMPLES = ['pro-card__cta', 'service-card__cta', 'doke-btn doke-btn--prima
   'message-bubble__charge-pay doke-btn doke-btn--primary', 'message-bubble__charge-pay is-complete', 'message-bubble__charge-pay is-done'];
 
 // Primeiro as regras: alcança também as peças que o JavaScript monta e nenhuma tela mostra sem dados.
-const sheets = new Set();
-const visit = (file) => {
-  if (sheets.has(file) || !fs.existsSync(file)) return;
-  sheets.add(file);
-  for (const [, link] of fs.readFileSync(file, 'utf8').matchAll(/@import\s+(?:url\()?["']([^"')?]+)/g)) visit(path.join(path.dirname(file), link));
-};
-const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((item) => (item.isDirectory() ? walk(path.join(dir, item.name)) : path.join(dir, item.name)));
-const sources = [...['', 'auth'].flatMap((dir) => fs.readdirSync(path.join(root, dir)).filter((file) => file.endsWith('.html')).map((file) => path.join(root, dir, file))),
-  ...walk(path.join(root, 'assets/js')).filter((file) => file.endsWith('.js'))];
-for (const file of sources) for (const [, link] of fs.readFileSync(file, 'utf8').matchAll(/(assets\/css\/[^"'`?]+\.css)/g)) visit(path.join(root, link));
+const sheets = reachableCss(root);
 
 const wrong = [];
 for (const file of sheets) {
-  const css = fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const css = fs.readFileSync(path.join(root, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     if (!/(btn|button|action|cta|submit)[\w-]*--primary|-primary-btn|__submit\b/.test(selector.replace(/:not\([^)]*\)/g, '')) || /::|:focus(?!.*:hover)/.test(selector)) continue;
     const shadow = (body.match(/(?:^|[;\s])box-shadow:\s*([^;]+)/) || [])[1] || 'none';
-    const where = `${path.relative(root, file)} {${selector.trim().replace(/\s+/g, ' ').slice(0, 110)}}`;
+    const where = `${file} {${selector.trim().replace(/\s+/g, ' ').slice(0, 110)}}`;
     if (!/^none|focus|inset|^var\(--(shadow-action-primary|doke-overlay-action-shadow|doke-flat)/.test(shadow.trim())) wrong.push(`${where} sombra ${shadow.trim()}`);
     if (/background[\w-]*:[^;]*gradient\(/.test(body)) wrong.push(`${where} degradê`);
   }
 }
 const tokens = fs.readFileSync(path.join(root, 'assets/css/core/tokens.css'), 'utf8');
 for (const name of ['shadow-action-primary', 'doke-overlay-action-shadow', 'doke-flat-control-shadow']) assert.match(tokens, new RegExp(`--${name}: none;`), name);
-assert.ok(sheets.size > 300, 'leu ' + sheets.size);
+assert.ok(sheets.length > 300, 'leu ' + sheets.length);
 assert.deepStrictEqual(wrong, []);
 
 (async () => {

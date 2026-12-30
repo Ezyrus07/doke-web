@@ -4,7 +4,7 @@
  * Shared profile anatomy, owner controls live in components/profile; the editor is the system dialog.
  */
 @import url("../components/cards/selectable-card.css?v=20261230-cores-2");
-@import url("./profile-foundation.css?v=20261230-busca-1");
+@import url("./profile-foundation.css?v=20261230-letra-1");
 @import url("../components/profile/profile-owner-controls.css?v=20261230-cores-2");
 @import url("../components/overlays/system-dialog.css?v=20261230-cores-1");
 @import url("../components/forms/form-controls.css?v=20261230-busca-1");
@@ -272,7 +272,7 @@ body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-a
     right: 13px;
     min-height: 36px;
     padding-inline: 12px;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
   }
 
   body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management .profile-service-filters > [data-doke-select-root] {
@@ -407,7 +407,7 @@ body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-a
   border-radius: 0 0 8px 8px;
   background: rgba(0, 0, 0, .6);
   color: var(--k-on-accent);
-  font-size: .6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
