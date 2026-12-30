@@ -296,7 +296,7 @@
       if (url && /^data:image\//.test(url)) {
         return `
           <figure class="orders-detail-attachment orders-detail-attachment--image">
-            <img src="${url}" alt="${name}">
+            <img src="${escapeHtml(url)}" alt="${name}">
             <figcaption>${name}</figcaption>
           </figure>
         `;

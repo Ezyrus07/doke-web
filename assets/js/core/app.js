@@ -1182,7 +1182,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/search/results-match.js?v=20261228-match-v1",
     "assets/js/pages/search/results-skeleton-shape.js?v=20261228-workers-v1",
     "assets/js/pages/search/ai-search.js?v=20261230-ia-1",
-    "assets/js/pages/search-results.js?v=20261230-texto-seguro-1"
+    "assets/js/pages/search-results.js?v=20261230-cidade-1"
   ],
   "/pedidos.html": [
     "assets/js/components/load-failed.js?v=20261230-tentar-1",

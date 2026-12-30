@@ -145,6 +145,11 @@
     return user.role === 'professional' ? 'perfil-profissional.html' : 'meu-perfil.html';
   }
 
+  // Nome e endereço são escritos por quem usa: entram como texto, nunca como código.
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, function (char) { return '&#' + char.charCodeAt(0) + ';'; });
+  }
+
   function accountState() {
     var user = currentUser();
     var logged = Boolean(user && user.id);
@@ -209,7 +214,7 @@
     }
     return [
       '<button class="doke-mobile-shell__leading doke-mobile-shell__profile" type="button" data-shell-profile aria-label="Abrir menu da conta" aria-expanded="false">',
-      '  <span class="doke-mobile-shell__avatar">' + accountState().initials + '</span>',
+      '  <span class="doke-mobile-shell__avatar">' + escapeHtml(accountState().initials) + '</span>',
       '</button>'
     ].join('');
   }
@@ -459,7 +464,7 @@
         baseActions.push(
           '    <button class="doke-mobile-shell__location" type="button" data-shell-location aria-label="Selecionar localização">',
           '      <span class="doke-mobile-shell__location-dot" aria-hidden="true"></span>',
-          '      <span class="doke-mobile-shell__location-label" data-topbar-location-value data-location-fallback="Endereço">' + locationLabel() + '</span>',
+          '      <span class="doke-mobile-shell__location-label" data-topbar-location-value data-location-fallback="Endereço">' + escapeHtml(locationLabel()) + '</span>',
           '    </button>'
         );
       }
@@ -505,7 +510,7 @@
     shell.innerHTML = [
       '<header class="doke-mobile-shell__topbar" aria-label="Cabeçalho mobile global">',
       createShellLeading(cfg),
-      '  <span class="doke-mobile-shell__title doke-mobile-shell__hello" data-shell-title>' + shellProfileTitle(cfg) + '</span>',
+      '  <span class="doke-mobile-shell__title doke-mobile-shell__hello" data-shell-title>' + escapeHtml(shellProfileTitle(cfg)) + '</span>',
       '  <div class="' + actionsClass + '" data-shell-context-actions>',
       createQuickActions(cfg),
       '  </div>',

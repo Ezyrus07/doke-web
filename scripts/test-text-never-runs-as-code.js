@@ -48,6 +48,17 @@ function piece(file, start) {
       assert.strictEqual(label, attack, file);
     }
 
+    // Cidade e bairro também chegam pelo endereço da página.
+    const city = await run(async (page) => {
+      await page.addScriptTag({ content: 'const uiSelectApi = null;' + piece('assets/js/pages/search-results.js', 'const fillSelectOptions = ') + 'window.fill = fillSelectOptions;' });
+      return page.evaluate((attack) => {
+        const select = document.body.appendChild(document.createElement('select'));
+        window.fill(select, [attack, 'Santos'], 'Qualquer cidade');
+        return [...select.options].map((option) => [option.value, option.textContent]);
+      }, attack);
+    });
+    assert.deepStrictEqual(city, [['', 'Qualquer cidade'], [attack, attack], ['Santos', 'Santos']]);
+
     // Aviso da carteira.
     await run(async (page) => {
       await page.addScriptTag({ content: 'const toastRegion = document.body;' + piece('assets/js/pages/carteira.js', 'const showWalletToast = ') + 'window.toast = showWalletToast;' });
@@ -56,6 +67,10 @@ function piece(file, start) {
   } finally { await browser.close(); }
 
   assert.ok(!read('assets/js/pages/search-results.js').includes("${item.title || ''}"), 'o cartão da busca é um só, o público');
+  // Topo do celular: nome e endereço de quem entrou. Anexo do pedido: o endereço da imagem.
+  const shell = read('assets/js/components/mobile-app-shell.js');
+  for (const call of ['accountState().initials', 'locationLabel()', 'shellProfileTitle(cfg)']) assert.ok(!shell.includes("' + " + call + " + '"), 'topo do celular: ' + call);
+  assert.ok(!read('assets/js/pages/pedidos/orders-details.js').includes('src="${url}"'), 'imagem do anexo');
   assert.ok(!/<strong>\$\{item\.titulo/.test(read('assets/js/pages/home.js')), 'nome do endereço é texto');
   console.log('Text never runs as code: PASS');
 })().catch((error) => { console.error(error); process.exitCode = 1; });

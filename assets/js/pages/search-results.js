@@ -379,9 +379,8 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
   const fillSelectOptions = (select, values, placeholder) => {
     if (!select) return;
     const current = select.value;
-    const options = ['<option value="">' + placeholder + '</option>']
-      .concat((values || []).map((value) => `<option value="${String(value)}">${String(value)}</option>`));
-    select.innerHTML = options.join('');
+    // A cidade e o bairro podem vir de um link: entram como texto, nunca como código.
+    select.replaceChildren(new Option(placeholder, ''), ...(values || []).map((value) => new Option(String(value), String(value))));
     if ([...select.options].some((option) => option.value === current)) {
       select.value = current;
     }
