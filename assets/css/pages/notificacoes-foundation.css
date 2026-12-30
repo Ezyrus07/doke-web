@@ -13,13 +13,13 @@
  * 5. components/shell/desktop-base-stability.css
  * 6. pages/notificacoes.css
  */
-@import url("./orders-foundation.css?v=20261230-contraste-1");
+@import url("./orders-foundation.css?v=20261230-uma-versao-1");
 
 /* Pilot contract adoption for notificacoes.html.
    Shared layout/shell stability contracts are loaded before the page CSS so
    notificacoes.css remains the local composition authority during visual validation. */
 @import url("../components/layout/doke-layout-system.css?v=20261230-cores-2");
-@import url("../components/shell/responsive-boundary.css?v=20260501-responsive-boundary-v1");
+@import url("../components/shell/responsive-boundary.css?v=20261230-uma-versao-1");
 @import url("../components/shell/desktop-base-stability.css?v=20261230-cores-2");
 @import url("../components/shell/mobile-base-stability.css?v=20261229-barra-1");
 @import url("../components/cards/notification-card.css?v=20261230-cores-2");

@@ -1,13 +1,16 @@
 #!/usr/bin/env node
 const fs = require('fs');
 const path = require('path');
+const { currentVersion } = require('./lib/asset-versions');
 
 const ROOT = process.cwd();
 const OUT = path.join(ROOT, 'reports', 'generated', 'mobile-drawer-visual-authority-report.json');
 const CSS_ROOT = path.join(ROOT, 'assets', 'css');
 const CANONICAL = 'assets/css/components/navigation/mobile-drawer-standard.css';
 const APP_SHELL = 'assets/css/pages/app-shell.css';
-const EXPECTED_IMPORT = '../components/navigation/mobile-drawer-standard.css?v=20261220-menu-v1';
+const EXPECTED_IMPORT = `../components/navigation/mobile-drawer-standard.css?v=${currentVersion(CANONICAL)}`;
+const DRAWER_SCRIPT = 'assets/js/ui/mobile-drawer-standard.js';
+const EXPECTED_SCRIPT = `${DRAWER_SCRIPT}?v=${currentVersion(DRAWER_SCRIPT)}`;
 
 const forbiddenPatterns = [
   /\.home-mobile-drawer(?:__|[\s,{.#:[>]|$)/g,
@@ -79,7 +82,7 @@ const htmlFiles = fs.readdirSync(ROOT).filter((file) => file.endsWith('.html') &
 const scriptFailures = [];
 for (const file of htmlFiles) {
   const html = read(path.join(ROOT, file));
-  if (!html.includes('assets/js/ui/mobile-drawer-standard.js?v=20261229-um-pedidos-1')) {
+  if (!html.includes(EXPECTED_SCRIPT)) {
     scriptFailures.push({ file, reason: 'canonical-drawer-script-version-missing' });
   }
 }

@@ -30,17 +30,17 @@ assert(
   'Com garantia must not start as a fake applied filter.'
 );
 
-const listState = html.indexOf('assets/js/core/list-state.js?v=20260511-data-ready-v1');
-const state = html.indexOf('assets/js/pages/home/more-services-state.js?v=20261228-voce-v2');
-const surface = html.indexOf('assets/js/pages/home/more-services-surface.js?v=20261220-filtros-v5');
-const controller = html.indexOf('assets/js/pages/index-data-controller.js?v=20261228-inicio-v1');
+const listState = html.indexOf('assets/js/core/list-state.js?v=');
+const state = html.indexOf('assets/js/pages/home/more-services-state.js?v=');
+const surface = html.indexOf('assets/js/pages/home/more-services-surface.js?v=');
+const controller = html.indexOf('assets/js/pages/index-data-controller.js?v=');
 
 assert(listState >= 0, 'Canonical list-state must remain loaded.');
 assert(state > listState, 'More-services state must load after list-state.');
 assert(surface > state, 'More-services surface must load after its state authority.');
 assert(controller > surface, 'Index data controller must execute after the more-services presentation boundary is registered.');
-assert.equal((html.match(/assets\/js\/pages\/home\/more-services-state\.js\?v=20261228-voce-v2/g) || []).length, 1);
-assert.equal((html.match(/assets\/js\/pages\/home\/more-services-surface\.js\?v=20261220-filtros-v5/g) || []).length, 1);
+assert.equal((html.match(/assets\/js\/pages\/home\/more-services-state\.js\?v=/g) || []).length, 1);
+assert.equal((html.match(/assets\/js\/pages\/home\/more-services-surface\.js\?v=/g) || []).length, 1);
 
 console.log('ux-home-002-index-contract: ok');
 console.log('- stable intents, initial ARIA state, no fake filter and canonical script order validated');

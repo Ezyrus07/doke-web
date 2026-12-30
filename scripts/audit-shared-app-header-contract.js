@@ -7,7 +7,8 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const HEADER_IMPORT_VERSION = 'layout/header.css?v=20261229-carrinho-v1';
+const { currentVersion } = require('./lib/asset-versions');
+const HEADER_IMPORT_VERSION = `layout/header.css?v=${currentVersion('assets/css/layout/header.css')}`;
 const pageContracts = {
   'admin.html': { variant: 'contextual', context: false },
   'admin-verificacao.html': { variant: 'contextual', context: true, search: false },

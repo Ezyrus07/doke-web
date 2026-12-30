@@ -12,7 +12,7 @@
     },
     {
       key: 'favorites-service',
-      src: 'assets/js/services/favorites-service.js?v=20260728-search-a02-v1',
+      src: 'assets/js/services/favorites-service.js?v=20261230-uma-versao-1',
       ready: function () { return Boolean(Doke.services && Doke.services.favorites); }
     },
     {

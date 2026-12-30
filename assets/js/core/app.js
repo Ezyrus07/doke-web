@@ -1095,63 +1095,63 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/components/profile-products.css?v=20261230-cores-2",
     "assets/css/components/store-card.css?v=20261230-cores-2",
     "assets/css/pages/home/products-row.css?v=20261229-anuncio-v2",
-    "assets/css/pages/search-results.css?v=20261230-contraste-1"
+    "assets/css/pages/search-results.css?v=20261230-uma-versao-1"
   ],
   "/pedidos.html": [
-    "assets/css/pages/pedidos-foundation.css?v=20261230-contraste-1",
+    "assets/css/pages/pedidos-foundation.css?v=20261230-uma-versao-1",
     "assets/css/components/compare-proposals.css?v=20261230-cores-2",
     "assets/css/components/product-orders.css?v=20261230-cores-2",
-    "assets/css/components/overlays/test-payment-dialog.css?v=20261229-pagar-v1"
+    "assets/css/components/overlays/test-payment-dialog.css?v=20261230-uma-versao-1"
   ],
   "/mensagens.html": [
-    "assets/css/pages/messaging-foundation.css?v=20261230-contraste-1"
+    "assets/css/pages/messaging-foundation.css?v=20261230-uma-versao-1"
   ],
   "/notificacoes.html": [
-    "assets/css/pages/notificacoes-foundation.css?v=20261230-contraste-1"
+    "assets/css/pages/notificacoes-foundation.css?v=20261230-uma-versao-1"
   ],
   "/novidades.html": [
-    "assets/css/pages/novidades-foundation.css?v=20261230-contraste-1"
+    "assets/css/pages/novidades-foundation.css?v=20261230-uma-versao-1"
   ],
   "/ajuda.html": [
-    "assets/css/pages/ajuda-foundation.css?v=20261230-contraste-1"
+    "assets/css/pages/ajuda-foundation.css?v=20261230-uma-versao-1"
   ],
   "/carteira.html": [
-    "assets/css/pages/carteira-foundation.css?v=20261230-contraste-1"
+    "assets/css/pages/carteira-foundation.css?v=20261230-uma-versao-1"
   ],
   "/admin.html": [
     "assets/css/components/profile-products.css?v=20261230-cores-2",
     "assets/css/components/product-view.css?v=20261230-cores-2",
-    "assets/css/pages/admin-foundation.css?v=20261230-contraste-1"
+    "assets/css/pages/admin-foundation.css?v=20261230-uma-versao-1"
   ],
   "/admin-pedidos-operacao.html": [
-    "assets/css/pages/admin-foundation.css?v=20261230-contraste-1",
+    "assets/css/pages/admin-foundation.css?v=20261230-uma-versao-1",
     "assets/css/pages/admin-order-operations.css?v=20261230-letra-1"
   ],
   "/comunidade.html": [
-    "assets/css/pages/comunidade-foundation.css?v=20261230-contraste-1",
+    "assets/css/pages/comunidade-foundation.css?v=20261230-uma-versao-1",
     "assets/css/pages/comunidade-ui-foundation.css?v=20261230-letra-1",
     "assets/css/pages/comunidade-post-shell-foundation.css?v=20261230-contraste-1"
   ],
   "/comunidade-interna.html": [
-    "assets/css/pages/comunidade-interna-foundation.css?v=20261230-contraste-1"
+    "assets/css/pages/comunidade-interna-foundation.css?v=20261230-uma-versao-1"
   ],
   "/produtos.html": [
-    "assets/css/pages/produtos-foundation.css?v=20261230-contraste-1",
+    "assets/css/pages/produtos-foundation.css?v=20261230-uma-versao-1",
     "assets/css/components/cart.css?v=20261230-cores-2",
     "assets/css/components/product-orders.css?v=20261230-cores-2",
-    "assets/css/components/overlays/test-payment-dialog.css?v=20261229-pagar-v1"
+    "assets/css/components/overlays/test-payment-dialog.css?v=20261230-uma-versao-1"
   ],
   "/perfil.html": [
-    "assets/css/pages/profile-foundation.css?v=20261230-contraste-1"
+    "assets/css/pages/profile-foundation.css?v=20261230-uma-versao-1"
   ],
   "/configuracoes.html": [
-    "assets/css/pages/configuracoes-foundation.css?v=20261230-contraste-1"
+    "assets/css/pages/configuracoes-foundation.css?v=20261230-uma-versao-1"
   ],
   "/verificacao-profissional.html": [
-    "assets/css/pages/verificacao-profissional-foundation.css?v=20261230-contraste-1"
+    "assets/css/pages/verificacao-profissional-foundation.css?v=20261230-uma-versao-1"
   ],
   "/detalhe-anuncio.html": [
-    "assets/css/pages/marketplace-detail-foundation.css?v=20261230-contraste-1",
+    "assets/css/pages/marketplace-detail-foundation.css?v=20261230-uma-versao-1",
     "assets/css/components/profile-products.css?v=20261230-cores-2",
     "assets/css/components/store-card.css?v=20261230-cores-2",
     "assets/css/pages/home/products-row.css?v=20261229-anuncio-v2"
@@ -1172,7 +1172,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/home.js?v=20261225-bairros-v1"
   ],
   "/resultados.html": [
-    "assets/js/services/postal-code-service.js?v=20261214-endereco-v1",
+    "assets/js/services/postal-code-service.js?v=20261230-uma-versao-1",
     "assets/js/services/search-demand-service.js?v=20261225-registro-v1",
     "assets/js/pages/search-data.js?v=20261230-guia-2",
     "assets/js/components/publication-viewer.js?v=20261215-modal-v1",
@@ -1209,7 +1209,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
   ],
   "/ajuda.html": [
     "assets/js/ui/system-dialog.js?v=20261231-motivo-no-campo",
-    "assets/js/components/support-tickets.js?v=20261222-atendimento-v2",
+    "assets/js/components/support-tickets.js?v=20261230-uma-versao-1",
     "assets/js/pages/ajuda.js?v=20261230-dicas-2",
     "assets/js/components/doke-lite-select.js?v=20261229-topo-1"
   ],
@@ -1218,11 +1218,11 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/carteira.js?v=20261230-guardar-2"
   ],
   "/admin.html": [
-    "assets/js/ui/admin-view-tabs.js?v=20261219-abas-v1",
+    "assets/js/ui/admin-view-tabs.js?v=20261230-uma-versao-1",
     "assets/js/ui/system-dialog.js?v=20261231-motivo-no-campo",
     "assets/js/pages/admin-publication-reports.js?v=20261229-equipe-1",
     "assets/js/pages/admin-search-demand.js?v=20261225-procuras-v1",
-    "assets/js/components/support-tickets.js?v=20261222-atendimento-v2",
+    "assets/js/components/support-tickets.js?v=20261230-uma-versao-1",
     "assets/js/pages/admin-support-tickets.js?v=20261219-aviso-v1",
     "assets/js/pages/admin.js?v=20261230-textos-1",
     "assets/js/components/doke-lite-select.js?v=20261229-topo-1",
@@ -1236,7 +1236,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
   ],
   "/admin-pedidos-operacao.html": [
     "assets/js/repositories/order-event-operations-repository.js?v=20260722-error-budget-v1",
-    "assets/js/ui/admin-view-tabs.js?v=20261216-admin-operacao-v1",
+    "assets/js/ui/admin-view-tabs.js?v=20261230-uma-versao-1",
     "assets/js/pages/admin-order-operations.js?v=20261230-textos-1"
   ],
   "/comunidade.html": [
