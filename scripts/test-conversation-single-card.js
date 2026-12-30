@@ -159,6 +159,9 @@ const fake = ({ me, tables, slow, itemRead }) => {
       .map((card) => [getComputedStyle(card.closest('.message-bubble--charge')).borderRadius, getComputedStyle(card).borderRadius])
       .filter(([bubble, card]) => bubble !== card || bubble.includes(' ')));
     assert.deepStrictEqual(corners, [], `${phase}/${role}: cartão sem os quatro cantos iguais`);
+    const shadowed = await page.evaluate(() => [...document.querySelectorAll('[data-thread-body] .message-bubble__charge-pay')]
+      .filter((button) => getComputedStyle(button).boxShadow !== 'none').map((button) => button.innerText));
+    assert.deepStrictEqual(shadowed, [], `${phase}/${role}: botão do cartão com sombra`);
     const seen = await page.evaluate(() => window.__seen);
     const bare = await page.evaluate(() => window.__bare);
     if (phase === 'produto' || phase === 'aluguel') {
