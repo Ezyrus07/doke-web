@@ -67,6 +67,12 @@
     return withPhotos(api, ids.map(id => data.find(post => post.id === id)).filter(Boolean));
   }
 
+  // Só existe depois que o banco aceita guardar o trecho do vídeo.
+  async function supportsTrim() {
+    const { error } = await client().rpc('portfolio_video_trim');
+    return !error;
+  }
+
   async function publish(ownerId, draft) {
     const api = client();
     const { data, error } = await api.auth.getUser();

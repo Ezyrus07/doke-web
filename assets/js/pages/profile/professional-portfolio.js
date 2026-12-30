@@ -219,6 +219,7 @@
     root.DokePortfolioComposer.mount(dialog, opener, {
       signal: controller.signal,
       canPublish: () => canPublish,
+      canTrim: () => repository.supportsTrim().catch(() => false),
       publish: async draft => {
         await repository.publish(ownerId, draft);
         await refresh();

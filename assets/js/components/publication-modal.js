@@ -23,6 +23,7 @@
     video.preload = 'metadata';
     video.poster = post.photo || '';
     video.src = post.video;
+    playRange(video, post);
     const [format, x, y] = String(post.video_frame || '').split('/');
     if (Number(format)) {
       video.setAttribute('data-framed', '');
@@ -301,6 +302,15 @@
     });
   }
 
+  // Toca só o trecho que quem publicou escolheu (quarta parte do video_frame).
+  function playRange(video, post) {
+    const [start, end] = String(post.video_frame || '').split('/')[3]?.split('-').map(Number) || [];
+    if (!(end > start)) return;
+    video.addEventListener('timeupdate', () => {
+      if (video.currentTime >= end || video.currentTime < start - 0.3) video.currentTime = start;
+    });
+  }
+
   // Publicação e worker mandam o mesmo link, pelo menu de compartilhar do aparelho.
   async function share(post) {
     const url = new URL('inicio.html?publicacao=' + encodeURIComponent(post.id), root.location.href).href;
@@ -330,5 +340,5 @@
     ]);
   }
 
-  root.DokePublicationModal = Object.freeze({ open, mountActions, likeOnDoubleTap, share });
+  root.DokePublicationModal = Object.freeze({ open, mountActions, likeOnDoubleTap, share, playRange });
 })(window);

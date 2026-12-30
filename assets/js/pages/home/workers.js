@@ -60,6 +60,7 @@ window.DokeHomeWorkers = (() => {
     preview.muted = preview.loop = preview.playsInline = true;
     preview.preload = 'none';
     preview.setAttribute('aria-hidden', 'true');
+    window.DokePublicationModal?.playRange(preview, post);
 
     const content = element('div', 'video-card__content');
     const identity = element('div', 'video-card__identity');
@@ -105,6 +106,7 @@ window.DokeHomeWorkers = (() => {
     item.dataset.workerId = post.id;
     const reel = element('div', 'worker-preview__reel');
     const video = element('video', 'worker-preview__video');
+    window.DokePublicationModal?.playRange(video, post);
     video.loop = video.playsInline = true;
     video.preload = 'none';
     video.poster = post.photo || '';

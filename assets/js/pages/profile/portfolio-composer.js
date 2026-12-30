@@ -96,7 +96,7 @@
     });
   }
 
-  function mount(dialog, opener, { signal, canPublish, publish }) {
+  function mount(dialog, opener, { signal, canPublish, canTrim, publish }) {
     const options = { signal };
     const find = selector => dialog.querySelector(selector);
     const form = find('form');
@@ -126,6 +126,34 @@
     let pinch;
     const controls = find('[data-portfolio-controls]');
     const zoomField = find('[data-portfolio-zoom]');
+    const trimField = find('[data-portfolio-trim]');
+    const [trimStart, trimEnd] = trimField.querySelectorAll('input');
+    let trimAllowed = false;
+    canTrim?.().then(allowed => { trimAllowed = allowed; paint(); });
+
+    function paintTrim(item) {
+      trimField.hidden = writing || !trimAllowed || item?.kind !== 'video' || !Number.isFinite(item.media.duration) || item.media.duration < 2;
+      if (trimField.hidden) return;
+      const total = Math.floor(item.media.duration * 2) / 2;
+      item.start ??= 0;
+      item.end ??= total;
+      for (const [input, value] of [[trimStart, item.start], [trimEnd, item.end]]) {
+        input.max = total;
+        input.value = value;
+        input.previousElementSibling.textContent = (input === trimStart ? 'Começo: ' : 'Fim: ') + String(value).replace('.', ',') + ' s';
+      }
+    }
+
+    // O vídeo mostra o momento escolhido; começo e fim nunca se cruzam.
+    function trim(input) {
+      const item = current();
+      const value = Number(input.value);
+      if (input === trimStart) item.start = Math.min(value, item.end - 1);
+      else item.end = Math.max(value, item.start + 1);
+      item.media.pause();
+      item.media.currentTime = input === trimStart ? item.start : item.end;
+      paintTrim(item);
+    }
     const play = find('[data-portfolio-play]');
     const strip = find('[data-portfolio-strip]');
     const pair = find('[data-portfolio-pair]');
@@ -172,6 +200,9 @@
         frameVideo(video, item);
         video.onplay = () => { play.textContent = 'Pausar'; };
         video.onpause = () => { play.textContent = 'Tocar vídeo'; };
+        video.ontimeupdate = () => {
+          if (!video.paused && item.end && (video.currentTime >= item.end || video.currentTime < item.start - 0.3)) video.currentTime = item.start;
+        };
         stage.prepend(video);
       } else if (pairing()) { draw(items[0], canvas); draw(items[1], mate); }
       else draw(item, canvas);
@@ -258,6 +289,7 @@
       pair.hidden = writing || isVideo() || items.length !== 2;
       swap.hidden = !beforeAfter.checked;
       zoomField.hidden = isVideo();
+      paintTrim(item);
       tools.hidden = writing || !items.length;
       turnButton.hidden = isVideo();
       details.hidden = submit.hidden = !writing;
@@ -381,6 +413,7 @@
       event.preventDefault();
       if (!writing && !busy) addFiles(event.dataTransfer.files);
     }, options);
+    for (const input of [trimStart, trimEnd]) input.addEventListener('input', () => trim(input), options);
     formats.addEventListener('click', event => {
       const format = event.target.closest('[data-format]')?.dataset.format;
       if (!format) return;
@@ -468,7 +501,7 @@
         return;
       }
       // A mesma escolha reaproveita o envio; qualquer mudança começa outro.
-      const signature = JSON.stringify([beforeAfter.checked, items.map(item => [item.file.name, item.file.size, item.format, item.zoom, item.x, item.y, item.turn, item.cover?.file.name, item.cover?.file.size])]);
+      const signature = JSON.stringify([beforeAfter.checked, items.map(item => [item.file.name, item.file.size, item.format, item.zoom, item.x, item.y, item.turn, item.start, item.end, item.cover?.file.name, item.cover?.file.size])]);
       busy = submit.disabled = cancel.disabled = description.disabled = true;
       message.textContent = isVideo() ? 'Enviando o vídeo…' : 'Publicando…';
       try {
@@ -486,7 +519,9 @@
               draw(first, poster);
               file = await encode(poster);
             }
-            Object.assign(draft, { file, video: first.file, videoFrame: [first.format, Math.round(first.x), Math.round(first.y)].join('/') });
+            Object.assign(draft, { file, video: first.file, videoFrame: [first.format, Math.round(first.x), Math.round(first.y),
+              // Sem corte, nada novo é gravado.
+              ...(first.end && (first.start > 0 || first.end < Math.floor(first.media.duration * 2) / 2) ? [first.start + '-' + first.end] : [])].join('/') });
           } else {
             const [file, ...extras] = await Promise.all(items.map(preparePhoto));
             Object.assign(draft, { file, extras, beforeAfter: beforeAfter.checked });
