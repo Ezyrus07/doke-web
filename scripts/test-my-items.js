@@ -13,7 +13,7 @@ const PAGE = `<!doctype html><meta charset="utf-8"><meta name="viewport" content
 <body class="profile-page-shell" style="padding:16px">
 <section id="profile-products"><button class="doke-btn doke-btn--primary" data-product-add disabled>Anunciar item</button>
 <div data-profile-products></div></section>`;
-const SCRIPTS = ['components/profile-products.js', 'components/rental-calendar.js', 'components/rental-box.js'];
+const SCRIPTS = ['core/order-turn.js', 'components/profile-products.js', 'components/rental-calendar.js', 'components/rental-box.js'];
 const isoDay = (ahead) => new Date(Date.now() + ahead * 86400000).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
 const short = (ahead) => isoDay(ahead).slice(8, 10) + '/' + isoDay(ahead).slice(5, 7);
 

@@ -9,7 +9,7 @@ const root = path.resolve(__dirname, '..');
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png' };
 const html = fs.readFileSync(path.join(root, 'produto.html'), 'utf8').replace(/<script[\s\S]*?<\/script>/g, '')
   .replace(/<section class="doke-document-preloader"[\s\S]*?<\/section>/, '');
-const SCRIPTS = ['components/profile-products.js', 'components/store-card.js', 'components/product-view.js', 'components/product-orders.js',
+const SCRIPTS = ['core/order-turn.js', 'components/profile-products.js', 'components/store-card.js', 'components/product-view.js', 'components/product-orders.js',
   'components/rental-calendar.js', 'components/submit-dialog.js', 'components/rental-box.js', 'pages/produto.js'];
 
 const isoDay = (ahead) => new Date(Date.now() + ahead * 86400000).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });

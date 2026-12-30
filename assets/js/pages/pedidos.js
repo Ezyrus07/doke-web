@@ -893,7 +893,8 @@
 
 
 
-    root.dataset.activeFilter = 'all';
+    // O aviso da página inicial abre a lista já em "Aguardando você".
+    root.dataset.activeFilter = new URLSearchParams(window.location.search).get('filtro') === 'action' ? 'action' : 'all';
     syncSelectState();
     setAgendaExpanded(true);
     refreshOrdersSurface();

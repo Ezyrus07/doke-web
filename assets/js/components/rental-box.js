@@ -22,10 +22,7 @@
   const FIELDS = 'id,product_id,item_name,renter_id,owner_id,starts_on,ends_on,rent_cents,deposit_cents,status,pay_by,paid_at,new_starts_on,new_ends_on,new_rent_cents,close_reason,received_at,returned_at,deposit_returned_at,pickup_photo,return_photo,problem_by,problem_at,problem_reason,problem_photo,problem_kind,problem_owner_cents,team_requested_at,team_decision_reason,deposit_to_owner_cents,rent_refund_cents,created_at';
   const PHOTOS = 'rental-photos';
 
-  // Aceito e sem pagar ainda espera o pagamento; passado o prazo, o banco cancela na próxima leitura.
-  const state = (request) => request.status !== 'accepted' ? request.status
-    : request.deposit_returned_at ? 'finished' : request.team_requested_at ? 'team' : request.problem_at ? 'problem' : request.returned_at ? 'returned' : request.received_at ? 'in_use'
-      : request.paid_at ? 'paid' : request.pay_by && Date.parse(request.pay_by) < Date.now() ? 'expired' : 'awaiting_payment';
+  const state = (request) => root.KontratRentalState(request);
   const deadline = (value) => new Date(value).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(', ', ' às ');
 
   // O que venceu o prazo é cancelado antes de listar.
@@ -424,9 +421,7 @@
     const open = request.ends_on >= today();
     const current = state(request);
     // Espera por quem está vendo: o dono responde; quem aluga paga.
-    const started = request.starts_on <= today();
-    const waiting = options.owner ? (open && (current === 'requested' || Boolean(request.new_starts_on))) || current === 'returned' || (current === 'problem' && request.problem_by !== request.owner_id)
-      : (current === 'problem' && request.problem_by === request.owner_id) || (open && current === 'awaiting_payment') || (current === 'paid' && started) || (current === 'in_use' && request.ends_on <= today());
+    const waiting = root.KontratRentalTurn(request, Boolean(options.owner), today());
     const mark = ['cancelled', 'declined', 'expired'].includes(current) ? ' orders-product__card--cancelled'
       : waiting ? ' orders-product__card--action'
         : current === 'finished' ? ' orders-product__card--done' : '';

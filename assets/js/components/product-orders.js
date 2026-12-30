@@ -345,7 +345,7 @@
 
   // Primeiro o que espera por quem está vendo, cancelados por último.
   const rank = (order) => order.status === 'cancelled' ? 2
-    : order.status === (order.bought ? 'awaiting_payment' : 'awaiting_shipping') || (!order.bought && refundOpen(order)) ? 0 : 1;
+    : root.KontratProductTurn(order, order.bought) ? 0 : 1;
 
   // `sales` escolhe o lado: o que vendi ou o que comprei. `changed` recebe quantos há nele.
   async function render(container, api, { sales = false, changed = () => {} } = {}) {

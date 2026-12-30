@@ -3,8 +3,6 @@
   'use strict';
   if (root.KontratOrdersProducts) return;
 
-  let watching = false;
-
   async function render() {
     const section = document.querySelector('[data-orders-products]');
     if (!section) return;
@@ -54,17 +52,6 @@
     // Os avisos antigos pedem produtos ou aluguéis pelo nome.
     const asked = new URLSearchParams(root.location.search).get('tipo');
     show(asked === 'agenda' ? 'agenda' : ['itens', 'produtos', 'alugueis'].includes(asked) ? 'items' : 'services');
-    // Os filtros da página valem também para os produtos.
-    const state = root.DokeOrders?.state;
-    if (state && !watching) {
-      watching = true;
-      state.subscribe(({ filter }) => {
-        const current = document.querySelector('.orders-page');
-        if (current) current.dataset.ordersFilter = filter;
-      });
-    }
-    page.dataset.ordersFilter = state?.getState().filter || 'all';
-
     const api = root.DokeSupabase?.getClient();
     if (!api || !root.KontratProductOrders) return;
     const list = section.querySelector('[data-orders-products-list]');

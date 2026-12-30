@@ -5,7 +5,7 @@
 .orders-product__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; color: var(--color-heading); }
 .orders-product__head strong { overflow-wrap: anywhere; }
 .orders-product__history { margin: 8px 0 0; font-size: 1.1rem; color: var(--color-heading); }
-.orders-page:is([data-orders-filter="action"], [data-orders-filter="cancelled"]) .orders-product__history { display: none; }
+.orders-page:is([data-active-filter="action"], [data-active-filter="cancelled"]) .orders-product__history { display: none; }
 .orders-product__list:empty { display: none; }
 .orders-product__muted { color: var(--color-text-muted); }
 .orders-product__items { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; overflow-wrap: anywhere; }
@@ -80,7 +80,7 @@
   .orders-head .orders-filter { justify-self: start; }
 }
 .orders-page[data-kind="items"] :is(.orders-list, [data-orders-empty-state], [data-compare-proposals], [data-orders-hydration-skeleton="list"], [data-state-region]) { display: none; }
-.orders-page:not([data-orders-filter="action"], [data-orders-filter="cancelled"]) .orders-products .orders-product__card--cancelled,
-.orders-page[data-orders-filter="action"] .orders-product__card:not(.orders-product__card--action),
-.orders-page[data-orders-filter="cancelled"] .orders-product__card:not(.orders-product__card--cancelled),
-.orders-page[data-orders-filter="completed"] .orders-product__card:not(.orders-product__card--done) { display: none; }
+.orders-page:not([data-active-filter="action"], [data-active-filter="cancelled"]) .orders-products .orders-product__card--cancelled,
+.orders-page[data-active-filter="action"] .orders-product__card:not(.orders-product__card--action),
+.orders-page[data-active-filter="cancelled"] .orders-product__card:not(.orders-product__card--cancelled),
+.orders-page[data-active-filter="completed"] .orders-product__card:not(.orders-product__card--done) { display: none; }

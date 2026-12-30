@@ -134,7 +134,7 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
     // Pedido recusado mostra o motivo e pode sair da lista de quem olha.
     const refused = await open('/produtos.html?ver=pedidos', { viewer: 'outro', rentals: [{ id: 'r9', product_id: 'Furadeira', item_name: 'Furadeira', renter_id: 'outro', owner_id: 'dono',
       starts_on: '2099-01-05', ends_on: '2099-01-07', rent_cents: 7000, deposit_cents: 15000, status: 'declined', close_reason: 'Item com defeito' }] },
-      ['components/profile-products.js', 'components/store-card.js', 'components/product-orders.js', 'components/rental-box.js', 'pages/produtos.js'], 390);
+      ['core/order-turn.js', 'components/profile-products.js', 'components/store-card.js', 'components/product-orders.js', 'components/rental-box.js', 'pages/produtos.js'], 390);
     await refused.getByText('Motivo: Item com defeito').waitFor();
     await refused.getByRole('button', { name: 'Tirar da lista' }).click();
     await refused.getByText('Motivo: Item com defeito').waitFor({ state: 'detached' });
@@ -146,7 +146,7 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
       ends_on: '2099-01-07', rent_cents: 7000, deposit_cents: 15000, status: 'requested' };
     for (const [viewer, heading, button] of [['outro', 'Aluguéis que pedi', 'Cancelar pedido'], ['dono', 'Pedidos para os meus itens', 'Aceitar']]) {
       const mine = await open('/produtos.html?ver=pedidos', { viewer, rentals: [request] },
-        ['components/profile-products.js', 'components/store-card.js', 'components/product-orders.js', 'components/rental-box.js', 'pages/produtos.js'], 390);
+        ['core/order-turn.js', 'components/profile-products.js', 'components/store-card.js', 'components/product-orders.js', 'components/rental-box.js', 'pages/produtos.js'], 390);
       await mine.getByRole('heading', { name: heading }).waitFor();
       // O mesmo cartão dos pedidos de produto: situação, foto, nome, datas e total.
       const card = mine.locator('.rental-list .orders-product__card');

@@ -85,7 +85,7 @@ function fake({ viewer, fail = false, empty = false }) {
     await tab.evaluate(fake, data);
     // bia vende e ana compra.
     await tab.evaluate((sales) => { window.side = sales; }, data.viewer === 'bia');
-    for (const script of ['components/profile-products.js', 'components/product-orders.js']) await tab.addScriptTag({ url: origin + '/assets/js/' + script });
+    for (const script of ['core/order-turn.js', 'components/profile-products.js', 'components/product-orders.js']) await tab.addScriptTag({ url: origin + '/assets/js/' + script });
     await tab.evaluate(() => window.KontratProductOrders.render(document.querySelector('#box'), window.api, { sales: window.side }));
     return tab;
   };
@@ -362,7 +362,7 @@ function fake({ viewer, fail = false, empty = false }) {
       const tab = await browser.newPage({ viewport: { width, height: 900 } });
       await tab.goto(origin + '/');
       await tab.evaluate(fake, { viewer: 'ana' });
-      for (const script of ['components/profile-products.js', 'components/product-orders.js']) await tab.addScriptTag({ url: origin + '/assets/js/' + script });
+      for (const script of ['core/order-turn.js', 'components/profile-products.js', 'components/product-orders.js']) await tab.addScriptTag({ url: origin + '/assets/js/' + script });
       await tab.evaluate(() => { document.querySelector('#box').append(window.KontratProductOrders.skeleton()); });
       await tab.locator('.orders-skeleton[aria-busy="true"] .orders-skeleton__photo').first().waitFor();
       assert.strictEqual(await tab.locator('#box button').count(), 0);
@@ -395,7 +395,7 @@ function fake({ viewer, fail = false, empty = false }) {
           window.DokeSupabase = { getClient: () => window.api };
           window.Doke = { session: { getCurrentUser: () => ({ id, role: id === 'bia' ? 'professional' : 'client' }) } };
         }, viewer);
-        for (const script of ['core/navigation-registry', 'components/profile-products', 'components/product-orders', 'components/rental-box', 'components/orders-products']) await page.addScriptTag({ url: origin + '/assets/js/' + script + '.js' });
+        for (const script of ['core/navigation-registry', 'core/order-turn', 'components/profile-products', 'components/product-orders', 'components/rental-box', 'components/orders-products']) await page.addScriptTag({ url: origin + '/assets/js/' + script + '.js' });
         const tabs = page.locator('[data-orders-kind]');
         const products = page.locator('[data-orders-products]');
         // Produto nunca aparece misturado com serviço: tem aba própria nos dois lados.

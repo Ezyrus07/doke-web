@@ -142,3 +142,73 @@
     height: 112px;
   }
 }
+
+/* Aviso de pendências, logo acima da busca. */
+.home-pending:not([hidden]) {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4);
+  border-radius: var(--k-radius-card);
+  background: var(--color-white);
+}
+
+/* No celular o conteúdo vai até a borda; o aviso usa a mesma margem da busca. */
+@media (max-width: 760px) {
+  .home-pending:not([hidden]) {
+    margin-inline: var(--doke-mobile-page-edge, 18px);
+  }
+}
+
+.home-pending__bar,
+.home-pending__list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.home-pending__list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-2) 0 0;
+  list-style: none;
+}
+
+.home-pending__copy {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.home-pending__copy span {
+  color: var(--color-text-muted);
+}
+
+.home-pending__action {
+  flex: none;
+  min-inline-size: 76px;
+  min-block-size: 44px;
+  box-shadow: none;
+}
+
+.home-pending__close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border: 0;
+  border-radius: var(--k-radius-control);
+  background: var(--color-surface-muted);
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.home-pending__close svg {
+  inline-size: 20px;
+  block-size: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
