@@ -67,8 +67,13 @@
   justify-self: end;
   margin: 12px;
   z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   min-inline-size: 44px;
   min-block-size: 44px;
+  padding-inline: 11px;
   border: 0;
   border-radius: 999px;
   background: rgb(15 23 42 / 62%);
@@ -76,6 +81,20 @@
   font: inherit;
   font-weight: 800;
   cursor: pointer;
+}
+
+.doke-publication-modal__speed svg {
+  inline-size: 20px;
+  block-size: 20px;
+  fill: currentColor;
+}
+
+/* Segurar no vídeo acelera: o telefone não abre o menu de salvar por cima. */
+.doke-publication-modal__video,
+.worker-preview__video {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .doke-publication-modal__video[data-framed] {

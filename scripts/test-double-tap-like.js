@@ -84,8 +84,17 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
       await page.waitForFunction(() => window.calls.length === 1);
       assert.strictEqual(await page.locator('.worker-preview__item.is-active .worker-preview__creator-copy a[href*="q=%23"]').getAttribute('href'), 'resultados.html?type=workers&q=%23parede');
       const speed = page.locator('.worker-preview__item.is-active').getByRole('button', { name: /Velocidade/ });
-      for (const next of ['1,5x', '2x', '1x', '1,5x']) { await speed.click(); assert.strictEqual(await speed.textContent(), next); }
+      for (const next of ['1,5x', '2x', '', '1,5x']) { await speed.click(); assert.strictEqual(await speed.textContent(), next); }
       assert.strictEqual(await page.evaluate(() => document.querySelector('.worker-preview__item.is-active video').playbackRate), 1.5);
+      // Segurar no vídeo acelera só enquanto o dedo está ali, sem pausar nem curtir.
+      const rateNow = () => page.evaluate(() => document.querySelector('.worker-preview__item.is-active video').playbackRate);
+      await page.evaluate(() => Object.defineProperty(document.querySelector('.worker-preview__item.is-active video'), 'paused', { configurable: true, get: () => false }));
+      await page.mouse.move(rx, ry);
+      await page.mouse.down();
+      await page.waitForTimeout(500);
+      assert.strictEqual(await rateNow(), 2);
+      await page.mouse.up();
+      assert.strictEqual(await rateNow(), 1.5);
       await page.getByRole('button', { name: 'Abrir comentários' }).locator('visible=true').first().click();
       await page.locator('.worker-preview__comments .doke-comment-panel__replies').waitFor();
       assert.strictEqual(await page.locator('.worker-preview__comments').getByRole('button', { name: 'Responder' }).count(), 2);

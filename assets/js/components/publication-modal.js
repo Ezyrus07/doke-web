@@ -18,20 +18,66 @@
   const RATES = [1, 1.5, 2];
   let rate = 1;
 
-  function speedButton(video, className) {
+  // Um toque no símbolo troca a velocidade, e vale para o próximo vídeo também.
+  // Segurar no vídeo acelera para 2x só enquanto o dedo está ali.
+  function speedButton(video, className, iconClass) {
     const button = element('button', className);
     button.type = 'button';
+    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5v11l7.5-5.5L4 6.5Z"></path><path d="M12.5 6.5v11L20 12l-7.5-5.5Z"></path></svg>';
+    if (iconClass) {
+      const icon = element('span', iconClass);
+      icon.append(button.firstChild);
+      button.append(icon);
+    }
     const label = element('span');
     button.append(label);
+    let held = false;
+    let timer;
+    let start;
+    let swallow = false;
     const paint = () => {
-      video.defaultPlaybackRate = video.playbackRate = rate;
-      label.textContent = String(rate).replace('.', ',') + 'x';
-      button.setAttribute('aria-label', 'Velocidade do vídeo: ' + label.textContent);
+      const now = held ? 2 : rate;
+      const text = String(now).replace('.', ',') + 'x';
+      video.defaultPlaybackRate = video.playbackRate = now;
+      // Na velocidade normal fica só o símbolo.
+      label.textContent = now === 1 ? '' : text;
+      button.setAttribute('aria-label', 'Velocidade do vídeo: ' + text);
     };
     button.addEventListener('click', () => {
       rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length];
       paint();
     });
+    const release = () => {
+      clearTimeout(timer);
+      if (!held) return false;
+      held = false;
+      paint();
+      return true;
+    };
+    video.addEventListener('pointerdown', event => {
+      // A barra de controles do vídeo continua só dela.
+      if (event.button !== 0 || video.paused || (video.controls && event.offsetY > video.clientHeight - 60)) return;
+      start = { x: event.clientX, y: event.clientY };
+      timer = setTimeout(() => { held = true; paint(); }, 350);
+    });
+    video.addEventListener('pointermove', event => {
+      if (!held && start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) clearTimeout(timer);
+    });
+    // Soltar depois de segurar não pausa nem conta como toque para curtir.
+    video.addEventListener('pointerup', event => {
+      if (!release()) return;
+      event.stopPropagation();
+      swallow = true;
+      setTimeout(() => { swallow = false; }, 50);
+    });
+    video.addEventListener('pointercancel', release);
+    video.addEventListener('pointerleave', release);
+    video.addEventListener('click', event => {
+      if (!swallow) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, true);
+    video.addEventListener('contextmenu', event => event.preventDefault());
     video.addEventListener('play', paint);
     paint();
     return button;
