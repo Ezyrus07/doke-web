@@ -552,6 +552,82 @@ html[data-doke-typing] [data-portfolio-dialog] :is(.portfolio-strip, .portfolio-
   }
 }
 
+/* No computador, a foto fica de um lado e os ajustes do outro: a janela não precisa rolar. */
+@media (min-width: 761px) {
+  [data-portfolio-dialog] > [data-portfolio-step="media"]:has(.portfolio-editor:not([hidden])) {
+    --doke-system-dialog-width: 960px;
+  }
+
+  [data-portfolio-step="media"] > .portfolio-editor:not([hidden]) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-rows: repeat(6, auto) 1fr;
+    column-gap: var(--doke-space-4, 16px);
+  }
+
+  [data-portfolio-step="media"] > .portfolio-editor > * {
+    grid-column: 2;
+    min-width: 0;
+  }
+
+  [data-portfolio-step="media"] > .portfolio-editor > .portfolio-stage {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    min-height: clamp(240px, 52dvh, 440px);
+    box-sizing: border-box;
+  }
+
+  [data-portfolio-step="media"] .portfolio-stage :is(canvas, video) {
+    max-height: calc(clamp(240px, 52dvh, 440px) - 16px);
+  }
+
+  [data-portfolio-step="media"] .portfolio-formats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  [data-portfolio-step="media"] > .doke-system-dialog__actions {
+    justify-content: flex-end;
+  }
+
+  [data-portfolio-step="media"] > .doke-system-dialog__actions > button {
+    flex: 0 1 auto;
+  }
+}
+
+/* No celular a publicação ocupa a tela inteira, como o pedido de orçamento. */
+@media (max-width: 560px) {
+  dialog.doke-system-dialog[data-portfolio-dialog] {
+    padding: 0;
+  }
+
+  [data-portfolio-dialog] > form.doke-system-dialog__surface {
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+    block-size: var(--doke-visible-height, 100dvh);
+    max-block-size: var(--doke-visible-height, 100dvh);
+    padding-block-start: max(var(--space-4), env(safe-area-inset-top));
+    padding-block-end: max(var(--space-4), env(safe-area-inset-bottom));
+    border-radius: 0;
+  }
+
+  [data-portfolio-dialog] > form > * {
+    flex-shrink: 0;
+  }
+
+  /* Avançar e Publicar ficam sempre no pé da tela. */
+  [data-portfolio-dialog] > form > .doke-system-dialog__actions {
+    position: sticky;
+    inset-block-end: 0;
+    margin-block-start: auto;
+    padding-block-start: var(--space-2);
+    background: var(--k-surface);
+  }
+
+  [data-portfolio-step="media"] .portfolio-stage canvas {
+    max-height: min(32dvh, 320px);
+  }
+}
+
 [data-professional-profile-editor-form] .doke-system-dialog__message a {
   color: var(--k-accent);
   font-weight: 700;
