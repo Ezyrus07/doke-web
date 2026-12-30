@@ -13,7 +13,7 @@ const reportJson = path.join(reportsDir, 'results-card-density-contract-report.j
 const reportMd = path.join(reportsDir, 'results-card-density-contract-report.md');
 
 const files = {
-  renderer: 'assets/js/pages/search-results.js',
+  renderer: 'assets/js/components/public-service-card.js',
   component: 'assets/css/components/cards/ad-card.css',
   pageDensity: 'assets/css/pages/search-results/filter-toggle-density.css',
 };

@@ -206,12 +206,16 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
       <span class="search-suggestion__main">
         <span class="search-suggestion__icon" aria-hidden="true">${searchItemIcon(type)}</span>
         <span class="search-suggestion__text">
-          <span class="search-suggestion__label">${label}</span>
-          <span class="search-suggestion__meta">${meta || ''}</span>
+          <span class="search-suggestion__label"></span>
+          <span class="search-suggestion__meta"></span>
         </span>
       </span>
-      <span class="search-suggestion__badge">${badge || ''}</span>
+      <span class="search-suggestion__badge"></span>
     `;
+    // O termo pode vir de um link: entra como texto, nunca como código.
+    button.querySelector('.search-suggestion__label').textContent = label;
+    button.querySelector('.search-suggestion__meta').textContent = meta || '';
+    button.querySelector('.search-suggestion__badge').textContent = badge || '';
     return button;
   };
 
@@ -223,7 +227,8 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
       button.type = 'button';
       button.className = 'search-chip doke-chip';
       button.dataset.value = item;
-      button.innerHTML = `${searchItemIcon()}<span>${item}</span>`;
+      button.innerHTML = `${searchItemIcon()}<span></span>`;
+      button.lastElementChild.textContent = item;
       els.resultsRecommendationList.appendChild(button);
     });
   };
@@ -707,64 +712,6 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     });
   });
 
-  const createServiceCard = (item) => {
-    if (window.Doke?.publicServiceCard?.create) return buildPublicCard(item);
-    const article = document.createElement('article');
-    const rating = (Number(item.rating) || 0).toFixed(1).replace('.', ',');
-    const reviews = item.reviews || '0 avaliações';
-    const detailHref = item.href || (item.id ? `detalhe-anuncio.html?id=${encodeURIComponent(item.id)}` : 'detalhe-anuncio.html');
-    const category = item.category || item.catégory || '';
-    const mediaClass = String(item.mediaClass || '').replace(/service-card__media/g, 'doke-ad-card__media');
-
-    const providerName = item.providerName || item.professionalName || 'Profissional Kontrat';
-    const providerInitials = item.providerInitials || providerName.split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join('').toUpperCase() || 'K';
-    const providerAvatar = item.providerAvatar || item.providerAvatarUrl || item.avatarUrl || '';
-    const avatarMarkup = providerAvatar
-      ? `<span class="doke-ad-card__avatar has-image" aria-hidden="true"><img class="doke-ad-card__avatar-image" src="${providerAvatar}" alt="" loading="lazy"></span>`
-      : `<span class="doke-ad-card__avatar has-initials ${item.avatarClass || ''}" aria-hidden="true">${providerInitials}</span>`;
-
-    article.className = 'doke-ad-card doke-ad-card--featured doke-ad-card--results';
-    if (item.id) article.dataset.serviceId = item.id;
-    article.dataset.adProvider = providerName;
-    article.innerHTML = `
-      <div class="doke-ad-card__media ${mediaClass}">
-        <span class="doke-ad-card__badge ${item.badgeModifier || ''}">${item.badge || 'Em destaque'}</span>
-        <button class="doke-ad-card__favorite doke-icon-btn doke-icon-btn--soft" type="button" aria-label="Salvar anúncio">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 5.9a5.1 5.1 0 0 0-7.2 0L12 7.5l-1.6-1.6a5.1 5.1 0 1 0-7.2 7.2L12 21l8.8-7.9a5.1 5.1 0 0 0 0-7.2Z"></path></svg>
-        </button>
-      </div>
-
-      <div class="doke-ad-card__body">
-        <span class="doke-ad-card__category">${category}</span>
-        <h3 class="doke-ad-card__title">${item.title || ''}</h3>
-
-        <div class="doke-ad-card__seller">
-          ${avatarMarkup}
-          <span class="doke-ad-card__seller-copy">
-            <strong class="doke-ad-card__seller-name">${providerName}</strong>
-            <span class="doke-ad-card__seller-meta">
-              <span class="doke-ad-card__rating" aria-label="Avaliação ${rating} baseada em ${reviews}">
-                <span class="doke-ad-card__rating-star">★</span>
-                <strong>${rating}</strong>
-                <span>(${reviews})</span>
-              </span>
-            </span>
-          </span>
-        </div>
-
-        <div class="doke-ad-card__location">
-          <span class="doke-ad-card__location-text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.7A2.7 2.7 0 1 1 12 6.3a2.7 2.7 0 0 1 0 5.4Z"></path></svg><span>${item.location || ''}</span></span>
-        </div>
-
-        <div class="doke-ad-card__footer">
-          <strong class="doke-ad-card__price">${window.KontratServicePrice(item)}</strong>
-          <a class="doke-ad-card__cta doke-btn doke-btn--success" href="${detailHref}" aria-label="Ver anúncio">Ver anúncio</a>
-        </div>
-      </div>
-    `;
-    return article;
-  };
-
   let publicationsRequest = 0;
 
   // Publicações reais, filtradas pela descrição.
@@ -989,7 +936,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
       title: els.resultsTitle,
       description: els.resultsDescription,
       inlineEmpty: els.resultsInlineEmpty,
-      createCard: createServiceCard,
+      createCard: buildPublicCard,
       setResultsState,
       settleHydration: settleResultsHydration,
       failHydration: failResultsHydration,

@@ -1169,7 +1169,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/home/search-guide.js?v=20261230-paginas-1",
     "assets/js/pages/home/search-panel.js?v=20261230-ia-8",
     "assets/js/components/cep-dialog.js?v=20261214-cep-v1",
-    "assets/js/pages/home.js?v=20261230-erro-claro-1"
+    "assets/js/pages/home.js?v=20261230-texto-seguro-1"
   ],
   "/resultados.html": [
     "assets/js/services/postal-code-service.js?v=20261230-uma-versao-1",
@@ -1182,7 +1182,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/search/results-match.js?v=20261228-match-v1",
     "assets/js/pages/search/results-skeleton-shape.js?v=20261228-workers-v1",
     "assets/js/pages/search/ai-search.js?v=20261230-ia-1",
-    "assets/js/pages/search-results.js?v=20261230-preco-1"
+    "assets/js/pages/search-results.js?v=20261230-texto-seguro-1"
   ],
   "/pedidos.html": [
     "assets/js/components/load-failed.js?v=20261230-tentar-1",
@@ -1215,7 +1215,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
   ],
   "/carteira.html": [
     "assets/js/components/wallet-rentals.js?v=20261229-carteira-aluguel-1",
-    "assets/js/pages/carteira.js?v=20261230-guardar-2"
+    "assets/js/pages/carteira.js?v=20261230-texto-seguro-1"
   ],
   "/admin.html": [
     "assets/js/ui/admin-view-tabs.js?v=20261230-uma-versao-1",
@@ -1228,7 +1228,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/components/doke-lite-select.js?v=20261229-topo-1",
     "assets/js/components/platform-news.js?v=20261219-novidades-v1",
     "assets/js/pages/admin-news.js?v=20261230-erro-claro-1",
-    "assets/js/components/media-lightbox.js?v=20261225-entrar-v3",
+    "assets/js/components/media-lightbox.js?v=20261230-texto-seguro-1",
     "assets/js/pages/admin-certificates.js?v=20261225-padrao-v3",
     "assets/js/components/profile-products.js?v=20261230-tentar-1",
     "assets/js/components/product-view.js?v=20261229-semana-v1",
@@ -1243,12 +1243,12 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/components/chat-composer-tools.js?v=20261219-mais-v1",
     "assets/js/components/chat-dialog.js?v=20261229-pedido-3",
     "assets/js/components/chat-audio-player.js?v=20261213-audio-button-v1",
-    "assets/js/components/media-lightbox.js?v=20261225-entrar-v3",
+    "assets/js/components/media-lightbox.js?v=20261230-texto-seguro-1",
     "assets/js/components/chat-message-menu.js?v=20261219-menu-reagir-v1",
     "assets/js/pages/comunidade.js?v=20261230-tentar-1"
   ],
   "/comunidade-interna.html": [
-    "assets/js/pages/comunidade-interna.js?v=20261230-textos-1"
+    "assets/js/pages/comunidade-interna.js?v=20261230-texto-seguro-1"
   ],
   "/perfil.html": [
     "assets/js/controllers/perfil-controller.js?v=20260501-stage31-domain-services"

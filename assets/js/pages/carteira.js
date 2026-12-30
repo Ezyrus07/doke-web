@@ -1216,12 +1216,13 @@
       toast.className = `wallet-toast wallet-toast--${variant}`;
       toast.setAttribute('role', 'status');
       toast.innerHTML = `
-        <strong>${message}</strong>
+        <strong></strong>
         <button class="wallet-toast__close doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" aria-label="Fechar aviso">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>
         </button>
       `;
 
+      toast.querySelector('strong').textContent = message;
       toast.querySelector('button')?.addEventListener('click', () => {
         toast.remove();
       });

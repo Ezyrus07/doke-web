@@ -25,7 +25,6 @@ for (const service of [null, {}, { priceValue: 0 }, { priceLabel: '' }, { priceM
 const users = {
   'assets/js/components/public-service-card.js': ['inicio', 'resultados', 'perfil', 'meu-perfil', 'detalhe-anuncio', 'anunciar-servico'],
   'assets/js/pages/detalhe-anuncio.js': ['detalhe-anuncio'],
-  'assets/js/pages/search-results.js': ['resultados'],
   'assets/js/pages/profile/professional-services-section.js': ['perfil', 'perfil-profissional'],
   'assets/js/patterns/budget-flow.js': ['detalhe-anuncio', 'perfil'],
   'assets/js/pages/orcamento.js': ['orcamento'],

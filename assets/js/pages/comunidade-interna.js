@@ -2792,7 +2792,8 @@
       manageCoverPick.textContent = dataUrl ? 'Trocar capa' : 'Escolher capa';
     }
     if (dataUrl) {
-      manageCoverPreview.innerHTML = '<img alt="Preview da capa" src="' + String(dataUrl).replace(/"/g, '&quot;') + '"><span>' + safeName + '</span>';
+      manageCoverPreview.innerHTML = '<img alt="Preview da capa" src="' + String(dataUrl).replace(/"/g, '&quot;') + '"><span></span>';
+      manageCoverPreview.lastElementChild.textContent = safeName;
     } else {
       manageCoverPreview.textContent = 'Prévia da capa';
     }

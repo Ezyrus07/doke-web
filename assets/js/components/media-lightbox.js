@@ -70,7 +70,10 @@
       button.type = 'button';
       button.className = `doke-media-lightbox__thumb${index === activeIndex ? ' is-active' : ''}`;
       button.setAttribute('aria-label', `Abrir imagem ${index + 1}`);
-      button.innerHTML = `<img src="${item.src}" alt="${item.alt || 'Miniatura'}">`;
+      const thumb = document.createElement('img');
+      thumb.src = item.src;
+      thumb.alt = item.alt || 'Miniatura';
+      button.append(thumb);
       button.addEventListener('click', () => {
         activeIndex = index;
         render();

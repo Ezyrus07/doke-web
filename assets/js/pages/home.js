@@ -598,13 +598,15 @@ const renderLocationMenu = () => {
     button.dataset.locationId = item.id;
     button.innerHTML = `
       <span class="home-location-option__text">
-        <strong>${item.titulo || formatLocationTriggerValue(item)}</strong>
-        <span>${formatLocationSummary(item)}</span>
+        <strong></strong>
+        <span></span>
       </span>
       <span class="home-location-option__check" aria-hidden="true">
         <svg viewBox="0 0 24 24"><path d="M5 12.5 9.2 17 19 7.5"></path></svg>
       </span>
     `;
+    button.querySelector("strong").textContent = item.titulo || formatLocationTriggerValue(item);
+    button.querySelector("strong + span").textContent = formatLocationSummary(item);
     locationMenuContent.appendChild(button);
   });
 };

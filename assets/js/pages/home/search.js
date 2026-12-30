@@ -53,12 +53,16 @@
             <span class="search-suggestion__main">
               <span class="search-suggestion__icon" aria-hidden="true">${searchItemIcon(type)}</span>
               <span class="search-suggestion__text">
-                <span class="search-suggestion__label">${label}</span>
-                <span class="search-suggestion__meta">${meta}</span>
+                <span class="search-suggestion__label"></span>
+                <span class="search-suggestion__meta"></span>
               </span>
             </span>
-            <span class="search-suggestion__badge">${badge}</span>
+            <span class="search-suggestion__badge"></span>
           `;
+          // O termo pode vir de um link: entra como texto, nunca como código.
+          button.querySelector(".search-suggestion__label").textContent = label;
+          button.querySelector(".search-suggestion__meta").textContent = meta || "";
+          button.querySelector(".search-suggestion__badge").textContent = badge || "";
           return button;
         };
 
@@ -70,7 +74,8 @@
             button.type = "button";
             button.className = "search-chip";
             button.dataset.value = item;
-            button.innerHTML = `${searchItemIcon()}<span>${item}</span>`;
+            button.innerHTML = `${searchItemIcon()}<span></span>`;
+            button.lastElementChild.textContent = item;
             searchRecommendationList.appendChild(button);
           });
         };
