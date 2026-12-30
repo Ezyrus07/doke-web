@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const uses = ['components/orders-agenda.js', 'components/orders-products.js', 'components/comment-panel.js', 'components/profile-certificates.js',
-  'components/profile-products.js', 'pages/produto.js', 'pages/produtos.js'];
+  'components/profile-products.js', 'pages/produto.js', 'pages/produtos.js', 'pages/novidades.js'];
 for (const file of uses) assert.ok(read('assets/js/' + file).includes('KontratLoadFailed.show('), file);
 for (const file of fs.readdirSync(root).filter((name) => name.endsWith('.html'))) {
   const html = read(file);
@@ -45,6 +45,25 @@ for (const file of fs.readdirSync(root).filter((name) => name.endsWith('.html'))
     await page.evaluate(() => window.answer());
     await page.getByText('chegou').waitFor();
     assert.strictEqual(await page.evaluate(() => window.tries), 2);
+
+    // Novidades: caiu a conexão, a pessoa toca e a lista chega.
+    await page.setContent('<main data-news-page><p data-news-empty hidden></p><div data-news-grid></div></main>');
+    await page.evaluate(() => {
+      window.down = true;
+      window.KontratPlatformNews = { categories: {}, list: async () => {
+        if (window.down) throw new Error('fora do ar');
+        return [{ category: 'x', title: 'Chegou', body: 'Texto', published_at: '2026-12-01' }];
+      } };
+    });
+    await page.addScriptTag({ content: read('assets/js/components/load-failed.js') });
+    await page.addScriptTag({ content: read('assets/js/pages/novidades.js') });
+    await page.evaluate(() => window.DokeInitNews());
+    await page.getByText('Não foi possível carregar as novidades.').waitFor();
+    assert.strictEqual(await page.locator('[data-news-empty]').isVisible(), false);
+    await page.evaluate(() => { window.down = false; });
+    await page.getByRole('button', { name: 'Tentar novamente' }).click();
+    await page.locator('article h3').waitFor();
+    assert.strictEqual(await page.locator('.doke-error-state').count(), 0);
     console.log('Load failed: PASS');
   } finally { await browser.close(); }
 })().catch((error) => { console.error(error); process.exit(1); });

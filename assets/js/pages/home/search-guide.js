@@ -32,6 +32,23 @@
     ['Quero aprender algo', ['O que quer aprender?', [['Um idioma', 'Aulas'], ['Matéria da escola', 'Aulas'], ['Música', 'Aulas']]]]
   ]];
 
+  // Páginas que a pessoa pode pedir pelo nome: "abrir meus pedidos", "onde está a carteira".
+  const PAGES = [
+    ['pedidos?', 'Pedidos', 'pedidos.html'], ['mensage(?:m|ns)|conversas?', 'Mensagens', 'mensagens.html'],
+    ['carteira|saldo', 'Carteira', 'carteira.html'], ['notificac(?:ao|oes)|avisos?', 'Notificações', 'notificacoes.html'],
+    ['favoritos?', 'Favoritos', 'meu-perfil.html#profile-favorites'], ['alugue(?:l|is)', 'Aluguéis', 'pedidos.html?tipo=alugueis'],
+    ['perfil', 'Meu perfil', 'meu-perfil.html'], ['comunidades?', 'Comunidades', 'comunidade.html'], ['produtos|loja', 'Produtos', 'produtos.html'],
+    ['configurac(?:ao|oes)', 'Configurações', 'configuracoes.html'], ['ajuda|suporte', 'Ajuda', 'ajuda.html'],
+    ['(?:aumentar (?:as? )?)?letras?(?: maior(?:es)?)?', 'Letras maiores', 'configuracoes.html?tab=display'],
+    ['(?:trocar|mudar) (?:de |a |minha )*senha', 'Senha', 'configuracoes.html?tab=security']
+  ].map(([words, label, href]) => ({ label, href,
+    // A frase inteira precisa ser o pedido da página: "minha carteira rasgou" é um serviço.
+    asked: new RegExp('^(?:(?:por favor|quero|queria|preciso|pode|gostaria de|me) )*(?:(?:abr(?:a|e|ir)|ver?|veja|mostr(?:a|e|ar)|ir|va|entrar|cade|onde (?:esta|estao|fica|ficam|vejo)) )?(?:(?:para|pra|em|os?|as?|n[oa]s?|meus?|minhas?) )*(?:' + words + ')(?: por favor)?$') }));
+  const pageAsked = (text) => {
+    const plain = text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+    return PAGES.find((page) => page.asked.test(plain));
+  };
+
   const node = (tag, className, text) => {
     const element = document.createElement(tag);
     if (className) element.className = className;
@@ -312,6 +329,14 @@
       field.value = '';
       const id = start();
       me(text);
+      const page = pageAsked(text);
+      if (page) {
+        const link = node('a', 'doke-btn doke-btn--primary ai-chat__page', `Abrir ${page.label}`);
+        link.href = page.href;
+        link.setAttribute('data-guide-page', '');
+        reveal(link).focus();
+        return;
+      }
       const reply = await think(id, text, []);
       if (!current(id)) return;
       if (reply?.kind === 'unknown') unknown();

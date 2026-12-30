@@ -70,13 +70,19 @@
     });
 
     applyFilter(activeFilter, { persist: false });
-    showEmpty('Carregando novidades...');
-    Promise.resolve().then(() => window.KontratPlatformNews.list()).then((items) => {
+    const load = async () => {
+      const items = await window.KontratPlatformNews.list();
       cards = items.map(renderCard);
       grid.replaceChildren(...cards);
       loaded = true;
       applyFilter(activeFilter, { persist: false });
-    }).catch(() => showEmpty('Não foi possível carregar as novidades. Recarregue a página.'));
+    };
+    showEmpty('Carregando novidades...');
+    load().catch((error) => {
+      console.warn('[KontratNews]', error);
+      showEmpty('');
+      window.KontratLoadFailed.show(grid, 'Não foi possível carregar as novidades.', load);
+    });
     experience?.ready?.({ source: 'platform-news' });
   };
 

@@ -306,6 +306,7 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
     assert.strictEqual(await page.locator(`${GUIDE} [data-guide-voice]`).count(), 0);
     await page.close();
 
+    const suggestIn = (current) => current.click(`${GUIDE} [data-guide-suggest]`);
     const tell = async (current, text) => {
       await current.click(FIELD);
       await current.click('[data-search-guide-open]');
@@ -343,6 +344,29 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
     page = await open(browser, origin, { user: ME });
     await tell(page, 'Meu chuveiro parou');
     await shows(page, 'O que acontece?');
+    await page.close();
+
+    // Pedir uma página do site: um botão que abre, sem gastar IA. Só quando a frase inteira é isso.
+    page = await open(browser, origin, { user: ME });
+    await page.click(FIELD);
+    await page.click('[data-search-guide-open]');
+    const link = page.locator(`${GUIDE} [data-guide-page]`);
+    for (const [text, label, href] of [
+      ['Abrir meus pedidos', 'Abrir Pedidos', 'pedidos.html'], ['quero ver as mensagens, por favor', 'Abrir Mensagens', 'mensagens.html'],
+      ['Onde está minha carteira?', 'Abrir Carteira', 'carteira.html'], ['favoritos', 'Abrir Favoritos', 'meu-perfil.html#profile-favorites'],
+      ['meus aluguéis', 'Abrir Aluguéis', 'pedidos.html?tipo=alugueis'], ['aumentar a letra', 'Abrir Letras maiores', 'configuracoes.html?tab=display']
+    ]) {
+      await page.fill(`${GUIDE} textarea`, text);
+      await suggestIn(page);
+      assert.deepStrictEqual([await link.textContent(), await link.getAttribute('href')], [label, href], text);
+      assert.strictEqual(await link.evaluate((node) => node === document.activeElement), true, 'Enter já abre');
+    }
+    assert.strictEqual(await page.evaluate(() => window.__told.length), 0);
+    for (const text of ['minha carteira de couro rasgou', 'quero abrir uma conta', 'ajuda com meu chuveiro']) {
+      await page.fill(`${GUIDE} textarea`, text);
+      await suggestIn(page);
+      assert.strictEqual(await link.count(), 0, text);
+    }
     await page.close();
 
     page = await open(browser, origin);

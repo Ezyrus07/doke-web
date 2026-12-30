@@ -1089,7 +1089,7 @@ const BASE_SHELL_STYLE_PATTERNS = [
 // Endereço igual ao da página, com a versão: diferente, o arquivo baixa duas vezes (test-preload-hints.js).
 const INTERNAL_VIEW_STYLE_HINTS = {
   "/inicio.html": [
-    "assets/css/components/search-panel.css?v=20261230-cores-2"
+    "assets/css/components/search-panel.css?v=20261230-paginas-1"
   ],
   "/resultados.html": [
     "assets/css/components/profile-products.css?v=20261230-cores-2",
@@ -1110,6 +1110,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/notificacoes-foundation.css?v=20261230-letra-1"
   ],
   "/novidades.html": [
+    "assets/js/components/load-failed.js?v=20261230-tentar-1",
     "assets/css/pages/novidades-foundation.css?v=20261230-letra-1"
   ],
   "/ajuda.html": [
@@ -1166,7 +1167,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/home/filters.js?v=20261214-cep-v1",
     "assets/js/pages/home/search.js",
     "assets/js/pages/search/ai-search.js?v=20261230-ia-1",
-    "assets/js/pages/home/search-guide.js?v=20261230-ia-8",
+    "assets/js/pages/home/search-guide.js?v=20261230-paginas-1",
     "assets/js/pages/home/search-panel.js?v=20261230-ia-8",
     "assets/js/components/cep-dialog.js?v=20261214-cep-v1",
     "assets/js/pages/home.js?v=20261225-bairros-v1"
@@ -1204,7 +1205,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
   ],
   "/novidades.html": [
     "assets/js/components/platform-news.js?v=20261219-novidades-v1",
-    "assets/js/pages/novidades.js?v=20261219-novidades-v1"
+    "assets/js/pages/novidades.js?v=20261230-paginas-1"
   ],
   "/ajuda.html": [
     "assets/js/ui/system-dialog.js?v=20261231-motivo-no-campo",
