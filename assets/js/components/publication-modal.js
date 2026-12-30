@@ -128,7 +128,10 @@
     const quoteSlot = element('div');
     const reportSlot = element('div');
     actions.setAttribute('aria-busy', 'true');
-    actions.append(skeleton('doke-publication-modal__skeleton-action'), likeSlot, quoteSlot, reportSlot);
+    // O esqueleto tem o formato do que vem: curtir, comentar, compartilhar e o orçamento.
+    actions.append(...['like', 'comments', 'share', 'quote'].map(part =>
+      skeleton('doke-publication-modal__skeleton-action doke-publication-modal__skeleton-action--' + part)),
+      likeSlot, quoteSlot, reportSlot);
     const toggle = element('button', 'doke-publication-modal__open-comments');
     toggle.type = 'button';
     toggle.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.7 8.2 9.2 9.2 0 0 1-3.7-.8L3 20l1.4-4.8A8 8 0 0 1 3.6 12a8.4 8.4 0 0 1 8.7-8.2 8.4 8.4 0 0 1 8.7 7.7Z"></path></svg>';
@@ -168,6 +171,8 @@
     more.hidden = text.scrollHeight <= text.clientHeight;
 
     showAuthor(author, repository, post, ownerId);
+    // Quem publicou não pede orçamento a si mesmo: o lugar dele nem é reservado.
+    repository.viewerId().then(id => actions.toggleAttribute('data-own', id === ownerId)).catch(() => {});
     // As ações aparecem juntas, sempre na mesma ordem.
     Promise.allSettled([
       showLike(likeSlot, repository, post.id),
@@ -348,9 +353,17 @@
     const [like, quote, report] = [element('div'), element('div'), element('div')];
     (likeSlot || container).append(like);
     container.append(quote, report);
+    // No vídeo, o coração e o orçamento guardam o lugar enquanto o banco não responde.
+    const held = [];
+    if (likeSlot) {
+      held.push(skeleton('doke-publication-modal__skeleton-like'), skeleton('doke-publication-modal__quote doke-publication-modal__skeleton-quote'));
+      like.append(held[0]);
+      quote.append(held[1]);
+      repository.viewerId().then(id => { if (id === post.professional_id) held[1].remove(); }).catch(() => {});
+    }
     return Promise.allSettled([
-      showLike(like, repository, post.id, likeSlot && 'worker-preview__action-icon'),
-      showQuote(quote, repository, post.professional_id),
+      showLike(like, repository, post.id, likeSlot && 'worker-preview__action-icon').finally(() => held[0]?.remove()),
+      showQuote(quote, repository, post.professional_id).finally(() => held[1]?.remove()),
       showReport(report, repository, post.id, post.professional_id)
     ]);
   }

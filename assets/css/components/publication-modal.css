@@ -303,7 +303,16 @@
   display: contents;
 }
 
-.doke-publication-modal__actions[aria-busy] > div {
+.doke-publication-modal__actions[aria-busy] > div,
+.doke-publication-modal__actions[aria-busy] > button {
+  display: none;
+}
+
+.doke-publication-modal__actions[aria-busy][data-own] {
+  grid-template-rows: 44px;
+}
+
+.doke-publication-modal__actions[data-own] > .doke-publication-modal__skeleton-action--quote {
   display: none;
 }
 
@@ -325,8 +334,46 @@
 }
 
 .doke-publication-modal__skeleton-action {
-  inline-size: 84px;
-  block-size: 32px;
+  grid-row: 1;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 999px;
+  opacity: .35;
+}
+
+.doke-publication-modal__skeleton-action--like {
+  grid-column: 1;
+  inline-size: 68px;
+}
+
+.doke-publication-modal__skeleton-action--comments {
+  grid-column: 2;
+}
+
+.doke-publication-modal__skeleton-action--share {
+  grid-column: 3;
+}
+
+.doke-publication-modal__skeleton-action--quote {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  inline-size: 100%;
+  block-size: 46px;
+}
+
+.doke-publication-modal__skeleton-like {
+  display: block;
+  inline-size: 46px;
+  block-size: 46px;
+  /* Embaixo do coração ainda vem o número de curtidas. */
+  margin: 0 auto 14px;
+  border-radius: 999px;
+  opacity: .35;
+}
+
+.doke-publication-modal__skeleton-quote {
+  inline-size: 100%;
+  block-size: 46px;
   border-radius: 999px;
   opacity: .35;
 }
