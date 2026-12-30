@@ -1,6 +1,11 @@
 /* Doke form controls contract
    Owns reusable input/select/textarea geometry and state hooks.
    Keep selectors low-specificity so page-specific legacy styles can be migrated gradually. */
+/* Busca é azul claro; campo de escrever é cinza. */
+:where(.doke-input[type="search"], .doke-settings-shell .doke-input[type="search"]) {
+  --doke-form-control-bg: var(--color-search-bg);
+}
+
 :where(.doke-input, .doke-select, .doke-textarea) {
   box-sizing: border-box;
   inline-size: 100%;

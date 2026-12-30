@@ -98,10 +98,9 @@ body[data-page="comunidade-interna"] .community-settings-search {
   min-height: 52px;
   margin: 0 0 14px;
   padding: 4px 6px;
-  border: 1px solid var(--community-settings-border);
+  border: 0;
   border-radius: var(--community-settings-radius);
-  background: var(--k-surface);
-  box-shadow: var(--doke-elevation-surface);
+  background: var(--color-search-bg);
   overflow: visible;
 }
 
@@ -139,16 +138,8 @@ body[data-page="comunidade-interna"] .community-settings-search__input.doke-inpu
 }
 
 body[data-page="comunidade-interna"] .community-settings-search__input.doke-input:is(:hover, :focus, :focus-visible) {
-  border-color: rgba(31, 93, 145, 0.24);
   outline: 0;
-  background: var(--k-surface);
-}
-
-body[data-page="comunidade-interna"] .community-settings-search__input.doke-input:is(:focus, :focus-visible) {
-  border-color: rgba(31, 93, 145, 0.24);
-  outline: 0;
-  background: var(--k-surface);
-  box-shadow: 0 0 0 4px rgba(31, 93, 145, 0.08);
+  background: transparent;
 }
 
 body[data-page="comunidade-interna"] .community-settings-nav {

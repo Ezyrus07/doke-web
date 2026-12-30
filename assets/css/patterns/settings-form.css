@@ -68,7 +68,7 @@
   padding-inline: var(--doke-settings-control-padding-x);
   border: 0;
   border-radius: var(--doke-settings-control-radius);
-  background: var(--color-bg);
+  background: var(--doke-form-control-bg, var(--color-bg));
   color: #123761;
   box-shadow: none;
   font-size: 0.94rem;
@@ -84,7 +84,7 @@
   padding: 14px var(--doke-settings-control-padding-x);
   border: 0;
   border-radius: var(--doke-settings-control-radius);
-  background: var(--color-bg);
+  background: var(--doke-form-control-bg, var(--color-bg));
   color: #123761;
   box-shadow: none;
   font-size: 0.94rem;
@@ -100,13 +100,13 @@
 :where(.doke-settings-shell) :where(.doke-input, .doke-select, .doke-textarea):where(:hover, :focus, :focus-visible) {
   border-color: transparent;
   outline: 0;
-  background: var(--color-bg);
+  background: var(--doke-form-control-bg, var(--color-bg));
 }
 
 :where(.doke-settings-shell) :where(.doke-input, .doke-select, .doke-textarea):where(:focus, :focus-visible) {
   border-color: transparent;
   outline: 0;
-  background: var(--color-bg);
+  background: var(--doke-form-control-bg, var(--color-bg));
   box-shadow: var(--doke-white-control-shadow-focus);
 }
 

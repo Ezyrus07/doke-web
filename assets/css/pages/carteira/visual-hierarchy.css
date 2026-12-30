@@ -272,9 +272,14 @@ body[data-page="carteira"] .wallet-statement-tools :is(.ui-select__trigger, .wal
   box-shadow: none;
 }
 
-body[data-page="carteira"] .wallet-statement-tools :is(.ui-select__trigger, .wallet-statement-search) {
+body[data-page="carteira"] .wallet-statement-tools .ui-select__trigger {
   border: var(--k-line);
   background: var(--color-surface-muted);
+}
+
+body[data-page="carteira"] .wallet-statement-tools .wallet-statement-search {
+  border: 0;
+  background: var(--color-search-bg);
 }
 
 @media (max-width: 560px) {
