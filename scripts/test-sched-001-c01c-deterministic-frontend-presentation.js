@@ -47,7 +47,7 @@ assert(clientIntent.value.includes('Tarde'));
 ].forEach((order) => {
   const result = presenter.getPresentation(order, options);
   assert.strictEqual(result.authority, 'incomplete_projection');
-  assert.strictEqual(result.title, 'Sincronização da agenda pendente');
+  assert.strictEqual(result.title, 'Horário ainda não confirmado');
   assert.strictEqual(result.value, 'Nenhum horário confirmado');
 });
 
