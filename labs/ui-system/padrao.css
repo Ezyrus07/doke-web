@@ -26,7 +26,7 @@ section { display: grid; gap: 12px; }
 :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 
 .field { display: grid; gap: 6px; font-size: var(--k-text-label); font-weight: var(--k-semibold); color: var(--color-heading); }
-.field :is(input, textarea) { width: 100%; min-height: var(--k-touch); padding: 10px 14px; border: var(--k-line); border-radius: var(--k-radius-control); background: var(--color-surface-muted); color: var(--color-text); font: var(--k-regular) var(--k-text-body) Poppins, system-ui, sans-serif; }
+.field :is(input, textarea) { width: 100%; min-height: var(--k-touch); font: var(--k-regular) var(--k-text-body) Poppins, system-ui, sans-serif; }
 
 .status { justify-self: start; padding: 4px 12px; border-radius: var(--k-radius-pill); font-size: var(--k-text-small); font-weight: var(--k-semibold); background: var(--color-primary-soft); color: var(--color-primary-strong); }
 .status.done { background: var(--color-secondary-soft); color: var(--color-secondary-strong); }
@@ -95,7 +95,7 @@ section { display: grid; gap: 12px; }
 .bubble.mine { justify-self: end; background: var(--color-primary-soft); box-shadow: none; }
 .event { margin: 0; color: var(--color-text-muted); font-size: 14px; text-align: center; }
 .composer { display: flex; gap: 8px; }
-.composer input, .search { min-width: 0; min-height: var(--k-touch); padding: 0 14px; border: var(--k-line); border-radius: var(--k-radius-control); background: var(--color-surface-muted); color: var(--color-text); font: var(--k-regular) var(--k-text-small) Poppins, system-ui, sans-serif; }
+.composer input, .search { min-width: 0; min-height: var(--k-touch); padding: 0 14px; border-radius: var(--k-radius-control); color: var(--color-text); font: var(--k-regular) var(--k-text-small) Poppins, system-ui, sans-serif; }
 .composer input { flex: 1; }
 .composer .icon-btn { flex: none; display: grid; place-items: center; }
 .composer .send { background: var(--color-primary); color: var(--color-white); }

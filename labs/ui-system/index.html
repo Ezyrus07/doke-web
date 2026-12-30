@@ -11,6 +11,8 @@
   <link rel="stylesheet" href="../../assets/css/components/forms/form-controls.css">
   <link rel="stylesheet" href="../../assets/css/components/overlays/system-dialog.css">
   <link rel="stylesheet" href="../../assets/css/components/feedback/notification-event-toast.css">
+  <link rel="stylesheet" href="../../assets/css/components/actions/action-button.css">
+  <link rel="stylesheet" href="../../assets/css/components/states/empty-state-system.css">
   <link rel="stylesheet" href="padrao.css">
   <link rel="stylesheet" href="../../assets/css/components/portfolio-post.css">
   <link rel="stylesheet" href="../../assets/css/components/publication-modal.css">
@@ -48,14 +50,20 @@
         <button class="doke-btn doke-btn--primary" type="button" disabled>Pagar</button>
       </div>
       <p class="note">Um botão principal por cartão. Desativado sempre vem com o motivo escrito. No site é <code>doke-btn</code> com <code>--primary</code>, <code>--secondary</code> ou <code>--ghost</code>; a página não muda o canto nem a altura.</p>
+      <p class="note">Botão de cor cheia não tem sombra nem degradê. Sem setas escritas no texto.</p>
+      <p class="note">No celular, tudo que se toca tem pelo menos 38 de altura. Quem mede é <code>test-touch-targets.js</code>.</p>
+      <a class="doke-text-link" href="#">Link de apoio</a>
+      <p class="note">Link solto é <code>doke-text-link</code>.</p>
     </div>
   </section>
 
   <section>
     <h2>Campos</h2>
     <div class="card">
-      <label class="field">Título do pedido<input type="text" placeholder="Ex.: troca de torneira"></label>
-      <label class="field">O que você precisa<textarea rows="3"></textarea></label>
+      <label class="field">Título do pedido<input class="doke-input" type="text" placeholder="Ex.: troca de torneira"></label>
+      <label class="field">O que você precisa<textarea class="doke-input" rows="3"></textarea></label>
+      <label class="field">Busca<input class="doke-input" type="search" placeholder="Buscar"></label>
+      <p class="note">Campo de escrever é cinza (<code>--color-bg</code>); campo de busca é azul claro (<code>--color-search-bg</code>). Nenhum dos dois tem contorno.</p>
     </div>
   </section>
 
@@ -66,6 +74,18 @@
       <label class="choice"><input class="doke-checkbox" type="checkbox">Receber avisos</label>
       <label class="choice"><input class="doke-checkbox" type="checkbox" disabled>Indisponível por enquanto</label>
       <p class="note">É a peça <code>doke-checkbox</code>, que o site já tem. A linha inteira é tocável.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Sugestões para tocar</h2>
+    <div class="card">
+      <p class="t-small">Serviços que você já fez. Toque para incluir.</p>
+      <div class="row">
+        <button class="doke-btn doke-btn--tonal" type="button">Montagem de móveis</button>
+        <button class="doke-btn doke-btn--tonal" type="button">Troca de tomada</button>
+      </div>
+      <p class="note">No máximo três. O toque escreve no campo; quem salva é a pessoa.</p>
     </div>
   </section>
 
@@ -82,7 +102,7 @@
   <section>
     <h2>Tela de entrada</h2>
     <div class="card">
-      <label class="field entry"><input type="email" placeholder="E-mail" aria-label="E-mail"></label>
+      <label class="field entry"><input class="doke-input" type="email" placeholder="E-mail" aria-label="E-mail"></label>
       <div class="row">
         <button class="doke-btn doke-btn--secondary" type="button" disabled>Apple (em breve)</button>
         <button class="doke-btn doke-btn--secondary" type="button" disabled>Google (em breve)</button>
@@ -119,7 +139,7 @@
     <div class="talk">
       <p class="bubble"><b>@gabriel</b><time>16 de dez.</time><span>Reunião do condomínio na quinta, às 19h.</span></p>
       <div class="composer">
-        <input type="text" placeholder="Escreva uma publicação" aria-label="Escreva uma publicação">
+        <input class="doke-input" type="text" placeholder="Escreva uma publicação" aria-label="Escreva uma publicação">
         <button class="icon-btn send" type="button" aria-label="Publicar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10.500 13.500M21 3l-6.500 18-4-7.500L3 9.500 21 3Z"/></svg></button>
       </div>
     </div>
@@ -191,10 +211,8 @@
   <section>
     <h2>Tela de erro</h2>
     <p>Um cartão como os outros, sem vermelho nem contorno. Uma frase e um único botão, em destaque.</p>
-    <div class="card empty">
-      <h3>Não foi possível carregar os resultados.</h3>
-      <button class="doke-btn doke-btn--primary" type="button">Tentar novamente</button>
-    </div>
+    <div id="erro"></div>
+    <p class="note">No site: <code>KontratLoadFailed.show(lugar, frase, tentarDeNovo)</code>. Só para falha de conexão; quando o motivo é outro, o botão não aparece.</p>
   </section>
 
   <section>
@@ -221,7 +239,7 @@
       <div class="composer">
         <button class="icon-btn" type="button" aria-label="Anexar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M20 11.5 12.2 19a5 5 0 0 1-7-7l8.300-8.200a3.400 3.400 0 0 1 4.800 4.800l-8.200 8.100a1.700 1.700 0 0 1-2.400-2.400l7.400-7.300"/></svg></button>
         <button class="icon-btn" type="button" aria-label="Gravar áudio"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="4.500" width="6" height="10" rx="3"/><path d="M7 11.500a5 5 0 0 0 10 0M12 16.500v3"/></svg></button>
-        <input type="text" placeholder="Mensagem" aria-label="Mensagem">
+        <input class="doke-input" type="text" placeholder="Mensagem" aria-label="Mensagem">
         <button class="icon-btn send" type="button" aria-label="Enviar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10.500 13.500M21 3l-6.500 18-4-7.500L3 9.500 21 3Z"/></svg></button>
       </div>
     </div>
@@ -231,7 +249,7 @@
   <section>
     <h2>Lista de conversas e busca</h2>
     <div class="talk">
-      <input class="search" type="search" placeholder="Buscar conversas..." aria-label="Buscar conversas">
+      <input class="doke-input search" type="search" placeholder="Buscar conversas..." aria-label="Buscar conversas">
       <div class="card line">
         <span class="avatar" aria-hidden="true">A</span>
         <span><b>@ana.limpezas</b><small>Pode sim, às 9h.</small></span>
@@ -390,9 +408,11 @@
     </div>
   </section>
 </main>
+<script src="../../assets/js/components/load-failed.js"></script>
 <script>
+  KontratLoadFailed.show(document.getElementById('erro'), 'Não foi possível carregar os resultados.', () => new Promise((pronto) => setTimeout(pronto, 800)));
   const estilo = getComputedStyle(document.documentElement);
-  document.getElementById('cores').innerHTML = [['primary', 'Azul principal'], ['primary-strong', 'Azul forte'], ['secondary', 'Verde'], ['heading', 'Títulos'], ['text', 'Texto'], ['text-muted', 'Texto de apoio'], ['bg', 'Fundo'], ['white', 'Cartão'], ['warning-strong', 'Atenção'], ['danger-strong', 'Erro']]
+  document.getElementById('cores').innerHTML = [['primary', 'Azul principal'], ['primary-strong', 'Azul forte'], ['secondary', 'Verde'], ['heading', 'Títulos'], ['text', 'Texto'], ['text-muted', 'Texto de apoio'], ['bg', 'Fundo e campos'], ['search-bg', 'Campo de busca'], ['white', 'Cartão'], ['warning-strong', 'Atenção'], ['danger-strong', 'Erro']]
     .map(([nome, uso]) => `<div class="swatch" style="--swatch: var(--color-${nome})"><i></i><span>${uso}<br>${estilo.getPropertyValue('--color-' + nome).trim()}</span></div>`).join('');
 </script>
 </body>
