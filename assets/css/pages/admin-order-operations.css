@@ -629,7 +629,7 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
   justify-content: space-between;
   padding: 8px 9px;
   border-radius: var(--admin-radius-list-item);
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(var(--k-surface-rgb), 0.72);
 }
 
 .admin-ops-alert-item__ownership strong {
@@ -1011,7 +1011,7 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
   gap: 2px;
   padding: 8px 9px;
   border-radius: var(--doke-radius-control-sm);
-  background: rgba(255, 255, 255, 0.7);
+  background: rgba(var(--k-surface-rgb), 0.7);
 }
 
 .admin-ops-post-incident-metrics span,

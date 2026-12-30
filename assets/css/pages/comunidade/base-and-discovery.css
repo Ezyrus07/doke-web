@@ -1,5 +1,5 @@
 .communities-page-shell {
-  background: var(--shell-page-bg, #eef3f7);
+  background: var(--shell-page-bg, var(--k-tint));
 }
 
 body.communities-page-shell[data-data-state="error"] [data-community-hydration-content],
@@ -72,7 +72,7 @@ body.communities-page-shell[data-data-state="error"] [data-community-hydration-s
 
 .community-side-card,
 .communities-empty {
-  background: rgba(255, 255, 255, 0.98);
+  background: rgba(var(--k-surface-rgb), 0.98);
   border: 0;
   border-radius: var(--radius-xl);
   box-shadow: var(--doke-elevation-surface-hover);
@@ -379,7 +379,7 @@ body.communities-page-shell[data-data-state="error"] [data-community-hydration-s
   width: min(92vw, 560px);
   padding: 30px;
   border-radius: var(--radius-2xl);
-  background: rgba(255, 255, 255, .99);
+  background: rgba(var(--k-surface-rgb), .99);
   box-shadow: 0 28px 70px rgba(21, 48, 82, .2);
   display: grid;
   gap: 16px;
@@ -529,7 +529,7 @@ body.communities-page-shell[data-data-state="error"] [data-community-hydration-s
   border-radius: var(--radius-pill);
   display: inline-flex;
   align-items: center;
-  background: rgba(255,255,255,.92);
+  background: rgba(var(--k-surface-rgb), .92);
   color: #1f4f87;
   font-weight: 800;
 }
@@ -603,7 +603,7 @@ body.communities-page-shell[data-data-state="error"] [data-community-hydration-s
 .community-post,
 .community-info-card {
   border-radius: var(--radius-xl);
-  background: rgba(255,255,255,.98);
+  background: rgba(var(--k-surface-rgb), .98);
   box-shadow: var(--doke-elevation-surface-hover);
 }
 

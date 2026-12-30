@@ -1,8 +1,8 @@
 /* Página própria: Anunciar serviço. Continuação visual do fluxo profissional sem depender de CSS legado de publicação. */
 body.post-service-page-shell {
   --post-service-bg: var(--k-tint);
-  --post-service-surface: var(--color-surface, #ffffff);
-  --post-service-surface-soft: var(--form-helper-surface-bg, #f8fbff);
+  --post-service-surface: var(--color-surface, var(--k-surface));
+  --post-service-surface-soft: var(--form-helper-surface-bg, var(--k-surface-soft));
   --post-service-border: var(--form-page-card-border-color, rgba(13, 47, 89, 0.09));
   --post-service-text: #082a55;
   --post-service-muted: #627a99;
@@ -30,8 +30,8 @@ body.post-service-page-shell svg {
 
 .post-service-page-frame {
   background:
-    radial-gradient(circle at 28% 12%, rgba(255,255,255,.9) 0 280px, transparent 520px),
-    linear-gradient(180deg, #eef7fd 0%, #eaf4fb 100%);
+    radial-gradient(circle at 28% 12%, rgba(var(--k-surface-rgb), .9) 0 280px, transparent 520px),
+    linear-gradient(180deg, var(--k-tint) 0%, var(--k-tint) 100%);
 }
 
 .post-service-intro {
@@ -124,7 +124,7 @@ body.post-service-page-shell svg {
   display: grid;
   place-items: center;
   border-radius: var(--radius-xs);
-  background: var(--control-bg-soft-primary, #eef6ff);
+  background: var(--control-bg-soft-primary, var(--k-tint));
   color: var(--post-service-blue-strong);
   font-size: .84rem;
 }
@@ -689,7 +689,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-serv
   gap: 12px;
   padding: 12px;
   border-radius: var(--doke-radius-control, 14px);
-  background: var(--color-surface-soft, #f4f8fc);
+  background: var(--color-surface-soft, var(--k-surface-soft));
 }
 
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-availability__row > label:not(.post-service-availability__day) {
@@ -719,7 +719,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-serv
 
 /* Revisão: o cartão que o cliente vai ver, ao lado do que não cabe nele. */
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-card-review { display: grid; grid-template-columns: minmax(0, 290px) minmax(0, 1fr); gap: 24px; align-items: start; }
-body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-card-review__card { display: grid; gap: 10px; padding: 14px; border-radius: 22px; background: var(--color-surface-soft, #eef4fa); }
+body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-card-review__card { display: grid; gap: 10px; padding: 14px; border-radius: 22px; background: var(--color-surface-soft, var(--k-tint)); }
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-card-review__card > p { margin: 0; color: var(--color-text-muted, #60748d); font-weight: 600; }
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-card-review .post-service-review-list { margin: 0; }
 @media (max-width: 760px) {
@@ -850,7 +850,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-serv
   gap: 14px;
   margin-top: 18px;
   padding: 18px;
-  background: var(--color-surface-soft, #f3f7fb);
+  background: var(--color-surface-soft, var(--k-surface-soft));
   border-radius: var(--doke-radius-lg, 18px);
 }
 
@@ -897,7 +897,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-serv
   grid-template-rows: 126px auto;
   min-width: 0;
   overflow: hidden;
-  background: var(--color-surface, #fff);
+  background: var(--color-surface, var(--k-surface));
   border-radius: var(--doke-radius-md, 14px);
   box-shadow: var(--doke-clean-control-shadow, 0 10px 24px rgba(15, 39, 64, 0.08));
 }
@@ -1025,7 +1025,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-serv
   padding: 18px;
   border: 0;
   border-radius: var(--doke-radius-card-lg, 18px);
-  background: var(--color-surface, #fff);
+  background: var(--color-surface, var(--k-surface));
   color: var(--post-service-blue-dark);
   box-shadow: var(--doke-card-shadow, var(--card-shadow, 0 10px 28px rgba(19, 48, 82, 0.075)));
   font: inherit;
@@ -1044,7 +1044,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-serv
 }
 
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-quote-mode.is-active {
-  background: var(--control-bg-soft-primary, #eef6ff);
+  background: var(--control-bg-soft-primary, var(--k-tint));
   box-shadow: var(--doke-interaction-shadow-card, 0 16px 34px rgba(19, 48, 82, 0.12));
 }
 
@@ -1106,7 +1106,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-serv
   gap: 20px;
   padding: 20px;
   border-radius: var(--doke-radius-card-lg, 18px);
-  background: var(--color-surface-soft, #f4f8fc);
+  background: var(--color-surface-soft, var(--k-surface-soft));
   box-shadow: var(--doke-card-shadow, var(--card-shadow, 0 10px 28px rgba(19, 48, 82, 0.075)));
 }
 
@@ -1152,7 +1152,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) [data-quot
 }
 
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-tip-badge {
-  background: var(--control-bg-soft-primary, #eef6ff);
+  background: var(--control-bg-soft-primary, var(--k-tint));
   color: var(--color-primary-strong, #184a76);
 }
 
@@ -1188,7 +1188,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-tem
   margin-bottom: 22px;
   padding: 22px;
   border-radius: var(--doke-radius-card-lg, 18px);
-  background: var(--color-surface-soft, #f4f8fc);
+  background: var(--color-surface-soft, var(--k-surface-soft));
   box-shadow: var(--doke-card-shadow, var(--card-shadow, 0 10px 28px rgba(19, 48, 82, 0.075)));
 }
 
@@ -1238,7 +1238,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-tem
   gap: 18px;
   padding: 18px;
   border-radius: var(--radius-lg, 16px);
-  background: var(--control-bg-soft-primary, #eef6ff);
+  background: var(--control-bg-soft-primary, var(--k-tint));
   box-shadow: var(--shadow-surface-sm, 0 10px 28px rgba(19, 48, 82, 0.075));
 }
 
@@ -1282,7 +1282,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-tem
   gap: 10px;
   padding: 18px;
   border-radius: var(--radius-lg, 16px);
-  background: var(--color-surface, #fff);
+  background: var(--color-surface, var(--k-surface));
   box-shadow: var(--doke-card-shadow, var(--card-shadow, 0 10px 28px rgba(19, 48, 82, 0.075)));
   transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
 }
@@ -1292,7 +1292,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-tem
 }
 
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-template-card.is-active {
-  background: var(--control-bg-soft-primary, #eef6ff);
+  background: var(--control-bg-soft-primary, var(--k-tint));
   box-shadow: var(--doke-interaction-shadow-card, 0 16px 34px rgba(19, 48, 82, 0.12));
 }
 
@@ -1315,7 +1315,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-tem
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-template-card__badge {
   padding: 5px 9px;
   border-radius: var(--radius-pill, 999px);
-  background: var(--color-surface-soft, #f4f8fc);
+  background: var(--color-surface-soft, var(--k-surface-soft));
   white-space: nowrap;
 }
 
@@ -1383,7 +1383,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-tem
   margin: 0;
   padding: 18px;
   border-radius: var(--radius-md, 14px);
-  background: var(--color-surface, #fff);
+  background: var(--color-surface, var(--k-surface));
   color: var(--post-service-muted);
   text-align: center;
 }
@@ -1395,7 +1395,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-tem
   gap: 16px;
   padding: 16px 18px;
   border-radius: var(--radius-lg, 16px);
-  background: var(--color-surface, #fff);
+  background: var(--color-surface, var(--k-surface));
   box-shadow: var(--shadow-surface-sm, 0 10px 28px rgba(19, 48, 82, 0.075));
 }
 
@@ -1421,7 +1421,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-bui
   min-height: 32px;
   padding-inline: 12px;
   border-radius: var(--radius-pill, 999px);
-  background: var(--color-surface, #fff);
+  background: var(--color-surface, var(--k-surface));
   color: var(--post-service-muted);
   font-size: 0.8rem;
   font-weight: 700;
@@ -1471,7 +1471,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-bui
   flex: 0 0 auto;
   padding: 5px 9px;
   border-radius: var(--radius-pill, 999px);
-  background: var(--color-surface-soft, #f4f8fc);
+  background: var(--color-surface-soft, var(--k-surface-soft));
   color: var(--color-primary, #2a5f90);
   font-size: 0.72rem;
   font-weight: 800;
@@ -1542,7 +1542,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-per
   gap: 14px;
   padding: 18px;
   border-radius: var(--radius-lg, 16px);
-  background: var(--color-surface, #fff);
+  background: var(--color-surface, var(--k-surface));
   box-shadow: var(--shadow-surface-sm, 0 10px 28px rgba(19, 48, 82, 0.075));
 }
 
@@ -1579,7 +1579,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-per
   margin: 0;
   padding: 14px;
   border-radius: var(--radius-md, 14px);
-  background: var(--color-surface-soft, #f4f8fc);
+  background: var(--color-surface-soft, var(--k-surface-soft));
   color: var(--post-service-muted);
   font-size: 0.84rem;
   line-height: 1.5;
@@ -1609,7 +1609,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-per
   gap: 12px;
   padding: 16px;
   border-radius: var(--radius-lg, 16px);
-  background: var(--color-surface-soft, #f4f8fc);
+  background: var(--color-surface-soft, var(--k-surface-soft));
   box-shadow: var(--doke-card-shadow, var(--card-shadow, 0 10px 28px rgba(19, 48, 82, 0.075)));
   transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
 }
@@ -1619,7 +1619,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-per
 }
 
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-personal-template-card.is-active {
-  background: var(--control-bg-soft-primary, #eef6ff);
+  background: var(--control-bg-soft-primary, var(--k-tint));
   box-shadow: var(--doke-interaction-shadow-card, 0 16px 34px rgba(19, 48, 82, 0.12));
 }
 
@@ -1647,7 +1647,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-per
   flex: 0 0 auto;
   padding: 5px 8px;
   border-radius: var(--radius-pill, 999px);
-  background: var(--color-surface, #fff);
+  background: var(--color-surface, var(--k-surface));
 }
 
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-personal-template-card h4 {
@@ -1730,7 +1730,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-per
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-template-presets--focused {
   gap: 14px;
   padding: 18px;
-  background: color-mix(in srgb, var(--color-surface-soft, #f4f8fc) 78%, #fff);
+  background: color-mix(in srgb, var(--color-surface-soft, var(--k-surface-soft)) 78%, var(--k-surface));
 }
 
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-template-presets__head--focused {
@@ -1740,7 +1740,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-tem
 
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-template-presets__recommendation--single {
   padding: 16px 18px;
-  background: var(--color-surface, #fff);
+  background: var(--color-surface, var(--k-surface));
 }
 
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-template-presets__recommendation--single > div {
@@ -1824,7 +1824,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-tem
 .quote-builder-guidance__confidence {
   padding: 7px 9px;
   border-radius: var(--radius-pill, 999px);
-  background: rgba(255, 255, 255, 0.76);
+  background: rgba(var(--k-surface-rgb), 0.76);
   color: var(--color-primary, #2a5f90);
   font-size: 0.65rem;
   font-weight: 800;

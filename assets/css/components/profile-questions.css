@@ -14,7 +14,7 @@
 .profile-questions__ask.profile-questions__form { justify-self: stretch; padding: 10px 12px; }
 .profile-questions__actions { display: flex; justify-content: flex-end; gap: 4px; }
 /* No produto e no anúncio a área já é um cartão branco: quadros claros, sem cartão dentro de cartão. */
-:is(.product-view__about, .detail-section--questions) .profile-questions__item { border-radius: 14px; background: var(--color-surface-soft, #eef4fa); }
+:is(.product-view__about, .detail-section--questions) .profile-questions__item { border-radius: 14px; background: var(--color-surface-soft, var(--k-tint)); }
 :is(.product-view__about, .detail-section--questions) .profile-questions__ask.profile-questions__form { padding: 0; }
 /* No celular o campo usa a largura toda e o botão vem embaixo. */
 @media (max-width: 560px) {

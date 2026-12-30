@@ -7,7 +7,7 @@
   --doke-action-panel-radius: 22px;
   --doke-action-panel-pad: 18px;
   --doke-action-panel-line: rgba(31, 94, 151, 0.12);
-  --doke-action-panel-soft: #f4f8fc;
+  --doke-action-panel-soft: var(--k-surface-soft);
   --doke-action-panel-text: #12375f;
   --doke-action-panel-muted: #6f839d;
   --doke-action-panel-blue: #1f6da8;
@@ -93,7 +93,7 @@
   padding: 8px 12px;
   border: 1px solid var(--doke-action-panel-line);
   border-radius: var(--radius-exact-15);
-  background: linear-gradient(180deg, #fbfdff 0%, #fff 100%);
+  background: linear-gradient(180deg, var(--k-surface-soft) 0%, var(--k-surface) 100%);
   color: var(--doke-action-panel-text);
   font: inherit;
   font-size: 0.84rem;

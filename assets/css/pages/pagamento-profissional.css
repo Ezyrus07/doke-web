@@ -35,7 +35,7 @@ body.payment-finish-modal-open {
 .payment-page-frame {
   min-width: 0;
   background:
-    radial-gradient(circle at 28% 4%, rgba(255, 255, 255, 0.8), transparent 34rem),
+    radial-gradient(circle at 28% 4%, rgba(var(--k-surface-rgb), 0.8), transparent 34rem),
     var(--payment-bg);
 }
 
@@ -161,7 +161,7 @@ body.payment-finish-modal-open {
   padding: 13px 14px;
   border: var(--form-choice-border, 1px solid var(--payment-border));
   border-radius: var(--form-control-surface-radius, var(--radius-sm));
-  background: var(--form-choice-bg, #fbfdff);
+  background: var(--form-choice-bg, var(--k-surface-soft));
   color: inherit;
   cursor: pointer;
   transition:
@@ -178,7 +178,7 @@ body.payment-finish-modal-open {
 
 .payment-method.is-selected {
   border-color: var(--payment-border-strong);
-  background: var(--form-choice-active-bg, #f0f7fd);
+  background: var(--form-choice-active-bg, var(--k-tint));
   box-shadow: var(--form-choice-active-shadow, 0 0 0 3px rgba(36, 100, 155, 0.07));
 }
 
@@ -196,7 +196,7 @@ body.payment-finish-modal-open {
   width: 36px;
   height: 36px;
   border-radius: var(--radius-xs, var(--radius-exact-11));
-  background: var(--control-bg-soft-primary, #edf5fb);
+  background: var(--control-bg-soft-primary, var(--k-tint));
   color: var(--payment-blue);
 }
 
@@ -256,7 +256,7 @@ body.payment-finish-modal-open {
   margin-top: 14px;
   padding: 12px 14px;
   border-radius: var(--radius-compact, var(--radius-exact-13));
-  background: var(--form-helper-surface-bg, #f3f8fc);
+  background: var(--form-helper-surface-bg, var(--k-surface-soft));
 }
 
 .payment-method-detail__icon {
@@ -303,7 +303,7 @@ body.payment-finish-modal-open {
   padding: 14px;
   border: var(--form-choice-border, 1px solid var(--payment-border));
   border-radius: var(--form-control-surface-radius, var(--radius-sm));
-  background: var(--form-choice-bg, #fbfdff);
+  background: var(--form-choice-bg, var(--k-surface-soft));
 }
 
 .payment-card-empty[hidden],
@@ -361,7 +361,7 @@ body.payment-finish-modal-open {
   padding: 16px;
   border: var(--form-choice-border, 1px solid var(--payment-border));
   border-radius: var(--form-control-surface-radius, var(--radius-sm));
-  background: var(--form-choice-bg, #fbfdff);
+  background: var(--form-choice-bg, var(--k-surface-soft));
 }
 
 .payment-field {
@@ -392,7 +392,7 @@ body.payment-finish-modal-open {
   padding: 14px;
   border: var(--form-choice-border, 1px solid var(--payment-border));
   border-radius: var(--form-control-surface-radius, var(--radius-sm));
-  background: var(--form-choice-bg, #fbfdff);
+  background: var(--form-choice-bg, var(--k-surface-soft));
   color: var(--payment-text);
   cursor: pointer;
 }

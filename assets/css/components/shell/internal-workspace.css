@@ -3,7 +3,7 @@
    Geometry, gutters, safe-area and container width are owned by components/shell/app-shell.css. */
 
 :root {
-  --doke-internal-page-bg: var(--doke-app-bg, #edf4fb);
+  --doke-internal-page-bg: var(--doke-app-bg, var(--k-tint));
   --doke-internal-workspace-gap: clamp(16px, 1.8vw, 24px);
   --doke-internal-section-gap: clamp(12px, 1.4vw, 18px);
   --doke-internal-divider: 1px solid var(--border-color-soft, rgba(24, 75, 118, 0.10));

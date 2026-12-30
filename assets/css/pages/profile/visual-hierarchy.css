@@ -55,7 +55,7 @@ body.profile-page-shell[data-profile-contract="clean-v1"] :is(
 ) {
   border: 0;
   box-shadow: none;
-  background: var(--doke-surface-subtle, #f7fafd);
+  background: var(--doke-surface-subtle, var(--k-surface-soft));
   transform: none;
 }
 
@@ -365,7 +365,7 @@ body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .p
   height: var(--doke-control-height-md, 46px);
   min-width: var(--doke-control-height-md, 46px);
   border-radius: var(--doke-radius-pill, 999px);
-  background: var(--doke-surface-subtle, #f7fafd);
+  background: var(--doke-surface-subtle, var(--k-surface-soft));
 }
 
 body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-actions :is(.profile-action, .profile-action-icon):focus-visible,

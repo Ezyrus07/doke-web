@@ -11,12 +11,12 @@
   padding: 10px 12px 10px 14px;
   border: 1px solid transparent;
   border-radius: var(--doke-radius-panel-compact, 16px);
-  background: var(--doke-surface, #fff);
+  background: var(--doke-surface, var(--k-surface));
   box-shadow: none;
 }
 
 [data-notifications-page] .notification-card {
-  background: var(--doke-surface, #fff);
+  background: var(--doke-surface, var(--k-surface));
 }
 
 [data-notifications-page] .notification-card.is-selected {

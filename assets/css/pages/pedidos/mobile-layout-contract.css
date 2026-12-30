@@ -2,13 +2,13 @@
 @media (max-width: 760px) {
   body.orders-page-shell {
     --orders-mobile-gutter: var(--doke-mobile-page-edge);
-    background: var(--color-bg-app, #eef4f9);
+    background: var(--color-bg-app, var(--k-tint));
   }
 
   body.orders-page-shell .page,
   body.orders-page-shell .page__content,
   body.orders-page-shell .orders-page {
-    background: var(--color-bg-app, #eef4f9);
+    background: var(--color-bg-app, var(--k-tint));
   }
 
   body.orders-page-shell .page__content-inner.container.shell-home__workspace.shell-home__workspace--clean.orders-shell-content {
@@ -80,7 +80,7 @@
     min-height: 48px;
     border-radius: var(--radius-md);
     border: 1px solid var(--doke-surface-border, var(--border-color-muted));
-    background: var(--color-white);
+    background: var(--k-surface);
     box-shadow: var(--doke-elevation-surface);
   }
 
@@ -111,7 +111,7 @@
     padding: 16px 14px;
     border: 1px solid var(--doke-surface-border, var(--border-color-muted));
     border-radius: var(--radius-lg);
-    background: rgba(255, 255, 255, 0.98);
+    background: rgba(var(--k-surface-rgb), 0.98);
     box-shadow: var(--doke-elevation-surface);
   }
 
@@ -273,7 +273,7 @@
     max-height: var(--doke-mobile-header-control);
     padding: 0;
     border-radius: var(--radius-sm);
-    background: rgba(255, 255, 255, 0.98);
+    background: rgba(var(--k-surface-rgb), 0.98);
     border: var(--border-soft);
     box-shadow: var(--shadow-control-soft);
   }

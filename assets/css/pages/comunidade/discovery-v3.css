@@ -3,7 +3,7 @@
    e corrigir o estado vazio aparecendo indevidamente. */
 .communities-page-shell {
   --community-bg: var(--k-tint);
-  --community-surface: rgba(255, 255, 255, .86);
+  --community-surface: rgba(var(--k-surface-rgb), .86);
   --community-border: var(--border-color-muted);
   --community-ink: #10233f;
   --community-muted: #667a95;
@@ -12,7 +12,7 @@
   --community-green: #25a586;
   background:
     radial-gradient(circle at 18% 8%, rgba(47, 118, 186, .10), transparent 32%),
-    linear-gradient(180deg, #f5f9fd 0%, var(--community-bg) 42%, #edf5fb 100%);
+    linear-gradient(180deg, var(--k-surface-soft) 0%, var(--community-bg) 42%, var(--k-tint) 100%);
 }
 
 .communities-page-shell .page__content {
@@ -91,7 +91,7 @@
   border-radius: var(--radius-sm);
   padding: 0 22px;
   border: 1px solid var(--community-border);
-  background: rgba(255,255,255,.9);
+  background: rgba(var(--k-surface-rgb), .9);
   color: #17518d;
   display: inline-flex;
   align-items: center;
@@ -128,7 +128,7 @@
   margin-bottom: 28px;
   padding: 0 18px;
   border-radius: var(--radius-base);
-  background: rgba(255,255,255,.92);
+  background: rgba(var(--k-surface-rgb), .92);
   border: 1px solid var(--community-border);
   box-shadow: var(--doke-elevation-surface);
 }

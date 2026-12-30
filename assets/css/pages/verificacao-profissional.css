@@ -1,5 +1,5 @@
 body.professional-verification-page-shell {
-  --verification-bg: #eef7fd;
+  --verification-bg: var(--k-tint);
   --verification-surface: var(--k-on-accent);
   --verification-border: rgba(24, 75, 118, 0.1);
   --verification-text: #0f376f;
@@ -30,8 +30,8 @@ body.professional-verification-page-shell svg {
 
 .professional-verification-page-frame {
   background:
-    radial-gradient(circle at 28% 12%, rgba(255, 255, 255, 0.9) 0 280px, transparent 520px),
-    linear-gradient(180deg, #eef7fd 0%, #eaf4fb 100%);
+    radial-gradient(circle at 28% 12%, rgba(var(--k-surface-rgb), 0.9) 0 280px, transparent 520px),
+    linear-gradient(180deg, var(--k-tint) 0%, var(--k-tint) 100%);
 }
 
 .professional-verification-intro {

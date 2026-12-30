@@ -31,7 +31,7 @@
   padding: 0 16px;
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.74);
+  background: rgba(var(--k-surface-rgb), 0.74);
   box-shadow: none;
 }
 
@@ -494,7 +494,7 @@ body.home-index-shell .professional-showcase > .professional-showcase__rail > .p
 span.professional-showcase-card__avatar {
   display: grid;
   place-items: center;
-  background: var(--doke-surface-subtle, #eef4fb);
+  background: var(--doke-surface-subtle, var(--k-tint));
   color: var(--color-primary-strong, #0b4f86);
   font-size: 1.4rem;
   font-weight: 700;

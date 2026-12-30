@@ -1,4 +1,4 @@
-@import url("../components/shell/internal-workspace.css?v=20260516-design-system-consolidation-v1");
+@import url("../components/shell/internal-workspace.css?v=20261230-cores-2");
 @import url("../components/internal/surface-contract.css");
 @import url("../components/internal/list-page-toolbar.css?v=20261230-cores-1");
 @import url("./home-shared.css");
@@ -20,7 +20,7 @@
   }
 
   body.internal-shell-page .topbar {
-    background: linear-gradient(180deg, #f7fbff 0%, #eef5fb 100%);
+    background: linear-gradient(180deg, var(--k-surface-soft) 0%, var(--k-tint) 100%);
   }
 }
 

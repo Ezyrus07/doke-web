@@ -4,9 +4,9 @@
  */
 :root {
   /* Mesma cor, brilho e ritmo do carregamento do resto do site. */
-  --doke-skeleton-bg: var(--state-loading-surface, #e4eef6);
-  --doke-skeleton-shine: var(--state-loading-sheen, rgba(255, 255, 255, 0.72));
-  --doke-skeleton-surface: rgba(255, 255, 255, 0.96);
+  --doke-skeleton-bg: var(--state-loading-surface, var(--k-skeleton));
+  --doke-skeleton-shine: var(--state-loading-sheen, rgba(var(--k-surface-rgb), 0.72));
+  --doke-skeleton-surface: rgba(var(--k-surface-rgb), 0.96);
   --doke-skeleton-shadow: var(--k-shadow-card);
   --doke-skeleton-line-radius-sm: var(--radius-xs);
   --doke-skeleton-line-radius: var(--radius-sm);

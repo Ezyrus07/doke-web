@@ -1,8 +1,8 @@
 /* Página própria: Torne-se profissional. Mantém visual limpo sem depender de configuracoes.css. */
 body.become-pro-page-shell {
   --pro-bg: var(--k-tint);
-  --pro-surface: var(--color-surface, #ffffff);
-  --pro-surface-soft: var(--form-helper-surface-bg, #f8fbff);
+  --pro-surface: var(--color-surface, var(--k-surface));
+  --pro-surface-soft: var(--form-helper-surface-bg, var(--k-surface-soft));
   --pro-border: var(--form-page-card-border-color, rgba(13, 47, 89, 0.09));
   --pro-text: #082a55;
   --pro-muted: #627a99;
@@ -30,8 +30,8 @@ body.become-pro-page-shell svg {
 
 .become-pro-page-frame {
   background:
-    radial-gradient(circle at 28% 12%, rgba(255,255,255,.9) 0 280px, transparent 520px),
-    linear-gradient(180deg, #eef7fd 0%, #eaf4fb 100%);
+    radial-gradient(circle at 28% 12%, rgba(var(--k-surface-rgb), .9) 0 280px, transparent 520px),
+    linear-gradient(180deg, var(--k-tint) 0%, var(--k-tint) 100%);
 }
 
 .become-pro-intro {
@@ -126,7 +126,7 @@ body[data-page="tornar-profissional"] .become-pro-intro .doke-form-page-descript
   display: grid;
   place-items: center;
   border-radius: var(--radius-xs);
-  background: var(--control-bg-soft-primary, #eef6ff);
+  background: var(--control-bg-soft-primary, var(--k-tint));
   color: var(--pro-blue-strong);
   font-size: .84rem;
 }
@@ -283,7 +283,7 @@ body[data-page="tornar-profissional"] .become-pro-intro .doke-form-page-descript
   padding: 0 14px;
   border: var(--form-choice-border, 1px solid #d4e0ef);
   border-radius: var(--form-control-surface-radius, var(--radius-sm));
-  background: var(--form-upload-bg, #fbfdff);
+  background: var(--form-upload-bg, var(--k-surface-soft));
   color: var(--pro-blue-dark);
   font-weight: 700;
   cursor: pointer;
@@ -297,7 +297,7 @@ body[data-page="tornar-profissional"] .become-pro-intro .doke-form-page-descript
 
 .become-pro-account-choice label:has(input:checked) {
   border-color: rgba(38, 116, 217, .42);
-  background: var(--control-bg-soft-primary, #eef6ff);
+  background: var(--control-bg-soft-primary, var(--k-tint));
   box-shadow: none;
 }
 

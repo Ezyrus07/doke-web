@@ -392,7 +392,7 @@
     display: grid;
     min-height: 0;
     border-color: rgba(24, 75, 118, 0.08);
-    background: var(--doke-surface, #fff);
+    background: var(--doke-surface, var(--k-surface));
     color: var(--doke-text, #12385f);
     box-shadow: var(--doke-elevation-surface);
   }
@@ -864,7 +864,7 @@ body[data-page="carteira"] .wallet-hydration-skeleton__layout > .wallet-hydratio
     padding: 11px 13px;
     border-color: rgba(24, 75, 118, 0.08);
     border-radius: var(--radius-exact-15);
-    background: linear-gradient(180deg, #ffffff, rgba(248, 252, 255, 0.74));
+    background: linear-gradient(180deg, var(--k-surface), rgba(248, 252, 255, 0.74));
   }
 
   body[data-page="carteira"] .wallet-transaction::before {
@@ -1093,7 +1093,7 @@ body[data-page="carteira"] .wallet-hydration-skeleton__layout > .wallet-hydratio
     padding: clamp(18px, 1.8vw, 24px);
     border-color: rgba(24, 75, 118, 0.08);
     border-radius: var(--radius-surface);
-    background: linear-gradient(180deg, #fff, rgba(248, 252, 255, 0.78));
+    background: linear-gradient(180deg, var(--k-surface), rgba(248, 252, 255, 0.78));
     box-shadow: var(--doke-elevation-surface-hover);
   }
 
@@ -1519,7 +1519,7 @@ body[data-page="carteira"] .wallet-hydration-skeleton__layout > .wallet-hydratio
   padding: 28px 22px;
   border: var(--state-surface-border, 1px solid rgba(24, 75, 118, 0.08));
   border-radius: var(--state-surface-radius, var(--radius-surface));
-  background: var(--state-surface-bg-soft, linear-gradient(180deg, #ffffff, rgba(248, 252, 255, 0.94)));
+  background: var(--state-surface-bg-soft, linear-gradient(180deg, var(--k-surface), rgba(248, 252, 255, 0.94)));
 }
 
 .wallet-empty-state--bank strong {
@@ -1546,7 +1546,7 @@ body[data-page="carteira"] .wallet-hydration-skeleton__layout > .wallet-hydratio
   padding: 16px;
   border-radius: var(--radius-exact-20);
   border: 1px solid rgba(24, 75, 118, 0.08);
-  background: linear-gradient(180deg, #ffffff, rgba(247, 251, 255, 0.96));
+  background: linear-gradient(180deg, var(--k-surface), rgba(247, 251, 255, 0.96));
 }
 
 .wallet-bank-card__content {
@@ -1962,7 +1962,7 @@ body[data-page="carteira"] .wallet-monthly-row {
   min-width: 0;
   border: 1px solid rgba(24, 75, 118, 0.08);
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.78);
+  background: rgba(var(--k-surface-rgb), 0.78);
 }
 
 body[data-page="carteira"] .wallet-monthly-card {
@@ -2010,7 +2010,7 @@ body[data-page="carteira"] .wallet-monthly-row {
 body[data-page="carteira"] .wallet-monthly-row--highlight {
   grid-template-columns: minmax(0, 1fr);
   gap: 4px;
-  background: linear-gradient(180deg, #fff, rgba(245, 250, 255, 0.92));
+  background: linear-gradient(180deg, var(--k-surface), rgba(245, 250, 255, 0.92));
 }
 
 body[data-page="carteira"] .wallet-monthly-row--highlight strong {
@@ -2048,7 +2048,7 @@ body[data-page="carteira"] .wallet-analytics-period__button {
   padding-inline: 14px;
   border: 1px solid rgba(24, 75, 118, 0.10);
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(var(--k-surface-rgb), 0.9);
   color: var(--doke-primary-strong, #164b7a);
   font: inherit;
   font-size: 0.8rem;
@@ -2255,7 +2255,7 @@ body[data-page="carteira"] .wallet-analytics-kpis {
 
 body[data-page="carteira"] .wallet-monthly-card--primary {
   border-color: rgba(41, 143, 127, 0.20);
-  background: linear-gradient(160deg, rgba(41, 143, 127, 0.12), rgba(255, 255, 255, 0.94) 58%);
+  background: linear-gradient(160deg, rgba(41, 143, 127, 0.12), rgba(var(--k-surface-rgb), 0.94) 58%);
   box-shadow: var(--doke-elevation-surface-hover);
 }
 
@@ -2494,7 +2494,7 @@ body[data-page="carteira"] .wallet-history-row {
   padding: var(--space-4, 14px);
   border: 1px solid var(--doke-card-border, rgba(24, 75, 118, 0.10));
   border-radius: var(--radius-md);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(247, 251, 255, 0.98) 100%);
+  background: linear-gradient(180deg, rgba(var(--k-surface-rgb), 0.98) 0%, rgba(247, 251, 255, 0.98) 100%);
   box-shadow: var(--doke-elevation-surface);
 }
 
@@ -2544,7 +2544,7 @@ body[data-page="carteira"] .wallet-history-metric {
   padding: 9px 10px;
   border: 1px solid rgba(24, 75, 118, 0.08);
   border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.78);
+  background: rgba(var(--k-surface-rgb), 0.78);
 }
 
 body[data-page="carteira"] .wallet-history-metric strong {
@@ -2569,7 +2569,7 @@ body[data-page="carteira"] .wallet-history-action {
   padding-inline: 13px;
   border: 1px solid rgba(24, 75, 118, 0.14);
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(var(--k-surface-rgb), 0.94);
   box-shadow: var(--doke-elevation-control);
   color: var(--doke-primary-strong, #073b69);
   font-size: 0.76rem;
@@ -2627,7 +2627,7 @@ body[data-page="carteira"] .wallet-comparison-trend {
   padding: 0 14px;
   border: 1px solid rgba(24, 75, 118, 0.12);
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(var(--k-surface-rgb), 0.9);
   color: var(--doke-primary-strong, #073b69);
   font-size: 0.78rem;
   font-weight: var(--doke-type-weight-display);
@@ -2652,7 +2652,7 @@ body[data-page="carteira"] .wallet-comparison-insight {
   padding: var(--space-4, 14px);
   border: 1px solid rgba(24, 75, 118, 0.08);
   border-radius: var(--radius-md);
-  background: linear-gradient(135deg, rgba(240, 248, 255, 0.95) 0%, rgba(255, 255, 255, 0.98) 100%);
+  background: linear-gradient(135deg, rgba(240, 248, 255, 0.95) 0%, rgba(var(--k-surface-rgb), 0.98) 100%);
 }
 
 body[data-page="carteira"] .wallet-comparison-insight strong {
@@ -2684,17 +2684,17 @@ body[data-page="carteira"] .wallet-comparison-metric {
   padding: 13px;
   border: 1px solid rgba(24, 75, 118, 0.09);
   border-radius: var(--radius-base);
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(var(--k-surface-rgb), 0.88);
 }
 
 body[data-page="carteira"] .wallet-comparison-metric[data-wallet-trend="up"] {
   border-color: rgba(41, 143, 127, 0.16);
-  background: linear-gradient(180deg, rgba(242, 252, 249, 0.94) 0%, rgba(255, 255, 255, 0.96) 100%);
+  background: linear-gradient(180deg, rgba(242, 252, 249, 0.94) 0%, rgba(var(--k-surface-rgb), 0.96) 100%);
 }
 
 body[data-page="carteira"] .wallet-comparison-metric[data-wallet-trend="down"] {
   border-color: rgba(200, 63, 75, 0.14);
-  background: linear-gradient(180deg, rgba(255, 246, 247, 0.94) 0%, rgba(255, 255, 255, 0.96) 100%);
+  background: linear-gradient(180deg, rgba(255, 246, 247, 0.94) 0%, rgba(var(--k-surface-rgb), 0.96) 100%);
 }
 
 body[data-page="carteira"] .wallet-comparison-metric span,
@@ -2954,7 +2954,7 @@ body[data-page="carteira"] .wallet-receivable-next {
   padding: var(--space-4, 14px);
   border: 1px solid rgba(24, 75, 118, 0.10);
   border-radius: var(--radius-md);
-  background: linear-gradient(180deg, #ffffff 0%, #f7fbff 100%);
+  background: linear-gradient(180deg, var(--k-surface) 0%, var(--k-surface-soft) 100%);
   box-shadow: var(--doke-elevation-surface);
 }
 
@@ -2991,7 +2991,7 @@ body[data-page="carteira"] .wallet-receivable-row {
   align-items: center;
   min-width: 0;
   border: 1px solid rgba(24, 75, 118, 0.10);
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(var(--k-surface-rgb), 0.88);
   cursor: pointer;
   transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
 }

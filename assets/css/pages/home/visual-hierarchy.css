@@ -10,14 +10,14 @@ body[data-page="home"] :is(
   .home-order-feedback__loading-card
 ) {
   border: 0;
-  background: var(--surface-card, #fff);
+  background: var(--surface-card, var(--k-surface));
   box-shadow: var(--doke-shadow-nested-soft);
 }
 
 /* The search hero is a static surface; only the field is elevated. */
 body[data-page="home"] .home-search-hero__card {
   border: 0;
-  background: var(--surface-card, #fff);
+  background: var(--surface-card, var(--k-surface));
   box-shadow: none;
 }
 

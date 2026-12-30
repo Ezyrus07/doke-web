@@ -64,7 +64,7 @@
   min-height: 64px;
   border: var(--border-muted);
   border-radius: var(--radius-xl);
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(var(--k-surface-rgb), 0.92);
   box-shadow: var(--doke-elevation-surface-hover);
 }
 
@@ -78,7 +78,7 @@
 .search-results-body .topbar-search input[type="search"]:focus,
 .search-results-body .topbar-search input[type="search"]:active,
 .search-results-body .topbar-search:focus-within {
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(var(--k-surface-rgb), 0.92);
   box-shadow: var(--doke-elevation-surface-hover);
 }
 
@@ -153,7 +153,7 @@
     padding: 20px 24px;
     border: var(--border-muted);
     border-radius: var(--radius-xl);
-    background: rgba(255, 255, 255, 0.92);
+    background: rgba(var(--k-surface-rgb), 0.92);
     box-shadow: var(--doke-elevation-surface-hover);
   }
 

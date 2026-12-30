@@ -156,7 +156,7 @@ body.orders-page-shell .orders-chat-panel__back {
   padding: 0;
   border: 1px solid var(--doke-close-button-border, rgba(24, 75, 118, 0.1));
   border-radius: var(--doke-close-button-radius, var(--radius-pill));
-  background: var(--doke-close-button-bg, #f3f7fb);
+  background: var(--doke-close-button-bg, var(--k-surface-soft));
   color: var(--doke-close-button-color, #315b84);
   box-shadow: none;
   cursor: pointer;
@@ -165,7 +165,7 @@ body.orders-page-shell .orders-chat-panel__back {
 body.orders-page-shell .orders-chat-panel__back:hover,
 body.orders-page-shell .orders-chat-panel__back:focus-visible {
   border-color: rgba(42, 95, 144, 0.18);
-  background: var(--doke-close-button-hover-bg, #e8f1f9);
+  background: var(--doke-close-button-hover-bg, var(--k-tint-strong));
   outline: 0;
   transform: none;
 }
@@ -194,7 +194,7 @@ body.orders-page-shell .orders-chat-panel__messages-link {
   padding: 0 13px;
   border: 1px solid rgba(24, 75, 118, 0.1);
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(var(--k-surface-rgb), 0.82);
   color: var(--orders-chat-primary);
   font-size: 0.76rem;
   font-weight: var(--doke-type-weight-display);
@@ -216,7 +216,7 @@ body.orders-page-shell .orders-chat-panel__body {
   scroll-padding-block: 16px 92px;
   background:
     radial-gradient(circle at 20% 8%, rgba(33, 103, 174, 0.055), transparent 26%),
-    linear-gradient(180deg, #f8fbff 0%, #edf7fd 100%);
+    linear-gradient(180deg, var(--k-surface-soft) 0%, var(--k-tint) 100%);
   scrollbar-gutter: stable;
   scrollbar-width: thin;
 }
@@ -253,7 +253,7 @@ body.orders-page-shell .orders-chat-message {
   min-width: 0;
   padding: 12px 14px;
   border: 1px solid rgba(205, 221, 237, 0.92);
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(var(--k-surface-rgb), 0.96);
   color: var(--orders-chat-text);
 }
 
@@ -290,7 +290,7 @@ body.orders-page-shell .orders-chat-ai-suggestion {
   align-items: center;
   padding: 11px 18px;
   border-top: 1px solid var(--orders-chat-line);
-  background: rgba(255, 255, 255, 0.98);
+  background: rgba(var(--k-surface-rgb), 0.98);
 }
 
 body.orders-page-shell .orders-chat-ai-suggestion__icon {
@@ -342,7 +342,7 @@ body.orders-page-shell .orders-chat-panel__composer {
   gap: 10px;
   padding: 8px 18px calc(env(safe-area-inset-bottom, 0px) + 6px);
   border-top: 1px solid var(--orders-chat-line);
-  background: rgba(255, 255, 255, 0.98);
+  background: rgba(var(--k-surface-rgb), 0.98);
 }
 
 body.orders-page-shell .orders-chat-panel__tools {
@@ -576,7 +576,7 @@ body.orders-page-shell .orders-chat-panel__body {
   padding: 18px 28px 22px;
   background:
     radial-gradient(circle at 18% 8%, rgba(33, 103, 174, 0.06), transparent 28%),
-    linear-gradient(180deg, #f8fbff 0%, #edf7fd 100%);
+    linear-gradient(180deg, var(--k-surface-soft) 0%, var(--k-tint) 100%);
 }
 
 body.orders-page-shell .orders-chat-order-card {
@@ -587,7 +587,7 @@ body.orders-page-shell .orders-chat-order-card {
   padding: 18px 20px;
   border: 1px solid rgba(24, 75, 118, 0.12);
   border-radius: var(--radius-surface);
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(var(--k-surface-rgb), 0.96);
   box-shadow: var(--doke-elevation-surface-hover);
 }
 

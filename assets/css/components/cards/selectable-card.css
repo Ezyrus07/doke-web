@@ -47,7 +47,7 @@
   padding: 0;
   border: 1px solid var(--doke-selection-check-border);
   border-radius: var(--doke-selection-check-radius);
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(var(--k-surface-rgb), 0.96);
   color: var(--doke-selection-accent);
   box-shadow: var(--doke-elevation-control);
   transition:
@@ -126,7 +126,7 @@
   height: var(--doke-selection-check-size);
   border: 1px solid var(--doke-selection-check-border);
   border-radius: var(--doke-selection-check-radius);
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(var(--k-surface-rgb), 0.96);
   box-shadow: var(--doke-elevation-control);
   pointer-events: none;
   box-sizing: border-box;
@@ -174,7 +174,7 @@
 .orders-page.orders-is-selecting .order-card.is-selected,
 .notifications-page.is-selection-mode .notification-card.is-selected {
   border-color: rgba(var(--doke-selection-accent-rgb), 0.42);
-  background: linear-gradient(180deg, var(--doke-selection-card-bg), rgba(255, 255, 255, 0.98));
+  background: linear-gradient(180deg, var(--doke-selection-card-bg), rgba(var(--k-surface-rgb), 0.98));
   box-shadow: var(--doke-selection-card-shadow);
 }
 
@@ -191,7 +191,7 @@ body[data-page="mensagens"] .messages-app.is-selection-mode .message-item.is-sel
 
 .doke-selection-toolbar{
   border: 1px solid rgba(var(--doke-selection-accent-rgb), 0.13);
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(var(--k-surface-rgb), 0.96);
   box-shadow: var(--doke-elevation-surface);
 }
 
@@ -233,7 +233,7 @@ body[data-page="comunidade-interna"] .community-room-layout.is-selection-mode .c
   height: var(--doke-selection-check-size);
   border: 1px solid var(--doke-selection-check-border);
   border-radius: var(--doke-selection-check-radius);
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(var(--k-surface-rgb), 0.96);
   box-shadow: var(--doke-elevation-control);
   pointer-events: none;
   box-sizing: border-box;
@@ -265,7 +265,7 @@ body[data-page="comunidade-interna"] .community-room-layout.is-selection-mode .c
 
 body[data-page="comunidade-interna"] .community-room-layout.is-selection-mode .community-room-channel.is-selected {
   border-color: rgba(var(--doke-selection-accent-rgb), 0.42);
-  background: linear-gradient(180deg, var(--doke-selection-card-bg), rgba(255, 255, 255, 0.98));
+  background: linear-gradient(180deg, var(--doke-selection-card-bg), rgba(var(--k-surface-rgb), 0.98));
   box-shadow: var(--doke-selection-card-shadow);
 }
 
@@ -288,7 +288,7 @@ body[data-page="comunidade-interna"] .community-room-layout.is-selection-mode .c
   max-width: calc(100vw - 24px);
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
   border-radius: var(--doke-radius-panel);
-  background: var(--color-surface, #fff);
+  background: var(--color-surface, var(--k-surface));
   box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
 }
 

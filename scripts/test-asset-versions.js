@@ -20,23 +20,22 @@ if (base) {
   const changed = git('diff', '--name-only', '--diff-filter=M', base, '--', 'assets').split('\n').filter((file) => /\.(js|css)$/.test(file));
   const sources = ['*.html', 'assets/js', 'assets/css'];
   const stale = [];
-  // Uma leitura de cada lado para todos os arquivos, separada pelo nome.
+  // Uma leitura de cada lado para todos os arquivos: endereço completo do arquivo -> versões pedidas.
   const read = (tree) => {
-    const byName = new Map();
-    for (const ref of new Set(git('grep', '-h', '-o', '-E', '[^"\'( ]*[.](js|css)\\?v=[^"\')&]+', ...(tree ? [tree] : []), '--', ...sources).split('\n').filter(Boolean))) {
-      const name = path.posix.basename(ref.split('?')[0]);
-      byName.set(name, [...(byName.get(name) || []), ref]);
+    const versions = new Map();
+    for (const line of git('grep', '-o', '-E', '[^"\'( ]*[.](js|css)\\?v=[^"\')&]+', ...(tree ? [tree] : []), '--', ...sources).split(/\r?\n/).filter(Boolean)) {
+      const [, source, ref] = line.slice(tree ? tree.length + 1 : 0).match(/^([^:]+):(.*)$/);
+      const [link, version] = ref.split('?');
+      // No CSS o endereço parte do próprio arquivo; nas páginas e no JS, da raiz do site.
+      const target = path.posix.normalize(link.startsWith('.') || source.endsWith('.css') ? path.posix.join(path.posix.dirname(source), link) : link.replace(/^\//, ''));
+      versions.set(target, (versions.get(target) || new Set()).add(version));
     }
-    return byName;
+    return versions;
   };
   const before = read(base);
   const now = read('');
   for (const file of changed) {
-    const name = path.posix.basename(file);
-    // Compara pelo fim do caminho, para não confundir arquivos de mesmo nome em pastas diferentes.
-    const same = (ref) => file.endsWith(ref.split('?')[0].replace(/^(\.\.?\/|\/)+/, ''));
-    const old = new Set((before.get(name) || []).filter(same));
-    stale.push(...(now.get(name) || []).filter((ref) => same(ref) && old.has(ref)));
+    for (const version of now.get(file) || []) if (before.get(file)?.has(version)) stale.push(file + '?' + version);
   }
   assert.deepStrictEqual([...new Set(stale)], [], 'mudou sem versão nova');
 }

@@ -145,7 +145,7 @@
   height: 52px;
   border-radius: var(--radius-pill);
   transform: translate(-50%, -50%);
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(var(--k-surface-rgb), 0.94);
   color: #12385e;
   box-shadow: 0 12px 26px rgba(10, 25, 42, 0.18);
 }
@@ -190,7 +190,7 @@
   z-index: 3;
   padding: 6px 10px;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(var(--k-surface-rgb), 0.94);
   color: #6c4426;
   box-shadow: var(--doke-elevation-control);
   font-size: 0.7rem;
@@ -467,7 +467,7 @@
   --doke-publication-card-border: 0;
   --doke-publication-card-shadow: none;
   --doke-publication-card-shadow-hover: none;
-  --doke-publication-card-bg: var(--doke-card-bg, #fff);
+  --doke-publication-card-bg: var(--doke-card-bg, var(--k-surface));
   --doke-publication-card-ink: var(--doke-card-ink, #082747);
   --doke-publication-card-muted: var(--doke-card-muted, #667b95);
   --doke-publication-media-height: auto;
@@ -644,7 +644,7 @@
   height: 44px;
   border-radius: var(--radius-pill);
   transform: none;
-  background: rgba(255,255,255,.96);
+  background: rgba(var(--k-surface-rgb), .96);
   color: #145fa5;
   box-shadow: var(--doke-elevation-control);
 }

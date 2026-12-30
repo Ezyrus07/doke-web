@@ -123,7 +123,7 @@
   height: 52px;
   border-radius: 50%;
   border: var(--border-soft);
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(var(--k-surface-rgb), 0.92);
   color: #9aa9bb;
   display: grid;
   place-items: center;
@@ -282,7 +282,7 @@
 
 .pro-card {
   padding: 22px 20px 18px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(247, 251, 255, 0.88) 100%);
+  background: linear-gradient(180deg, rgba(var(--k-surface-rgb), 0.94) 0%, rgba(247, 251, 255, 0.88) 100%);
 }
 
 .pro-card__avatar {
@@ -290,7 +290,7 @@
 }
 
 .pro-card__score {
-  background: linear-gradient(180deg, #edf6ff 0%, #dcebfb 100%);
+  background: linear-gradient(180deg, var(--k-tint) 0%, #dcebfb 100%);
   color: var(--k-accent);
 }
 

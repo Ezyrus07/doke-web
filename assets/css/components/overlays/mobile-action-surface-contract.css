@@ -12,7 +12,7 @@
     --doke-action-text: #153b5f;
     --doke-action-muted: #8193a9;
     --doke-action-line: rgba(33, 92, 148, 0.13);
-    --doke-action-soft: #f3f8fc;
+    --doke-action-soft: var(--k-surface-soft);
     --doke-action-radius: 24px;
     --doke-action-gutter: 12px;
     --doke-action-shadow: 0 18px 44px rgba(15, 34, 52, 0.16);
@@ -60,7 +60,7 @@
     padding: 0 8px 0 16px;
     border: 0;
     border-radius: var(--radius-md);
-    background: rgba(255, 255, 255, 0.96);
+    background: rgba(var(--k-surface-rgb), 0.96);
     box-shadow: var(--doke-elevation-surface);
     box-sizing: border-box;
     position: relative;

@@ -5,7 +5,7 @@
 */
 
 :root {
-  --doke-card-bg: var(--card-bg, #fff);
+  --doke-card-bg: var(--card-bg, var(--k-surface));
   --doke-marketplace-card-border: var(--doke-card-border-line, var(--card-border-transparent));
   --doke-marketplace-card-border-same-surface: var(--doke-card-border-line-same-surface, var(--card-border-same-surface));
   --doke-card-radius: 18px;
@@ -105,7 +105,7 @@
   max-height: var(--doke-ad-media-height);
   overflow: hidden;
   border-radius: 0;
-  background-color: #dfeaf2;
+  background-color: var(--k-skeleton);
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;

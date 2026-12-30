@@ -37,7 +37,7 @@
   ):not(.doke-card):not(.doke-surface) {
     border: 1px solid var(--doke-color-line, rgba(23, 57, 95, .11));
     border-radius: var(--doke-radius-xl, var(--radius-xl));
-    background: var(--doke-color-surface, #fff);
+    background: var(--doke-color-surface, var(--k-surface));
     box-shadow: var(--doke-shadow-sm, 0 12px 28px rgba(23, 57, 95, .08));
   }
 
@@ -49,7 +49,7 @@
     display: block;
     width: 100%;
     overflow: hidden;
-    background: var(--doke-color-primary-soft, #eaf4fb);
+    background: var(--doke-color-primary-soft, var(--k-tint));
     aspect-ratio: 16 / 10;
   }
 
@@ -225,7 +225,7 @@
   min-height: clamp(48px, 4.6vw, 64px);
   border: 0;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(var(--k-surface-rgb), 0.96);
   box-shadow: none;
   color: #0b9b8d;
 }
@@ -794,7 +794,7 @@
     height: 70px;
     border: 0;
     border-radius: var(--radius-pill);
-    background: rgba(255, 255, 255, 0.96);
+    background: rgba(var(--k-surface-rgb), 0.96);
     box-shadow: none;
   }
 

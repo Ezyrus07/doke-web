@@ -17,20 +17,20 @@
 .orders-product__error[hidden] { display: none; }
 .orders-product__items li { display: flex; align-items: center; gap: 12px; }
 .orders-product__items li > span, .orders-product__latest > span:nth-child(2) { display: grid; min-width: 0; color: var(--color-heading); }
-.orders-product__photo { flex: none; width: 56px; height: 56px; border-radius: 12px; background: var(--color-surface-soft, #eef4fa); object-fit: cover; }
-.orders-product__chip { padding: 6px 12px; border-radius: 999px; background: var(--color-surface-soft, #eef4fa); color: var(--color-heading); font-size: .82rem; font-weight: 800; }
+.orders-product__photo { flex: none; width: 56px; height: 56px; border-radius: 12px; background: var(--color-surface-soft, var(--k-tint)); object-fit: cover; }
+.orders-product__chip { padding: 6px 12px; border-radius: 999px; background: var(--color-surface-soft, var(--k-tint)); color: var(--color-heading); font-size: .82rem; font-weight: 800; }
 .orders-product__chip--awaiting_shipping, .orders-product__chip--requested, .orders-product__chip--awaiting_payment, .orders-product__chip--returned, .orders-product__chip--problem, .orders-product__chip--team { background: var(--color-warning-soft, #fff3d6); color: var(--color-warning-strong, #7a5200); }
 .orders-product__chip--cancelled, .orders-product__chip--declined { background: var(--color-danger-soft, #fdecee); color: var(--color-danger-strong, #a30d24); }
 .orders-product__head { align-items: center; }
 .orders-product__steps { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin: 0; padding: 0; list-style: none; color: var(--color-text-muted); font-size: .78rem; font-weight: 700; }
 .orders-product__steps li { display: grid; gap: 6px; }
-.orders-product__steps li::before { content: ""; height: 6px; border-radius: 999px; background: var(--color-surface-soft, #eef4fa); }
+.orders-product__steps li::before { content: ""; height: 6px; border-radius: 999px; background: var(--color-surface-soft, var(--k-tint)); }
 .orders-product__steps li.is-done::before { background: var(--color-secondary, #298f7f); }
 .orders-product__steps li.is-current { color: var(--color-heading); }
 .orders-product__steps li.is-current::before { background: var(--color-primary, #2a5f90); }
 .orders-product__total > span { display: grid; }
 .orders-product__total { align-items: center; }
-.orders-product__latest { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px 14px 10px 10px; border-radius: var(--doke-radius-card, 16px); background: var(--color-surface, #fff); color: inherit; text-decoration: none; }
+.orders-product__latest { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px 14px 10px 10px; border-radius: var(--doke-radius-card, 16px); background: var(--color-surface, var(--k-surface)); color: inherit; text-decoration: none; }
 .orders-product__latest > span:nth-child(2) { flex: 1; }
 .orders-product__latest strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .orders-product__latest .orders-product__photo { width: 48px; height: 48px; }

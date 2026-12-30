@@ -365,7 +365,7 @@
 .message-item[aria-current="true"],
 .message-item[aria-pressed="true"] {
   border-color: rgba(var(--color-primary-rgb), 0.28);
-  background: linear-gradient(180deg, #ffffff 0%, rgba(var(--color-primary-rgb), 0.05) 100%);
+  background: linear-gradient(180deg, var(--k-surface) 0%, rgba(var(--color-primary-rgb), 0.05) 100%);
 }
 
 .message-item__avatar,
@@ -587,7 +587,7 @@
 :is(.service-card, .worker-card, .media-card, .profile-card, .result-card, .community-card, .recommendation-card, .comparison-card, .video-card) {
   border: var(--doke-card-border-line, var(--card-border-transparent));
   border-radius: var(--doke-card-radius-lg, var(--card-radius-lg, var(--radius-md)));
-  background: var(--doke-card-bg, #fff);
+  background: var(--doke-card-bg, var(--k-surface));
   box-shadow: var(--doke-card-shadow, var(--card-shadow, 0 8px 24px rgba(15, 45, 75, .045)));
 }
 

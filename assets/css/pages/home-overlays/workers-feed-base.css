@@ -173,7 +173,7 @@ body.worker-preview-open .worker-preview {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(var(--k-surface-rgb), 0.94);
   border: 1px solid rgba(196, 214, 231, 0.94);
   box-shadow:
     0 16px 32px rgba(30, 58, 86, 0.13),
@@ -265,7 +265,7 @@ body.worker-preview-open .worker-preview {
   border-radius: var(--radius-pill);
   display: inline-flex;
   align-items: center;
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(var(--k-surface-rgb), 0.88);
   color: #173f73;
   font-size: 0.72rem;
   white-space: nowrap;
@@ -320,7 +320,7 @@ body.worker-preview-open .worker-preview {
   gap: 16px;
   padding: 22px;
   border-radius: var(--radius-xl);
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(var(--k-surface-rgb), 0.92);
   border: 1px solid rgba(201, 216, 231, 0.82);
   box-shadow: 0 24px 60px rgba(30, 58, 86, 0.16);
   backdrop-filter: blur(12px);

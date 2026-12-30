@@ -14,7 +14,7 @@
 */
 
 :root {
-  --internal-surface-bg: rgba(255, 255, 255, 0.96);
+  --internal-surface-bg: rgba(var(--k-surface-rgb), 0.96);
   --internal-surface-border: var(--doke-card-border-line, var(--card-border-transparent));
   --internal-surface-border-soft: var(--doke-card-border-line-same-surface, var(--card-border-same-surface));
   --internal-surface-shadow: var(--shadow-surface-xs);

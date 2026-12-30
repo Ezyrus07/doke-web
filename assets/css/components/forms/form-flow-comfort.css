@@ -192,7 +192,7 @@ body.doke-form-comfort-ready .doke-choice-button {
 
 body.doke-form-comfort-ready .doke-choice-button.is-active {
   border-color: rgba(42, 95, 144, 0.36);
-  background: var(--color-primary-soft, #e8f1f8);
+  background: var(--color-primary-soft, var(--k-skeleton));
   color: var(--color-primary-strong, #184a76);
 }
 
@@ -203,7 +203,7 @@ body.doke-form-comfort-ready .doke-choice-button.is-active {
 
 body.doke-form-comfort-ready .doke-form-page-side-card {
   border-color: rgba(24, 75, 118, 0.075);
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(var(--k-surface-rgb), 0.9);
 }
 
 body.doke-form-comfort-ready .doke-form-page-side-card :is(h2, h3, strong) {
@@ -223,7 +223,7 @@ body.doke-form-comfort-ready .doke-form-actions {
   border: 0;
   border-top: 1px solid var(--surface-divider, #e5ebf1);
   border-radius: 0;
-  background: var(--color-white, #fff);
+  background: var(--k-surface);
   box-shadow: none;
 }
 

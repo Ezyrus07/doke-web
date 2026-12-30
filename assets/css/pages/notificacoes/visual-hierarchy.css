@@ -2,7 +2,7 @@
  * Superfícies, controles planos, seleção e overlays seguem o contrato global.
  */
 body.notifications-page-shell {
-  --notifications-control-bg: var(--doke-clean-input-bg, #f8fbfe);
+  --notifications-control-bg: var(--doke-clean-input-bg, var(--k-surface-soft));
 }
 
 /* Painéis e estados são superfícies estáticas: sem hover ou deslocamento. */

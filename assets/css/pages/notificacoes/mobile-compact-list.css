@@ -9,7 +9,7 @@
     --notifications-mobile-border: transparent;
     --notifications-mobile-shadow: var(--doke-elevation-surface-hover);
     background: radial-gradient(circle at 50% 0%, rgba(47, 118, 186, 0.10), transparent 34%),
-      linear-gradient(180deg, #f4f9fe 0%, #edf6fc 52%, #f8fbfe 100%);
+      linear-gradient(180deg, var(--k-surface-soft) 0%, var(--k-tint) 52%, var(--k-surface-soft) 100%);
   }
 
   body.notifications-page-shell .page__content,
@@ -96,7 +96,7 @@
     padding: 0;
     border: 0;
     border-radius: var(--radius-md);
-    background: rgba(255, 255, 255, 0.94);
+    background: rgba(var(--k-surface-rgb), 0.94);
     color: var(--k-ink);
     box-shadow: var(--doke-elevation-surface);
   }

@@ -310,7 +310,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages
     gap: 0;
     border: var(--doke-header-border, 1px solid rgba(24, 75, 118, 0.08));
     border-radius: var(--doke-header-control-radius, var(--radius-base));
-    background: var(--doke-header-bg, rgba(255, 255, 255, 0.9));
+    background: var(--doke-header-bg, rgba(var(--k-surface-rgb), 0.9));
     color: var(--doke-header-ink, #2a5f90);
     box-shadow: var(--doke-header-shadow, 0 4px 14px rgba(15, 45, 75, 0.03));
     overflow: visible;
@@ -600,7 +600,7 @@ body[data-page="comunidade-interna"] > .app-shell > .page > .chat-list-app-heade
     gap: 0;
     border: var(--doke-header-border, 1px solid rgba(24, 75, 118, 0.08));
     border-radius: var(--doke-header-control-radius, var(--radius-base));
-    background: var(--doke-header-bg, rgba(255, 255, 255, 0.9));
+    background: var(--doke-header-bg, rgba(var(--k-surface-rgb), 0.9));
     color: var(--doke-header-ink, #2a5f90);
     box-shadow: var(--doke-header-shadow, 0 4px 14px rgba(15, 45, 75, 0.03));
     overflow: visible;

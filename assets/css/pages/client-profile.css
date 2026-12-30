@@ -3,7 +3,7 @@
  * Responsibility: client-specific composition shared by public and owner surfaces.
  * Shared profile anatomy and owner controls remain outside this page file.
  */
-@import url("./profile-foundation.css?v=20261230-cores-1");
+@import url("./profile-foundation.css?v=20261230-cores-2");
 
 body[data-client-profile-contract] .profile-hero__cover,
 body[data-client-profile-contract] .profile-skel-geom-profile-hero__cover {
@@ -48,7 +48,7 @@ body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-c
 body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-achievements:target) .profile-skel-geom-profile-tabs__item[href="#profile-achievements"],
 body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-about:target) .profile-skel-geom-profile-tabs__item[href="#profile-about"] {
   border: 0;
-  background: var(--color-primary-soft, #e5f0f8);
+  background: var(--color-primary-soft, var(--k-skeleton));
   color: var(--color-primary-strong, #184a76);
   box-shadow: none;
 }
@@ -56,7 +56,7 @@ body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-c
 body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(.profile-area:target) .profile-tabs__item[href="#profile-about"],
 body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(.profile-area:target) .profile-skel-geom-profile-tabs__item[href="#profile-about"] {
   border: 0;
-  background: var(--color-surface, #ffffff);
+  background: var(--color-surface, var(--k-surface));
   color: var(--color-text-soft, #34465c);
   box-shadow: none;
 }

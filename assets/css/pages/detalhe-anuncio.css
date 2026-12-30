@@ -6,12 +6,12 @@
 body.detalhe-shell-page {
   --detail-page-max: min(1280px, calc(100% - clamp(48px, 6vw, 104px)));
   --detail-sidebar-width: clamp(300px, 26vw, 360px);
-  --detail-surface-bg: rgba(255, 255, 255, 0.96);
+  --detail-surface-bg: rgba(var(--k-surface-rgb), 0.96);
   --detail-surface-border: var(--card-border, 1px solid rgba(15, 45, 75, 0.06));
   --detail-surface-shadow: var(--k-shadow-card);
   --detail-surface-shadow-hover: var(--doke-interaction-shadow-surface);
   --detail-radius: var(--k-radius-card);
-  background: var(--shell-content-bg, var(--color-background, #eef7fb));
+  background: var(--shell-content-bg, var(--color-background, var(--k-tint)));
 }
 
 .detalhe-anuncio-page {
@@ -237,7 +237,7 @@ body.detalhe-shell-page {
 .ad-gallery__more {
   display: inline-grid;
   place-items: center;
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(var(--k-surface-rgb), 0.94);
   color: var(--color-primary-strong, #0b4f86);
 }
 
@@ -293,7 +293,7 @@ body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button:is(
 .ad-gallery__thumb,
 .ad-gallery__more {
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.86);
+  background: rgba(var(--k-surface-rgb), 0.86);
   cursor: pointer;
 }
 
@@ -563,7 +563,7 @@ body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button:is(
 }
 
 .detail-btn--outline {
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(var(--k-surface-rgb), 0.82);
   color: var(--color-primary-strong, #0b4f86);
 }
 
@@ -709,11 +709,11 @@ body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button:is(
   border-radius: var(--radius-exact-20);
   background:
     radial-gradient(circle at 50% 52%, rgba(29, 100, 177, 0.28) 0 28%, transparent 29%),
-    linear-gradient(35deg, transparent 48%, rgba(255,255,255,0.82) 49% 51%, transparent 52%),
-    linear-gradient(-35deg, transparent 48%, rgba(255,255,255,0.82) 49% 51%, transparent 52%),
+    linear-gradient(35deg, transparent 48%, rgba(var(--k-surface-rgb), 0.82) 49% 51%, transparent 52%),
+    linear-gradient(-35deg, transparent 48%, rgba(var(--k-surface-rgb), 0.82) 49% 51%, transparent 52%),
     linear-gradient(90deg, rgba(29,100,177,0.12) 1px, transparent 1px),
     linear-gradient(0deg, rgba(29,100,177,0.12) 1px, transparent 1px),
-    #e6f2fb;
+    var(--k-tint-strong);
   background-size: auto, 110px 110px, 120px 120px, 42px 42px, 42px 42px, auto;
 }
 
@@ -880,7 +880,7 @@ body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button:is(
 .ad-gallery__favorite,
 .ad-gallery__nav {
   border-color: rgba(15, 45, 75, 0.045);
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(var(--k-surface-rgb), 0.9);
   box-shadow: var(--doke-interaction-shadow-surface);
   backdrop-filter: blur(10px);
   transition: var(--doke-interaction-transition);
@@ -889,7 +889,7 @@ body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button:is(
 .ad-gallery__favorite:where(:not(:disabled, [aria-disabled="true"])):hover,
 .ad-gallery__nav:hover {
   transform: translateY(-50%) scale(1.03);
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(var(--k-surface-rgb), 0.96);
 }
 
 .ad-gallery__favorite:where(:not(:disabled, [aria-disabled="true"])):hover {
@@ -900,7 +900,7 @@ body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button:is(
   padding: 12px clamp(14px, 1.8vw, 20px) 0;
   grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(74px, 0.68fr);
   gap: 10px;
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(var(--k-surface-rgb), 0.96);
 }
 
 .ad-gallery__thumb,
@@ -1041,7 +1041,7 @@ body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button:is(
 .detail-index-header__location,
 .detail-index-header__profile {
   border-color: rgba(15, 45, 75, 0.045);
-  background: rgba(255, 255, 255, 0.97);
+  background: rgba(var(--k-surface-rgb), 0.97);
   box-shadow: var(--doke-elevation-control);
 }
 
@@ -1209,7 +1209,7 @@ body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button:is(
     border-color: var(--surface-border-subtle, rgba(15, 45, 75, 0.045));
     border-radius: var(--doke-header-control-radius, var(--radius-md));
     box-shadow: var(--doke-header-control-shadow, 0 10px 24px rgba(22, 52, 86, 0.055));
-    background: var(--color-surface, #fff);
+    background: var(--color-surface, var(--k-surface));
   }
 
   body[data-page="detalhe-anuncio"] .detail-index-header__icon {
@@ -1279,7 +1279,7 @@ body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button {
   block-size: var(--doke-favorite-size, 46px);
   border-radius: var(--radius-pill, var(--radius-pill));
   border: 0;
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(var(--k-surface-rgb), 0.94);
   color: var(--doke-favorite-color, #184a7f);
   box-shadow: var(--doke-control-shadow, var(--doke-clean-control-shadow));
   backdrop-filter: blur(10px) saturate(1.15);
@@ -1393,7 +1393,7 @@ body[data-page="detalhe-anuncio"] .provider-card__facts strong {
     max-height: 48px;
     border: 1px solid var(--surface-border-subtle, rgba(15, 45, 75, 0.045));
     border-radius: var(--radius-base);
-    background: var(--internal-surface-bg, rgba(255, 255, 255, 0.96));
+    background: var(--internal-surface-bg, rgba(var(--k-surface-rgb), 0.96));
     box-shadow: var(--internal-surface-shadow, 0 10px 24px rgba(22, 52, 86, 0.055));
     transform: none;
   }
@@ -2403,7 +2403,7 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
 @media (max-width: 760px) {
   body[data-page="detalhe-anuncio"] {
     --detail-narrow-content-rail: min(calc(100% - 32px), 390px);
-    background: var(--shell-content-bg, var(--color-background, #eef7fb));
+    background: var(--shell-content-bg, var(--color-background, var(--k-tint)));
   }
 
   body[data-page="detalhe-anuncio"] .detalhe-anuncio-page {
@@ -2505,7 +2505,7 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
     --detail-narrow-content-rail: min(calc(100% - 32px), 390px);
     --detail-compact-card-radius: 18px;
     --detail-narrow-nav-offset: calc(var(--doke-mobile-shell-nav-height, 64px) + env(safe-area-inset-bottom, 0px));
-    background: var(--shell-content-bg, #eef7fb);
+    background: var(--shell-content-bg, var(--k-tint));
   }
 
   body[data-page="detalhe-anuncio"] .detalhe-anuncio-page {
@@ -2777,7 +2777,7 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
     padding: 0;
     border-radius: var(--radius-base);
     overflow: hidden;
-    background: rgba(255,255,255,.94);
+    background: rgba(var(--k-surface-rgb), .94);
     box-shadow: var(--doke-interaction-shadow-surface);
   }
 
@@ -2969,7 +2969,7 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
     border-radius: var(--radius-base);
     display: inline-grid;
     place-items: center;
-    background: rgba(255,255,255,.96);
+    background: rgba(var(--k-surface-rgb), .96);
   }
 
   body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button svg,
@@ -3004,7 +3004,7 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
     gap: 0;
     padding: 11px 12px;
     border-radius: var(--radius-base);
-    background: rgba(255,255,255,.94);
+    background: rgba(var(--k-surface-rgb), .94);
     box-shadow: var(--doke-interaction-shadow-surface);
   }
 
@@ -3270,7 +3270,7 @@ body[data-page="detalhe-anuncio"] .detail-tablet-shell__menu {
     --detail-tablet-control: var(--doke-header-control-size, 46px);
     --detail-tablet-gap: clamp(8px, 1.4vw, 12px);
     overflow-x: clip;
-    background: var(--doke-app-bg, #eef6fb);
+    background: var(--doke-app-bg, var(--k-tint));
   }
 
   body[data-page="detalhe-anuncio"] .app-shell,
@@ -3283,7 +3283,7 @@ body[data-page="detalhe-anuncio"] .detail-tablet-shell__menu {
     margin: 0;
     padding-left: 0;
     padding-right: 0;
-    background: var(--doke-app-bg, #eef6fb);
+    background: var(--doke-app-bg, var(--k-tint));
     overflow-x: clip;
     transform: none;
   }
@@ -3358,7 +3358,7 @@ body[data-page="detalhe-anuncio"] .detail-tablet-shell__menu {
     padding: 0;
     border-radius: var(--doke-header-control-radius, var(--radius-base));
     border: var(--doke-header-border, 1px solid rgba(24, 75, 118, 0.08));
-    background: var(--doke-header-bg, rgba(255, 255, 255, 0.9));
+    background: var(--doke-header-bg, rgba(var(--k-surface-rgb), 0.9));
     color: var(--doke-header-ink, #2a5f90);
     box-shadow: var(--doke-header-shadow, 0 4px 14px rgba(15, 45, 75, 0.03));
     place-items: center;
@@ -3388,7 +3388,7 @@ body[data-page="detalhe-anuncio"] .detail-tablet-shell__menu {
     padding: 0 16px;
     border-radius: var(--radius-md);
     border: 1px solid rgba(15, 45, 75, 0.06);
-    background: rgba(255, 255, 255, 0.96);
+    background: rgba(var(--k-surface-rgb), 0.96);
     box-shadow: var(--doke-interaction-shadow-surface);
     overflow: hidden;
   }
@@ -3409,7 +3409,7 @@ body[data-page="detalhe-anuncio"] .detail-tablet-shell__menu {
     gap: 9px;
     border-radius: var(--radius-pill);
     border: 1px solid rgba(15, 45, 75, 0.06);
-    background: rgba(255, 255, 255, 0.96);
+    background: rgba(var(--k-surface-rgb), 0.96);
     box-shadow: var(--doke-interaction-shadow-surface);
   }
 
@@ -3657,7 +3657,7 @@ body[data-page="detalhe-anuncio"] .detail-availability-item {
   min-width: 0;
   padding: 13px 15px;
   border-radius: var(--doke-radius-control, 12px);
-  background: var(--color-surface-soft, #f4f7fb);
+  background: var(--color-surface-soft, var(--k-surface-soft));
 }
 body[data-page="detalhe-anuncio"] .detail-availability-item strong { color: var(--color-heading, #10233a); }
 body[data-page="detalhe-anuncio"] .detail-availability-item span { color: var(--color-text-muted, #60738d); white-space: nowrap; }
@@ -3670,7 +3670,7 @@ body[data-page="detalhe-anuncio"] .detail-scope-card {
   min-width: 0;
   padding: 18px;
   border-radius: var(--doke-radius-card, 18px);
-  background: var(--color-surface-soft, #f4f7fb);
+  background: var(--color-surface-soft, var(--k-surface-soft));
 }
 body[data-page="detalhe-anuncio"] .detail-scope-card h3 { margin: 0 0 12px; font-size: 1rem; }
 body[data-page="detalhe-anuncio"] .detail-checklist--excluded li::before { content: "–"; color: var(--color-danger, #b42318); }
@@ -3839,7 +3839,7 @@ body[data-page="detalhe-anuncio"] .ad-action-card__owner-status[data-status-tone
 }
 
 body[data-page="detalhe-anuncio"] .ad-action-card__owner-status[data-status-tone="neutral"] {
-  background: var(--color-surface-soft, #f4f7fb);
+  background: var(--color-surface-soft, var(--k-surface-soft));
   color: var(--color-text-muted, #60738d);
 }
 
@@ -3867,7 +3867,7 @@ body[data-page="detalhe-anuncio"] .ad-action-card__owner-sync {
   min-height: 30px;
   padding: 0 10px;
   border-radius: var(--radius-pill);
-  background: var(--color-surface-soft, #f4f7fb);
+  background: var(--color-surface-soft, var(--k-surface-soft));
   color: var(--color-text-muted, #60738d);
   font-size: 0.72rem;
   font-weight: 800;
@@ -3895,7 +3895,7 @@ body[data-page="detalhe-anuncio"] .ad-action-card__owner-price {
   min-width: 0;
   padding: 16px;
   border-radius: var(--radius-base);
-  background: var(--color-surface-soft, #f4f7fb);
+  background: var(--color-surface-soft, var(--k-surface-soft));
 }
 
 body[data-page="detalhe-anuncio"] .ad-action-card__owner-price > span,

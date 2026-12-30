@@ -6,7 +6,7 @@
  */
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
   --chat-card-min-height: 72px;
-  --chat-card-bg: rgba(255, 255, 255, 0.97);
+  --chat-card-bg: rgba(var(--k-surface-rgb), 0.97);
   --chat-card-bg-active: var(--k-tint);
   --chat-card-shadow: var(--doke-elevation-surface);
   --chat-section-title-size: var(--k-text-small);

@@ -10,7 +10,7 @@ body[data-page="configuracoes"].doke-settings-redesign {
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-card__footer {
   border: 0;
-  background: rgba(255, 255, 255, 0.97);
+  background: rgba(var(--k-surface-rgb), 0.97);
   box-shadow: none;
 }
 
@@ -22,7 +22,7 @@ body[data-page="configuracoes"].doke-settings-redesign :is(
   .settings-card .ui-select__trigger
 ) {
   border: 0;
-  background: var(--doke-clean-input-bg, #f8fbfe);
+  background: var(--doke-clean-input-bg, var(--k-surface-soft));
   box-shadow: var(--doke-clean-control-shadow);
 }
 

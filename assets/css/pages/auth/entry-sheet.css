@@ -74,7 +74,7 @@ body:is(.auth-page--login, .auth-page--signup) .auth-form {
   margin-top: -40px;
   padding: 32px 28px 28px;
   border-radius: 40px;
-  background: var(--color-white);
+  background: var(--k-surface);
 }
 
 body:is(.auth-page--login, .auth-page--signup) :is(.auth-input, .auth-password) .doke-input {
@@ -164,7 +164,7 @@ body.auth-page--signup .auth-button {
 @media (max-width: 560px) {
   /* As barras do Safari pegam a cor da página: branco embaixo, e a tira fixa dá a cor do topo. */
   body:is(.auth-page--login, .auth-page--signup) {
-    background: var(--color-white);
+    background: var(--k-surface);
   }
 
   body:is(.auth-page--login, .auth-page--signup)::before {
@@ -189,7 +189,7 @@ body.auth-page--signup .auth-button {
     max-width: none;
     padding: 0;
     border-radius: 0;
-    background: var(--color-white);
+    background: var(--k-surface);
   }
 
   body:is(.auth-page--login, .auth-page--signup) .auth-copy {

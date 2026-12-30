@@ -1,6 +1,6 @@
 @import url("../components/auth/password-strength.css?v=20261219-forca-v1");
 :root {
-  --auth-card-bg: rgba(255, 255, 255, 0.96);
+  --auth-card-bg: rgba(var(--k-surface-rgb), 0.96);
   --auth-card-shadow: 0 28px 80px rgba(15, 23, 42, 0.18);
   --auth-text-strong: #111827;
   --auth-text: #5f6c7b;
@@ -369,7 +369,7 @@ body.auth-page .auth-shell [hidden] {
   padding: 0;
   border-radius: var(--radius-base);
   border: 0;
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(var(--k-surface-rgb), 0.94);
   box-shadow: var(--doke-white-control-shadow);
   display: grid;
   place-items: center;

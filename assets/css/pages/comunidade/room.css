@@ -49,7 +49,7 @@ body[data-page="comunidade"] .community-room__header {
   min-block-size: 58px;
   padding: 8px clamp(18px, 1.55vw, 24px);
   border-block-end: 1px solid var(--community-divider, rgba(31, 95, 174, 0.12));
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(var(--k-surface-rgb), 0.96);
   font-family: inherit;
 }
 
@@ -204,7 +204,7 @@ body[data-page="comunidade"] .community-room__stream {
   overflow-y: auto;
   /* O dedo rola só a conversa, não a página por trás. */
   overscroll-behavior: contain;
-  background: radial-gradient(circle at 20% 8%, rgba(33, 103, 174, 0.06), transparent 26%), linear-gradient(#f8fbff 0%, #edf7fd 100%);
+  background: radial-gradient(circle at 20% 8%, rgba(33, 103, 174, 0.06), transparent 26%), linear-gradient(var(--k-surface-soft) 0%, var(--k-tint) 100%);
 }
 
 body[data-page="comunidade"] .community-room__composer {
@@ -1646,7 +1646,7 @@ body[data-page="comunidade"] .community-room-skeleton {
   body[data-page="comunidade"] .community-room-skeleton span {
     display: block;
     border-radius: var(--radius-pill);
-    background: linear-gradient(90deg, #dbe8f5 0%, #f4f9ff 48%, #dbe8f5 100%);
+    background: linear-gradient(90deg, #dbe8f5 0%, var(--k-surface-soft) 48%, #dbe8f5 100%);
     background-size: 220% 100%;
     animation: communityRoomShimmer 1.55s ease-in-out infinite;
   }

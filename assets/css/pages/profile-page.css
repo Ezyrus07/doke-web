@@ -37,7 +37,7 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-pro
   overflow: hidden;
   border: 1px solid var(--doke-card-border, rgba(24, 75, 118, 0.10));
   border-radius: var(--profile-hero-radius);
-  background: var(--color-surface-raised, rgba(255, 255, 255, 0.96));
+  background: var(--color-surface-raised, rgba(var(--k-surface-rgb), 0.96));
   box-shadow: 0 18px 42px rgba(24, 75, 118, 0.07);
 }
 
@@ -109,7 +109,7 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-pro
   aspect-ratio: 1;
   border: 5px solid var(--reputation-color, var(--color-surface, #ffffff));
   border-radius: var(--radius-full, 999px);
-  background: linear-gradient(135deg, #ffffff 0%, #e6f2f8 100%);
+  background: linear-gradient(135deg, var(--k-surface) 0%, var(--k-skeleton) 100%);
   box-shadow: 0 18px 34px rgba(16, 59, 99, 0.16);
   color: var(--color-primary-strong, #184a76);
   font-size: clamp(1.65rem, 3vw, 2.5rem);
@@ -295,7 +295,7 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-pro
   padding: 0 16px;
   border: 1px solid var(--doke-card-border, rgba(24, 75, 118, 0.10));
   border-radius: var(--radius-pill, 999px);
-  background: var(--color-surface, #ffffff);
+  background: var(--color-surface, var(--k-surface));
   color: var(--color-text-soft, #34465c);
   font-size: 0.88rem;
   font-weight: 800;
@@ -324,21 +324,21 @@ body.profile-page-shell[data-profile-contract="clean-v1"]:has(#profile-products:
 body.profile-page-shell[data-profile-contract="clean-v1"]:has(#profile-certificates:target) .profile-skel-geom-profile-tabs__item[href="#profile-certificates"],
 body.profile-page-shell[data-profile-contract="clean-v1"]:has(#profile-questions:target) .profile-skel-geom-profile-tabs__item[href="#profile-questions"] {
   border-color: var(--color-primary-border, rgba(36, 95, 150, 0.20));
-  background: var(--color-primary-soft, #e5f0f8);
+  background: var(--color-primary-soft, var(--k-skeleton));
   color: var(--color-primary-strong, #184a76);
 }
 
 body.profile-page-shell[data-profile-contract="clean-v1"]:has(.profile-area:target) .profile-tabs__item[href="#profile-ads"],
 body.profile-page-shell[data-profile-contract="clean-v1"]:has(.profile-area:target) .profile-skel-geom-profile-tabs__item[href="#profile-ads"] {
   border-color: var(--doke-card-border, rgba(24, 75, 118, 0.10));
-  background: var(--color-surface, #ffffff);
+  background: var(--color-surface, var(--k-surface));
   color: var(--color-text-soft, #34465c);
 }
 
 body.profile-page-shell[data-profile-contract="clean-v1"]:has(#profile-ads:target) .profile-tabs__item[href="#profile-ads"],
 body.profile-page-shell[data-profile-contract="clean-v1"]:has(#profile-ads:target) .profile-skel-geom-profile-tabs__item[href="#profile-ads"] {
   border-color: var(--color-primary-border, rgba(36, 95, 150, 0.20));
-  background: var(--color-primary-soft, #e5f0f8);
+  background: var(--color-primary-soft, var(--k-skeleton));
   color: var(--color-primary-strong, #184a76);
 }
 
@@ -889,7 +889,7 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-faq-card {
   min-width: 0;
   border: 1px solid var(--doke-card-border, rgba(24, 75, 118, 0.10));
   border-radius: var(--profile-surface-card-radius);
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(var(--k-surface-rgb), 0.96);
   box-shadow: 0 14px 34px rgba(24, 75, 118, 0.05);
 }
 
@@ -963,7 +963,7 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-facts > div {
   min-width: 0;
   padding: var(--doke-space-3, 12px);
   border-radius: var(--radius-md);
-  background: var(--doke-surface-subtle, #f7fafd);
+  background: var(--doke-surface-subtle, var(--k-surface-soft));
   overflow-wrap: anywhere;
 }
 
@@ -1404,7 +1404,7 @@ body[data-page="perfil-profissional"] .profile-service-filters .doke-select {
   margin-left: auto;
 }
 body[data-page="perfil-profissional"] .profile-service-filters .doke-tab-pill.is-active {
-  background: var(--color-primary-soft, #e5f0f8);
+  background: var(--color-primary-soft, var(--k-skeleton));
   color: var(--color-primary-strong, #184a76);
 }
 @media (max-width: 680px) {
@@ -1521,7 +1521,7 @@ body[data-page="perfil"][data-profile-contract="clean-v1"] .profile-service-card
   gap: 14px;
   min-width: 0;
   padding: 22px;
-  background: var(--color-surface-raised, #fff);
+  background: var(--color-surface-raised, var(--k-surface));
 }
 
 body[data-page="perfil"][data-profile-contract="clean-v1"] .profile-service-card__detail {

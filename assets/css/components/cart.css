@@ -1,10 +1,10 @@
 /* Carrinho: itens de um lado, total e endereço do outro. */
 .cart { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); gap: 20px; align-items: start; }
 .cart__list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.cart__item { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto auto; gap: 14px; align-items: center; padding: 14px; border-radius: var(--doke-radius-card, 16px); background: var(--color-surface, #fff); }
+.cart__item { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto auto; gap: 14px; align-items: center; padding: 14px; border-radius: var(--doke-radius-card, 16px); background: var(--color-surface, var(--k-surface)); }
 .cart__item--problem { background: var(--color-danger-soft, #fdecee); }
-.cart__item--problem .cart__photo { background-color: var(--color-surface, #fff); }
-.cart__photo { width: 84px; aspect-ratio: 1; border-radius: 14px; background: var(--color-surface-soft, #eef4fa); object-fit: cover; }
+.cart__item--problem .cart__photo { background-color: var(--color-surface, var(--k-surface)); }
+.cart__photo { width: 84px; aspect-ratio: 1; border-radius: 14px; background: var(--color-surface-soft, var(--k-tint)); object-fit: cover; }
 .cart__info { display: grid; gap: 4px; min-width: 0; }
 .cart__name { overflow-wrap: anywhere; color: var(--color-heading); font-weight: 700; text-decoration: none; }
 .cart__info small, .cart__muted { color: var(--color-text-muted); }
@@ -12,7 +12,7 @@
 .cart__stepper { display: flex; align-items: center; gap: 10px; color: var(--color-heading); font-weight: 800; }
 .cart__info .cart__warning, .cart__warning { margin: 0; color: var(--color-danger, #c8102e); }
 .cart__side { display: grid; gap: 12px; }
-.cart__card { display: grid; gap: 8px; padding: 20px; border-radius: var(--doke-radius-card, 16px); background: var(--color-surface, #fff); }
+.cart__card { display: grid; gap: 8px; padding: 20px; border-radius: var(--doke-radius-card, 16px); background: var(--color-surface, var(--k-surface)); }
 .cart__card h2 { margin: 0 0 4px; color: var(--color-heading); font-size: 1.05rem; }
 .cart__card p { margin: 0; overflow-wrap: anywhere; }
 .cart__subtotal { display: flex; justify-content: space-between; gap: 12px; }

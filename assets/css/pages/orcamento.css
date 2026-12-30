@@ -1,7 +1,7 @@
 /* Doke Web - orçamento page
    Responsibility: local mapping for the budget request flow.
    Visual anatomy is inherited from tornar-profissional.html through the shared form/page contracts. */
-@import url("./tornar-profissional-foundation.css?v=20261230-cores-1");
+@import url("./tornar-profissional-foundation.css?v=20261230-cores-2");
 
 body[data-page="orcamento"] {
   --budget-blue: var(--pro-blue, var(--color-primary, #2a5f90));
@@ -58,7 +58,7 @@ body[data-page="orcamento"] .budget-field .ui-select__trigger {
   padding: 0 14px 0 16px;
   border: var(--input-border, 1px solid #d4e0ef);
   border-radius: var(--input-radius, var(--radius-sm));
-  background: var(--input-bg, #fbfdff);
+  background: var(--input-bg, var(--k-surface-soft));
   color: var(--pro-text, #082a55);
   box-sizing: border-box;
   transform: none;
@@ -71,14 +71,14 @@ body[data-page="orcamento"] .budget-field .ui-select:not(.has-value) .ui-select_
 
 body[data-page="orcamento"] .budget-field .ui-select__trigger:hover {
   border-color: var(--border-color-soft, #d4e0ef);
-  background: var(--input-bg, #fbfdff);
+  background: var(--input-bg, var(--k-surface-soft));
   transform: none;
 }
 
 body[data-page="orcamento"] .budget-field .ui-select__trigger:focus-visible,
 body[data-page="orcamento"] .budget-field .ui-select.is-open .ui-select__trigger {
   border-color: var(--input-border-focus, rgba(38, 116, 217, .45));
-  background: var(--form-choice-bg, #fff);
+  background: var(--form-choice-bg, var(--k-surface));
   box-shadow: var(--input-focus-ring, 0 0 0 4px rgba(38, 116, 217, .08));
 }
 
@@ -115,7 +115,7 @@ body[data-page="orcamento"] .budget-choice {
   padding: 0 14px;
   border: var(--form-choice-border, 1px solid #d7e4f2);
   border-radius: var(--radius-pill);
-  background: var(--form-choice-bg, #fff);
+  background: var(--form-choice-bg, var(--k-surface));
   color: #285077;
   font: inherit;
   font-size: 0.88rem;
@@ -126,7 +126,7 @@ body[data-page="orcamento"] .budget-choice {
 
 body[data-page="orcamento"] .budget-choice.is-active {
   border-color: var(--form-flow-step-active-border-color, rgba(38, 116, 217, 0.42));
-  background: var(--form-choice-active-bg, #eef6ff);
+  background: var(--form-choice-active-bg, var(--k-tint));
   color: var(--pro-blue-strong, #15599f);
   box-shadow: var(--form-choice-active-shadow, 0 10px 24px rgba(38, 116, 217, 0.08));
 }
@@ -175,7 +175,7 @@ body[data-page="orcamento"] .budget-check__box {
   justify-content: center;
   border: var(--doke-choice-border-width, 1.6px) solid var(--doke-choice-border, #c9d8ea);
   border-radius: var(--radius-exact-7);
-  background: var(--form-choice-bg, #fff);
+  background: var(--form-choice-bg, var(--k-surface));
   color: var(--k-on-accent);
   transition: border-color .16s ease, background .16s ease, box-shadow .16s ease;
 }
@@ -216,7 +216,7 @@ body[data-page="orcamento"] .budget-address-card {
   padding: 18px;
   border: 1px solid var(--budget-border);
   border-radius: var(--form-helper-surface-radius, var(--radius-md));
-  background: var(--form-helper-surface-bg, #f7fbff);
+  background: var(--form-helper-surface-bg, var(--k-surface-soft));
   color: var(--budget-muted);
   font-weight: 600;
 }
@@ -347,7 +347,7 @@ body[data-page="orcamento"] .budget-files span {
   align-items: center;
   padding: 0 12px;
   border-radius: var(--radius-pill);
-  background: var(--form-choice-active-bg, #eef6ff);
+  background: var(--form-choice-active-bg, var(--k-tint));
   color: var(--pro-blue-strong, #15599f);
   font-size: 0.84rem;
   font-weight: 800;
@@ -409,7 +409,7 @@ body[data-page="orcamento"] .budget-success-modal__dialog {
   padding: 0;
   border: 1px solid rgba(207, 222, 239, .92);
   border-radius: var(--doke-financial-modal-radius, var(--radius-xl));
-  background: var(--form-choice-bg, #fff);
+  background: var(--form-choice-bg, var(--k-surface));
   text-align: left;
   box-shadow: var(--doke-financial-shadow, 0 28px 80px rgba(18, 39, 62, .24));
   transform: none;
@@ -487,7 +487,7 @@ body[data-page="orcamento"] .budget-success__summary {
   padding: 18px 20px;
   border: 1px solid var(--doke-financial-border-soft, #dce7f3);
   border-radius: var(--doke-financial-card-radius, var(--radius-md));
-  background: var(--doke-financial-surface-soft, #f8fbff);
+  background: var(--doke-financial-surface-soft, var(--k-surface-soft));
   text-align: left;
 }
 
@@ -692,7 +692,7 @@ body[data-page="orcamento"] .budget-service-context__media {
   aspect-ratio: 1;
   overflow: hidden;
   border-radius: var(--radius-sm);
-  background: var(--color-surface-subtle, #f5f9fd);
+  background: var(--color-surface-subtle, var(--k-surface-soft));
 }
 
 body[data-page="orcamento"] .budget-service-context__media img {
@@ -862,7 +862,7 @@ body[data-page="orcamento"] .budget-review-answers:not([hidden]) {
   margin-top: 16px;
   padding: 18px;
   border-radius: var(--form-helper-surface-radius, var(--radius-md));
-  background: var(--form-helper-surface-bg, #f7fbff);
+  background: var(--form-helper-surface-bg, var(--k-surface-soft));
   box-shadow: var(--shadow-surface-xs, 0 8px 24px rgba(15, 45, 75, 0.045));
 }
 

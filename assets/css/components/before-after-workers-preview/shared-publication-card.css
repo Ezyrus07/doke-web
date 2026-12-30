@@ -35,7 +35,7 @@ html.home-index-root {
   height: 58px;
   border-radius: 50%;
   color: #153f70;
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(var(--k-surface-rgb), 0.94);
   border: var(--border-muted);
   box-shadow: none;
   transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
@@ -116,7 +116,7 @@ html.home-index-root {
 }
 
 .worker-preview__action-icon {
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(var(--k-surface-rgb), 0.94);
   border-color: var(--border-color-muted);
   box-shadow: var(--doke-elevation-surface);
 }

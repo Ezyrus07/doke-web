@@ -5,16 +5,16 @@
  */
 
 body[data-page="comunidade-interna"] .community-room-layout.is-settings-mode {
-  --community-settings-bg: var(--doke-settings-bg, var(--shell-page-bg, #eef7fd));
-  --community-settings-surface: var(--doke-settings-surface, var(--doke-visual-surface, #fff));
-  --community-settings-surface-muted: var(--doke-settings-surface-muted, var(--doke-visual-surface-muted, #f5f9fd));
+  --community-settings-bg: var(--doke-settings-bg, var(--shell-page-bg, var(--k-tint)));
+  --community-settings-surface: var(--doke-settings-surface, var(--doke-visual-surface, var(--k-surface)));
+  --community-settings-surface-muted: var(--doke-settings-surface-muted, var(--doke-visual-surface-muted, var(--k-surface-soft)));
   --community-settings-border: var(--doke-settings-border, var(--border-color-soft, rgba(24, 75, 118, 0.12)));
   --community-settings-border-strong: var(--doke-settings-border-strong, var(--border-color, rgba(24, 75, 118, 0.18)));
   --community-settings-text: var(--doke-settings-text, var(--color-heading, #0b3158));
   --community-settings-muted: var(--doke-settings-muted, var(--color-text-muted, #647c99));
   --community-settings-primary: var(--doke-settings-primary, var(--color-primary, #245f92));
   --community-settings-primary-strong: var(--doke-settings-primary-strong, var(--color-primary-strong, #174f7d));
-  --community-settings-primary-soft: var(--doke-settings-primary-soft, var(--color-primary-soft, #eaf3fa));
+  --community-settings-primary-soft: var(--doke-settings-primary-soft, var(--color-primary-soft, var(--k-tint)));
   --community-settings-danger: var(--doke-settings-danger, var(--color-danger-strong, #c63d3d));
   --community-settings-danger-soft: var(--doke-settings-danger-soft, #fff8f8);
   --community-settings-radius-lg: var(--doke-settings-radius-lg, var(--doke-visual-radius-lg, 22px));
@@ -601,7 +601,7 @@ body[data-page="comunidade-interna"] .community-room-layout.is-settings-mode .co
   margin: 16px 0 0 calc(var(--community-settings-gutter) * -1);
   padding: 16px var(--community-settings-gutter);
   border-top: 1px solid var(--community-settings-border);
-  background: linear-gradient(180deg, #f8fbfe 0%, #f4f9fd 100%);
+  background: linear-gradient(180deg, var(--k-surface-soft) 0%, var(--k-surface-soft) 100%);
 }
 
 /* Members and requests. */

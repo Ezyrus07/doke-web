@@ -23,7 +23,7 @@ button.doke-close-button.doke-icon-btn.doke-icon-btn--flat:not([hidden]) {
   padding: 0;
   border: 1px solid transparent;
   border-radius: var(--doke-close-button-radius, var(--k-radius-control));
-  background: var(--doke-close-button-bg, #f3f7fb);
+  background: var(--doke-close-button-bg, var(--k-surface-soft));
   color: var(--doke-close-button-color, #174f82);
   box-shadow: none;
   font: inherit;
@@ -36,14 +36,14 @@ button.doke-close-button.doke-icon-btn.doke-icon-btn--flat:not([hidden]) {
 
 button.doke-close-button.doke-icon-btn.doke-icon-btn--flat:where(:not(:disabled, [aria-disabled="true"])):hover {
   border-color: transparent;
-  background: var(--doke-close-button-hover-bg, #e8f1f9);
+  background: var(--doke-close-button-hover-bg, var(--k-tint-strong));
   color: var(--doke-close-button-color, #174f82);
   transform: none;
 }
 
 button.doke-close-button.doke-icon-btn.doke-icon-btn--flat:focus-visible {
   border-color: transparent;
-  background: var(--doke-close-button-hover-bg, #e8f1f9);
+  background: var(--doke-close-button-hover-bg, var(--k-tint-strong));
   color: var(--doke-close-button-color, #174f82);
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;

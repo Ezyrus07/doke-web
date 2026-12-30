@@ -401,7 +401,7 @@ body[data-page="mensagens"].messages-page-shell
 body[data-page="mensagens"].messages-page-shell
   .message-bubble__reply--me {
   border-inline-start-color: var(--messages-accent, #2a6fab);
-  background: rgba(255, 255, 255, 0.7);
+  background: rgba(var(--k-surface-rgb), 0.7);
 }
 
 /* Draft/reply surfaces support the composer rather than competing with it. */
@@ -922,7 +922,7 @@ body[data-page="mensagens"].messages-page-shell .messages-contact-panel {
   z-index: 30;
   display: flex;
   flex-direction: column;
-  background: var(--color-white);
+  background: var(--k-surface);
 }
 
 body[data-page="mensagens"].messages-page-shell .messages-contact-panel__bar {

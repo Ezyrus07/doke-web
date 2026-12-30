@@ -1,7 +1,7 @@
 /* Configurações — rebuild estrutural da página, sem herdar centralização de container global. */
 
 body.doke-settings-redesign {
-  --settings-bg: var(--doke-settings-bg, var(--shell-page-bg, #eef7fd));
+  --settings-bg: var(--doke-settings-bg, var(--shell-page-bg, var(--k-tint)));
   --settings-surface: var(--doke-settings-surface, var(--doke-visual-surface));
   --settings-surface-muted: var(--doke-settings-surface-muted, var(--doke-visual-surface-muted));
   --settings-border: var(--doke-settings-border, var(--border-color-soft));
@@ -170,7 +170,7 @@ body.doke-settings-redesign svg {
   gap: 12px;
   padding: 20px 44px;
   border-top: 1px solid var(--settings-border);
-  background: linear-gradient(180deg, #f8fbfe 0%, #f4f9fd 100%);
+  background: linear-gradient(180deg, var(--k-surface-soft) 0%, var(--k-surface-soft) 100%);
 }
 
 .settings-block-copy h2,
@@ -603,7 +603,7 @@ body.doke-settings-redesign svg {
   gap: 20px;
   border: 1px solid rgba(31, 143, 122, 0.2);
   border-radius: var(--radius-md);
-  background: linear-gradient(135deg, #f4fffb 0%, #eef8ff 100%);
+  background: linear-gradient(135deg, #f4fffb 0%, var(--k-tint) 100%);
 }
 
 .settings-pro-cta__eyebrow {
@@ -772,7 +772,7 @@ body.doke-settings-redesign svg {
   }
 }
 
-@import url("./configuracoes/mobile-settings-index.css?v=20261230-cores-1");
+@import url("./configuracoes/mobile-settings-index.css?v=20261230-cores-2");
 
 /* Contrast-first settings card: tinted CTA surface separates by fill, not stroke. */
 .settings-pro-cta,
@@ -926,7 +926,7 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-content {
   margin: 0;
   padding: 0;
   border-left: 0;
-  background: var(--doke-settings-surface, #fff);
+  background: var(--doke-settings-surface, var(--k-surface));
 }
 
 

@@ -486,7 +486,7 @@ body.orders-page-shell .orders-page {
 
 .orders-select-option--danger {
   color: #8a3144;
-  background: rgba(255,255,255,.94);
+  background: rgba(var(--k-surface-rgb), .94);
 }
 
 .orders-filters-popover {
@@ -570,7 +570,7 @@ body.orders-page-shell .orders-page {
   padding: 0 14px;
   border-radius: var(--radius-sm);
   border-color: var(--border-color-soft);
-  background: rgba(255, 255, 255, 0.95);
+  background: rgba(var(--k-surface-rgb), 0.95);
   color: #1e4f87;
   transition:
     width var(--transition-base),

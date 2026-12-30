@@ -23,7 +23,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
     min-block-size: 0;
     min-height: 0;
     overflow: hidden;
-    background: linear-gradient(180deg, #f8fbff 0%, #edf6fd 100%);
+    background: linear-gradient(180deg, var(--k-surface-soft) 0%, var(--k-tint) 100%);
   }
 
   body[data-page="mensagens"] .messages-thread {
@@ -43,7 +43,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
     height: var(--chat-thread-header-height);
     padding: var(--chat-thread-header-padding-y) var(--chat-thread-header-padding-x);
     gap: 10px;
-    background: rgba(255, 255, 255, 0.96);
+    background: rgba(var(--k-surface-rgb), 0.96);
     border-bottom: 1px solid rgba(31, 95, 174, 0.12);
     box-shadow: var(--doke-elevation-control);
     backdrop-filter: blur(12px);
@@ -173,7 +173,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
     scroll-padding-block: calc(var(--chat-thread-header-height) + 16px) 92px;
     background:
       radial-gradient(circle at 20% 8%, rgba(33, 103, 174, 0.06), transparent 26%),
-      linear-gradient(180deg, #f8fbff 0%, #edf7fd 100%);
+      linear-gradient(180deg, var(--k-surface-soft) 0%, var(--k-tint) 100%);
     scrollbar-gutter: stable;
     scrollbar-width: thin;
   }
@@ -237,7 +237,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
     min-block-size: 66px;
     min-height: 66px;
     padding: 10px var(--chat-thread-body-padding-x);
-    background: rgba(255, 255, 255, 0.97);
+    background: rgba(var(--k-surface-rgb), 0.97);
     box-shadow: 0 -8px 20px rgba(31, 68, 110, 0.035);
   }
 

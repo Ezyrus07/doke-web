@@ -7,7 +7,7 @@
     --home-mobile-blue: #1266b0;
     --home-mobile-navy: #173d63;
     --home-mobile-mint: #dff7ed;
-    background: var(--doke-mobile-page-bg, #eef4f9);
+    background: var(--doke-mobile-page-bg, var(--k-tint));
   }
 
   html.home-index-root body.home-index-shell .page,
@@ -132,7 +132,7 @@ html.home-index-root body.home-index-shell .home-search-hero__leading-filter{
     width: 56px;
     height: 56px;
     border-radius: var(--radius-exact-17);
-    background: rgba(255, 255, 255, 0.96);
+    background: rgba(var(--k-surface-rgb), 0.96);
     border: var(--border-soft);
     color: var(--home-mobile-blue);
     box-shadow: none;
@@ -430,7 +430,7 @@ html.home-index-root body.home-index-shell .home-search-hero__card{
     gap: 8px;
     border-radius: var(--radius-pill);
     border: var(--border-soft);
-    background: rgba(255, 255, 255, 0.96);
+    background: rgba(var(--k-surface-rgb), 0.96);
     color: #46627f;
     box-shadow: var(--shadow-control-soft);
   }
@@ -453,7 +453,7 @@ html.home-index-root body.home-index-shell .home-search-hero__card{
     flex: 0 0 42px;
     border-radius: var(--radius-sm);
     border: var(--border-soft);
-    background: rgba(255, 255, 255, 0.98);
+    background: rgba(var(--k-surface-rgb), 0.98);
     color: #1266b0;
     box-shadow: var(--shadow-control-soft);
   }
@@ -698,7 +698,7 @@ html.home-index-root body.home-index-shell #featured-services-track{
     padding: 8px;
     border: 1px solid var(--border-color-muted, rgba(196, 211, 228, 0.62));
     border-radius: var(--radius-lg);
-    background: rgba(255, 255, 255, 0.96);
+    background: rgba(var(--k-surface-rgb), 0.96);
     box-shadow: var(--doke-interaction-shadow-surface, 0 14px 34px rgba(26, 67, 105, 0.08));
     overflow-x: auto;
     overflow-y: hidden;

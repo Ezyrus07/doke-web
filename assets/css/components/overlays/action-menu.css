@@ -28,7 +28,7 @@
 .doke-action-menu .doke-btn:is(:hover, :focus-visible),
 .doke-action-menu__item:is(:hover, :focus-visible) {
   border-color: transparent;
-  background: var(--doke-visual-surface-muted, #f2f7fb);
+  background: var(--doke-visual-surface-muted, var(--k-tint));
 }
 .doke-action-menu__separator { height: 1px; margin: 4px 6px; background: var(--border-color-soft, rgba(24, 75, 118, 0.12)); }
 .doke-action-menu [data-danger],

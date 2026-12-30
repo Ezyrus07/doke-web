@@ -2,19 +2,19 @@
    Consolidates resultados.html direct page dependencies here.
    Shared shell/header/card contracts are imported around the preserved runtime
    file to keep ownership centralized and reduce HTML CSS fan-out. */
-@import url("../layout/header.css?v=20261230-cores-1");
-@import url("./search-results-runtime.css?v=20261230-cores-1");
-@import url("../components/cards/marketplace-card-contract.css?v=20261230-cores-1");
-@import url("../components/cards/professional-showcase-card.css?v=20261230-cores-1");
+@import url("../layout/header.css?v=20261230-cores-2");
+@import url("./search-results-runtime.css?v=20261230-cores-2");
+@import url("../components/cards/marketplace-card-contract.css?v=20261230-cores-2");
+@import url("../components/cards/professional-showcase-card.css?v=20261230-cores-2");
 @import url("../components/footer/public-footer.css?v=20261230-cores-1");
-@import url("./results/page-hydration-states.css?v=20261230-estados");
+@import url("./results/page-hydration-states.css?v=20261230-cores-2");
 @import url("../components/states/empty-state-system.css?v=20261229-aviso-v1");
-@import url("../components/feedback/document-preloader.css?v=20261230-cores-1");
-@import url("../components/ui-surface/close-button-authority.css?v=20261230-foco-teclado");
+@import url("../components/feedback/document-preloader.css?v=20261230-cores-2");
+@import url("../components/ui-surface/close-button-authority.css?v=20261230-cores-2");
 @import url("../components/overlays/system-dialog.css?v=20261230-cores-1");
-@import url("./results/match.css?v=20261230-cores-1");
-@import url("./results/visual-hierarchy.css?v=20261230-cores-1");
-@import url("./search-filter-presentation.css?v=20260805-ux-filters-002-v1");
+@import url("./results/match.css?v=20261230-cores-2");
+@import url("./results/visual-hierarchy.css?v=20261230-cores-2");
+@import url("./search-filter-presentation.css?v=20261230-cores-2");
 
 /* Stage 06B — search results card composition by viewport.
    Page-owned grid only; card internals remain in components/cards. */
@@ -193,7 +193,7 @@ body.search-results-body .results-filters__actions {
  *   an independent results search component.
  */
 body.search-results-body .results-searchbar[data-results-searchbox] {
-  --home-search-hero-card-bg: rgba(255, 255, 255, 0.96);
+  --home-search-hero-card-bg: rgba(var(--k-surface-rgb), 0.96);
   --home-search-hero-card-border: var(--doke-card-border, rgba(24, 75, 118, 0.1));
   --home-search-hero-card-radius: 26px;
   --home-search-hero-card-shadow: var(--shadow-surface-xs);
@@ -402,7 +402,7 @@ body.search-results-body .results-searchbar .doke-results-search__dropdown {
     min-height: 52px;
     padding: 0 76px 0 48px;
     border-radius: var(--radius-exact-20);
-    background: rgba(255, 255, 255, 0.98);
+    background: rgba(var(--k-surface-rgb), 0.98);
   }
 
   body.search-results-body .results-searchbar .home-search-hero__button {

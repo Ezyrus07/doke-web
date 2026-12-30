@@ -125,7 +125,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages
   gap: 4px;
   padding: 5px 6px;
   border: 1px solid transparent;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(var(--k-surface-rgb), 0.92);
   box-shadow: none;
 }
 
@@ -160,7 +160,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages
 
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-sidebar-tools__filter, .community-room-filter, .community-room-sidebar__filter) {
   box-shadow: none;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(var(--k-surface-rgb), 0.92);
   border-color: transparent;
 }
 

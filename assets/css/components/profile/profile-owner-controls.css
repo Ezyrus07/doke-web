@@ -59,7 +59,7 @@
   padding: 0;
   border: 0;
   border-radius: var(--radius-full, 999px);
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(var(--k-surface-rgb), 0.96);
   color: var(--color-primary-strong, #184a76);
   box-shadow: var(--doke-flat-control-shadow);
 }
@@ -72,7 +72,7 @@
   .profile-skel-geom-profile-owner-cover-action,
   .profile-skel-geom-profile-owner-avatar-action
 ).doke-icon-btn:is(:hover, :focus-visible) {
-  background: var(--color-surface, #fff);
+  background: var(--color-surface, var(--k-surface));
   color: var(--color-primary-strong, #184a76);
 }
 
@@ -154,7 +154,7 @@
   padding: 18px 20px;
   border: 1px solid var(--doke-card-border, rgba(24, 75, 118, 0.10));
   border-radius: var(--card-radius-lg, 22px);
-  background: rgba(255, 255, 255, 0.84);
+  background: rgba(var(--k-surface-rgb), 0.84);
   box-shadow: 0 10px 26px rgba(24, 75, 118, 0.06);
 }
 

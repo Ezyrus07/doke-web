@@ -10,7 +10,7 @@ body.internal-shell-page {
   --internal-pages-gutter: clamp(16px, 3vw, 28px);
   --internal-pages-mobile-gutter: 14px;
   --internal-stage6-safe-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
-  --internal-stage6-surface: rgba(255, 255, 255, 0.94);
+  --internal-stage6-surface: rgba(var(--k-surface-rgb), 0.94);
   --internal-stage6-surface-strong: var(--k-surface);
   --internal-stage6-border: var(--doke-card-border, var(--border-color-soft));
   --internal-stage6-shadow: var(--doke-elevation-surface-hover);
@@ -56,7 +56,7 @@ body.settings-page-shell .settings-topbar__action {
 @media (max-width: 760px) {
   body.internal-shell-page {
     overflow-x: hidden;
-    background: linear-gradient(180deg, #f7fbff 0%, #eef5fb 46%, #f8fbff 100%);
+    background: linear-gradient(180deg, var(--k-surface-soft) 0%, var(--k-tint) 46%, var(--k-surface-soft) 100%);
   }
 
   body.internal-shell-page .page,

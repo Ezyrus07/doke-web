@@ -6,7 +6,7 @@ body[data-page="verificacao-profissional"] {
   --verification-trust-ink: #123b62;
   --verification-trust-muted: #6b8197;
   --verification-trust-accent: #236392;
-  --verification-trust-accent-soft: #eaf4fb;
+  --verification-trust-accent-soft: var(--k-tint);
   --verification-trust-success: #15735e;
   --verification-trust-success-soft: #edf9f5;
   --verification-trust-warning: #8b651f;
@@ -15,7 +15,7 @@ body[data-page="verificacao-profissional"] {
   --verification-trust-danger-soft: #fff3f2;
   --verification-trust-border: rgba(24, 75, 118, 0.15);
   --verification-trust-divider: rgba(24, 75, 118, 0.11);
-  --verification-trust-subtle: #f7fafc;
+  --verification-trust-subtle: var(--k-surface-soft);
 }
 
 /* High-trust page framing: the verification task, not decoration, is primary. */
@@ -373,7 +373,7 @@ body[data-page="verificacao-profissional"] .professional-verification-actions {
   margin: var(--space-4) 0 0;
   padding: 18px clamp(26px, 4vw, 42px) calc(18px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--verification-trust-divider);
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(var(--k-surface-rgb), 0.96);
   backdrop-filter: blur(14px);
 }
 
@@ -405,7 +405,7 @@ body[data-page="verificacao-profissional"] .professional-verification-side-card 
   padding: 22px 20px;
   border: 1px solid rgba(24, 75, 118, 0.11);
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.84);
+  background: rgba(var(--k-surface-rgb), 0.84);
   box-shadow: none;
 }
 
@@ -459,7 +459,7 @@ body[data-page="verificacao-profissional"] .professional-verification-status {
   overflow: hidden;
   border: 0;
   border-radius: 24px;
-  background: var(--color-surface-raised, #fff);
+  background: var(--color-surface-raised, var(--k-surface));
   box-shadow: var(--doke-surface-shadow);
 }
 

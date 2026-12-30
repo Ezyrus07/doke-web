@@ -20,13 +20,13 @@ body[data-page] [data-professional-profile-status="suspended"] .become-pro-appli
 }
 .doke-guided-layout > .doke-guided-rail { grid-area:steps;min-width:0;align-self:start; }
 .doke-guided-layout > .doke-guided-content { grid-area:form;min-width:0; }
-.doke-guided-rail { padding:var(--space-2,8px);background:var(--color-white,#fff);border:1px solid var(--surface-divider,#e5ebf1);border-radius:var(--radius-lg,12px); }
+.doke-guided-rail { padding:var(--space-2,8px);background:var(--color-white,var(--k-surface));border:1px solid var(--surface-divider,#e5ebf1);border-radius:var(--radius-lg,12px); }
 .doke-guided-rail .doke-stepper__list { margin:0;padding:0; }
 .doke-guided-rail .doke-stepper__control { min-block-size:44px; }
 .doke-guided-progress { display:grid;gap:6px;padding:var(--space-4,16px) clamp(16px,3vw,32px) 0;min-width:0; }
 .doke-guided-progress__meta { display:flex;justify-content:flex-end;color:var(--color-text-muted,#64748b);font-size:var(--font-size-xs,.75rem); }
-.doke-guided-progress progress { width:100%;height:4px;border:0;border-radius:999px;overflow:hidden;accent-color:var(--color-primary,#235f95);background:var(--surface-divider,#e5ebf1); }
-.doke-guided-progress progress::-webkit-progress-bar { background:var(--surface-divider,#e5ebf1); }
+.doke-guided-progress progress { width:100%;height:4px;border:0;border-radius:999px;overflow:hidden;accent-color:var(--color-primary,#235f95);background:var(--surface-divider,var(--k-skeleton)); }
+.doke-guided-progress progress::-webkit-progress-bar { background:var(--surface-divider,var(--k-skeleton)); }
 .doke-guided-progress progress::-webkit-progress-value { background:var(--color-primary,#235f95);border-radius:999px; }
 body[data-page] .doke-guided-actions.doke-form-actions,body[data-page] .doke-guided-modal.doke-modal-surface .doke-guided-actions.doke-modal-actions { display:flex;flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-2,8px);min-width:0; }
 body[data-page] .doke-guided-actions > :is(.doke-btn,button,a):not([hidden]),body[data-page] .doke-guided-modal.doke-modal-surface .doke-guided-actions > .doke-btn:not([hidden]) { flex:0 0 auto;order:0;width:auto;inline-size:auto;min-width:0;min-inline-size:0;max-width:100%;height:auto;min-height:44px;min-block-size:44px;padding:10px 16px;font-size:var(--font-size-sm,.875rem);white-space:normal;line-height:1.25; }

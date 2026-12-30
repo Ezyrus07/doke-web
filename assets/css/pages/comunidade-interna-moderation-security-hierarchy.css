@@ -110,7 +110,7 @@ body[data-page="comunidade-interna"] .community-room-layout.is-settings-mode .co
   padding: 14px 15px;
   border: 1px solid var(--community-settings-border, rgba(24, 75, 118, 0.12));
   border-radius: var(--community-settings-radius, 16px);
-  background: var(--community-settings-surface-muted, #f5f9fd);
+  background: var(--community-settings-surface-muted, var(--k-surface-soft));
   box-shadow: none;
 }
 
@@ -137,7 +137,7 @@ body[data-page="comunidade-interna"] .community-room-layout.is-settings-mode .co
 
 body[data-page="comunidade-interna"] .community-room-layout.is-settings-mode .community-security-tab[aria-selected="true"] {
   border-color: rgba(36, 95, 146, 0.18);
-  background: var(--community-settings-primary-soft, #eaf3fa);
+  background: var(--community-settings-primary-soft, var(--k-tint));
   color: var(--community-settings-primary-strong, #174f7d);
   font-weight: 850;
 }

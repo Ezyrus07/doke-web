@@ -11,7 +11,7 @@
   :is(.ui-modal__dialog,.address-modal__dialog,.community-request-modal__dialog,.community-action-modal__dialog,.payment-overlay__dialog,.detail-modal__card,.profile-edit-modal__dialog,.charge-modal__surface,.mobile-dialog) {
     border-radius: var(--radius-lg);
     border: 0;
-    background:rgba(255,255,255,.98);
+    background:rgba(var(--k-surface-rgb), .98);
     box-shadow:0 24px 60px rgba(15,35,62,.18);
     padding:20px;
   }

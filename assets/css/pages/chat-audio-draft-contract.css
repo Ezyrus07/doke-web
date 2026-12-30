@@ -61,7 +61,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"])
   padding: 10px 12px;
   border: 1px solid rgba(185, 207, 229, 0.92);
   border-radius: var(--k-radius-card);
-  background: linear-gradient(180deg, #f9fcff 0%, #eef6ff 100%);
+  background: linear-gradient(180deg, var(--k-surface-soft) 0%, var(--k-tint) 100%);
   box-shadow: var(--doke-elevation-surface);
 }
 
@@ -402,7 +402,7 @@ body[data-page="comunidade-interna"] .community-room-composer .community-room-at
   border-radius: var(--radius-sm);
   background:
     linear-gradient(135deg, rgba(42, 95, 144, 0.16) 0%, rgba(47, 189, 166, 0.14) 100%),
-    #eef6ff;
+    var(--k-tint);
   box-shadow: none;
 }
 
@@ -475,7 +475,7 @@ body[data-page="comunidade-interna"] .community-room-media-card {
   border-radius: var(--radius-base);
   background:
     linear-gradient(135deg, rgba(42, 95, 144, 0.10) 0%, rgba(47, 189, 166, 0.12) 100%),
-    #eef6ff;
+    var(--k-tint);
 }
 
 body[data-page="comunidade-interna"] .community-room-media-card span {
@@ -484,7 +484,7 @@ body[data-page="comunidade-interna"] .community-room-media-card span {
   min-height: 30px;
   padding-inline: 12px;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(var(--k-surface-rgb), 0.82);
   color: #174c83;
   font-size: 0.82rem;
   font-weight: 850;

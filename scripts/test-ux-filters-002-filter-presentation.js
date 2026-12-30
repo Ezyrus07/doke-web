@@ -121,7 +121,7 @@ const scriptSrc = 'assets/js/pages/search-filter-presentation.js';
 const searchDataSrc = 'assets/js/pages/search-data.js';
 const searchResultsSrc = 'assets/js/pages/search-results.js';
 assert(!htmlSource.includes(cssLink), 'Resultados must not bypass the canonical page CSS manifest.');
-assert(manifestSource.includes('@import url("./search-filter-presentation.css?v=20260805-ux-filters-002-v1")'), 'Canonical results manifest must load the static chip stylesheet.');
+assert(/@import url\("\.\/search-filter-presentation\.css\?v=[\w-]+"\)/.test(manifestSource), 'Canonical results manifest must load the static chip stylesheet.');
 assert(htmlSource.includes(scriptSrc), 'Resultados must load the static chip authority.');
 assert(htmlSource.indexOf(searchDataSrc) < htmlSource.indexOf(scriptSrc));
 assert(htmlSource.indexOf(scriptSrc) < htmlSource.indexOf(searchResultsSrc));

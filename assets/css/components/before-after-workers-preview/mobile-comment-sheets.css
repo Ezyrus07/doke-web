@@ -27,7 +27,7 @@
     border: 1px solid rgba(208, 220, 233, 0.96);
     border-bottom: 0;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-    background: rgba(255, 255, 255, 0.99);
+    background: rgba(var(--k-surface-rgb), 0.99);
     box-shadow: 0 -22px 44px rgba(12, 28, 46, 0.24);
     overflow: hidden;
     transform: translateY(calc(100% + 20px));
@@ -132,9 +132,9 @@
     border: 1px solid rgba(214, 228, 241, 0.95);
     border-radius: var(--radius-pill);
     /* A autoridade do botão fechar lê estas variáveis; precisa aparecer sobre a foto. */
-    --doke-close-button-bg: rgba(255, 255, 255, 0.96);
+    --doke-close-button-bg: rgba(var(--k-surface-rgb), 0.96);
     --doke-close-button-color: #12385f;
-    background: rgba(255, 255, 255, 0.96);
+    background: rgba(var(--k-surface-rgb), 0.96);
     color: #12385f;
     box-shadow: none;
   }
@@ -338,7 +338,7 @@
     border: 1px solid rgba(208, 220, 233, 0.96);
     border-bottom: 0;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-    background: rgba(255, 255, 255, 0.99);
+    background: rgba(var(--k-surface-rgb), 0.99);
     box-shadow: 0 -22px 44px rgba(12, 28, 46, 0.24);
     overflow: hidden;
     transform: translateY(calc(100% + 20px));

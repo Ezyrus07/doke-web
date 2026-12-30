@@ -203,7 +203,7 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__title 
     padding: 0 14px;
     border: 1px solid var(--settings-row-border);
     border-radius: var(--settings-row-radius);
-    background: rgba(255, 255, 255, 0.96);
+    background: rgba(var(--k-surface-rgb), 0.96);
     box-shadow: var(--settings-row-shadow);
     color: var(--settings-text, #062045);
     text-align: left;
@@ -393,7 +393,7 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__title 
     padding: 0 14px;
     border: 1px solid var(--settings-row-border);
     border-radius: var(--settings-row-radius);
-    background: rgba(255, 255, 255, 0.96);
+    background: rgba(var(--k-surface-rgb), 0.96);
     box-shadow: var(--settings-row-shadow);
     color: var(--settings-text, #062045);
     text-align: left;
@@ -529,7 +529,7 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-panel-topbar {
     padding: 0;
     border: 1px solid rgba(201, 221, 236, 0.72);
     border-radius: var(--radius-base);
-    background: rgba(255, 255, 255, 0.96);
+    background: rgba(var(--k-surface-rgb), 0.96);
     color: var(--settings-primary, #1f5d91);
     box-shadow: none;
     cursor: pointer;
@@ -610,12 +610,12 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-pro-cta:where(:
 body[data-page="configuracoes"].doke-settings-redesign,
 body[data-page="configuracoes"].doke-settings-redesign > .app-shell,
 body[data-page="configuracoes"].doke-settings-redesign > .app-shell > .page.settings-page-frame {
-  background: var(--settings-page-bg, var(--settings-bg, #eef5fb));
+  background: var(--settings-page-bg, var(--settings-bg, var(--k-tint)));
 }
 
 /* Durante a montagem do shell, não reserve uma faixa branca para uma sidebar vazia. */
 body[data-page="configuracoes"].doke-settings-redesign > .app-shell > .sidebar:empty {
-  background: var(--settings-page-bg, var(--settings-bg, #eef5fb));
+  background: var(--settings-page-bg, var(--settings-bg, var(--k-tint)));
   box-shadow: none;
 }
 
@@ -717,7 +717,7 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-layout .setting
   body[data-page="configuracoes"].doke-settings-redesign :is(.settings-card, .settings-panel-bootstrap) {
     border: 1px solid var(--surface-border-subtle);
     border-radius: var(--radius-md);
-    background: var(--color-white);
+    background: var(--k-surface);
     box-shadow: none;
   }
 

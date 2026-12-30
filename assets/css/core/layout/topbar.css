@@ -16,7 +16,7 @@
   gap: var(--space-4, 16px);
   padding-block: 12px;
   padding-inline: var(--doke-page-inline, clamp(16px, 3vw, 28px));
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(var(--k-surface-rgb), 0.96);
   border-bottom: 1px solid rgba(24, 75, 118, 0.08);
   box-shadow: var(--doke-elevation-surface);
   backdrop-filter: blur(14px);
@@ -524,7 +524,7 @@
   padding-inline: 12px;
   border: 1px solid rgba(24, 75, 118, 0.1);
   border-radius: var(--radius-pill, var(--radius-pill));
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(var(--k-surface-rgb), 0.92);
   color: var(--color-heading, #172033);
   font-weight: 700;
   cursor: pointer;

@@ -153,7 +153,7 @@ body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__n
   margin: 0 0 12px;
   padding: 10px 12px;
   border-radius: var(--k-radius-card);
-  background: var(--doke-surface-muted, #f7f9fb);
+  background: var(--doke-surface-muted, var(--k-surface-soft));
   color: var(--doke-text-secondary, #52606d);
   font-size: var(--k-text-small);
   line-height: 1.45;
@@ -178,7 +178,7 @@ body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__m
   min-height: 0;
   overflow: hidden;
   border-radius: var(--k-radius-card);
-  background: var(--doke-surface-muted, #eef2f6);
+  background: var(--doke-surface-muted, var(--k-tint));
 }
 
 body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__media img {

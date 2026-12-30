@@ -7,8 +7,8 @@
   --community-photo-muted: #657a95;
   --community-photo-blue: #226fbe;
   --community-photo-green: #149872;
-  --community-photo-surface: rgba(255, 255, 255, .94);
-  --community-photo-soft-surface: rgba(255, 255, 255, .86);
+  --community-photo-surface: rgba(var(--k-surface-rgb), .94);
+  --community-photo-soft-surface: rgba(var(--k-surface-rgb), .86);
   --community-photo-soft-border: var(--border-color-muted);
   --community-photo-shadow: var(--doke-elevation-surface-hover);
   --community-photo-shadow-strong: var(--doke-elevation-surface-hover);
@@ -53,7 +53,7 @@
     radial-gradient(circle at 35% 35%, #2168b7 0 9%, transparent 10%),
     radial-gradient(circle at 65% 35%, #2168b7 0 9%, transparent 10%),
     radial-gradient(circle at 50% 65%, #2168b7 0 10%, transparent 11%),
-    rgba(255, 255, 255, .9);
+    rgba(var(--k-surface-rgb), .9);
   box-shadow: var(--doke-elevation-surface);
 }
 
@@ -220,7 +220,7 @@
   margin: 0;
   padding: 0 9px;
   border: 0;
-  background: rgba(255, 255, 255, .78);
+  background: rgba(var(--k-surface-rgb), .78);
   box-shadow: var(--doke-elevation-control);
   backdrop-filter: blur(8px);
 }
@@ -535,7 +535,7 @@
   padding: 0 9px;
   border: 0;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, .82);
+  background: rgba(var(--k-surface-rgb), .82);
   box-shadow: var(--doke-elevation-surface);
   color: #0c7c61;
   font-size: .67rem;

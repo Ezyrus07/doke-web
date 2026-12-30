@@ -211,7 +211,7 @@ body.before-after-preview-open .before-after-preview {
   height: 58px;
   border-radius: 50%;
   border: 1px solid rgba(206, 219, 233, 0.96);
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(var(--k-surface-rgb), 0.96);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -421,7 +421,7 @@ body.before-after-preview-open .before-after-preview {
   grid-template-rows: minmax(0, 1fr) auto;
   padding: 18px;
   border-radius: var(--radius-2xl);
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(var(--k-surface-rgb), 0.72);
 }
 
 .before-after-preview__media {
@@ -483,7 +483,7 @@ body.before-after-preview-open .before-after-preview {
   min-height: var(--control-height-xs);
   padding: 0 15px;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(var(--k-surface-rgb), 0.9);
   color: #173b64;
   font-size: 0.84rem;
   font-weight: 900;
@@ -506,7 +506,7 @@ body.before-after-preview-open .before-after-preview {
   bottom: 0;
   left: var(--ba-position);
   width: 2px;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(var(--k-surface-rgb), 0.92);
   transform: translateX(-1px);
   box-shadow: 0 0 0 1px rgba(28, 61, 96, 0.08), 0 0 28px rgba(19, 51, 85, 0.25);
   transition: left 0.16s ease-out;

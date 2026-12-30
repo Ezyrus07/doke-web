@@ -13,7 +13,7 @@ body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .p
   gap: var(--doke-space-6, 24px);
   padding: var(--doke-space-5, 20px);
   border-radius: var(--doke-radius-lg, 22px);
-  background: var(--doke-surface-subtle, #f7fafd);
+  background: var(--doke-surface-subtle, var(--k-surface-soft));
 }
 
 body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-area--reviews .doke-reviews-bars {
@@ -54,7 +54,7 @@ body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .p
 body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-area--about .profile-inline-list li {
   min-height: var(--doke-control-height-sm, 38px);
   padding-inline: var(--doke-space-3, 12px);
-  background: var(--color-primary-soft, #e5f0f8);
+  background: var(--color-primary-soft, var(--k-skeleton));
 }
 
 @media (max-width: 760px) {

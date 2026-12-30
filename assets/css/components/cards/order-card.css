@@ -5,7 +5,7 @@
 .order-card {
   --order-accent: var(--doke-ui-blue-600, #21639b);
   --order-accent-deep: var(--doke-ui-blue-800, #17467a);
-  --order-accent-soft: var(--doke-ui-bg-blue, #eef5fc);
+  --order-accent-soft: var(--doke-ui-bg-blue, var(--k-tint));
   --order-accent-rgb: 33, 99, 155;
   position: relative;
   display: grid;
@@ -152,7 +152,7 @@
   align-items: center;
   justify-content: center;
   border: 2px solid var(--progress-muted);
-  background: var(--color-white);
+  background: var(--k-surface);
   color: var(--color-white);
   box-shadow: 0 0 0 4px #fff;
 }
@@ -174,7 +174,7 @@
 
 .order-card__progress-step.is-current .order-card__progress-marker {
   border-color: var(--progress-blue);
-  background: var(--color-white);
+  background: var(--k-surface);
   box-shadow: inset 0 0 0 5px #fff, 0 0 0 4px rgba(var(--order-accent-rgb), 0.13);
 }
 
@@ -332,7 +332,7 @@
 
 .order-card__button--secondary {
   border: var(--border-soft);
-  background: var(--color-white);
+  background: var(--k-surface);
   color: var(--doke-ui-blue-600, #21639b);
 }
 
@@ -562,7 +562,7 @@ body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__n
   margin: 0;
   padding: var(--space-2) var(--space-3, 12px);
   border-radius: var(--k-radius-control);
-  background: var(--color-surface-muted, #f4f7fb);
+  background: var(--color-surface-muted, var(--k-surface-soft));
   color: var(--color-text-muted);
   font-size: var(--k-text-small);
   line-height: 1.4;

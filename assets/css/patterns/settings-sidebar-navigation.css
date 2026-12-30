@@ -22,7 +22,7 @@ body .doke-settings-shell .settings-sidebar-search {
   padding: 4px 6px;
   border: 1px solid var(--doke-settings-border, rgba(24, 75, 118, 0.12));
   border-radius: var(--doke-settings-radius, 16px);
-  background: var(--doke-settings-surface, #fff);
+  background: var(--doke-settings-surface, var(--k-surface));
   box-shadow: var(--doke-elevation-surface, 0 8px 20px rgba(16, 60, 97, 0.06));
   box-sizing: border-box;
 }
@@ -30,7 +30,7 @@ body .doke-settings-shell .settings-sidebar-search {
 body .doke-settings-shell .settings-sidebar-search:focus-within {
   border-color: rgba(31, 93, 145, 0.24);
   outline: 0;
-  background: var(--doke-settings-surface, #fff);
+  background: var(--doke-settings-surface, var(--k-surface));
   box-shadow: 0 0 0 4px rgba(31, 93, 145, 0.08);
 }
 
@@ -178,7 +178,7 @@ body .doke-settings-shell .settings-sidebar__item span {
 body .doke-settings-shell .settings-sidebar__item:is(:hover, :focus-visible) {
   border-color: transparent;
   outline: 0;
-  background: var(--doke-settings-surface-muted, #f5f9fd);
+  background: var(--doke-settings-surface-muted, var(--k-surface-soft));
   color: var(--doke-settings-primary, #245f92);
   box-shadow: none;
   transform: translateY(-1px);
@@ -187,7 +187,7 @@ body .doke-settings-shell .settings-sidebar__item:is(:hover, :focus-visible) {
 body .doke-settings-shell .settings-sidebar__item.is-active,
 body .doke-settings-shell .settings-sidebar__item[aria-selected="true"] {
   border-color: var(--border-color-active, rgba(36, 95, 146, 0.2));
-  background: var(--doke-settings-primary-soft, #eaf3fa);
+  background: var(--doke-settings-primary-soft, var(--k-tint));
   color: var(--doke-settings-primary-strong, #174f7d);
   box-shadow: none;
   transform: none;

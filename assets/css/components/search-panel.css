@@ -7,7 +7,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: var(--space-3) var(--space-4) calc(var(--space-6, 32px) * 4);
-  background: var(--color-bg-page, #eef4fc);
+  background: var(--color-bg-page, var(--k-tint));
 }
 
 .search-panel__section[hidden] { display: none; }

@@ -495,7 +495,7 @@
     padding: 0 6px;
     border: 0;
     border-radius: 26px;
-    background: var(--color-white, #fff);
+    background: var(--k-surface);
     box-shadow: 0 4px 18px rgba(20, 50, 90, 0.12);
     box-sizing: border-box;
   }
@@ -960,7 +960,7 @@
 
   /* Verde mais escuro no atual, para o nome ser lido sobre o fundo claro. */
   body.doke-mobile-shell-mounted .doke-mobile-bottom-nav__item[aria-current="page"] {
-    background: color-mix(in srgb, var(--color-secondary, #14b8a6) 13%, #fff);
+    background: color-mix(in srgb, var(--color-secondary, #14b8a6) 13%, var(--k-surface));
     color: color-mix(in srgb, var(--color-secondary, #14b8a6) 60%, #06302b);
   }
 }
@@ -1125,7 +1125,7 @@
     padding: 0 12px;
     border: var(--border-soft);
     border-radius: var(--radius-sm);
-    background: rgba(255, 255, 255, 0.98);
+    background: rgba(var(--k-surface-rgb), 0.98);
     color: var(--doke-mobile-shell-ink);
     -webkit-text-fill-color: var(--doke-mobile-shell-ink);
     box-shadow: none;

@@ -17,7 +17,7 @@
   --doke-header-control-size: 44px;
   --doke-header-control-radius: 16px;
   --doke-header-gap: 12px;
-  --doke-header-bg: rgba(255, 255, 255, 0.94);
+  --doke-header-bg: rgba(var(--k-surface-rgb), 0.94);
   --doke-header-border: 1px solid var(--surface-border-subtle, rgba(15, 45, 75, 0.08));
   --doke-header-shadow: var(--doke-elevation-surface);
   --doke-header-ink: var(--color-primary, #0b335d);
@@ -275,7 +275,7 @@ body[data-page].has-global-header {
   --doke-header-profile-copy-width: calc(var(--doke-header-profile-width) - var(--doke-header-avatar-size) - 28px);
   --doke-header-avatar-size: 36px;
   --doke-header-gap: 8px;
-  --doke-header-bg: rgba(255, 255, 255, 0.9);
+  --doke-header-bg: rgba(var(--k-surface-rgb), 0.9);
   --doke-header-border: 1px solid rgba(24, 75, 118, 0.08);
   --doke-header-shadow: var(--doke-elevation-surface);
   --doke-header-shadow-hover: var(--doke-elevation-surface);
@@ -410,7 +410,7 @@ body[data-page].has-global-header .app-header :is(
   .doke-icon-btn
 ):hover {
   border-color: rgba(24, 75, 118, 0.12);
-  background: rgba(255, 255, 255, 0.98);
+  background: rgba(var(--k-surface-rgb), 0.98);
   box-shadow: none;
   transform: none;
 }
@@ -494,7 +494,7 @@ body[data-page].has-global-header .app-header .topbar-profile__button {
 
 body[data-page].has-global-header .app-header :is(.home-side-meta__profile, .app-header__profile):hover {
   border-color: rgba(24, 75, 118, 0.12);
-  background: rgba(255, 255, 255, 0.98);
+  background: rgba(var(--k-surface-rgb), 0.98);
   box-shadow: none;
   transform: none;
 }
@@ -646,7 +646,7 @@ body[data-page].has-global-header .app-header .home-side-meta__profile-caret-but
     padding: calc((var(--doke-header-profile-height, 46px) - var(--doke-header-avatar-size, 34px)) / 2);
     border: var(--doke-header-border, 1px solid rgba(15, 45, 75, 0.08));
     border-radius: var(--doke-header-control-radius, var(--radius-base));
-    background: var(--doke-header-bg, rgba(255, 255, 255, 0.94));
+    background: var(--doke-header-bg, rgba(var(--k-surface-rgb), 0.94));
     box-shadow: var(--doke-header-shadow, 0 8px 22px rgba(15, 45, 75, 0.055));
     overflow: hidden;
   }
@@ -686,7 +686,7 @@ body[data-page].has-global-header {
   --doke-header-control-size: 46px;
   --doke-header-profile-height: 46px;
   --doke-header-avatar-size: 36px;
-  --doke-header-bg: rgba(255, 255, 255, 0.9);
+  --doke-header-bg: rgba(var(--k-surface-rgb), 0.9);
   --doke-header-shadow: var(--doke-elevation-surface);
   --doke-header-shadow-hover: var(--doke-elevation-surface);
 }
@@ -912,14 +912,14 @@ body[data-page].has-global-header .app-header .home-side-meta__tablet-menu {
   body:is(.orders-page-shell, .notifications-page-shell).has-global-header
   .app-header.home-side-meta .page-header-context__action:is(:hover, :focus-visible) {
     border-color: rgba(24, 75, 118, 0.12);
-    background: rgba(255, 255, 255, 0.98);
+    background: rgba(var(--k-surface-rgb), 0.98);
     transform: translateY(-1px);
   }
 
   body:is(.orders-page-shell, .notifications-page-shell).has-global-header
   .app-header.home-side-meta .page-header-context__action:is(:focus-visible) {
     border-color: rgba(24, 75, 118, 0.12);
-    background: rgba(255, 255, 255, 0.98);
+    background: rgba(var(--k-surface-rgb), 0.98);
     box-shadow: var(--doke-header-shadow-hover);
     transform: translateY(-1px);
   }
@@ -1036,12 +1036,12 @@ body[data-page].has-global-header {
 
   body[data-page].has-global-header .app-header .home-side-meta__location:is(:hover, :focus-visible) {
     border-color: rgba(24, 75, 118, 0.12);
-    background: rgba(255, 255, 255, 0.98);
+    background: rgba(var(--k-surface-rgb), 0.98);
   }
 
   body[data-page].has-global-header .app-header .home-side-meta__location:is(:focus-visible) {
     border-color: rgba(24, 75, 118, 0.12);
-    background: rgba(255, 255, 255, 0.98);
+    background: rgba(var(--k-surface-rgb), 0.98);
     box-shadow: var(--doke-header-shadow-hover, var(--doke-header-shadow));
   }
 
@@ -1221,7 +1221,7 @@ body[data-page].has-global-header {
   min-height: var(--doke-header-control-size, 44px);
   border: var(--doke-header-border);
   border-radius: var(--doke-header-control-radius, var(--radius-base));
-  background: var(--doke-header-bg, rgba(255, 255, 255, 0.94));
+  background: var(--doke-header-bg, rgba(var(--k-surface-rgb), 0.94));
   color: var(--doke-header-ink, #0b335d);
   box-shadow: none;
   padding: 0 14px;
@@ -1557,7 +1557,7 @@ body[data-page] .app-header .home-side-meta__search-form.is-expanded {
   padding: 0 0 0 14px;
   border: var(--doke-header-border);
   border-radius: var(--doke-header-control-radius, var(--radius-base));
-  background: var(--doke-header-bg, #fff);
+  background: var(--doke-header-bg, var(--k-surface));
 }
 
 .app-header .home-side-meta__search-form.is-expanded::before {

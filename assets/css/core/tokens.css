@@ -72,6 +72,8 @@
   --k-touch: 44px;
   /* Cores do padrão. O fundo e o texto têm nomes separados para o modo escuro trocar um sem o outro. */
   --k-surface: #ffffff;
+  --k-surface-rgb: 255, 255, 255;
+  --k-skeleton: #e4eef6;
   --k-surface-soft: #f8fbff;
   --k-tint: #eef5fb;
   --k-tint-strong: #e7f1fb;
@@ -86,7 +88,7 @@
   --color-bg: #ecedf2;
   --color-search-bg: #dce9f8;
   --color-bg-soft: #f6f9fc;
-  --color-surface: #ffffff;
+  --color-surface: var(--k-surface);
   --color-surface-muted: #f8fafc;
   --color-surface-raised: rgba(255, 255, 255, 0.96);
   --color-surface-glass: rgba(255, 255, 255, 0.92);
@@ -270,7 +272,7 @@
   --shadow-control: 0 3px 10px rgba(15, 45, 75, 0.04);
   --shadow-dock: 0 18px 50px rgba(15, 23, 42, 0.14);
   /* White-control elevation is reserved for standalone controls. */
-  --doke-white-control-bg: #ffffff;
+  --doke-white-control-bg: var(--k-surface);
   --doke-white-control-border: 0;
   --doke-white-control-shadow: 0 3px 12px rgba(24, 75, 118, 0.065);
   --doke-white-control-shadow-hover: 0 7px 18px rgba(24, 75, 118, 0.09);
@@ -423,7 +425,7 @@
   --modal-control-border-color: transparent;
   --modal-control-border: 0;
   --modal-control-border-focus: rgba(var(--color-primary-rgb), 0.34);
-  --modal-control-bg: #fbfdff;
+  --modal-control-bg: var(--k-surface-soft);
   --modal-close-bg: var(--control-bg-soft-primary);
   --modal-close-bg-hover: var(--control-bg-soft-primary-hover);
   --modal-close-border: 0;
@@ -671,7 +673,7 @@
   --form-choice-active-bg: var(--control-bg-soft-primary);
   --form-choice-active-border: var(--border-width) var(--border-style) var(--control-outline-soft-primary-active);
   --form-choice-active-shadow: var(--shadow-control-soft);
-  --form-upload-bg: #fbfdff;
+  --form-upload-bg: var(--k-surface-soft);
   --form-upload-border: var(--border-width) dashed rgba(var(--color-primary-rgb), 0.32);
   --form-upload-radius: var(--radius-base);
   --form-flow-track-bg: rgba(var(--color-primary-rgb), 0.10);
@@ -762,8 +764,8 @@
   --state-accent-border: transparent;
   --state-accent-color: var(--color-secondary-strong);
   --state-focus-ring: var(--doke-visual-focus-ring);
-  --state-loading-surface: #e4eef6;
-  --state-loading-sheen: rgba(255, 255, 255, 0.72);
+  --state-loading-surface: var(--k-skeleton);
+  --state-loading-sheen: rgba(var(--k-surface-rgb), 0.72);
   --state-loading-duration: 1.25s;
   --state-loading-track: rgba(var(--color-primary-rgb), 0.14);
   --state-loading-size: 52px;

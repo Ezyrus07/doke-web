@@ -423,7 +423,7 @@
 .doke-modal-surface .ui-select.is-open .ui-select__trigger,
 .doke-modal-surface .ui-select__trigger:focus-visible {
   border-color: transparent;
-  background-color: var(--doke-modal-visual-field-focus, #ffffff);
+  background-color: var(--doke-modal-visual-field-focus, var(--k-surface));
   box-shadow: var(--doke-white-control-shadow-focus);
 }
 
@@ -923,7 +923,7 @@
     gap: 8px;
     padding: 12px 18px max(14px, env(safe-area-inset-bottom));
     border-top: 0;
-    background: rgba(255, 255, 255, 0.98);
+    background: rgba(var(--k-surface-rgb), 0.98);
     box-shadow: var(--shadow-xs);
   }
 

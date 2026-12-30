@@ -66,7 +66,7 @@ body.doke-submission-feedback-open {
   border-radius: inherit;
   background:
     radial-gradient(circle at 0% 0%, rgba(42, 95, 144, 0.08), transparent 36%),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.72), transparent 44%);
+    linear-gradient(135deg, rgba(var(--k-surface-rgb), 0.72), transparent 44%);
 }
 
 .doke-submission-feedback__surface > * {

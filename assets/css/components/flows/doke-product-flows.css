@@ -76,7 +76,7 @@
 }
 
 .doke-flow__panel {
-  background: var(--doke-surface, #fff);
+  background: var(--doke-surface, var(--k-surface));
   border: 1px solid var(--doke-border, var(--border-color-strong));
   border-radius: var(--doke-radius-lg, var(--radius-surface));
   box-shadow: var(--doke-shadow-soft, 0 18px 42px rgba(15, 45, 80, 0.08));
@@ -169,7 +169,7 @@
 
 .doke-flow-step__dot {
   align-items: center;
-  background: var(--doke-brand-soft, #eaf4fb);
+  background: var(--doke-brand-soft, var(--k-tint));
   border-radius: var(--doke-radius-pill, var(--radius-pill));
   color: var(--doke-brand, #1f6fae);
   display: inline-flex;
@@ -211,7 +211,7 @@
 
 .doke-message-composer {
   align-items: end;
-  background: var(--doke-surface, #fff);
+  background: var(--doke-surface, var(--k-surface));
   border: 1px solid var(--doke-border, var(--border-color-strong));
   border-radius: var(--doke-radius-lg, var(--radius-surface));
   display: grid;

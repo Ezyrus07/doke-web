@@ -442,7 +442,7 @@ body[data-page="carteira"] .wallet-hydration-skeleton__panel {
   body[data-page="carteira"] .wallet-hero {
     min-height: 0;
     border-color: rgba(24, 75, 118, 0.08);
-    background: var(--doke-surface, #fff);
+    background: var(--doke-surface, var(--k-surface));
     color: var(--doke-text, #12385f);
     box-shadow: var(--doke-elevation-surface-hover);
   }
@@ -765,7 +765,7 @@ body[data-page="carteira"] .wallet-hydration-skeleton__hero {
     padding: clamp(14px, 3.2vw, 18px);
     border: 1px solid rgba(24, 75, 118, 0.08);
     border-radius: var(--radius-exact-20);
-    background: linear-gradient(180deg, #fff, rgba(248, 252, 255, 0.82));
+    background: linear-gradient(180deg, var(--k-surface), rgba(248, 252, 255, 0.82));
     box-shadow: var(--doke-elevation-surface);
     overflow: hidden;
   }
@@ -1120,7 +1120,7 @@ body[data-page="carteira"] .wallet-hydration-skeleton__hero {
     gap: var(--toolbar-gap-compact);
     min-height: 0;
     border-radius: var(--radius-md);
-    background: linear-gradient(180deg, #fff, rgba(248, 252, 255, 0.82));
+    background: linear-gradient(180deg, var(--k-surface), rgba(248, 252, 255, 0.82));
   }
 
   body[data-page="carteira"] .wallet-transaction__icon {

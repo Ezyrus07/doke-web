@@ -283,7 +283,7 @@
   body.worker-preview-open .worker-preview__action-icon {
     border-radius: var(--radius-pill);
     color: #12385f;
-    background: rgba(255, 255, 255, 0.94);
+    background: rgba(var(--k-surface-rgb), 0.94);
     border: 1px solid rgba(255, 255, 255, 0.7);
     box-shadow: 0 12px 24px rgba(0, 0, 0, 0.24);
     -webkit-backdrop-filter: blur(12px);
@@ -322,7 +322,7 @@
   body.worker-preview-open .worker-preview__name-line a,
   body.worker-preview-open .worker-preview__service {
     color: #12385f;
-    background: rgba(255, 255, 255, 0.92);
+    background: rgba(var(--k-surface-rgb), 0.92);
     border-color: rgba(255, 255, 255, 0.7);
   }
 

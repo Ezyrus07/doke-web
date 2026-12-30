@@ -5,7 +5,7 @@
    may only add non-geometric visual placeholders. */
 
 :root {
-  --doke-loading-surface: var(--state-loading-surface, #e4eef6);
+  --doke-loading-surface: var(--state-loading-surface, var(--k-skeleton));
   --doke-loading-sheen: var(--state-loading-sheen, rgba(255, 255, 255, 0.72));
   --doke-loading-duration: var(--state-loading-duration, 1.25s);
 }
@@ -135,7 +135,7 @@ html .doke-page-hydration-skeleton[hidden] {
   min-inline-size: 0;
   border: 1px solid var(--doke-card-border, rgba(24, 75, 118, 0.10));
   border-radius: var(--radius-surface, 24px);
-  background: var(--color-surface-raised, rgba(255, 255, 255, 0.96));
+  background: var(--color-surface-raised, rgba(var(--k-surface-rgb), 0.96));
   box-shadow: var(--doke-elevation-surface, 0 18px 42px rgba(24, 75, 118, 0.07));
 }
 
@@ -411,7 +411,7 @@ html .doke-page-hydration-skeleton[hidden] {
   min-inline-size: 0;
   border: 1px solid var(--doke-border-subtle, rgba(15, 23, 42, 0.08));
   border-radius: var(--doke-radius-card, 16px);
-  background: var(--doke-surface, #fff);
+  background: var(--doke-surface, var(--k-surface));
 }
 
 :where(.doke-page-hydration-skeleton--home) .doke-page-hydration-skeleton__home-ad-media {
@@ -539,7 +539,7 @@ html .doke-page-hydration-skeleton[hidden] {
   overflow: hidden;
   border: 1px solid var(--doke-border-subtle, rgba(15, 23, 42, 0.08));
   border-radius: var(--doke-radius-card, 16px);
-  background: var(--doke-surface, #fff);
+  background: var(--doke-surface, var(--k-surface));
 }
 
 :where(.doke-page-hydration-skeleton--home) .doke-page-hydration-skeleton__home-publication-media {
