@@ -232,10 +232,10 @@
     if (key === 'quoteMode') return quoteModeLabel(snapshot);
     if (key === 'price') return window.KontratServicePrice(snapshot);
     if (key === 'description') return clean(snapshot && (snapshot.description || snapshot.fullDescription)) || 'Não informado';
-    if (key === 'images') return Array.isArray(value) ? String(value.length) + ' imagem(ns)' : '0 imagens';
+    if (key === 'images') return Array.isArray(value) ? value.length + (value.length === 1 ? ' imagem' : ' imagens') : '0 imagens';
     if (key === 'quoteTemplate') {
       var questions = value && Array.isArray(value.questions) ? value.questions : [];
-      return questions.length ? String(questions.length) + ' pergunta(s)' : 'Sem perguntas personalizadas';
+      return questions.length ? questions.length + (questions.length === 1 ? ' pergunta' : ' perguntas') : 'Sem perguntas personalizadas';
     }
     if (Array.isArray(value)) return value.length ? value.join(', ') : 'Não informado';
     if (value && typeof value === 'object') return JSON.stringify(value);
@@ -447,7 +447,7 @@
     header.className = 'admin-ad-review__section-header';
     var copy = document.createElement('div');
     appendText(copy, 'h2', '', 'Histórico e auditoria');
-    appendText(header, 'strong', 'admin-ad-review__section-count', events.length + ' evento(s)');
+    appendText(header, 'strong', 'admin-ad-review__section-count', events.length + (events.length === 1 ? ' evento' : ' eventos'));
     header.prepend(copy);
     section.appendChild(header);
     section.appendChild(versionsOverview(versions, currentVersionId));

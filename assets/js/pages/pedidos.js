@@ -351,7 +351,7 @@
         const hasEvents = eventsByDaté.has(isoDaté);
         const active = isoDaté === currentPlannerDaté;
         cells.push(
-          `<button class="orders-planner__day${hasEvents ? ' has-events' : ''}${active ? ' is-active' : ''}" type="button" data-orders-day="${isoDaté}" aria-pressed="${active}"${isoDaté === plannerLocalDateKey(new Date()) ? ' aria-current="date"' : ''} aria-label="${day}${hasEvents ? ', ' + getPlannerVisibleEventsCount(isoDaté) + ' compromisso(s)' : ''}">${day}</button>`
+          `<button class="orders-planner__day${hasEvents ? ' has-events' : ''}${active ? ' is-active' : ''}" type="button" data-orders-day="${isoDaté}" aria-pressed="${active}"${isoDaté === plannerLocalDateKey(new Date()) ? ' aria-current="date"' : ''} aria-label="${day}${hasEvents ? ', ' + getPlannerVisibleEventsCount(isoDaté) + (getPlannerVisibleEventsCount(isoDaté) === 1 ? ' compromisso' : ' compromissos') : ''}">${day}</button>`
         );
       }
 

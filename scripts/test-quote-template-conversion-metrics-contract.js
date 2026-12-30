@@ -73,7 +73,7 @@ check(profileHtml.includes('quote-template-metrics-repository.js') && profileHtm
 check(announceHtml.includes('quote-template-metrics-repository.js') && announceHtml.includes('quote-template-metrics-service.js'), 'listing form does not load metrics layers before the builder');
 check(budgetHtml.includes('quote-template-metrics-repository.js') && budgetHtml.includes('quote-template-metrics-service.js'), 'budget page does not load metrics layers');
 check(profilePageCss.includes('quote-template-metrics.css'), 'owner page does not import the canonical metrics component');
-check(profileController.includes('A causa do abandono continua indeterminada'), 'abandonment insight must avoid causal claims');
+check(profileController.includes('Não dá para saber o motivo'), 'abandonment insight must avoid causal claims');
 check(profileController.includes('sample.hidden = totals.started >= 20'), 'small sample guidance is missing');
 check(profileCss.includes('.quote-template-metrics__summary') && profileCss.includes('.quote-template-metric-row__grid'), 'responsive visual contract is missing');
 

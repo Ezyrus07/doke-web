@@ -235,7 +235,7 @@
     if (!persistedEvidence) {
       notice.textContent = 'Este envio não possui todos os caminhos dos arquivos no Storage. Solicite um novo envio antes de aprovar.';
     } else if (!reviewableEvidence) {
-      notice.textContent = 'Não foi possível abrir ' + previewFailures.length + ' arquivo(s). Atualize a página antes de aprovar.';
+      notice.textContent = 'Não foi possível abrir ' + previewFailures.length + (previewFailures.length === 1 ? ' arquivo' : ' arquivos') + '. Atualize a página antes de aprovar.';
     } else {
       notice.textContent = '';
     }

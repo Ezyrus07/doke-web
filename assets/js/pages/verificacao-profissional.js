@@ -187,7 +187,7 @@
       if (addressTarget) addressTarget.textContent = [data.street, data.number, data.city, data.state].filter(Boolean).join(', ') || 'Não informado';
       var fileNames = ['documentFront', 'documentBack', 'selfieDocument', 'proofOfAddress', 'businessDocument']
         .map(function (key) { return data[key] && data[key].fileName; }).filter(Boolean);
-      if (filesTarget) filesTarget.textContent = fileNames.length ? fileNames.length + ' arquivo(s) selecionado(s)' : 'Não informados';
+      if (filesTarget) filesTarget.textContent = fileNames.length ? fileNames.length + (fileNames.length === 1 ? ' arquivo selecionado' : ' arquivos selecionados') : 'Não informados';
     }
 
     function setStep(step, options) {

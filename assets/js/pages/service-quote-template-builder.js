@@ -281,11 +281,11 @@
       const copies = {
         collect_more_data: {
           title: 'Aguarde uma amostra maior',
-          body: `Há ${item.formsStarted || 0} início(s) registrados. Use pelo menos 10 antes de alterar o formulário com base na taxa.`
+          body: `Pedidos começados até agora: ${item.formsStarted || 0}. Espere pelo menos 10 antes de mudar o formulário.`
         },
         investigate_dropoff_question: {
           title: 'Revise uma pergunta com saídas concentradas',
-          body: `“${item.topDropoffQuestionLabel || 'Pergunta não identificada'}” aparece como último ponto em ${item.topDropoffCount || 0} abandono(s). Considere simplificar, tornar opcional ou mover para o final.`
+          body: `“${item.topDropoffQuestionLabel || 'Pergunta não identificada'}” foi onde o cliente parou ${item.topDropoffCount === 1 ? '1 vez' : `${item.topDropoffCount || 0} vezes`}. Simplifique, deixe opcional ou mova para o final.`
         },
         reduce_question_count: {
           title: 'Considere reduzir perguntas',
@@ -358,7 +358,7 @@
             setSmartGuidance(null, {
               tone: questions.length > recommended ? 'warning' : 'positive',
               title: questions.length > recommended ? 'Seu formulário está acima da referência' : 'Quantidade alinhada à categoria',
-              body: `Seus formulários de ${benchmark.templateCategory || 'esta categoria'} com melhor desempenho usam cerca de ${recommended} pergunta(s). A referência atual de envio é ${benchmark.submissionRate || 0}%.`
+              body: `Seus formulários de ${benchmark.templateCategory || 'esta categoria'} com melhor desempenho usam cerca de ${recommended === 1 ? '1 pergunta' : `${recommended} perguntas`}. A referência atual de envio é ${benchmark.submissionRate || 0}%.`
             });
             return;
           }

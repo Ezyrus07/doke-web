@@ -49,7 +49,7 @@ check(profileController.includes('Nenhuma mudança é aplicada automaticamente')
 check(profileController.includes('recommendationCopy'), 'recommendation explanations are missing');
 check(profileController.includes('confidenceLabel'), 'confidence label is missing');
 check(profileController.includes('Revisar formulário'), 'recommendations are not actionable');
-check(profileController.includes('A causa do abandono continua indeterminada'), 'dropoff language makes an unsupported causal claim');
+check(profileController.includes('Não dá para saber o motivo'), 'dropoff language makes an unsupported causal claim');
 check(profileCss.includes('.quote-template-insights') && profileCss.includes('.quote-template-insight-card'), 'smart insight visual anatomy is missing');
 check(profileCss.includes('@media (max-width: 600px)'), 'smart insight mobile contract is missing');
 

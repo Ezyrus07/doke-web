@@ -92,7 +92,7 @@
       var values = {
         investigate_dropoff_question: {
           title: 'Revise uma pergunta com saídas concentradas',
-          body: 'A pergunta “' + (item.topDropoffQuestionLabel || 'não identificada') + '” foi o último ponto registrado em ' + number(item.topDropoffCount) + ' abandono(s).',
+          body: 'A pergunta “' + (item.topDropoffQuestionLabel || 'não identificada') + '” foi onde o cliente parou ' + number(item.topDropoffCount) + (Number(item.topDropoffCount) === 1 ? ' vez.' : ' vezes.'),
           evidence: percent(item.topDropoffShare) + ' dos abandonos deste formulário terminaram nesse ponto. Simplifique o texto, torne-a opcional ou mova-a para o final.'
         },
         reduce_question_count: {
@@ -170,7 +170,7 @@
       if (dropoff && !hasSuggestion && metric.formsStarted >= 5) {
         var insight = document.createElement('p');
         insight.className = 'quote-template-metric-row__insight';
-        insight.textContent = 'Última pergunta antes de ' + number(dropoff.abandonmentCount) + ' abandono(s): “' + dropoff.lastQuestionLabel + '”. A causa do abandono continua indeterminada.';
+        insight.textContent = number(dropoff.abandonmentCount) + (Number(dropoff.abandonmentCount) === 1 ? ' cliente parou' : ' clientes pararam') + ' na pergunta “' + dropoff.lastQuestionLabel + '”. Não dá para saber o motivo.';
         article.appendChild(insight);
       }
       return article;

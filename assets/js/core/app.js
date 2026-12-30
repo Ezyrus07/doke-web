@@ -1193,7 +1193,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/components/product-orders.js?v=20261230-denovo-1",
     "assets/js/components/orders-products.js?v=20261230-tentar-1",
     "assets/js/components/compare-proposals.js?v=20261229-revisao-v1",
-    "assets/js/pages/pedidos.js?v=20261230-textos-1"
+    "assets/js/pages/pedidos.js?v=20261230-singular-1"
   ],
   "/mensagens.html": [
     "assets/js/components/chat-composer-tools.js?v=20261219-mais-v1",
@@ -1266,7 +1266,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/tornar-profissional.js?v=20261214-marca-v2"
   ],
   "/verificacao-profissional.html": [
-    "assets/js/pages/verificacao-profissional.js?v=20261230-erro-claro-1"
+    "assets/js/pages/verificacao-profissional.js?v=20261230-singular-1"
   ]
 };
 
