@@ -68,20 +68,17 @@
       count.textContent = String(waiting);
       count.hidden = !waiting;
     };
-    const failed = (box, name, error, text) => {
-      console.warn('[KontratOrdersProducts:' + name + ']', error);
-      const message = document.createElement('p');
-      message.className = 'doke-error-state';
-      message.textContent = text;
-      box.replaceChildren(message);
+    // Cada lista tenta de novo sozinha: a que já chegou fica como está.
+    const fill = async (box, name, text, task) => {
+      try { await task(); } catch (error) {
+        console.warn('[KontratOrdersProducts:' + name + ']', error);
+        root.KontratLoadFailed.show(box, text, () => fill(box, name, text, task));
+      }
     };
-    renderRentals(api, rentalsList, sales, changed('rentals'))
-      .catch((error) => failed(rentalsList, 'rentals', error, 'Não foi possível carregar os aluguéis. Atualize a página.'));
-    try {
-      await root.KontratProductOrders.render(list, api, { sales, changed: changed('products') });
-    } catch (error) {
-      failed(list, 'products', error, 'Não foi possível carregar os pedidos de produtos. Atualize a página.');
-    }
+    await Promise.all([
+      fill(rentalsList, 'rentals', 'Não foi possível carregar os aluguéis.', () => renderRentals(api, rentalsList, sales, changed('rentals'))),
+      fill(list, 'products', 'Não foi possível carregar os pedidos de produtos.', () => root.KontratProductOrders.render(list, api, { sales, changed: changed('products') }))
+    ]);
   }
 
   async function renderRentals(api, list, sales, changed) {

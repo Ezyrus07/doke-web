@@ -46,7 +46,7 @@ function fake({ data, fail, hang }) {
       in: (k, v) => { tests.push((r) => v.includes(r[k])); return q; },
       gte: (k, v) => { tests.push((r) => r[k] >= v); return q; },
       not: (k) => { tests.push((r) => r[k] !== null); return q; },
-      then: (resolve) => hang === table ? new Promise(() => {}) : resolve(fail === table ? { data: null, error: { message: 'fora do ar' } }
+      then: (resolve) => hang === table ? new Promise(() => {}) : resolve((window.down ?? fail) === table ? { data: null, error: { message: 'fora do ar' } }
         : { data: (data[table] || []).filter((r) => tests.every((t) => t(r))), error: null }) };
     return q;
   };
@@ -72,7 +72,7 @@ function fake({ data, fail, hang }) {
     await tab.route((u) => !u.href.startsWith(origin), (route) => route.abort());
     await tab.goto(origin + '/pedidos.html' + query);
     await tab.evaluate(fake, options);
-    for (const script of ['rental-calendar.js', 'device-share.js', 'orders-agenda.js', 'orders-products.js']) await tab.addScriptTag({ url: origin + '/assets/js/components/' + script });
+    for (const script of ['load-failed.js', 'rental-calendar.js', 'device-share.js', 'orders-agenda.js', 'orders-products.js']) await tab.addScriptTag({ url: origin + '/assets/js/components/' + script });
     return tab;
   };
   try {
@@ -179,8 +179,13 @@ function fake({ data, fail, hang }) {
 
     // Falha de leitura é dita, sem parecer agenda vazia.
     tab = await open({ data: DATA, fail: 'rental_requests' }, '?tipo=agenda');
-    await tab.getByText('Não foi possível carregar a agenda. Atualize a página.').waitFor();
+    await tab.getByText('Não foi possível carregar a agenda.').waitFor();
     assert.strictEqual(await tab.getByText('Nada marcado por enquanto.').count(), 0);
+    // O banco voltou: o botão traz a agenda sem recarregar a página.
+    await tab.evaluate(() => { window.down = ''; });
+    await tab.locator('[data-orders-agenda]').getByRole('button', { name: 'Tentar novamente' }).click();
+    await tab.locator('[data-orders-agenda] article').first().waitFor();
+    assert.strictEqual(await tab.locator('[data-orders-agenda] .doke-error-state').count(), 0);
     await tab.close();
     // O filtro é uma lista só, com os números; o botão mostra quantos esperam você.
     tab = await open({ data: {} });

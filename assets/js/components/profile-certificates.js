@@ -134,7 +134,12 @@
     async function load() {
       const { data, error } = await api.from(table).select('id,professional_id,title,issuer,year,status')
         .eq('professional_id', ownerId).order('year', { ascending: false }).order('created_at', { ascending: false });
-      if (error) { status.textContent = 'Não foi possível carregar os certificados.'; return; }
+      if (error) {
+        status.textContent = '';
+        empty.hidden = true;
+        root.KontratLoadFailed.show(list, 'Não foi possível carregar os certificados.', load);
+        return;
+      }
       // O admin enxerga os pendentes no banco; no perfil dos outros aparecem só os aprovados.
       const rows = owner ? data : data.filter((row) => row.status === 'approved');
       const signed = rows.length ? await api.storage.from(bucket).createSignedUrls(rows.map(pathOf), 3600) : { data: [] };

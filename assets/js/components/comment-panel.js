@@ -121,8 +121,8 @@
         status.textContent = source.viewerId ? '' : 'Entre na sua conta para comentar.';
         list.scrollTop = list.scrollHeight;
       } catch {
-        list.replaceChildren();
-        status.textContent = 'Não foi possível carregar os comentários.';
+        status.textContent = '';
+        root.KontratLoadFailed.show(list, 'Não foi possível carregar os comentários.', refresh);
       }
       list.removeAttribute('aria-busy');
       sync();

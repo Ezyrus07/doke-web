@@ -43,6 +43,7 @@ function fake({ viewer, admin = false, more = false, queue = 0, rentals = [] }) 
       ilike: (k, v) => { window.log.push(['busca', v]); const text = v.slice(1, -1).toLowerCase(); tests.push((r) => r[k].toLowerCase().includes(text)); return q; },
       update: (patch) => { q.patch = patch; return q; },
       then: (resolve) => {
+        if (window.down) return resolve({ data: null, error: { message: 'fora do ar' } });
         if (q.patch) window.log.push(['update', table, q.patch]);
         const source = table === 'product_variants' ? db.products.flatMap((p) => p.product_variants) : db[table];
         const data = source.filter((r) => tests.every((t) => t(r)));
@@ -102,6 +103,7 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
     const tab = await browser.newPage({ viewport: { width, height: 900 } });
     await tab.route((u) => !u.href.startsWith(origin), (route) => route.abort());
     await tab.goto(origin + url);
+    await tab.evaluate((down) => { window.down = down; }, options.down || false);
     await tab.evaluate(fake, options);
     for (const script of scripts) await tab.addScriptTag({ url: origin + '/assets/js/' + script });
     return tab;
@@ -195,6 +197,19 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
     await tab.close();
     tab = await open('/produto.html?id=nao-existe', { viewer: null }, ['components/profile-products.js', 'components/product-view.js', 'pages/produto.js']);
     await tab.getByText('não está disponível').waitFor();
+    await tab.close();
+    // Sem internet não é produto que não existe; na loja, o botão traz a lista de volta.
+    tab = await open('/produto.html?id=Bolo', { viewer: null, down: true }, ['components/load-failed.js', 'components/profile-products.js', 'components/product-view.js', 'pages/produto.js'], 390);
+    await tab.getByText('Não foi possível carregar o produto.').waitFor();
+    assert.strictEqual(await tab.getByText('não está disponível').count(), 0);
+    if (shots) await tab.screenshot({ path: shots + '/falha-produto.png' });
+    await tab.close();
+    tab = await open('/produtos.html', { viewer: null, down: true }, ['components/load-failed.js', 'components/profile-products.js', 'components/store-card.js', 'pages/produtos.js']);
+    if (shots) { await tab.locator('.doke-error-state').waitFor(); await tab.screenshot({ path: shots + '/falha-loja.png' }); }
+    await tab.evaluate(() => { window.down = false; });
+    await tab.getByRole('button', { name: 'Tentar novamente' }).click();
+    await tab.locator('.store-card').first().waitFor();
+    assert.strictEqual(await tab.locator('.doke-error-state').count(), 0);
     await tab.close();
 
     // Quem não é admin não vê a aba; o admin aprova.

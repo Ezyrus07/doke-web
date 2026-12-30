@@ -214,10 +214,16 @@
   color: var(--state-description-color, var(--color-muted, #667085));
 }
 
-/* Erro é um cartão como os outros: sem caixa vermelha nem contorno colorido. */
+/* Erro é um cartão como os outros: sem caixa vermelha nem contorno colorido. Dentro de uma grade, ocupa a linha toda. */
 .doke-error-state:not([hidden]) {
-  color: var(--state-title-color);
-  font-weight: var(--state-title-weight);
+  grid-column: 1 / -1;
+  align-content: center;
+}
+
+.doke-error-state > p {
+  max-width: 48ch;
+  margin: 0;
+  line-height: var(--state-description-line-height);
 }
 
 /* Author-level display rules must not override the native hidden contract. */

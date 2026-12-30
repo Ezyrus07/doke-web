@@ -135,7 +135,7 @@
       draw(box, today, events);
     } catch (error) {
       console.warn('[KontratOrdersAgenda]', error);
-      box.replaceChildren(node('p', 'doke-error-state', 'Não foi possível carregar a agenda. Atualize a página.'));
+      root.KontratLoadFailed.show(box, 'Não foi possível carregar a agenda.', () => render(box, api));
     }
   }
 

@@ -315,7 +315,12 @@
     async function load() {
       const { data, error } = await api.from('products').select(columns)
         .eq('seller_id', ownerId).order('created_at', { ascending: false });
-      if (error) { status.textContent = 'Não foi possível carregar os produtos.'; return; }
+      if (error) {
+        status.textContent = '';
+        empty.hidden = sides.hidden = true;
+        root.KontratLoadFailed.show(list, 'Não foi possível carregar os produtos.', load);
+        return;
+      }
       // O admin enxerga tudo no banco; no perfil dos outros aparece só o que está à venda.
       const rows = owner ? data : data.filter((row) => row.review_status === 'approved' && !row.paused);
       urls = await signedUrls(api, rows);

@@ -236,6 +236,8 @@
       const id = new URLSearchParams(root.location.search).get('id');
       if (!api) { fail('Produtos indisponíveis agora.'); return; }
       const found = id ? await api.from('products').select(columns).eq('id', id) : { data: [] };
+      // Sem resposta não é produto que não existe.
+      if (found.error) throw found.error;
       const row = found.data?.[0];
       if (!row) { fail('Este produto não está disponível.'); return; }
 
@@ -287,7 +289,9 @@
       crumbs.setAttribute('aria-label', 'Você está em');
       const back = node('a', '', 'Produtos');
       back.href = 'produtos.html';
-      crumbs.append(back, node('span', '', '›'), node('span', '', row.name));
+      const mark = node('span', '', '›');
+      mark.setAttribute('aria-hidden', 'true');
+      crumbs.append(back, mark, node('span', '', row.name));
       await painted([...layout.querySelectorAll('img')]);
       view.replaceChildren(crumbs, layout, about);
       document.title = 'Kontrat | ' + row.name;
@@ -299,7 +303,7 @@
 
     start().catch((error) => {
       console.warn('[KontratProduct]', error);
-      fail('Não foi possível carregar o produto. Atualize a página.');
+      root.KontratLoadFailed.show(view, 'Não foi possível carregar o produto.');
     });
   }
 

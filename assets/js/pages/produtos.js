@@ -52,7 +52,12 @@
       if (term) query = query.ilike('name', '%' + term + '%');
       const { data, error } = await query.order('created_at', { ascending: false }).limit(60);
       if (mine !== asked) return;
-      if (error) { empty.hidden = true; fail('Não foi possível carregar os produtos. Atualize a página.'); return; }
+      if (error) {
+        empty.hidden = true;
+        fail('');
+        root.KontratLoadFailed.show(list, 'Não foi possível carregar os produtos.', () => load(api));
+        return;
+      }
       const urls = await products.signedUrls(api, data);
       if (mine !== asked) return;
       list.replaceChildren(...data.map((row) => store.create(row, urls)));
@@ -146,7 +151,7 @@
         section.replaceChildren(heading, ...(ver === 'pedidos' && tabs ? [tabs] : []), body);
         await view[1].render(body, api).catch((error) => {
           console.warn('[KontratStore:view]', error);
-          body.replaceChildren(node('p', 'store__status', 'Não foi possível abrir. Atualize a página.'));
+          root.KontratLoadFailed.show(body, 'Não foi possível abrir.');
         });
         return;
       }
@@ -163,7 +168,8 @@
 
     start().catch((error) => {
       console.warn('[KontratStore]', error);
-      fail('Não foi possível carregar os produtos. Atualize a página.');
+      fail('');
+      root.KontratLoadFailed.show(list, 'Não foi possível carregar os produtos.');
     });
   }
 

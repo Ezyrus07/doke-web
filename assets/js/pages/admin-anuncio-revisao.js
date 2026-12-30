@@ -503,7 +503,7 @@
       }
       if (clean(event.visibilityAction)) appendText(badges, 'span', '', visibilityLabel(event.visibilityAction));
       if (clean(event.publicStatusBefore) || clean(event.publicStatusAfter)) {
-        appendText(badges, 'span', '', clean(event.publicStatusBefore || '—') + ' → ' + clean(event.publicStatusAfter || '—'));
+        appendText(badges, 'span', '', 'De ' + clean(event.publicStatusBefore || 'nenhuma') + ' para ' + clean(event.publicStatusAfter || 'nenhuma'));
       }
       if (badges.childElementCount) body.appendChild(badges);
 

@@ -734,7 +734,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     const node = roomNode(`[data-community-load="${name}"]`);
     node.hidden = !status;
     node.innerHTML = status === 'loading' ? '<p class="doke-loading-state">Carregando...</p>'
-      : status === 'error' ? `<p class="doke-error-state">${escapeHtml(message)}</p><button class="doke-btn doke-btn--primary" data-load-retry type="button">Tentar novamente</button>`
+      : status === 'error' ? `<div class="doke-error-state"><p>${escapeHtml(message)}</p><button class="doke-btn doke-btn--primary" data-load-retry type="button">Tentar novamente</button></div>`
         : '';
   };
 
