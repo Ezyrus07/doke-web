@@ -49,8 +49,10 @@ const page = `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="
     assert.strictEqual(await tab.locator('[data-home-products]').isVisible(), true);
     assert.strictEqual(await tab.locator('.store-card a').getAttribute('href'), 'produto.html?id=bolo');
     // Só o que está à venda.
-    assert.deepStrictEqual(await tab.evaluate(() => window.asked), [['review_status', 'approved'], ['paused', false], ['limit', 10]]);
+    assert.deepStrictEqual(await tab.evaluate(() => window.asked), [['review_status', 'approved'], ['paused', false], ['mode', 'sale'], ['limit', 10]]);
     await tab.close();
+    // Faixa própria de aluguel: pede só aluguel e leva à aba dele.
+    assert.ok(/data-products-mode="rent"[\s\S]*?Para alugar[\s\S]*?produtos\.html\?ver=aluguel/.test(home), 'Falta a faixa de aluguel no início.');
     for (const answer of [{ data: [], error: null }, { data: null, error: { message: 'fora do ar' } }]) {
       tab = await open(answer);
       assert.strictEqual(await tab.locator('[data-home-products]').isVisible(), false);
@@ -63,7 +65,7 @@ const page = `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="
     assert.ok(/data-home-products data-products-search/.test(results) && results.includes('pages/home/products-row.js'), 'A busca não carrega a faixa de produtos.');
     for (const [search, shown] of [['?q=50%25', true], ['', false], ['?q=bolo&type=workers', false]]) {
       tab = await open(found, search);
-      await tab.locator('[data-home-products]').evaluate((node) => { node.setAttribute('data-products-search', ''); node.hidden = true; delete node.querySelector('[data-home-products-track]').dataset.loaded; window.asked.length = 0; document.dispatchEvent(new CustomEvent('doke:route-ready')); });
+      await tab.locator('[data-home-products]').evaluate((node) => { node.removeAttribute('data-products-mode'); node.setAttribute('data-products-search', ''); node.hidden = true; delete node.querySelector('[data-home-products-track]').dataset.loaded; window.asked.length = 0; document.dispatchEvent(new CustomEvent('doke:route-ready')); });
       await tab.waitForTimeout(150);
       assert.strictEqual(await tab.locator('[data-home-products]').isVisible(), shown, search);
       if (shown) assert.deepStrictEqual(await tab.evaluate(() => window.asked[2]), ['name', '%50\\%%']);
@@ -73,7 +75,7 @@ const page = `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="
     const detail = fs.readFileSync(path.join(root, 'detalhe-anuncio.html'), 'utf8');
     assert.ok(/data-home-products data-products-seller/.test(detail) && detail.includes('pages/home/products-row.js'), 'O anúncio não carrega os produtos de quem anuncia.');
     tab = await open(found);
-    await tab.locator('[data-home-products]').evaluate((node) => { node.setAttribute('data-products-seller', ''); node.hidden = true; delete node.querySelector('[data-home-products-track]').dataset.loaded; window.asked.length = 0; document.dispatchEvent(new CustomEvent('doke:route-ready')); });
+    await tab.locator('[data-home-products]').evaluate((node) => { node.removeAttribute('data-products-mode'); node.setAttribute('data-products-seller', ''); node.hidden = true; delete node.querySelector('[data-home-products-track]').dataset.loaded; window.asked.length = 0; document.dispatchEvent(new CustomEvent('doke:route-ready')); });
     await tab.waitForTimeout(150);
     assert.strictEqual(await tab.locator('[data-home-products]').isVisible(), false);
     await tab.evaluate(() => document.dispatchEvent(new CustomEvent('doke:detail-ad-hydrated', { detail: { service: { professionalId: 'dono' } } })));

@@ -370,6 +370,12 @@ const SHARED_SIDEBAR_MARKUP = `
         <span>Início</span>
       </span>
     </a>
+    <a class="nav-link nav-link--products" href="produtos.html">
+      <span class="nav-link__start">
+        <span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"></path><path d="M9 8V6.5a3 3 0 0 1 6 0V8"></path></svg></span>
+        <span>Produtos</span>
+      </span>
+    </a>
     <a class="nav-link nav-link--orders" href="pedidos.html">
       <span class="nav-link__start">
         <span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 5.5h10"></path><path d="M7 9.5h10"></path><path d="M7 13.5h6"></path><path d="M5 4h14v16H5z"></path></svg></span>
@@ -395,12 +401,6 @@ const SHARED_SIDEBAR_MARKUP = `
       <span class="nav-link__start">
         <span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="10" r="2.5"></circle><circle cx="16" cy="9" r="2.5"></circle><path d="M3.5 18c.8-2.4 2.8-3.8 5.5-3.8S13.7 15.6 14.5 18"></path><path d="M12.5 18c.6-1.9 2.1-3.1 4.3-3.1 2 0 3.6 1.1 4.2 3.1"></path></svg></span>
         <span>Comunidade</span>
-      </span>
-    </a>
-    <a class="nav-link nav-link--products" href="produtos.html">
-      <span class="nav-link__start">
-        <span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"></path><path d="M9 8V6.5a3 3 0 0 1 6 0V8"></path></svg></span>
-        <span>Produtos</span>
       </span>
     </a>
   </div>
@@ -1255,7 +1255,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
   "/detalhe-anuncio.html": [
     "assets/js/components/profile-products.js?v=20261230-perfil-2",
     "assets/js/components/store-card.js?v=20261229-aluguel-v1",
-    "assets/js/pages/home/products-row.js?v=20261229-anuncio-v2",
+    "assets/js/pages/home/products-row.js?v=20261230-inicio-1",
     "assets/js/pages/detalhe-anuncio.js?v=20261230-exemplo-1"
   ],
   "/orcamento.html": [

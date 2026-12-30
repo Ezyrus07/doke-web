@@ -21,6 +21,18 @@
       activePaths: ['/', '/inicio.html', '/resultados.html', '/detalhe-anuncio.html']
     },
     {
+      id: 'products',
+      label: 'Produtos',
+      shortLabel: 'Produtos',
+      href: 'produtos.html',
+      icon: 'products',
+      drawerIcon: 'products',
+      sidebarClass: 'products',
+      group: 'principal',
+      surfaces: ['desktop-sidebar', 'mobile-drawer', 'mobile-bottom'],
+      activePaths: ['/produtos.html', '/produto.html']
+    },
+    {
       id: 'orders',
       label: 'Pedidos',
       shortLabel: 'Pedidos',
@@ -70,18 +82,6 @@
       group: 'principal',
       surfaces: ['desktop-sidebar', 'mobile-drawer'],
       activePaths: ['/comunidade.html', '/comunidade-interna.html']
-    },
-    {
-      id: 'products',
-      label: 'Produtos',
-      shortLabel: 'Produtos',
-      href: 'produtos.html',
-      icon: 'products',
-      drawerIcon: 'products',
-      sidebarClass: 'products',
-      group: 'principal',
-      surfaces: ['desktop-sidebar', 'mobile-drawer', 'mobile-bottom'],
-      activePaths: ['/produtos.html', '/produto.html']
     },
     {
       id: 'profile',

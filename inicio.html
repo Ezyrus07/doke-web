@@ -357,12 +357,22 @@
             </div>
           </section>
 
-          <section class="home-products doke-page-section" data-home-products hidden aria-labelledby="home-products-title">
+          <section class="home-products doke-page-section" data-home-products hidden data-products-mode="sale" aria-labelledby="home-products-title">
             <div class="section-heading section-heading--spread home-section-header">
               <div>
                 <h2 class="section-heading__title home-section-title" id="home-products-title">Produtos</h2>
               </div>
               <a class="section-heading__link" href="produtos.html">Ver todos</a>
+            </div>
+            <div class="home-products__track" data-home-products-track></div>
+          </section>
+
+          <section class="home-products doke-page-section" data-home-products hidden data-products-mode="rent" aria-labelledby="home-rentals-title">
+            <div class="section-heading section-heading--spread home-section-header">
+              <div>
+                <h2 class="section-heading__title home-section-title" id="home-rentals-title">Para alugar</h2>
+              </div>
+              <a class="section-heading__link" href="produtos.html?ver=aluguel">Ver todos</a>
             </div>
             <div class="home-products__track" data-home-products-track></div>
           </section>
@@ -799,9 +809,9 @@
   <script src="assets/js/core/feature-flags.js?v=20261230-uma-versao-1" defer></script>
   <script src="assets/js/core/rollout-guard.js?v=20261230-uma-versao-1" defer></script>
 
-  <script src="assets/js/core/navigation-registry.js?v=20261230-topo-2"></script>
+  <script src="assets/js/core/navigation-registry.js?v=20261230-inicio-1"></script>
   <script src="assets/js/core/navigation-lifecycle.js?v=20261228-inicio-v1" defer></script>
-  <script src="assets/js/core/app.js?v=20261230-topo-2" defer></script>
+  <script src="assets/js/core/app.js?v=20261230-inicio-1" defer></script>
   <script src="assets/js/components/support-tickets.js?v=20261230-erro-claro-1" defer></script>
   <script src="assets/js/components/operational-event-toast.js?v=20261230-textos-1" defer></script>
   <script src="assets/js/core/page-hydration.js?v=20261228-inicio-v1" defer></script>
@@ -848,7 +858,7 @@
   <script src="assets/js/components/store-card.js?v=20261229-aluguel-v1" defer></script>
   <script src="assets/js/core/order-turn.js?v=20261229-aviso-3" defer></script>
   <script src="assets/js/pages/home/pending-notice.js?v=20261229-aviso-1" defer></script>
-  <script src="assets/js/pages/home/products-row.js?v=20261229-anuncio-v2" defer></script>
+  <script src="assets/js/pages/home/products-row.js?v=20261230-inicio-1" defer></script>
   <script src="assets/js/components/service-interest.js?v=20261228-voce-v3" defer></script>
   <script src="assets/js/pages/home/more-services-state.js?v=20261228-voce-v2" defer></script>
   <script src="assets/js/pages/home/more-services-surface.js?v=20261220-filtros-v5" defer></script>

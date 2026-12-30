@@ -5,10 +5,14 @@
 
   let seller = '';
 
-  async function render() {
-    const track = document.querySelector('[data-home-products-track]');
+  // O início tem duas faixas: à venda e para alugar.
+  function render() {
+    document.querySelectorAll('[data-home-products-track]').forEach(fill);
+  }
+
+  async function fill(track) {
     const api = root.DokeSupabase?.getClient();
-    if (!track || !api) return;
+    if (!api) return;
     const section = track.closest('[data-home-products]');
     const searching = section.hasAttribute('data-products-search');
     const params = new URLSearchParams(root.location.search);
@@ -24,6 +28,8 @@
     if (!wanted) return;
     try {
       let query = root.KontratStoreCard.onSale(api);
+      // Na busca e no anúncio, vendas e aluguéis seguem juntos.
+      if (section.dataset.productsMode) query = query.eq('mode', section.dataset.productsMode);
       if (term) query = query.ilike('name', '%' + term + '%');
       if (bySeller) query = query.eq('seller_id', seller);
       const { data, error } = await query.order('created_at', { ascending: false }).limit(10);
