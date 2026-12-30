@@ -628,6 +628,30 @@ html[data-doke-typing] [data-portfolio-dialog] :is(.portfolio-strip, .portfolio-
   }
 }
 
+/* Prévia do cartão: só para olhar, não abre nada. */
+.portfolio-card-preview:not([hidden]) {
+  display: grid;
+  justify-content: center;
+  align-content: center;
+  padding: 16px;
+  background: var(--color-surface-muted, var(--k-tint));
+  border-radius: var(--k-radius-control, 10px);
+}
+
+.portfolio-card-preview .profile-portfolio-post {
+  inline-size: min(300px, 70vw);
+}
+
+@media (max-width: 560px) {
+  .portfolio-card-preview .profile-portfolio-post {
+    inline-size: 220px;
+  }
+}
+
+html[data-doke-typing] [data-portfolio-dialog] .portfolio-card-preview:not([hidden]) {
+  display: none;
+}
+
 [data-professional-profile-editor-form] .doke-system-dialog__message a {
   color: var(--k-accent);
   font-weight: 700;

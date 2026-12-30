@@ -119,6 +119,21 @@
     // Segunda tela do antes e depois, lado a lado com a primeira.
     const mate = element('canvas');
     canvas.after(mate);
+    // No passo do texto, a foto aparece já no cartão que vai para o perfil.
+    const preview = element('div', 'portfolio-card-preview');
+    preview.inert = true;
+    preview.hidden = true;
+    stage.before(preview);
+
+    function paintCard(item) {
+      preview.hidden = !writing || item?.kind !== 'photo';
+      stage.hidden = !preview.hidden;
+      if (preview.hidden) return preview.replaceChildren();
+      const shot = element('canvas');
+      draw(item, shot);
+      preview.replaceChildren(root.DokeProfessionalPortfolio.renderPost({ id: 'preview', description: description.value.trim(),
+        photo: shot.toDataURL('image/jpeg', 0.85), photos: items, before_after: beforeAfter.checked }, { menu: false }));
+    }
     const tools = find('[data-portfolio-tools]');
     const turnButton = find('[data-portfolio-turn]');
     const resetButton = find('[data-portfolio-reset]');
@@ -293,6 +308,7 @@
       tools.hidden = writing || !items.length;
       turnButton.hidden = isVideo();
       details.hidden = submit.hidden = !writing;
+      paintCard(item);
       next.hidden = writing;
       next.disabled = !items.length;
       cancel.hidden = !writing;
@@ -476,7 +492,11 @@
       paint();
       description.focus();
     }, options);
-    description.addEventListener('input', () => { count.textContent = description.value.length + ' / ' + description.maxLength; }, options);
+    description.addEventListener('input', () => {
+      count.textContent = description.value.length + ' / ' + description.maxLength;
+      const text = preview.querySelector('.profile-portfolio-post__text');
+      if (text) text.textContent = description.value.trim();
+    }, options);
     play.addEventListener('click', () => {
       const video = current().media;
       if (video.paused) video.play().catch(() => { message.textContent = 'Não foi possível tocar o vídeo.'; });
