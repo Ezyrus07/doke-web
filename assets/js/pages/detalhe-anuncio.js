@@ -813,7 +813,7 @@
 
       const transition = nextStatus === 'active' ? api?.reactivateOwned : api?.deactivateOwned;
       if (typeof transition !== 'function') {
-        showOwnerMessage('A gestão de status não está disponível. Atualize a página e tente novamente.', 'danger');
+        showOwnerMessage('Não foi possível mudar o anúncio agora. Recarregue a página e tente de novo.', 'danger');
         return;
       }
 
@@ -833,7 +833,7 @@
         window.dispatchEvent(new CustomEvent('doke:service-updated', { detail: { service: updated } }));
       }).catch((error) => {
         updateOwnerDashboard(root, service);
-        showOwnerMessage(error?.message || 'Não foi possível atualizar o status do anúncio.', 'danger');
+        showOwnerMessage(error?.message || 'Não foi possível mudar a situação do anúncio.', 'danger');
       }).finally(() => {
         ownerStatusToggle.removeAttribute('aria-busy');
         ownerStatusToggle.disabled = false;

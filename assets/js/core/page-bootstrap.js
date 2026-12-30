@@ -159,7 +159,7 @@
     await loadCoreScript('auth-route-map.js?v=20261228-inicio-v1', function () {
       return Boolean(auth.routes && typeof auth.routes.getRoutePolicy === 'function');
     });
-    await loadCoreScript('route-guard.js?v=20261228-inicio-v1', function () {
+    await loadCoreScript('route-guard.js?v=20261230-textos-1', function () {
       return Boolean(auth.guard && typeof auth.guard.evaluate === 'function');
     });
     return auth.guard && typeof auth.guard.evaluate === 'function'

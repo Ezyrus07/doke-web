@@ -373,7 +373,7 @@
   function syncProfileVerificationStatus(profileId, verificationStatus) {
     var repo = profileRepository();
     if (!repo || typeof repo.setVerificationStatus !== 'function') {
-      return Promise.reject(new Error('Sincronização do status de verificação indisponível.'));
+      return Promise.reject(new Error('Não foi possível consultar a verificação agora.'));
     }
     return repo.setVerificationStatus(profileId, verificationStatus);
   }

@@ -4238,7 +4238,7 @@
       }
       filePreview?.setAttribute("hidden", "");
       if (attachmentDraftTitle) attachmentDraftTitle.textContent = "Anexo pronto para envio";
-      if (attachmentDraftMeta) attachmentDraftMeta.textContent = "Preview do anexo";
+      if (attachmentDraftMeta) attachmentDraftMeta.textContent = "Anexo";
       imageDraft?.setAttribute("hidden", "");
       updateComposerDraftState();
       if (imageInput) imageInput.value = "";
@@ -6391,7 +6391,7 @@
       if (imagePreview) {
         imagePreview.hidden = !isImage;
         imagePreview.src = isImage ? imageDraftObjectUrl : "";
-        imagePreview.alt = file.name || "Preview do anexo";
+        imagePreview.alt = file.name || "Anexo";
       }
       if (filePreview) filePreview.hidden = isImage;
       if (attachmentDraftTitle) attachmentDraftTitle.textContent = file.name || "Anexo pronto para envio";

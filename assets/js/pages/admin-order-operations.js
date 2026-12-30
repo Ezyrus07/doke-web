@@ -333,7 +333,7 @@
     [
       ['Cron automático', health.cronActive ? 'Ativo' : 'Inativo'],
       ['Última execução do cron', health.cronLastRunAt ? formatDate(health.cronLastRunAt) : 'Ainda não registrada'],
-      ['Último status do cron', health.cronLastStatus ? statusLabel(health.cronLastStatus) : 'Não informado'],
+      ['Última execução automática', health.cronLastStatus ? statusLabel(health.cronLastStatus) : 'Não informado'],
       ['Entregáveis agora', String(number(summary.deliverable))],
       ['Processamentos presos', String(number(summary.staleProcessing))],
       ['Latência média em 24 h', formatDurationMs(summary.averageLatencyMs24h)],

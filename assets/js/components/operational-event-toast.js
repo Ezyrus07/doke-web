@@ -319,7 +319,7 @@
     var normalizedStatus = normalizeOrderStatus(status || order.status || 'pending');
     // A pending order is an incoming alert for the provider, not the submitting client.
     if (normalizedStatus === 'pending' && userId && String(order.clientId || '') === String(userId)) return null;
-    var title = normalizedStatus && normalizedStatus !== 'pending' ? 'Status do pedido atualizado' : 'Novo pedido recebido';
+    var title = normalizedStatus && normalizedStatus !== 'pending' ? 'Pedido atualizado' : 'Novo pedido recebido';
     var body = (order.clientName || 'Cliente') + ' solicitou orçamento para ' + (order.serviceTitle || order.title || 'um serviço') + '.';
     var targetUrl = 'pedidos.html?order=' + encodeURIComponent(order.id || '');
     var actionLabel = 'Ver pedido';

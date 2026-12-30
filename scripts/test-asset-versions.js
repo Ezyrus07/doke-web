@@ -20,16 +20,23 @@ if (base) {
   const changed = git('diff', '--name-only', '--diff-filter=M', base, '--', 'assets').split('\n').filter((file) => /\.(js|css)$/.test(file));
   const sources = ['*.html', 'assets/js', 'assets/css'];
   const stale = [];
+  // Uma leitura de cada lado para todos os arquivos, separada pelo nome.
+  const read = (tree) => {
+    const byName = new Map();
+    for (const ref of new Set(git('grep', '-h', '-o', '-E', '[^"\'( ]*[.](js|css)\\?v=[^"\')&]+', ...(tree ? [tree] : []), '--', ...sources).split('\n').filter(Boolean))) {
+      const name = path.posix.basename(ref.split('?')[0]);
+      byName.set(name, [...(byName.get(name) || []), ref]);
+    }
+    return byName;
+  };
+  const before = read(base);
+  const now = read('');
   for (const file of changed) {
-    const name = path.posix.basename(file).replace(/[.]/g, '[.]');
-    const found = (tree) => {
-      try { return git('grep', '-h', '-o', '-E', '[^"\'( ]*' + name + '\\?v=[^"\')&]+', ...(tree ? [tree] : []), '--', ...sources).split('\n').filter(Boolean); }
-      catch { return []; }
-    };
+    const name = path.posix.basename(file);
     // Compara pelo fim do caminho, para não confundir arquivos de mesmo nome em pastas diferentes.
     const same = (ref) => file.endsWith(ref.split('?')[0].replace(/^(\.\.?\/|\/)+/, ''));
-    const old = new Set(found(base).filter(same));
-    stale.push(...found('').filter((ref) => same(ref) && old.has(ref)));
+    const old = new Set((before.get(name) || []).filter(same));
+    stale.push(...(now.get(name) || []).filter((ref) => same(ref) && old.has(ref)));
   }
   assert.deepStrictEqual([...new Set(stale)], [], 'mudou sem versão nova');
 }

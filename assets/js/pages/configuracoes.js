@@ -71,13 +71,13 @@
 
   const setVerificationStatus = (status) => {
     const presentation = {
-      loading: ['Consultando o status da verificação…', ''],
+      loading: ['Consultando a verificação…', ''],
       not_started: ['Envie seus documentos para iniciar a análise.', 'Iniciar verificação'],
       submitted: ['Seus documentos foram enviados e aguardam análise.', 'Acompanhar verificação'],
       under_review: ['Seus documentos estão em análise.', 'Acompanhar verificação'],
       verified: ['Sua identidade foi confirmada. A análise dos documentos foi concluída.', ''],
       rejected: ['A análise solicitou ajustes nos dados ou documentos.', 'Revisar verificação'],
-      unavailable: ['Não foi possível consultar o status aqui.', 'Consultar verificação']
+      unavailable: ['Não foi possível consultar a verificação aqui.', 'Consultar verificação']
     };
     const [copy, label] = presentation[status] || presentation.unavailable;
     verificationCopy.textContent = copy;

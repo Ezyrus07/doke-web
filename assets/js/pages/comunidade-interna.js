@@ -4674,7 +4674,7 @@ function clearRenderedLocalMessages() {
     }
     updateComposerDraftState();
     if (attachmentTitle) attachmentTitle.textContent = 'Imagem pronta para envio';
-    if (attachmentMeta) attachmentMeta.textContent = 'Preview do anexo';
+    if (attachmentMeta) attachmentMeta.textContent = 'Anexo';
     if (attachmentInput) attachmentInput.value = '';
     updateSendState();
   }

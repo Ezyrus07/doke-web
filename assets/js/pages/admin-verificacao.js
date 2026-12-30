@@ -107,7 +107,7 @@
   function navigate(url, options) {
     var api = lifecycle();
     var go = api && api.navigation && api.navigation.go || Doke.navigation && Doke.navigation.go;
-    if (typeof go !== 'function') return Promise.reject(new Error('A navegação canônica não está disponível.'));
+    if (typeof go !== 'function') return Promise.reject(new Error('Não foi possível abrir a página. Recarregue e tente de novo.'));
     return Promise.resolve(go(url, Object.assign({
       source: 'admin-review-controller',
       forceDocument: true

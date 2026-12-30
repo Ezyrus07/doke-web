@@ -247,7 +247,7 @@
     var recipientId = routeProfessionalRecipientForMock(rawRecipientId, order, normalizedStatus, actor);
     if (!recipientId) return Promise.resolve(null);
 
-    var title = 'Status do pedido atualizado';
+    var title = 'Pedido atualizado';
     var body = 'O pedido "' + (order.serviceTitle || order.title || 'Pedido') + '" mudou para ' + (order.statusLabel || normalizedStatus || 'nova etapa') + '.';
     var actionLabel = 'Ver pedido';
     var targetUrl = 'pedidos.html?order=' + encodeURIComponent(order.id || '');

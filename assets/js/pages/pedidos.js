@@ -255,7 +255,7 @@
 
       if (card && type === 'details') {
         if (detailTitle) detailTitle.textContent = card.querySelector('h2')?.textContent || 'Pedido';
-        if (detailStatus) detailStatus.textContent = card.dataset.detailStatus || card.querySelector('.order-card__status-text')?.textContent || 'Status indisponível';
+        if (detailStatus) detailStatus.textContent = card.dataset.detailStatus || card.querySelector('.order-card__status-text')?.textContent || 'Situação indisponível';
         if (detailPro) detailPro.textContent = card.querySelector('.order-card__subtitle strong')?.textContent || 'Profissional';
         if (detailAddress) detailAddress.textContent = card.dataset.detailAddress || card.querySelector('.order-card__location')?.textContent || 'Endereço indisponível';
         if (detailSummary) detailSummary.textContent = card.querySelector('.order-card__subtitle')?.textContent || '';

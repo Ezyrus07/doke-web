@@ -112,7 +112,7 @@
     return service?.getStatusPresentation?.(status) || {
       label: 'Perfil profissional',
       title: 'Acompanhe seu perfil profissional',
-      description: 'Consulte o status antes de continuar.'
+      description: 'Confira a situação antes de continuar.'
     };
   };
 

@@ -93,7 +93,7 @@
       suspended: {
         eyebrow: 'Conta suspensa',
         title: 'O acesso à conta está temporariamente bloqueado',
-        description: 'Consulte o suporte da Kontrat para entender o status da sua conta.',
+        description: 'Consulte o suporte da Kontrat para entender a situação da sua conta.',
         primaryHref: redirects.help,
         primaryLabel: 'Abrir ajuda'
       },
