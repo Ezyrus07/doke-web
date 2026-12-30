@@ -281,7 +281,7 @@
         showPlace();
         scheduleSave();
       } catch (error) {
-        if (field.value.replace(/\D/g, '') === digits) showPlace(error.message || 'Não foi possível consultar o CEP.');
+        if (field.value.replace(/\D/g, '') === digits) showPlace(window.KontratErrorText(error, 'Não foi possível consultar o CEP.'));
       }
       return undefined;
     };

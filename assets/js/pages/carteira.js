@@ -1927,7 +1927,7 @@
           closeWithdrawModal();
         })
         .catch((error) => {
-          const message = error?.message || 'Não foi possível solicitar o saque.';
+          const message = window.KontratErrorText(error, 'Não foi possível solicitar o saque.');
           if (withdrawError) {
             withdrawError.textContent = message;
             withdrawError.hidden = false;

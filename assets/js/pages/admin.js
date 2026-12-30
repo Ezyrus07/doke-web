@@ -794,7 +794,7 @@
       if (activeVerificationReviewId !== id) return;
       renderVerificationReview(verification);
     }).catch(function (error) {
-      if (verificationReviewBody) verificationReviewBody.innerHTML = '<div class="admin-verification-review__notice">' + escapeHtml(error && error.message || 'Não foi possível carregar a análise.') + '</div>';
+      if (verificationReviewBody) verificationReviewBody.innerHTML = '<div class="admin-verification-review__notice">' + escapeHtml(window.KontratErrorText(error, 'Não foi possível carregar a análise.')) + '</div>';
       throw error;
     });
   }

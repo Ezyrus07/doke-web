@@ -924,7 +924,7 @@ const initBudgetPage = () => {
         validateSelectedAttachments(attachmentFiles);
       } catch (error) {
         form.dataset.submitState = "idle";
-        window.DokeToast?.error?.(error?.message || "Revise os anexos selecionados.");
+        window.DokeToast?.error?.(window.KontratErrorText(error, "Revise os anexos selecionados."));
         return;
       }
       const previousSubmitText = submitButton?.textContent || "Enviar solicitação";

@@ -730,7 +730,7 @@
       return item;
     }).catch(function (error) {
       console.error('[Doke][admin-anuncio-revisao]', error);
-      setSurface('error', error && error.message || 'Não foi possível carregar esta análise.');
+      setSurface('error', window.KontratErrorText(error, 'Não foi possível carregar esta análise.'));
       failPage(error);
       return null;
     });

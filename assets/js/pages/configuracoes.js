@@ -610,7 +610,7 @@
     } catch (error) {
       persistedProfile = previousProfile;
       renderProfileMedia(persistedProfile);
-      setMediaFeedback(error?.message || 'Não foi possível atualizar a imagem.', true);
+      setMediaFeedback(window.KontratErrorText(error, 'Não foi possível atualizar a imagem.'), true);
     } finally {
       input.value = '';
     }

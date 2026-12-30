@@ -5258,7 +5258,7 @@ function clearRenderedLocalMessages() {
         }));
       }).catch(function (error) {
         document.dispatchEvent(new CustomEvent('doke:notification-action-error', {
-          detail: { notificationId: action.notificationId, message: error && error.message || 'Não foi possível processar a solicitação.', retryPayload: action }
+          detail: { notificationId: action.notificationId, message: window.KontratErrorText(error, 'Não foi possível processar a solicitação.'), retryPayload: action }
         }));
       });
     }
@@ -5920,14 +5920,21 @@ function clearRenderedLocalMessages() {
     });
   }
 
+  // O botão só diz que copiou depois que o aparelho copiou.
+  async function copyInviteCode(button, code, label) {
+    try {
+      await navigator.clipboard.writeText(code);
+      button.textContent = 'Copiado';
+    } catch (error) {
+      button.textContent = 'Não copiou';
+    }
+    window.setTimeout(function () { button.textContent = label; }, 1600);
+  }
+
   if (inviteCopy) {
     inviteCopy.addEventListener('click', function () {
       var code = getInviteCode();
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(code).catch(function () {});
-      }
-      inviteCopy.textContent = 'Copiado';
-      window.setTimeout(function () { inviteCopy.textContent = 'Copiar código'; }, 1400);
+      copyInviteCode(inviteCopy, code, 'Copiar código');
     });
   }
 
@@ -5981,9 +5988,7 @@ function clearRenderedLocalMessages() {
       var copy = event.target.closest('[data-community-invite-copy-code]');
       if (copy) {
         var code = copy.dataset.communityInviteCopyCode || '';
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).catch(function () {});
-        copy.textContent = 'Copiado';
-        window.setTimeout(function () { copy.textContent = 'Copiar'; }, 1000);
+        copyInviteCode(copy, code, 'Copiar');
         return;
       }
       var revoke = event.target.closest('[data-community-invite-revoke]');

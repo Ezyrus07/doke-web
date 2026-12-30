@@ -70,7 +70,7 @@
     }
 
     function handleError(error) {
-      showFeedback(error && error.message || 'Não foi possível concluir esta ação.', true);
+      showFeedback(window.KontratErrorText(error, 'Não foi possível concluir esta ação.'), true);
       focusField(error && error.field);
     }
 

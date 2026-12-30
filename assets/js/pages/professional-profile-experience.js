@@ -394,7 +394,7 @@
       setEditorStatus('Perfil atualizado com sucesso.', 'success');
       window.setTimeout(closeEditor, 450);
     }).catch(function (error) {
-      setEditorStatus(error && error.message || 'Não foi possível salvar o perfil.', 'error');
+      setEditorStatus(window.KontratErrorText(error, 'Não foi possível salvar o perfil.'), 'error');
     }).finally(function () {
       if (saveButton) {
         saveButton.disabled = false;

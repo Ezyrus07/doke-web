@@ -66,7 +66,7 @@
     if (value === 'PENDING') return 'Ação em processamento.';
     if (value === 'EXPIRED') return 'Esta ação expirou. Abra a conversa para continuar.';
     if (value === 'UNKNOWN_OUTCOME') return 'Resultado ainda não confirmado. Abra a conversa antes de tentar novamente.';
-    return normalizeText(result?.receipt?.message || result?.error?.message || 'Não foi possível concluir a ação.');
+    return normalizeText(result?.receipt?.message || window.KontratErrorText(result?.error, 'Não foi possível concluir a ação.'));
   };
 
   const renderInlineReply = ({ toast, action, button, statusNode, close, restartTimer }) => {

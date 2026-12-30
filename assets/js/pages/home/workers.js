@@ -108,7 +108,10 @@ window.DokeHomeWorkers = (() => {
         await navigator.clipboard.writeText(url);
         window.DokeToast?.success?.('Link copiado');
       }
-    } catch { /* quem cancela o compartilhamento não vê erro */ }
+    } catch (error) {
+      // Quem cancela o compartilhamento não vê erro.
+      if (error?.name !== 'AbortError') window.DokeToast?.error?.('Não deu para compartilhar o link.');
+    }
   }
 
   function feedItem(post, authors, onComments) {

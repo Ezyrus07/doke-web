@@ -113,6 +113,7 @@ global.document = {
 };
 
 delete require.cache[require.resolve('../assets/js/core/notification-toast.js')];
+require('../assets/js/core/error-text.js');
 require('../assets/js/core/notification-toast.js');
 const manager = global.window.Doke.notificationToast;
 assert.ok(manager);

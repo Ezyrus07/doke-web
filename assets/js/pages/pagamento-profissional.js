@@ -722,7 +722,7 @@
       .catch((error) => {
         paymentRegistered = false;
         showPanel('error');
-        showModalError(error?.message || 'Não foi possível registrar o pagamento no pedido.');
+        showModalError(window.KontratErrorText(error, 'Não foi possível registrar o pagamento no pedido.'));
         return null;
       });
   }
@@ -840,9 +840,7 @@
       clearModalError();
       const code = pixCode ? pixCode.textContent.trim() : '';
       try {
-        if (navigator.clipboard && code) {
-          await navigator.clipboard.writeText(code);
-        }
+        await navigator.clipboard.writeText(code);
         copyPixButton.textContent = 'Código copiado';
       } catch (error) {
         copyPixButton.textContent = 'Código disponível acima';

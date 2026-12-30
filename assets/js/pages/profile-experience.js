@@ -68,7 +68,7 @@
     }
     trigger.dataset.budgetServiceId = String(service.id);
     window.KontratBudgetModal.open(trigger, service).catch(function (error) {
-      if (window.DokeToast && window.DokeToast.error) window.DokeToast.error(error && error.message || 'Não foi possível abrir o orçamento.');
+      if (window.DokeToast && window.DokeToast.error) window.DokeToast.error(window.KontratErrorText(error, 'Não foi possível abrir o orçamento.'));
     });
   }
 

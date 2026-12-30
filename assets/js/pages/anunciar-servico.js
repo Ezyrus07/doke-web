@@ -131,7 +131,7 @@
 
     const showSubmissionError = (error) => {
       const message = root.querySelector(`[data-step-error="${totalSteps}"]`);
-      const text = error?.message || 'Não foi possível enviar o anúncio para análise. Revise os dados e tente novamente.';
+      const text = window.KontratErrorText(error, 'Não foi possível enviar o anúncio para análise. Revise os dados e tente novamente.');
       if (message) {
         message.textContent = text;
         message.hidden = false;
@@ -239,7 +239,7 @@
             }
           } catch (error) {
             if (advanced) advanced.open = true;
-            return failStep(step, error?.message || 'Revise as perguntas personalizadas.', root.querySelector('[data-quote-template-builder]'));
+            return failStep(step, window.KontratErrorText(error, 'Revise as perguntas personalizadas.'), root.querySelector('[data-quote-template-builder]'));
           }
         }
 

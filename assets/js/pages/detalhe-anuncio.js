@@ -820,7 +820,7 @@
         window.dispatchEvent(new CustomEvent('doke:service-updated', { detail: { service: updated } }));
       }).catch((error) => {
         updateOwnerDashboard(root, service);
-        showOwnerMessage(error?.message || 'Não foi possível mudar a situação do anúncio.', 'danger');
+        showOwnerMessage(window.KontratErrorText(error, 'Não foi possível mudar a situação do anúncio.'), 'danger');
       }).finally(() => {
         ownerStatusToggle.removeAttribute('aria-busy');
         ownerStatusToggle.disabled = false;

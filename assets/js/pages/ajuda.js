@@ -227,7 +227,7 @@
         closeTicketModal(false);
         notifySupport('Chamado enviado', `Protocolo ${ticket.protocol || ticket.id || ticket.ticketId} criado com sucesso.`);
       } catch (error) {
-        const message = error?.message || 'Não foi possível enviar o chamado. Seu rascunho foi preservado.';
+        const message = window.KontratErrorText(error, 'Não foi possível enviar o chamado. Seu rascunho foi preservado.');
         if (ticketFeedback) {
           ticketFeedback.dataset.state = 'error';
           ticketFeedback.textContent = message;
@@ -258,7 +258,7 @@
           document.dispatchEvent(new CustomEvent('doke:support-tickets-loaded', { detail: { tickets: Array.isArray(tickets) ? tickets : [] } }));
           window.KontratSupportTickets?.showList(Array.isArray(tickets) ? tickets : []);
         } catch (error) {
-          notifySupport('Histórico indisponível', error?.message || 'Não foi possível consultar seus chamados.');
+          notifySupport('Histórico indisponível', window.KontratErrorText(error, 'Não foi possível consultar seus chamados.'));
         } finally {
           button.disabled = false;
           button.removeAttribute('aria-busy');

@@ -897,7 +897,7 @@
         return personalTemplates;
       }).catch((error) => {
         personalState = 'error';
-        setPersonalError(error?.message || 'Não foi possível carregar seus modelos.');
+        setPersonalError(window.KontratErrorText(error, 'Não foi possível carregar seus modelos.'));
         renderPersonalTemplates();
         return [];
       });
@@ -952,7 +952,7 @@
         window.dispatchEvent(new CustomEvent('doke:personal-quote-templates-changed', { detail: { action: 'updated', template: saved } }));
         return saved;
       }).catch((error) => {
-        setPersonalError(error?.message || 'Não foi possível atualizar o modelo.');
+        setPersonalError(window.KontratErrorText(error, 'Não foi possível atualizar o modelo.'));
         throw error;
       }).finally(() => setPersonalMutation(false));
     };
@@ -987,7 +987,7 @@
         window.dispatchEvent(new CustomEvent('doke:personal-quote-templates-changed', { detail: { action: 'deleted', templateId } }));
         return true;
       }).catch((error) => {
-        setPersonalError(error?.message || 'Não foi possível excluir o modelo.');
+        setPersonalError(window.KontratErrorText(error, 'Não foi possível excluir o modelo.'));
         throw error;
       }).finally(() => {
         personalMutationPending = false;
@@ -1119,7 +1119,7 @@
         else await saveCurrentAsPersonal(name);
       } catch (error) {
         if (personalDialog.open) {
-          setPersonalDialogError(error?.message || 'Não foi possível salvar o modelo.');
+          setPersonalDialogError(window.KontratErrorText(error, 'Não foi possível salvar o modelo.'));
           personalName.focus();
         }
         return;

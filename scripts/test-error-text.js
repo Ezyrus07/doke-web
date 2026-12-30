@@ -32,7 +32,9 @@ const raw = [];
     const file = folder + '/' + entry.name;
     if (entry.isDirectory()) walk(file);
     else if (file.endsWith('.js') && !skip.test(file)) read(file).split('\n').forEach((line, index) => {
-      if (/(textContent|innerText)\s*=[^=;]*\b(error|err)\??\.message|(alert|setFeedback|showToast|setStatus|showSubmissionStatus)\([^;]*\b(error|err)\??\.message/.test(line)
+      // Avisos entre peças (error: ...) não vão para a tela.
+      if (file.includes('/pages/') && !/^\s*error: /.test(line) && /\berror\??\.message \|\| ['"][A-ZÀ-Ú]/.test(line)) raw.push(file + ':' + (index + 1));
+      else if (/(textContent|innerText)\s*=[^=;]*\b(error|err)\??\.message|(alert|setFeedback|showToast|setStatus|showSubmissionStatus)\([^;]*\b(error|err)\??\.message/.test(line)
         && !/MESSAGES\[|\.message === /.test(line)) raw.push(file + ':' + (index + 1));
     });
   }

@@ -248,7 +248,7 @@
       if (descriptor.success) setSessionFeedback('success', descriptor.success);
       return true;
     } catch (error) {
-      setSessionFeedback('error', error?.message || 'Não foi possível concluir a operação de sessão.');
+      setSessionFeedback('error', window.KontratErrorText(error, 'Não foi possível concluir a operação de sessão.'));
       return false;
     } finally {
       if (!descriptor.redirect || document.visibilityState !== 'hidden') {
