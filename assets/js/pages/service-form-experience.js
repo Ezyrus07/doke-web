@@ -516,7 +516,7 @@
       setNamedValue('shortDescription', service.shortDescription);
       setNamedValue('fullDescription', service.description);
       setNamedValue('priceType', service.priceType || (service.priceLabel ? 'A partir de' : 'Sob orçamento'));
-      setNamedValue('initialPrice', service.priceLabel || service.priceValue || '');
+      setNamedValue('initialPrice', window.KontratServicePrice.field(service));
       setNamedValue('billingUnit', service.billingUnit || '');
       setNamedValue('serviceRegion', service.serviceRegion || service.location || '');
       setNamedValue('serviceMode', service.serviceMode || '');

@@ -757,7 +757,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
         </div>
 
         <div class="doke-ad-card__footer">
-          <strong class="doke-ad-card__price">${item.priceLabel || item.price || ''}</strong>
+          <strong class="doke-ad-card__price">${window.KontratServicePrice(item)}</strong>
           <a class="doke-ad-card__cta doke-btn doke-btn--success" href="${detailHref}" aria-label="Ver anúncio">Ver anúncio</a>
         </div>
       </div>

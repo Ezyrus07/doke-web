@@ -41,7 +41,7 @@ function fake() {
       await page.route((u) => !u.href.startsWith(origin), (route) => route.abort());
       await page.goto(origin + '/anunciar-servico.html');
       await page.evaluate(fake);
-      for (const script of ['components/public-service-card.js', 'components/submit-dialog.js', 'pages/anunciar-servico.js']) await page.addScriptTag({ url: origin + '/assets/js/' + script });
+      for (const script of ['core/service-price.js', 'components/public-service-card.js', 'components/submit-dialog.js', 'pages/anunciar-servico.js']) await page.addScriptTag({ url: origin + '/assets/js/' + script });
       const card = page.locator('[data-review-card] .doke-ad-card');
       await card.waitFor({ state: 'attached' });
       await page.evaluate(() => {

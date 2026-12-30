@@ -230,7 +230,7 @@
   function normalizedValue(snapshot, key) {
     var value = snapshot && snapshot[key];
     if (key === 'quoteMode') return quoteModeLabel(snapshot);
-    if (key === 'price') return clean(snapshot && (snapshot.priceLabel || snapshot.priceValue)) || 'Sob orçamento';
+    if (key === 'price') return window.KontratServicePrice(snapshot);
     if (key === 'description') return clean(snapshot && (snapshot.description || snapshot.fullDescription)) || 'Não informado';
     if (key === 'images') return Array.isArray(value) ? String(value.length) + ' imagem(ns)' : '0 imagens';
     if (key === 'quoteTemplate') {

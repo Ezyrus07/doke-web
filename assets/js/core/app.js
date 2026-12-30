@@ -1182,7 +1182,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/search/results-match.js?v=20261228-match-v1",
     "assets/js/pages/search/results-skeleton-shape.js?v=20261228-workers-v1",
     "assets/js/pages/search/ai-search.js?v=20261230-ia-1",
-    "assets/js/pages/search-results.js?v=20261230-ia-8"
+    "assets/js/pages/search-results.js?v=20261230-preco-1"
   ],
   "/pedidos.html": [
     "assets/js/components/load-failed.js?v=20261230-tentar-1",
@@ -1257,10 +1257,10 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/components/profile-products.js?v=20261230-tentar-1",
     "assets/js/components/store-card.js?v=20261229-aluguel-v1",
     "assets/js/pages/home/products-row.js?v=20261229-anuncio-v2",
-    "assets/js/pages/detalhe-anuncio.js?v=20261230-guardar-2"
+    "assets/js/pages/detalhe-anuncio.js?v=20261230-preco-1"
   ],
   "/orcamento.html": [
-    "assets/js/pages/orcamento.js?v=20261230-erro-claro-1"
+    "assets/js/pages/orcamento.js?v=20261230-preco-1"
   ],
   "/tornar-profissional.html": [
     "assets/js/pages/tornar-profissional.js?v=20261214-marca-v2"

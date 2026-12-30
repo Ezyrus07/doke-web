@@ -11,23 +11,6 @@
     return String(value == null ? '' : value).trim();
   }
 
-  function money(service) {
-    var explicit = clean(service.priceLabel);
-    if (explicit) {
-      var normalized = explicit.replace(/\s/g, '').replace(/\./g, '').replace(',', '.').replace(/[^0-9.-]/g, '');
-      var explicitNumeric = Number(normalized);
-      if (/^[R$\s0-9.,-]+$/.test(explicit) && Number.isFinite(explicitNumeric) && explicitNumeric > 0) {
-        return explicitNumeric.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-      }
-      return explicit;
-    }
-    var numeric = Number(service.priceValue || service.price);
-    if (Number.isFinite(numeric) && numeric > 0) {
-      return numeric.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    }
-    return 'Sob orçamento';
-  }
-
 
   function firstValue() {
     for (var index = 0; index < arguments.length; index += 1) {
@@ -491,7 +474,7 @@
     }
 
     var actions = ownerElement('footer', 'profile-service-card__command');
-    var value = money(service);
+    var value = window.KontratServicePrice(service);
     var price = ownerElement('div', 'profile-service-card__price');
     if (value !== 'Sob orçamento') price.appendChild(ownerElement('span', '', 'A partir de'));
     price.appendChild(ownerElement('strong', '', value));
@@ -657,7 +640,7 @@
     footer.className = 'doke-ad-card__footer';
     var footerPrice = document.createElement('strong');
     footerPrice.className = 'doke-ad-card__price';
-    footerPrice.textContent = money(service);
+    footerPrice.textContent = window.KontratServicePrice(service);
     var footerCta = document.createElement('a');
     footerCta.className = 'doke-ad-card__cta doke-btn doke-btn--success';
     footerCta.href = service.href || ('detalhe-anuncio.html?id=' + encodeURIComponent(service.id));

@@ -51,13 +51,6 @@
     var images = Array.isArray(service && service.images) ? service.images.filter(Boolean) : [];
     return clean(images[0] || service && service.image);
   }
-  function priceLabel(service) {
-    var mode = clean(service && (service.priceMode || service.pricingType)).toLowerCase();
-    if (mode === 'budget' || mode === 'quote' || mode === 'sob_orcamento') return 'Sob orçamento';
-    if (clean(service && service.priceLabel)) return clean(service.priceLabel);
-    var value = Number(service && (service.priceValue != null ? service.priceValue : service.price));
-    return Number.isFinite(value) && value > 0 ? 'R$ ' + value.toLocaleString('pt-BR') : 'Sob orçamento';
-  }
   function resultsDecisionSignals(service) {
     var signals = [];
     var responseTime = clean(service && service.responseTime);
@@ -256,9 +249,9 @@
     footer.className = 'doke-ad-card__footer';
     var price = document.createElement('strong');
     price.className = 'doke-ad-card__price';
-    price.title = priceLabel(service);
+    price.title = window.KontratServicePrice(service);
     var value = document.createElement('span');
-    value.textContent = priceLabel(service);
+    value.textContent = window.KontratServicePrice(service);
     price.appendChild(value);
     var cta = document.createElement('a');
     cta.className = 'doke-ad-card__cta doke-btn doke-btn--success';
@@ -291,5 +284,5 @@
     notifyFavorite(detail.code === 'DOKE_FAVORITES_AUTH_REQUIRED' ? 'Entre para favoritar' : 'Não foi possível favoritar', detail.error || 'Tente novamente em instantes.');
   });
 
-  Doke.publicServiceCard = Object.freeze({ create: create, priceLabel: priceLabel, canonicalServiceId: canonicalServiceId });
+  Doke.publicServiceCard = Object.freeze({ create: create, canonicalServiceId: canonicalServiceId });
 })();

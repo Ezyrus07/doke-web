@@ -70,19 +70,6 @@
     return { label: 'Salvo neste dispositivo', tone: 'neutral', detail: 'O anúncio ainda não possui confirmação remota.' };
   };
 
-  const getPriceLabel = (service) => {
-    const mode = String(service?.priceMode || service?.pricingMode || service?.priceType || '').trim().toLowerCase();
-    if (['budget', 'quote', 'sob_orcamento', 'sob orçamento'].includes(mode)) return 'Sob orçamento';
-
-    const explicitLabel = String(service?.priceLabel || '').trim();
-    const numericPrice = Number(service?.price ?? service?.startingPrice ?? service?.priceValue ?? explicitLabel.replace(/[^0-9,.-]/g, '').replace(',', '.'));
-    if (Number.isFinite(numericPrice) && numericPrice > 0) {
-      return `R$ ${numericPrice.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}`;
-    }
-
-    return 'Sob orçamento';
-  };
-
   const getDetailHref = (service) => {
     const api = window.Doke?.services?.services;
     if (api?.getDetailUrl) return api.getDetailUrl(service);
@@ -422,10 +409,10 @@
 
     setText(root, '[data-detail-owner-status-label]', status.label);
     setText(root, '[data-detail-owner-sync]', sync.label);
-    setText(root, '[data-detail-owner-price]', getPriceLabel(service));
+    setText(root, '[data-detail-owner-price]', window.KontratServicePrice(service));
     setText(root, '[data-detail-owner-price-note]', service?.paymentLabel || (String(service?.quoteMode || 'default').toLowerCase() === 'disabled'
       ? 'Solicitações de orçamento estão desativadas'
-      : getPriceLabel(service) === 'Sob orçamento'
+      : window.KontratServicePrice(service) === 'Sob orçamento'
         ? 'Valor definido após o cliente solicitar orçamento'
         : 'Valor exibido aos clientes'));
     setText(root, '[data-detail-owner-views]', formatCount(firstCount(
@@ -507,7 +494,7 @@
   };
 
   const updateActionCard = (root, service) => {
-    const priceLabel = getPriceLabel(service);
+    const priceLabel = window.KontratServicePrice(service);
     const priceNote = service.paymentLabel || (priceLabel === 'Sob orçamento'
       ? 'Valor definido após o pedido'
       : 'Valor informado no anúncio');

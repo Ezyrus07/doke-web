@@ -97,7 +97,7 @@
     var meta = document.createElement('dl');
     meta.className = 'admin-service-review__meta';
     meta.appendChild(createMeta('Categoria', snapshot.category));
-    meta.appendChild(createMeta('Preço', snapshot.priceLabel || snapshot.priceValue || 'Sob orçamento'));
+    meta.appendChild(createMeta('Preço', window.KontratServicePrice(snapshot)));
     meta.appendChild(createMeta('Orçamento', quoteModeLabel(snapshot)));
     meta.appendChild(createMeta('Imagens', Array.isArray(snapshot.images) ? String(snapshot.images.length) : '0'));
     meta.appendChild(createMeta('Enviado', formatDate(item.submittedAt)));

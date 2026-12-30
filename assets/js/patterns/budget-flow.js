@@ -329,7 +329,7 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
     }
     if (title) title.textContent = serviceItem.title || serviceItem.category || "Serviço selecionado";
     if (providerNode) providerNode.textContent = `Por ${serviceItem.providerName || "Profissional"}`;
-    if (price) price.textContent = serviceItem.priceLabel || "Sob orçamento";
+    if (price) price.textContent = window.KontratServicePrice(serviceItem);
     if (region) region.textContent = serviceItem.location || serviceItem.serviceRegion || "Região a confirmar";
     if (detailLink) detailLink.href = `detalhe-anuncio.html?id=${encodeURIComponent(serviceItem.id || serviceId)}`;
 
@@ -1094,7 +1094,7 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
         serviceCategory: requestCategory || selectedService?.category || selectedService?.catégory || "",
         servicePriceMode: selectedService?.priceMode || "",
         servicePrice: selectedService?.priceValue ?? selectedService?.price ?? null,
-        servicePriceLabel: selectedService?.priceLabel || "Sob orçamento",
+        servicePriceLabel: window.KontratServicePrice(selectedService),
         serviceRegion: selectedService?.location || selectedService?.serviceRegion || "",
         serviceAvailabilitySchedule: getSchedule(selectedService),
         serviceIncludedItems: selectedService?.includedItems || "",
@@ -1112,7 +1112,7 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
           providerInitials: selectedService?.providerInitials || selectedService?.avatar || "K",
           priceMode: selectedService?.priceMode || selectedService?.priceType || "",
           priceValue: selectedService?.priceValue ?? selectedService?.price ?? null,
-          priceLabel: selectedService?.priceLabel || "Sob orçamento",
+          priceLabel: window.KontratServicePrice(selectedService),
           billingUnit: selectedService?.billingUnit || "",
           location: selectedService?.location || selectedService?.serviceRegion || "",
           serviceMode: selectedService?.serviceMode || "",
