@@ -1092,9 +1092,10 @@ const BASE_SHELL_STYLE_PATTERNS = [
 // Endereço igual ao da página, com a versão: diferente, o arquivo baixa duas vezes (test-preload-hints.js).
 const INTERNAL_VIEW_STYLE_HINTS = {
   "/inicio.html": [
-    "assets/css/components/search-panel.css?v=20261230-inicio-53"
+    "assets/css/components/search-panel.css?v=20261230-inicio-58"
   ],
   "/resultados.html": [
+    "assets/css/components/search-categories.css?v=20261230-inicio-53",
     "assets/css/components/profile-products.css?v=20261230-perfil-3",
     "assets/css/components/store-card.css?v=20261230-inicio-18",
     "assets/css/pages/home/products-row.css?v=20261230-inicio-18",
@@ -1184,7 +1185,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/search/results-match.js?v=20261228-match-v1",
     "assets/js/pages/search/results-skeleton-shape.js?v=20261228-workers-v1",
     "assets/js/pages/search/ai-search.js?v=20261230-ia-1",
-    "assets/js/pages/search-results.js?v=20261230-inicio-39"
+    "assets/js/pages/search-results.js?v=20261230-inicio-58"
   ],
   "/pedidos.html": [
     "assets/js/components/load-failed.js?v=20261230-tentar-1",

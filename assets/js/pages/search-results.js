@@ -35,11 +35,10 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     resultsSearchInput: queryAny('[data-results-search-input]', '[data-results-topbar-search] input[type="search"]', '[data-global-topbar-search] input[type="search"]'),
     resultsSearchBox: queryAny('[data-results-searchbox]', '[data-results-topbar-search]', '[data-global-topbar-search]'),
     resultsSearchDropdown: queryAny('[data-results-search-dropdown]'),
-    resultsRecommendationList: queryAny('[data-results-recommendation-list]'),
     resultsRecommendationsSection: queryAny('[data-results-recommendations-section]'),
     resultsHistorySection: queryAny('[data-results-history-section]'),
     resultsSearchHistoryList: queryAny('[data-results-search-history-list]'),
-    resultsSuggestionsSection: queryAny('[data-results-suggestions-section]'),
+    resultsCategoriesSection: queryAny('[data-results-search-dropdown] [data-search-categories]'),
     resultsSearchResultsList: queryAny('[data-results-search-results-list]'),
     resultsSearchEmpty: queryAny('[data-results-search-empty]'),
     resultsSearchClear: queryAny('[data-results-search-clear]'),
@@ -219,19 +218,6 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     return button;
   };
 
-  const renderResultsRecommendations = () => {
-    if (!els.resultsRecommendationList) return;
-    els.resultsRecommendationList.innerHTML = '';
-    recommendations.forEach((item) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'search-chip doke-chip';
-      button.dataset.value = item;
-      button.textContent = item;
-      els.resultsRecommendationList.appendChild(button);
-    });
-  };
-
   const renderResultsHistory = () => {
     if (!els.resultsSearchHistoryList) return 0;
     const history = getSearchHistory();
@@ -263,16 +249,15 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     return matches.length;
   };
 
-  const syncResultsSearchSections = (query = '') => {
+  const syncResultsSearchSections = (query = '', typing = false) => {
     const cleanQuery = String(query || '').trim();
-    const recommendationCount = els.resultsRecommendationList?.children.length || 0;
     const historyCount = els.resultsSearchHistoryList?.children.length || 0;
     const suggestionCount = els.resultsSearchResultsList?.children.length || 0;
     const hasQuery = cleanQuery.length >= 2;
 
-    if (els.resultsSuggestionsSection) {
-      // Static recommendation chips live in the “Sugestões” section.
-      els.resultsSuggestionsSection.hidden = recommendationCount === 0;
+    // Como no Início: as categorias saem enquanto a pessoa digita. Tocar no campo já preenchido traz de volta.
+    if (els.resultsCategoriesSection) {
+      els.resultsCategoriesSection.hidden = typing && hasQuery;
     }
 
     if (els.resultsHistorySection) {
@@ -307,18 +292,17 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     activeSearchIndex = -1;
   }
 
-  const syncResultsSearchDropdown = () => {
+  const syncResultsSearchDropdown = (event) => {
     if (!els.resultsSearchDropdown || !els.resultsSearchInput) return;
 
-    renderResultsRecommendations();
     renderResultsHistory();
     renderResultsSuggestions(els.resultsSearchInput.value);
-    syncResultsSearchSections(els.resultsSearchInput.value);
+    syncResultsSearchSections(els.resultsSearchInput.value, event?.type === 'input');
 
     const shouldOpen = Boolean(
       (els.resultsRecommendationsSection && !els.resultsRecommendationsSection.hidden) ||
       (els.resultsHistorySection && !els.resultsHistorySection.hidden) ||
-      (els.resultsSuggestionsSection && !els.resultsSuggestionsSection.hidden)
+      (els.resultsCategoriesSection && !els.resultsCategoriesSection.hidden)
     );
 
     if (shouldOpen) {
@@ -979,7 +963,6 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
   renderCategoryFilters();
   enhanceResultsSelects();
   bootstrapLocationSelects();
-  renderResultsRecommendations();
   renderResultsHistory();
   renderResultsSuggestions(els.resultsSearchInput.value);
   syncResultsSearchSections(els.resultsSearchInput.value);
@@ -994,7 +977,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
   els.resultsSearchInput?.addEventListener('focus', syncResultsSearchDropdown, { signal });
   els.resultsSearchInput?.addEventListener('click', syncResultsSearchDropdown, { signal });
   els.resultsSearchInput?.addEventListener('input', () => {
-    syncResultsSearchDropdown();
+    syncResultsSearchDropdown({ type: 'input' });
   }, { signal });
 
   els.resultsSearchInput?.addEventListener('keydown', (event) => {
