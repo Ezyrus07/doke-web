@@ -10,10 +10,10 @@
   background: var(--color-surface);
 }
 .store-card .profile-products__link,
-.store-skeleton__card { display: grid; gap: 2px; line-height: var(--store-card-line-height); align-content: start; padding-bottom: var(--space-4); }
+.store-skeleton__card { display: grid; gap: 2px; line-height: var(--store-card-line-height); align-content: start; padding-bottom: var(--space-3); }
 .store-card .profile-products__link { height: 100%; }
 .store-card .profile-products__link > :not(.store-card__media),
-.store-skeleton__card > :not(.store-skeleton__photo) { margin-inline: var(--space-4); }
+.store-skeleton__card > :not(.store-skeleton__photo) { margin-inline: var(--space-3); }
 .store-card .profile-products__link > span:not(.store-card__media),
 .store-skeleton__price { margin-top: 5px; font-size: var(--store-card-price-size); }
 .store-card strong { color: var(--color-heading); font-size: var(--store-card-name-size); font-weight: 600; }

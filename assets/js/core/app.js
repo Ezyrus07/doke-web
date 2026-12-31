@@ -1093,68 +1093,68 @@ const INTERNAL_VIEW_STYLE_HINTS = {
   ],
   "/resultados.html": [
     "assets/css/components/profile-products.css?v=20261230-perfil-3",
-    "assets/css/components/store-card.css?v=20261230-cores-2",
-    "assets/css/pages/home/products-row.css?v=20261229-anuncio-v2",
-    "assets/css/pages/search-results.css?v=20261230-legal-1"
+    "assets/css/components/store-card.css?v=20261230-inicio-18",
+    "assets/css/pages/home/products-row.css?v=20261230-inicio-18",
+    "assets/css/pages/search-results.css?v=20261230-inicio-18"
   ],
   "/pedidos.html": [
-    "assets/css/pages/pedidos-foundation.css?v=20261230-topo-2",
+    "assets/css/pages/pedidos-foundation.css?v=20261230-inicio-18",
     "assets/css/components/compare-proposals.css?v=20261230-cores-2",
     "assets/css/components/product-orders.css?v=20261230-cores-2",
     "assets/css/components/overlays/test-payment-dialog.css?v=20261230-uma-versao-1"
   ],
   "/mensagens.html": [
-    "assets/css/pages/messaging-foundation.css?v=20261230-topo-2"
+    "assets/css/pages/messaging-foundation.css?v=20261230-inicio-18"
   ],
   "/notificacoes.html": [
-    "assets/css/pages/notificacoes-foundation.css?v=20261230-topo-2"
+    "assets/css/pages/notificacoes-foundation.css?v=20261230-inicio-18"
   ],
   "/novidades.html": [
-    "assets/css/pages/novidades-foundation.css?v=20261230-topo-2"
+    "assets/css/pages/novidades-foundation.css?v=20261230-inicio-18"
   ],
   "/ajuda.html": [
-    "assets/css/pages/ajuda-foundation.css?v=20261230-topo-2"
+    "assets/css/pages/ajuda-foundation.css?v=20261230-inicio-18"
   ],
   "/carteira.html": [
-    "assets/css/pages/carteira-foundation.css?v=20261230-topo-2"
+    "assets/css/pages/carteira-foundation.css?v=20261230-inicio-18"
   ],
   "/admin.html": [
     "assets/css/components/profile-products.css?v=20261230-perfil-3",
     "assets/css/components/product-view.css?v=20261230-cores-2",
-    "assets/css/pages/admin-foundation.css?v=20261230-topo-2"
+    "assets/css/pages/admin-foundation.css?v=20261230-inicio-18"
   ],
   "/admin-pedidos-operacao.html": [
-    "assets/css/pages/admin-foundation.css?v=20261230-topo-2",
+    "assets/css/pages/admin-foundation.css?v=20261230-inicio-18",
     "assets/css/pages/admin-order-operations.css?v=20261230-letra-1"
   ],
   "/comunidade.html": [
-    "assets/css/pages/comunidade-foundation.css?v=20261230-topo-2",
+    "assets/css/pages/comunidade-foundation.css?v=20261230-inicio-18",
     "assets/css/pages/comunidade-ui-foundation.css?v=20261230-letra-1",
     "assets/css/pages/comunidade-post-shell-foundation.css?v=20261230-contraste-1"
   ],
   "/comunidade-interna.html": [
-    "assets/css/pages/comunidade-interna-foundation.css?v=20261230-topo-2"
+    "assets/css/pages/comunidade-interna-foundation.css?v=20261230-inicio-18"
   ],
   "/produtos.html": [
-    "assets/css/pages/produtos-foundation.css?v=20261230-junto-1",
+    "assets/css/pages/produtos-foundation.css?v=20261230-inicio-18",
     "assets/css/components/cart.css?v=20261230-cores-2",
     "assets/css/components/product-orders.css?v=20261230-cores-2",
     "assets/css/components/overlays/test-payment-dialog.css?v=20261230-uma-versao-1"
   ],
   "/perfil.html": [
-    "assets/css/pages/profile-foundation.css?v=20261230-legal-1"
+    "assets/css/pages/profile-foundation.css?v=20261230-inicio-18"
   ],
   "/configuracoes.html": [
-    "assets/css/pages/configuracoes-foundation.css?v=20261230-topo-2"
+    "assets/css/pages/configuracoes-foundation.css?v=20261230-inicio-18"
   ],
   "/verificacao-profissional.html": [
-    "assets/css/pages/verificacao-profissional-foundation.css?v=20261230-topo-2"
+    "assets/css/pages/verificacao-profissional-foundation.css?v=20261230-inicio-18"
   ],
   "/detalhe-anuncio.html": [
-    "assets/css/pages/marketplace-detail-foundation.css?v=20261230-legal-1",
+    "assets/css/pages/marketplace-detail-foundation.css?v=20261230-inicio-18",
     "assets/css/components/profile-products.css?v=20261230-perfil-3",
-    "assets/css/components/store-card.css?v=20261230-cores-2",
-    "assets/css/pages/home/products-row.css?v=20261229-anuncio-v2"
+    "assets/css/components/store-card.css?v=20261230-inicio-18",
+    "assets/css/pages/home/products-row.css?v=20261230-inicio-18"
   ]
 };
 

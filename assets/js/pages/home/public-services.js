@@ -72,7 +72,7 @@
     if (featured) {
       featured.textContent = '';
       services.slice(0, 6).forEach(function (item) {
-        featured.appendChild(Doke.publicServiceCard.create(item));
+        featured.appendChild(Doke.publicServiceCard.create(item, { simple: true }));
       });
     }
     if (more) {

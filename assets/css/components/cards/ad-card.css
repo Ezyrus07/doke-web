@@ -683,3 +683,24 @@
   --doke-ad-context-height: auto;
   --doke-ad-body-grid-template-rows: auto auto auto auto;
 }
+
+/* Cartão enxuto (início): sem as alturas reservadas para preço, local e botão. */
+.doke-ad-card--compact.doke-ad-card--simple {
+  --doke-ad-card-grid-template-rows: auto auto;
+  --doke-ad-card-min-height: 0;
+}
+
+.doke-ad-card--compact.doke-ad-card--simple .doke-ad-card__body {
+  --doke-ad-body-grid-template-rows: auto auto auto auto;
+  --doke-ad-body-min-height: 0;
+}
+
+.doke-ad-card--compact.doke-ad-card--simple .doke-ad-card__identity {
+  min-height: 0;
+}
+
+/* Azul claro: avisa que dá para abrir sem disputar atenção com a foto. */
+.doke-ad-card--compact.doke-ad-card--simple .doke-ad-card__cta {
+  background: var(--color-primary-soft-strong);
+  color: var(--color-primary-strong);
+}

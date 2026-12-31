@@ -16,11 +16,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261230-cores-2">
-  <link rel="stylesheet" href="assets/css/core/index.css?v=20261230-uma-versao-1">
+  <link rel="stylesheet" href="assets/css/core/index.css?v=20261230-inicio-18">
   <link rel="stylesheet" href="assets/css/pages/app-shell.css?v=20261230-topo-2">
-  <link rel="stylesheet" href="assets/css/pages/home.css?v=20261230-legal-1">
+  <link rel="stylesheet" href="assets/css/pages/home.css?v=20261230-inicio-18">
+  <link rel="stylesheet" href="assets/css/pages/home/feed-tiles.css?v=20261230-inicio-18">
   <link rel="stylesheet" href="assets/css/components/search-panel.css?v=20261230-paginas-1">
-  <link rel="stylesheet" href="assets/css/components/portfolio-post.css?v=20261230-perfil-2">
+  <link rel="stylesheet" href="assets/css/components/portfolio-post.css?v=20261230-inicio-18">
   <link rel="stylesheet" href="assets/css/components/chat-composer.css?v=20261230-teclado-1">
   <link rel="stylesheet" href="assets/css/components/publication-modal.css?v=20261230-junto-1">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
@@ -131,7 +132,6 @@
               <p data-state-empty hidden class="doke-empty-state">Nenhum conteúdo disponível na página inicial.</p>
               <p data-state-error hidden class="doke-error-state">Não foi possível carregar a página inicial.</p>
             </div>
-          <section class="home-pending" data-home-pending aria-live="polite" hidden></section>
           <section class="home-search-hero doke-page-section" aria-label="Buscar serviços">
 <div class="home-search-hero__panel">
               <div class="home-search-hero__card">
@@ -173,15 +173,13 @@
                   </div>
                 </form>
 
-<div class="home-search-hero__actions">
-                  <a class="home-search-hero__cta doke-search-cta doke-search-cta--primary doke-search-cta--compact" href="resultados.html">Procurar serviços</a>
-                  <a class="home-search-hero__cta doke-search-cta doke-search-cta--success doke-search-cta--compact" href="anunciar-servico.html">Anunciar meu serviço</a>
-                </div>
+<a class="home-search-hero__sell doke-search-cta doke-search-cta--success doke-search-cta--compact" href="anunciar-servico.html">Anunciar serviço</a>
                 <div class="home-search-hero__filters-host" data-more-filters-search-host></div>
               </div>
             </div>
           </section>
 
+          <section class="home-pending" data-home-pending aria-live="polite" hidden></section>
           <section class="home-catégories doke-page-section" aria-label="Categorias">
             <div class="home-catégories__rail">
               <button class="home-catégories__arrow home-catégories__arrow--prev" type="button" aria-label="Ver categorias anteriores" data-catégory-arrow="prev">
@@ -245,7 +243,6 @@
                 <article class="doke-page-hydration-skeleton__home-ad-card">
                   <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-ad-media"></span>
                   <span class="doke-page-hydration-skeleton__home-ad-body">
-                    <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span>
                     <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span>
                     <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-meta"></span>
                     <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-action"></span>
@@ -254,7 +251,6 @@
                 <article class="doke-page-hydration-skeleton__home-ad-card">
                   <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-ad-media"></span>
                   <span class="doke-page-hydration-skeleton__home-ad-body">
-                    <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span>
                     <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span>
                     <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-meta"></span>
                     <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-action"></span>
@@ -263,7 +259,6 @@
                 <article class="doke-page-hydration-skeleton__home-ad-card">
                   <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-ad-media"></span>
                   <span class="doke-page-hydration-skeleton__home-ad-body">
-                    <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span>
                     <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span>
                     <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-meta"></span>
                     <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-action"></span>
@@ -272,25 +267,11 @@
                 <article class="doke-page-hydration-skeleton__home-ad-card">
                   <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-ad-media"></span>
                   <span class="doke-page-hydration-skeleton__home-ad-body">
-                    <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span>
                     <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span>
                     <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-meta"></span>
                     <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-action"></span>
                   </span>
                 </article>
-              </div>
-            </section>
-            <section class="doke-page-hydration-skeleton__home-region" aria-hidden="true">
-              <div class="doke-page-hydration-skeleton__home-heading">
-                <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span>
-                <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-link"></span>
-              </div>
-              <div class="doke-page-hydration-skeleton__home-grid doke-page-hydration-skeleton__home-grid--media">
-                <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-media-card"></span>
-                <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-media-card"></span>
-                <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-media-card"></span>
-                <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-media-card"></span>
-                <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-media-card"></span>
               </div>
             </section>
             <section class="doke-page-hydration-skeleton__home-region" data-home-skeleton-region="publications" aria-hidden="true">
@@ -299,20 +280,10 @@
                 <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-link"></span>
               </div>
               <div class="doke-page-hydration-skeleton__home-grid doke-page-hydration-skeleton__home-grid--publications">
-                <article class="doke-page-hydration-skeleton__home-publication-card"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-publication-media"></span><span class="doke-page-hydration-skeleton__home-publication-body"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-meta"></span></span></article>
-                <article class="doke-page-hydration-skeleton__home-publication-card"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-publication-media"></span><span class="doke-page-hydration-skeleton__home-publication-body"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-meta"></span></span></article>
-                <article class="doke-page-hydration-skeleton__home-publication-card"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-publication-media"></span><span class="doke-page-hydration-skeleton__home-publication-body"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-meta"></span></span></article>
-                <article class="doke-page-hydration-skeleton__home-publication-card"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-publication-media"></span><span class="doke-page-hydration-skeleton__home-publication-body"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-meta"></span></span></article>
-              </div>
-            </section>
-            <section class="doke-page-hydration-skeleton__home-region" data-home-skeleton-region="professionals" aria-hidden="true">
-              <div class="doke-page-hydration-skeleton__home-heading"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-link"></span></div>
-              <div class="doke-page-hydration-skeleton__home-grid doke-page-hydration-skeleton__home-grid--professionals">
-                <article class="doke-page-hydration-skeleton__home-professional-card"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-professional-avatar"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-action"></span></article>
-                <article class="doke-page-hydration-skeleton__home-professional-card"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-professional-avatar"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-action"></span></article>
-                <article class="doke-page-hydration-skeleton__home-professional-card"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-professional-avatar"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-action"></span></article>
-                <article class="doke-page-hydration-skeleton__home-professional-card"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-professional-avatar"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-action"></span></article>
-                <article class="doke-page-hydration-skeleton__home-professional-card"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-professional-avatar"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-action"></span></article>
+                <article class="doke-page-hydration-skeleton__home-publication-card"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-publication-media"></span></article>
+                <article class="doke-page-hydration-skeleton__home-publication-card"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-publication-media"></span></article>
+                <article class="doke-page-hydration-skeleton__home-publication-card"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-publication-media"></span></article>
+                <article class="doke-page-hydration-skeleton__home-publication-card"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__home-publication-media"></span></article>
               </div>
             </section>
             <section class="doke-page-hydration-skeleton__home-region" data-home-skeleton-region="more-services" aria-hidden="true">
@@ -334,7 +305,7 @@
           <section class="featured-services doke-page-section" data-home-hydration-ready hidden aria-labelledby="featured-services-title" data-list-region data-home-list-region="featured-services" data-state="idle">
             <div class="section-heading section-heading--spread home-section-header">
               <div>
-                <h2 class="section-heading__title home-section-title" id="featured-services-title">Destaques para você</h2>
+                <h2 class="section-heading__title home-section-title" id="featured-services-title">Serviços em destaque</h2>
               </div>
               <a class="section-heading__link" href="resultados.html?type=services">Ver todos</a>
             </div>
@@ -345,62 +316,26 @@
             </div>
           </section>
 
-          <section class="short-videos doke-page-section" data-home-hydration-ready hidden aria-labelledby="short-videos-title" data-list-region data-home-list-region="workers" data-state="idle">
-            <div class="section-heading section-heading--spread home-section-header home-media-section__header">
-              <div>
-                <h2 class="section-heading__title home-section-title" id="short-videos-title">Vídeos de profissionais</h2>
-              </div>
-              <a class="section-heading__link" href="resultados.html?type=workers&q=worker">Ver mais</a>
-            </div>
-            <div class="content-rail doke-scroll-rail home-media-rail home-media-rail--workers">
-              <div class="short-videos__track" id="short-videos-track" data-rail-track data-list data-home-list="workers" data-list-kind="workers">
-              </div>
-            </div>
-          </section>
-
           <section class="home-publications doke-page-section" data-home-hydration-ready hidden aria-labelledby="home-publications-title" data-list-region data-home-list-region="publications" data-state="idle">
             <div class="section-heading section-heading--spread home-section-header home-publications__header home-media-section__header">
               <div>
-                <h2 class="section-heading__title home-section-title" id="home-publications-title">Publicações em destaque</h2>
+                <h2 class="section-heading__title home-section-title" id="home-publications-title">Trabalhos feitos</h2>
               </div>
+              <a class="section-heading__link" href="resultados.html?type=workers&q=worker">Ver mais</a>
             </div>
 
             <div class="content-rail doke-scroll-rail home-media-rail home-media-rail--publications">
-              <div class="publication-grid" id="home-publications-track" data-rail-track data-list data-home-list="publications" data-list-kind="publications" aria-label="Publicações em destaque">
+              <div class="publication-grid" id="home-publications-track" data-rail-track data-list data-home-list="publications" data-list-kind="publications" aria-label="Trabalhos feitos">
               </div>
             </div>
           </section>
 
-          <section class="professional-showcase doke-page-section" data-home-hydration-ready hidden aria-labelledby="professional-showcase-title" data-list-region data-home-list-region="professionals" data-state="idle">
-            <div class="section-heading section-heading--spread home-section-header professional-showcase__header">
-              <div>
-                <h2 class="section-heading__title home-section-title" id="professional-showcase-title">Profissionais em destaque</h2>
-              </div>
-              <a class="section-heading__link professional-showcase__view-all" href="resultados.html?type=users">Conhecer mais perfis</a>
-            </div>
-
-            <div class="content-rail doke-scroll-rail professional-showcase__rail">
-              <div class="professional-showcase__track" id="professional-showcase-track" data-rail-track data-list data-home-list="professionals" data-list-kind="professionals" aria-label="Profissionais em destaque">
-                            </div>
-            </div>
-          </section>
-
-          <section class="home-products doke-page-section" data-home-products hidden data-products-mode="sale" aria-labelledby="home-products-title">
+          <section class="home-products doke-page-section" data-home-products hidden aria-labelledby="home-products-title">
             <div class="section-heading section-heading--spread home-section-header">
               <div>
-                <h2 class="section-heading__title home-section-title" id="home-products-title">Produtos</h2>
+                <h2 class="section-heading__title home-section-title" id="home-products-title">Comprar e alugar</h2>
               </div>
               <a class="section-heading__link" href="produtos.html">Ver todos</a>
-            </div>
-            <div class="home-products__track" data-home-products-track></div>
-          </section>
-
-          <section class="home-products doke-page-section" data-home-products hidden data-products-mode="rent" aria-labelledby="home-rentals-title">
-            <div class="section-heading section-heading--spread home-section-header">
-              <div>
-                <h2 class="section-heading__title home-section-title" id="home-rentals-title">Para alugar</h2>
-              </div>
-              <a class="section-heading__link" href="produtos.html?ver=aluguel">Ver todos</a>
             </div>
             <div class="home-products__track" data-home-products-track></div>
           </section>
@@ -813,7 +748,7 @@
 
   <script src="assets/js/core/navigation-registry.js?v=20261230-inicio-1"></script>
   <script src="assets/js/core/navigation-lifecycle.js?v=20261228-inicio-v1" defer></script>
-  <script src="assets/js/core/app.js?v=20261230-legal-1" defer></script>
+  <script src="assets/js/core/app.js?v=20261230-inicio-18" defer></script>
   <script src="assets/js/components/support-tickets.js?v=20261230-erro-claro-1" defer></script>
   <script src="assets/js/components/operational-event-toast.js?v=20261230-textos-1" defer></script>
   <script src="assets/js/core/page-hydration.js?v=20261228-inicio-v1" defer></script>
@@ -824,8 +759,8 @@
   <script src="assets/js/services/favorites-service.js?v=20261230-uma-versao-1"></script>
   <script src="assets/js/components/service-favorites-controller.js?v=20261225-entrar-v3"></script>
   <script src="assets/js/core/service-price.js?v=20261230-preco-1"></script>
-  <script src="assets/js/components/public-service-card.js?v=20261230-preco-1"></script>
-  <script src="assets/js/pages/home/public-services.js?v=20261228-faixa-v4"></script>
+  <script src="assets/js/components/public-service-card.js?v=20261230-inicio-18"></script>
+  <script src="assets/js/pages/home/public-services.js?v=20261230-inicio-18"></script>
   <script src="assets/js/pages/search-data.js?v=20261230-acentos-1"></script>
 <script src="assets/js/pages/home/filters.js?v=20261214-cep-v1"></script>
   <script src="assets/js/pages/home/search.js"></script>
@@ -845,11 +780,11 @@
 <script src="assets/js/services/message-service.js?v=20261212-peer-handle-v1" defer></script>
 <script src="assets/js/services/message-delivery-service.js?v=20261029-msg-command-replay-004" defer></script>
 <script defer="" src="assets/js/repositories/community-server-repository.js?v=20261230-junto-1"></script>
-<script defer src="assets/js/components/publication-link.js?v=20261230-revisao-1"></script>
+<script defer src="assets/js/components/publication-link.js?v=20261230-inicio-18"></script>
 <script defer src="assets/js/components/publication-share.js?v=20261230-previa-1"></script>
   <script defer src="assets/js/components/publication-modal.js?v=20261230-junto-1"></script>
   <script defer src="assets/js/pages/profile/professional-portfolio.js?v=20261230-antigas-1"></script>
-  <script defer src="assets/js/pages/home/publications.js?v=20261230-previa-1"></script>
+  <script defer src="assets/js/pages/home/publications.js?v=20261230-inicio-18"></script>
   <script src="assets/js/pages/home/workers.js?v=20261230-junto-1"></script>
   <script src="assets/js/pages/home/rail-scroll-state.js?v=20260807-ux-home-003-v1"></script>
   <script src="assets/js/pages/home/rail-scroll-controller.js?v=20260807-ux-home-003-v1"></script>
@@ -865,7 +800,6 @@
   <script src="assets/js/repositories/follows-repository.js?v=20261228-abas-v1" defer></script>
   <script src="assets/js/components/trust-line.js?v=20261230-uma-versao-1" defer></script>
   <script src="assets/js/components/professional-card.js?v=20261229-confianca-v6" defer></script>
-  <script src="assets/js/pages/home/featured-professionals.js?v=20261217-destaques-v1" defer></script>
   <script src="assets/js/components/profile-products.js?v=20261230-perfil-2" defer></script>
   <script src="assets/js/components/store-card.js?v=20261229-aluguel-v1" defer></script>
   <script src="assets/js/core/order-turn.js?v=20261229-aviso-3" defer></script>

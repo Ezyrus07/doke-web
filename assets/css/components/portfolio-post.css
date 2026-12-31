@@ -4,6 +4,11 @@
   --doke-publication-card-mobile-max: 330px;
 }
 
+/* No início são miniaturas: cabem várias na fileira. */
+body[data-page="home"] {
+  --doke-publication-card-max: 210px;
+}
+
 .profile-portfolio-post {
   position: relative;
   min-width: 0;
@@ -13,7 +18,7 @@
 }
 
 @media (761px <= width <= 1024px) and (orientation: portrait) {
-  body:is([data-page="home"], [data-page="perfil"], [data-page="perfil-profissional"]) {
+  body:is([data-page="perfil"], [data-page="perfil-profissional"]) {
     --doke-publication-card-max: 260px;
   }
 
@@ -25,7 +30,7 @@
 /* Na vitrine cabe mais de um cartão; no perfil, cada publicação ocupa a largura. */
 @media (max-width: 560px) {
   body[data-page="home"] {
-    --doke-publication-card-mobile-max: 236px;
+    --doke-publication-card-mobile-max: 150px;
   }
 
   body[data-page="home"] .profile-portfolio-post:not(.profile-portfolio-post--video) {

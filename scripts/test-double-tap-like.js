@@ -71,7 +71,9 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
           { id: 'c1', parent_id: null, author_id: 'a', body: 'Ficou ótimo, parabéns!', created_at: new Date().toISOString(), author: { name: '@ana' }, likes: 3, liked: true },
           { id: 'r1', parent_id: 'c1', author_id: 'b', body: 'Obrigada!', created_at: new Date().toISOString(), author: { name: '@maria' }, likes: 0, liked: false }] });
         window.KontratPublications = { load: async () => [{ id: 'w1', professional_id: 'x', description: 'Pintura #parede', video: '/nada.mp4', photo: '/assets/img/kontrat-logo-lockup.png' }] };
-        document.querySelectorAll('[data-list-kind="workers"]').forEach((list, index) => { if (index) list.removeAttribute('data-list-kind'); else delete list.dataset.workerPosts; });
+        // O Início mistura vídeos e fotos numa fileira; o teste monta a própria lista de workers.
+        const list = document.querySelector('main').appendChild(document.createElement('section')).appendChild(document.createElement('div'));
+        list.dataset.listKind = 'workers';
         window.DokeHomeWorkers.create();
         for (let i = 0; i < 100 && !document.querySelector('[data-list-kind="workers"] article:not([aria-hidden])'); i += 1) await new Promise((done) => setTimeout(done, 50));
         document.querySelector('[data-list-kind="workers"] article:not([aria-hidden])').click();

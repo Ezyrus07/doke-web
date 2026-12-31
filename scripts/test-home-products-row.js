@@ -12,9 +12,9 @@ const section = home.match(/<section class="home-products[\s\S]*?<\/section>/)[0
 const page = `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/assets/css/pages/home/products-row.css">${section}`;
 
 (async () => {
-  // Anúncios em destaque, vídeos, publicações, profissionais e só então produtos.
-  const order = ['data-home-list-region="featured-services"', 'data-home-list-region="workers"', 'data-home-list-region="publications"',
-    'data-home-list-region="professionals"', 'data-home-products hidden', 'data-home-list-region="more-services"'].map((mark) => home.indexOf(mark));
+  // Anúncios em destaque, trabalhos feitos e só então produtos.
+  const order = ['data-home-list-region="featured-services"', 'data-home-list-region="publications"',
+    'data-home-products hidden', 'data-home-list-region="more-services"'].map((mark) => home.indexOf(mark));
   assert.ok(order.every((at, i) => at > 0 && (!i || at > order[i - 1])), 'Ordem das faixas do início mudou.');
 
   const server = http.createServer((request, response) => {
@@ -48,11 +48,10 @@ const page = `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="
       offers_delivery: false, product_media: [], product_variants: [{ price_cents: 1200, stock: 5, sort_order: 0 }] }] });
     assert.strictEqual(await tab.locator('[data-home-products]').isVisible(), true);
     assert.strictEqual(await tab.locator('.store-card a').getAttribute('href'), 'produto.html?id=bolo');
-    // Só o que está à venda.
-    assert.deepStrictEqual(await tab.evaluate(() => window.asked), [['review_status', 'approved'], ['paused', false], ['mode', 'sale'], ['limit', 10]]);
+    // Vendas e aluguéis juntos.
+    assert.deepStrictEqual(await tab.evaluate(() => window.asked), [['review_status', 'approved'], ['paused', false], ['limit', 10]]);
     await tab.close();
-    // Faixa própria de aluguel: pede só aluguel e leva à aba dele.
-    assert.ok(/data-products-mode="rent"[\s\S]*?Para alugar[\s\S]*?produtos\.html\?ver=aluguel/.test(home), 'Falta a faixa de aluguel no início.');
+    assert.strictEqual(home.match(/data-home-products-track/g).length, 1, 'Comprar e alugar é uma faixa só.');
     for (const answer of [{ data: [], error: null }, { data: null, error: { message: 'fora do ar' } }]) {
       tab = await open(answer);
       assert.strictEqual(await tab.locator('[data-home-products]').isVisible(), false);

@@ -95,6 +95,19 @@
     drawing.innerHTML = cloud + art;
     return drawing;
   }
+  // No início o cartão é foto, nome, @ e o botão: o cartão inteiro abre o anúncio. Preço só aparece quando há um.
+  function simplify(article, title, serviceId, extras, price) {
+    article.classList.add('doke-ad-card--simple');
+    if (price.title === 'Sob orçamento') price.remove();
+    extras.forEach(function (node) { node.remove(); });
+    article.querySelector('.doke-ad-card__cta').classList.replace('doke-btn--success', 'doke-btn--soft');
+    if (!serviceId) return;
+    var open = document.createElement('a');
+    open.className = 'doke-ad-card__open';
+    open.href = 'detalhe-anuncio.html?id=' + encodeURIComponent(serviceId);
+    open.textContent = title.textContent;
+    title.replaceChildren(open);
+  }
   function create(service, options) {
     service = service || {};
     options = options || {};
@@ -270,6 +283,7 @@
     body.append(title, identity, context, footer);
     article.append(media, body);
     if (!searchResult) article.append(badge, favorite);
+    if (options.simple) simplify(article, title, canonicalId, [badge, avatar, context], price);
     return article;
   }
 

@@ -11,9 +11,16 @@
     section.removeAttribute('data-home-posts-empty');
     list.replaceChildren(...Array.from({ length: 4 }, portfolio.renderSkeleton));
     try {
-      const posts = await load(8, undefined, { video: false });
+      // Vídeos e fotos na mesma fileira, do mais novo para o mais antigo.
+      const posts = await load(12);
       if (!list.isConnected) return;
-      list.replaceChildren(...posts.map(card));
+      const workers = root.DokeHomeWorkers;
+      const videos = posts.filter(post => post.video);
+      const authors = new Map(videos.map(post => [post.professional_id, {
+        name: post.author?.username ? '@' + post.author.username : 'Profissional',
+        avatar: post.author?.avatar_url || ''
+      }]));
+      list.replaceChildren(...posts.map(post => post.video && workers ? workers.card(post, videos, authors) : card(post)));
       section.toggleAttribute('data-home-posts-empty', !posts.length);
       list.dataset.homePosts = 'ready';
     } catch {
