@@ -66,7 +66,7 @@ assert(home.indexOf('class="home-search-hero ') < home.indexOf('data-home-pendin
           assert.equal(found.href, 'detalhe-anuncio.html?id=a1');
           assert.equal(found.hit, 'doke-ad-card__open', when + ': o cartão inteiro abre');
           assert.equal(found.extras, 0, when);
-          assert.equal(found.button, 'Ver serviço', when + ': o botão diz que dá para abrir');
+          assert.equal(found.button, 'Ver serviço', when + ': o link do anúncio continua no cartão');
           assert(found.name > 20, when + ': o @ aparece inteiro');
           assert(found.overflow <= 0, when + ': sem rolagem para o lado');
         };

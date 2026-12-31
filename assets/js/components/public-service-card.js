@@ -155,18 +155,24 @@
     sellerName.title = handle;
     seller.appendChild(sellerName);
     sellerCopy.appendChild(seller);
+    // A cidade vem ao lado do @; a nota fica em cima da foto.
+    var city = clean(service.city) || location.split(/[,·-]/)[0].trim();
+    if (city) {
+      var place = document.createElement('span');
+      place.className = 'doke-ad-card__place';
+      place.textContent = city;
+      sellerCopy.appendChild(place);
+    }
     var reviews = Number(service.reviewsCount || 0), rating = Number(service.rating || 0);
     if (reviews > 0 && rating > 0) {
-      var meta = document.createElement('span');
-      meta.className = 'doke-ad-card__seller-meta';
       var rat = document.createElement('span');
       rat.className = 'doke-ad-card__rating';
       rat.textContent = '\u2605 ' + rating.toLocaleString('pt-BR', {
         minimumFractionDigits: 1,
         maximumFractionDigits: 1
-      }) + ' (' + reviews + (reviews === 1 ? ' avaliação)' : ' avaliações)');
-      meta.appendChild(rat);
-      sellerCopy.appendChild(meta);
+      });
+      rat.title = reviews + (reviews === 1 ? ' avaliação' : ' avaliações');
+      media.appendChild(rat);
     }
     identity.append(sellerCopy);
     var footer = document.createElement('div');

@@ -458,7 +458,8 @@
 }
 
 @container service-card (min-width:300px) {
-  .doke-ad-card__media {
+  /* O cartão com foto inteira define a própria altura. */
+  .doke-ad-card:where(:not(.doke-ad-card--simple)) .doke-ad-card__media {
     --doke-ad-media-height: 179px;
     --doke-ad-media-height-mobile: 179px;
   }
@@ -587,25 +588,30 @@
 }
 
 /* Cartão enxuto (início): sem as alturas reservadas para preço, local e botão. */
+/* A foto é o cartão: ela e o quadro ocupam a mesma célula. As medidas entram pelas variáveis do contrato de cartões. */
 .doke-ad-card--compact.doke-ad-card--simple {
-  --doke-ad-card-grid-template-rows: auto auto;
+  --doke-ad-card-display: grid;
+  --doke-ad-card-grid-template-columns: minmax(0, 1fr);
+  --doke-ad-card-grid-template-rows: minmax(420px, auto);
   --doke-ad-card-min-height: 0;
+  --doke-ad-media-height: 100%;
+  --doke-ad-media-height-mobile: 100%;
+  --doke-ad-media-width: 100%;
+  --doke-ad-media-min-height: 0;
+  --doke-ad-media-max-height: none;
+  --doke-ad-media-margin: 0;
+  --doke-ad-media-radius: inherit;
 }
 
 .doke-ad-card--compact.doke-ad-card--simple .doke-ad-card__body {
-  --doke-ad-body-grid-template-rows: auto auto auto auto;
+  --doke-ad-body-grid-template-rows: auto auto auto;
   --doke-ad-body-min-height: 0;
+  --doke-ad-padding: 14px 16px;
+  --doke-ad-body-padding-bottom: 14px;
 }
 
 .doke-ad-card--compact.doke-ad-card--simple .doke-ad-card__identity {
   min-height: 0;
-}
-
-/* Azul claro: avisa que dá para abrir sem disputar atenção com a foto. */
-.doke-ad-card--compact.doke-ad-card--simple .doke-ad-card__cta {
-  box-shadow: none;
-  background: var(--color-primary-soft-strong);
-  color: var(--color-primary-strong);
 }
 
 /* O cartão diz só o essencial, e tocar em qualquer parte dele abre. */
@@ -631,14 +637,87 @@
 }
 
 /* Sem preço, o botão ocupa a linha toda. */
-.doke-ad-card--simple .doke-ad-card__cta:only-child {
-  grid-column: 1 / -1;
-  inline-size: 100%;
+/* A foto é o cartão; o quadro branco por cima diz o essencial. */
+.doke-ad-card--simple {
+  padding: 0;
 }
 
-.doke-ad-card--simple .doke-ad-card__cta {
-  position: relative;
+.doke-ad-card--simple > .doke-ad-card__media {
+  grid-area: 1 / 1;
+  aspect-ratio: auto;
+}
+
+.doke-ad-card--simple > .doke-ad-card__body {
+  grid-area: 1 / 1;
+  align-self: end;
+  z-index: 1;
+  margin: 10px;
+  gap: 4px;
+  border-radius: var(--doke-radius-card, 16px);
+  background: #fff;
+}
+
+.doke-ad-card--simple .doke-ad-card__seller-copy {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 6px;
+}
+
+.doke-ad-card--simple .doke-ad-card__place {
+  color: var(--color-text-muted);
+  font-size: .86rem;
+}
+
+.doke-ad-card--simple .doke-ad-card__rating {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-start: 12px;
   z-index: 2;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--color-surface, #fff);
+  font-weight: 700;
+}
+
+/* O @ mantém o alvo de toque sem abrir buracos no quadro. */
+.doke-ad-card--simple .doke-ad-card__identity {
+  margin-block: -6px;
+}
+
+.doke-ad-card--simple .doke-ad-card__footer {
+  padding: 0;
+}
+
+.doke-ad-card--simple .doke-ad-card__price {
+  min-height: 0;
+}
+
+/* A foto preenche o cartão sem mandar na altura dele. */
+.doke-ad-card--simple > .doke-ad-card__media > img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* Sem foto, o desenho fica num fundo suave e o aviso em cima, fora do quadro. */
+.doke-ad-card--simple.is-no-photo > .doke-ad-card__media {
+  background-color: var(--color-bg);
+}
+
+.doke-ad-card--simple .doke-ad-card__media-note {
+  inset-block: 64px auto;
+}
+
+/* Sem botão: tocar no cartão abre. O aviso de serviço indisponível continua à vista. */
+.doke-ad-card--simple .doke-ad-card__cta[href] {
+  --doke-ad-cta-display: none;
+}
+
+.doke-ad-card--simple .doke-ad-card__footer:not(:has(.doke-ad-card__price, .doke-ad-card__cta:not([href]))) {
+  display: none;
 }
 
 .doke-ad-card--simple .doke-ad-card__favorite {

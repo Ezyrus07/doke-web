@@ -27,7 +27,7 @@
       '      </div>',
       '    </div>',
       '    <div class="doke-ad-card__footer">',
-      '      <span class="doke-ad-card__cta results-query-skeleton__button" data-doke-skeleton><span data-skeleton-text>Ver serviço</span></span>',
+      '      <strong class="doke-ad-card__price" data-doke-skeleton><span data-skeleton-text>R$ 000,00</span></strong>',
       '    </div>',
       '  </div>',
       '</article>'
