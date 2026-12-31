@@ -199,10 +199,10 @@
     };
 
     // Anúncio novo começa com o que o profissional já informou no perfil.
-    const prefillFromProfile = () => {
+    const prefillFromProfile = async () => {
       const repository = Doke.repositories?.professionalProfiles;
       const userId = Doke.session?.getCurrentUser?.()?.id;
-      const saved = Doke.services?.postalCode?.savedAddress?.() || {};
+      const saved = (await Doke.services?.postalCode?.loadSavedAddress?.()) || {};
       const savedRegion = [saved.city, saved.state].filter(Boolean).join(', ');
       if (!userId || typeof repository?.getByUserId !== 'function') return;
       Promise.resolve(repository.getByUserId(userId)).then((record) => {
@@ -210,7 +210,8 @@
         const values = {
           category: fields.mainCategory,
           specialty: String(fields.specialties || '').split(',')[0].trim().slice(0, 60),
-          serviceRegion: String(fields.serviceRegion || savedRegion).trim().slice(0, 80)
+          serviceRegion: String(fields.serviceRegion || savedRegion).trim().slice(0, 80),
+          serviceCep: saved.postalCode
         };
         Object.entries(values).forEach(([name, value]) => {
           const field = form.elements.namedItem(name);

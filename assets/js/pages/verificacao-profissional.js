@@ -143,11 +143,12 @@
       }).catch(function () { lastPostalCode = ''; });
     }
 
-    function applySavedAddress() {
+    async function applySavedAddress() {
       var service = window.Doke && window.Doke.services && window.Doke.services.postalCode;
       var postalCode = form && form.elements.namedItem('postalCode');
       if (!service || !postalCode || postalCode.value) return;
-      var address = service.savedAddress();
+      var address = await service.loadSavedAddress();
+      if (postalCode.value) return;
       Object.keys(address).forEach(function (name) {
         var control = form.elements.namedItem(name);
         if (control && !control.value) control.value = address[name] || '';

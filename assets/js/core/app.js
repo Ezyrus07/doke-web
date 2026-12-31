@@ -1169,10 +1169,10 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/home/search-guide.js?v=20261230-paginas-1",
     "assets/js/pages/home/search-panel.js?v=20261230-inicio-35",
     "assets/js/components/cep-dialog.js?v=20261214-cep-v1",
-    "assets/js/pages/home.js?v=20261230-exemplo-1"
+    "assets/js/pages/home.js?v=20261230-inicio-47"
   ],
   "/resultados.html": [
-    "assets/js/services/postal-code-service.js?v=20261230-uma-versao-1",
+    "assets/js/services/postal-code-service.js?v=20261230-inicio-47",
     "assets/js/services/search-demand-service.js?v=20261225-registro-v1",
     "assets/js/pages/search-data.js?v=20261230-inicio-39",
     "assets/js/components/publication-viewer.js?v=20261215-modal-v1",
@@ -1262,10 +1262,10 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/orcamento.js?v=20261230-copiar-1"
   ],
   "/tornar-profissional.html": [
-    "assets/js/pages/tornar-profissional.js?v=20261230-copiar-1"
+    "assets/js/pages/tornar-profissional.js?v=20261230-inicio-47"
   ],
   "/verificacao-profissional.html": [
-    "assets/js/pages/verificacao-profissional.js?v=20261230-copiar-1"
+    "assets/js/pages/verificacao-profissional.js?v=20261230-inicio-47"
   ]
 };
 

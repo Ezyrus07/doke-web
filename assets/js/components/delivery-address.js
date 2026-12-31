@@ -18,6 +18,13 @@
     return element;
   }
 
+  function pin() {
+    const icon = node('span', 'delivery-address__pin');
+    icon.setAttribute('aria-hidden', 'true');
+    icon.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 21s6.5-5.7 6.5-11a6.5 6.5 0 1 0-13 0c0 5.3 6.5 11 6.5 11Z"></path><circle cx="12" cy="10" r="2.4"></circle></svg>';
+    return icon;
+  }
+
   const FIELDS = [
     ['recipient', 'Quem recebe', 80, 'name', 3],
     ['postal_code', 'CEP', 9, 'postal-code', 8],
@@ -128,11 +135,16 @@
       if (!address) { card.append(addressForm(api, viewer, null, show, start)); return; }
       changed();
       const cep = address.postal_code.replace(/^(\d{5})/, '$1-');
-      card.append(
-        node('p', '', address.recipient),
-        node('p', 'delivery-address__muted', [address.street + ', ' + address.number, address.complement, address.district].filter(Boolean).join(' · ')),
-        node('p', 'delivery-address__muted', address.city + ', ' + address.state + ' · ' + cep),
-        button('tonal doke-btn--sm', 'Alterar', () => card.replaceChildren(node('h2', '', 'Endereço de entrega'), addressForm(api, viewer, saved, show))));
+      const lines = node('div', 'delivery-address__lines');
+      lines.append(
+        node('p', 'delivery-address__name', address.recipient),
+        node('p', '', [address.street + ', ' + address.number, address.complement].filter(Boolean).join(' · ')),
+        node('p', 'delivery-address__muted', address.district + ' · ' + address.city + ' - ' + address.state),
+        node('p', 'delivery-address__muted', 'CEP ' + cep));
+      const summary = node('div', 'delivery-address__saved');
+      summary.append(pin(), lines, button('outline doke-btn--sm', 'Alterar',
+        () => card.replaceChildren(node('h2', '', 'Endereço de entrega'), addressForm(api, viewer, saved, show))));
+      card.append(summary);
     };
     show(saved);
     return card;

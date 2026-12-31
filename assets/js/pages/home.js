@@ -718,6 +718,20 @@ const activatéLocationById = (locationId) => {
 
 syncTopbarLocationValues();
 ensureLocationCollection();
+// Quem já salvou o endereço na conta não precisa cadastrar de novo no topo.
+const useAccountAddress = () => {
+  if (readDefaultLocation()) return;
+  window.Doke?.services?.postalCode?.accountAddress?.().then((address) => {
+    if (!address || readDefaultLocation()) return;
+    saveLocation({
+      titulo: "Endereço salvo", cep: address.postalCode, rua: address.street, numero: address.number,
+      bairro: address.district, cidade: address.city, uf: address.state, complemento: address.complement
+    }, true);
+  });
+};
+// A tela pode começar antes dos serviços adiados: neste caso, espera a página terminar de ler.
+if (window.Doke?.services?.postalCode) useAccountAddress();
+else document.addEventListener("DOMContentLoaded", useAccountAddress, { once: true });
 
 desktopLocationTrigger?.setAttribute("data-location-trigger", "");
 

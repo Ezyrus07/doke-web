@@ -79,13 +79,18 @@
   async function prefillLocation({ read, save, readStored }) {
     const session = window.Doke?.session;
     const owner = session?.getCurrentUser?.()?.id;
-    if (!owner || window.localStorage.getItem('doke.address-owner.v1') !== owner) return;
+    if (!owner) return;
 
-    const stored = readStored();
+    // O que está no aparelho só vale para o dono; o da conta vale em qualquer aparelho.
+    const mine = window.localStorage.getItem('doke.address-owner.v1') === owner;
+    const stored = mine ? readStored() : null;
     const postal = window.Doke?.services?.postalCode;
-    const profile = postal?.savedAddress?.();
+    const account = stored ? null : await postal?.accountAddress?.();
+    if (session.getCurrentUser()?.id !== owner) return;
+    const profile = account || (mine ? postal?.savedAddress?.() : null);
     const initial = stored || (profile?.postalCode || profile?.city ? {
-      cep: profile.postalCode, bairro: profile.district, cidade: profile.city, uf: profile.state
+      cep: profile.postalCode, rua: profile.street, numero: profile.number, complemento: profile.complement,
+      bairro: profile.district, cidade: profile.city, uf: profile.state
     } : null);
     if (read() || !initial) return;
     save(initial);

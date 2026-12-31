@@ -51,7 +51,27 @@
     return { postalCode: read('doke.profileCep'), city, state };
   };
 
+  // Endereço salvo na conta (Configurações e carrinho). Sem conta, sem endereço ou com o banco fora, não há o que usar.
+  const accountAddress = async () => {
+    try {
+      const api = window.DokeSupabase?.getClient();
+      const viewer = api && (await api.auth.getSession()).data?.session?.user?.id;
+      if (!viewer) return null;
+      const result = await api.from('delivery_addresses').select('*').eq('user_id', viewer);
+      const found = !result.error && result.data?.[0];
+      return found ? {
+        postalCode: found.postal_code || '', street: found.street || '', number: found.number || '',
+        district: found.district || '', complement: found.complement || '',
+        city: found.city || '', state: found.state || ''
+      } : null;
+    } catch {
+      return null;
+    }
+  };
+  // O que as telas usam para começar preenchidas: primeiro a conta, depois o que o aparelho sabe.
+  const loadSavedAddress = async () => (await accountAddress()) || savedAddress();
+
   window.Doke = window.Doke || {};
   window.Doke.services = window.Doke.services || {};
-  window.Doke.services.postalCode = Object.freeze({ lookup, rememberCep, savedAddress });
+  window.Doke.services.postalCode = Object.freeze({ lookup, rememberCep, savedAddress, accountAddress, loadSavedAddress });
 })();

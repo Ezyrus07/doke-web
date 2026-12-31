@@ -92,7 +92,12 @@ const saved = { recipient: 'Ana Souza', postal_code: '41810000', street: 'Rua A'
     }
     for (const width of [390, 768, 1366]) {
       const page = await open({ address: saved }, width);
-      await box(page).getByText('Rua A, 5 · Pituba').waitFor({ timeout: 15000 });
+      await box(page).getByText('Rua A, 5', { exact: true }).waitFor({ timeout: 15000 });
+      // O endereço salvo é um cartão só: quem recebe, rua, bairro e cidade, CEP, e o Alterar dentro dele.
+      const salvo = box(page).locator('.delivery-address__saved');
+      assert.deepEqual(await salvo.locator('p').allTextContents(), ['Ana Souza', 'Rua A, 5', 'Pituba · Salvador - BA', 'CEP 41810-000']);
+      assert.equal(await salvo.getByRole('button', { name: 'Alterar' }).count(), 1);
+      assert.notEqual(await salvo.evaluate((node) => getComputedStyle(node).backgroundColor), 'rgba(0, 0, 0, 0)', 'o cartão se destaca do fundo');
       await page.getByText('Cartões', { exact: true }).waitFor({ state: 'visible' });
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, 'não passa da tela em ' + width);
       if (process.env.SHOTS) await page.locator('.doke-document-preloader').waitFor({ state: 'hidden', timeout: 20000 });
@@ -100,7 +105,7 @@ const saved = { recipient: 'Ana Souza', postal_code: '41810000', street: 'Rua A'
       await box(page).getByRole('button', { name: 'Alterar' }).click();
       await box(page).getByLabel('Número').fill('22');
       await box(page).getByRole('button', { name: 'Salvar endereço' }).click();
-      await box(page).getByText('Rua A, 22 · Pituba').waitFor();
+      await box(page).getByText('Rua A, 22', { exact: true }).waitFor();
       assert.equal(await page.evaluate(() => window.__log[0][0]), 'update');
       await page.context().close();
     }
@@ -123,8 +128,12 @@ const saved = { recipient: 'Ana Souza', postal_code: '41810000', street: 'Rua A'
     page = await open({ address: saved }, 1366, 'inicio.html');
     await page.waitForTimeout(2500);
     await page.evaluate(() => { window.__mesma = true; return window.DokeNavigate('configuracoes.html?tab=address'); });
-    await box(page).getByText('Rua A, 5 · Pituba').waitFor({ timeout: 15000 });
+    await box(page).getByText('Rua A, 5', { exact: true }).waitFor({ timeout: 15000 });
     assert.equal(await page.evaluate(() => window.__mesma), true, 'navegou sem recarregar');
+    await page.context().close();
+    // Quem já salvou na conta vê a cidade no topo do Início, sem cadastrar de novo.
+    page = await open({ address: saved }, 1366, 'inicio.html');
+    await page.waitForFunction(() => document.querySelector('[data-topbar-location-value]')?.textContent.trim() === 'Salvador, BA', null, { timeout: 15000 });
     await page.context().close();
     console.log('PASS endereço em Configurações');
   } finally {

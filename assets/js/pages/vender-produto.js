@@ -338,6 +338,13 @@
       saved = media.map((m) => ({ id: m.id, url: urls.get(pathOf(ownerId, m.id)) || '' }));
     } else {
       variantRow();
+      // Produto novo começa com a cidade do endereço salvo; o que a pessoa escrever fica.
+      root.Doke?.services?.postalCode?.accountAddress?.().then((address) => {
+        ['city', 'state', 'district'].forEach((name) => {
+          const field = form.elements.namedItem(name);
+          if (address?.[name] && !field.value) field.value = address[name];
+        });
+      });
       if (new URLSearchParams(root.location.search).get('tipo') === 'aluguel') form.elements.namedItem('mode').value = 'rent';
       if (!canSell) {
         form.elements.namedItem('mode').value = 'rent';
