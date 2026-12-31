@@ -20,7 +20,8 @@
     return `<li><${tag} class="follow-list__person"${link}><span class="follow-list__photo" aria-hidden="true">${photo}</span><span class="follow-list__name"><strong>${escapeHtml(name)}</strong>${full}</span></${tag}></li>`;
   }
 
-  async function open(userId, kind, trigger) {
+  // byKeyboard: só quem usa o teclado precisa voltar ao botão; no toque, o foco de volta desenharia um contorno.
+  async function open(userId, kind, trigger, byKeyboard) {
     close?.();
     const dialog = document.createElement('dialog');
     dialog.className = 'doke-system-dialog follow-list';
@@ -43,7 +44,8 @@
       if (dialog.open) dialog.close();
       dialog.remove();
       document.body.classList.remove('doke-system-dialog-open');
-      if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+      if (byKeyboard && trigger?.isConnected) trigger.focus({ preventScroll: true });
+      else trigger?.blur();
     };
     close = finish;
     dialog.querySelector('[data-follow-close]').addEventListener('click', finish);
@@ -74,7 +76,7 @@
 
   function bind(userId) {
     document.querySelectorAll('[data-follow-list]').forEach((button) => {
-      button.onclick = () => { void open(userId, button.dataset.followList, button); };
+      button.onclick = (event) => { void open(userId, button.dataset.followList, button, event.detail === 0); };
     });
   }
 

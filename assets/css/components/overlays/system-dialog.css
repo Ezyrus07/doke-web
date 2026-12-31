@@ -31,6 +31,11 @@
   overflow: hidden;
 }
 
+/* A janela só recebe o foco para o teclado começar nela; não é um controle, então não ganha contorno. */
+.doke-system-dialog__surface:focus {
+  outline: none;
+}
+
 .doke-system-dialog__surface {
   position: relative;
   display: grid;
