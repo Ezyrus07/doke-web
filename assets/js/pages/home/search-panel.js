@@ -136,6 +136,8 @@
 
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !document.querySelector('dialog[open]')) close(); });
   document.addEventListener('doke:route-ready', () => { close(); controls(); });
+  // Virar o aparelho refaz o cabeçalho: os botões da busca voltam.
+  document.addEventListener('doke:mobile-shell-rendered', controls);
   window.addEventListener('popstate', close);
 
   window.KontratSearchPanel = Object.freeze({ open, close });

@@ -892,7 +892,16 @@
     document.documentElement.setAttribute('data-doke-mobile-shell', 'viewport-disabled');
   }
 
+  var renderedWidth = window.innerWidth;
+
+  // No celular, o teclado e a barra do navegador mudam só a altura. Refazer o cabeçalho aí apagava o que se digitava.
+  function renderOnResize() {
+    if (window.innerWidth === renderedWidth && document.querySelector('[data-doke-mobile-shell]')) return;
+    render();
+  }
+
   function render() {
+    renderedWidth = window.innerWidth;
     if (!isMobileShellViewport()) {
       teardownForNonMobileViewport();
       return;
@@ -913,6 +922,7 @@
     }
     document.documentElement.classList.remove('doke-mobile-shell-pending');
     document.documentElement.classList.add('doke-mobile-shell-ready');
+    document.dispatchEvent(new CustomEvent('doke:mobile-shell-rendered'));
   }
 
   function mount() {
@@ -923,8 +933,8 @@
   window.DokeMobileAppShell.refresh = render;
 
   document.addEventListener('doke:route-ready', render);
-  window.addEventListener('resize', render, { passive: true });
-  window.addEventListener('orientationchange', render, { passive: true });
+  window.addEventListener('resize', renderOnResize, { passive: true });
+  window.addEventListener('orientationchange', renderOnResize, { passive: true });
 
   if (document.body) {
     mount();

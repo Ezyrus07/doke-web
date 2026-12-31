@@ -76,8 +76,11 @@
   .orders-title { display: none; }
   .orders-products { padding-inline: 16px; }
   /* Sem o título, o botão da carteira divide a linha com as abas. */
-  .orders-head { grid-template-areas: "side side side" "tabs tabs tabs" "filter . actions"; padding-inline: 18px; }
-  .orders-head .orders-filter { justify-self: start; }
+  /* Uma coisa por linha: filtro e botões lado a lado não cabiam e empurravam a página. */
+  .orders-head { grid-template-columns: minmax(0, 1fr); grid-template-areas: "side" "tabs" "filter" "actions"; padding-inline: 18px; }
+  .orders-head .orders-filter, .orders-head__actions { justify-self: stretch; }
+  .orders-head .orders-filter .doke-select { flex: 1; min-inline-size: 0; }
+  .orders-head__actions > * { flex: 1; white-space: nowrap; }
 }
 .orders-page[data-kind="items"] :is(.orders-list, [data-orders-empty-state], [data-compare-proposals], [data-orders-hydration-skeleton="list"], [data-state-region]) { display: none; }
 .orders-page:not([data-active-filter="action"], [data-active-filter="cancelled"]) .orders-products .orders-product__card--cancelled,
