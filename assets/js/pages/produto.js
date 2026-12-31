@@ -158,18 +158,18 @@
       const signed = paths.length ? await api.storage.from('product-review-media').createSignedUrls(paths, 3600) : { data: [] };
       const url = new Map((signed.data || []).map((file) => [file.path, file.signedUrl]));
       const average = list.reduce((sum, review) => sum + review.rating, 0) / list.length;
-      box.querySelector('h2').textContent = 'Avaliações · ' + average.toFixed(1).replace('.', ',') + ' de 5 (' + list.length + ')';
-      const items = node('ul', 'product-view__reviews');
-      items.append(...list.map((review) => {
-        const item = node('li');
+      const nameOf = (review) => {
         const name = people.data?.find((person) => person.user_id === review.reviewer_id)?.username;
-        const rating = node('span', 'product-view__rating', '★★★★★'.slice(0, review.rating) + '☆☆☆☆☆'.slice(0, 5 - review.rating));
-        rating.setAttribute('role', 'img');
-        rating.setAttribute('aria-label', review.rating + ' de 5');
-        const head = node('div', 'product-view__review-head');
-        head.append(node('strong', '', name ? '@' + name : 'Cliente'), rating);
-        item.append(head);
-        if (review.comment) item.append(node('p', '', review.comment));
+        return name ? '@' + name : 'Cliente';
+      };
+      box.replaceChildren(box.querySelector('h2'));
+      const cards = root.DokeProfileReviews.render(box, {
+        average,
+        count: list.length,
+        items: list.map((review) => ({ author: nameOf(review), rating: review.rating, comment: review.comment, createdAt: review.created_at, verified: row.mode === 'rent' ? 'Aluguel verificado' : 'Compra verificada' }))
+      });
+      list.forEach((review, index) => {
+        const item = cards[index];
         const photos = (review.photos || []).map((id) => url.get(review.reviewer_id + '/' + id)).filter(Boolean);
         if (photos.length) {
           const strip = node('div', 'product-view__thumbs');
@@ -207,9 +207,7 @@
           });
           item.append(report);
         }
-        return item;
-      }));
-      box.replaceChildren(box.querySelector('h2'), items);
+      });
     }
 
     // Perguntas a quem anuncia, como no serviço.

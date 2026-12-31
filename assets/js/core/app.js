@@ -1124,7 +1124,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
   ],
   "/admin.html": [
     "assets/css/components/profile-products.css?v=20261230-perfil-3",
-    "assets/css/components/product-view.css?v=20261230-cores-2",
+    "assets/css/components/product-view.css?v=20261230-inicio-60",
     "assets/css/pages/admin-foundation.css?v=20261230-inicio-54"
   ],
   "/admin-pedidos-operacao.html": [
@@ -1140,13 +1140,13 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/comunidade-interna-foundation.css?v=20261230-inicio-54"
   ],
   "/produtos.html": [
-    "assets/css/pages/produtos-foundation.css?v=20261230-inicio-59",
+    "assets/css/pages/produtos-foundation.css?v=20261230-inicio-60",
     "assets/css/components/cart.css?v=20261230-inicio-31",
     "assets/css/components/product-orders.css?v=20261230-cores-2",
     "assets/css/components/overlays/test-payment-dialog.css?v=20261230-uma-versao-1"
   ],
   "/perfil.html": [
-    "assets/css/pages/profile-foundation.css?v=20261230-inicio-55"
+    "assets/css/pages/profile-foundation.css?v=20261230-inicio-60"
   ],
   "/configuracoes.html": [
     "assets/css/pages/configuracoes-foundation.css?v=20261230-inicio-54"
@@ -1155,7 +1155,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/verificacao-profissional-foundation.css?v=20261230-inicio-54"
   ],
   "/detalhe-anuncio.html": [
-    "assets/css/pages/marketplace-detail-foundation.css?v=20261230-inicio-54",
+    "assets/css/pages/marketplace-detail-foundation.css?v=20261230-inicio-60",
     "assets/css/components/profile-products.css?v=20261230-perfil-3",
     "assets/css/components/store-card.css?v=20261230-inicio-18",
     "assets/css/pages/home/products-row.css?v=20261230-inicio-18"

@@ -31,7 +31,7 @@
     return `<article class="profile-reviews-item">
       <header>
         <span class="profile-reviews-item__avatar" aria-hidden="true">${escapeHtml(item.author.replace('@', '').slice(0, 2).toUpperCase())}</span>
-        <div class="profile-reviews-item__author"><strong>${escapeHtml(item.author)}</strong><span>Pedido verificado${!item.anonymous && item.serviceTitle ? ` em ${escapeHtml(item.serviceTitle)}` : ''}, <time>${escapeHtml(date)}</time></span></div>
+        <div class="profile-reviews-item__author"><strong>${escapeHtml(item.author)}</strong><span>${item.verified || 'Pedido verificado'}${!item.anonymous && item.serviceTitle ? ` em ${escapeHtml(item.serviceTitle)}` : ''}, <time>${escapeHtml(date)}</time></span></div>
       </header>
       ${starsHtml(item.rating)}
       ${item.comment ? `<p class="profile-reviews-item__text">${escapeHtml(item.comment)}</p>` : ''}
@@ -109,6 +109,13 @@
     }
   };
 
-  window.DokeProfileReviews = Object.freeze({ show });
+  // O produto usa o mesmo desenho: devolve os cartões, na ordem recebida, para a página pôr fotos e denúncia.
+  const render = (target, data) => {
+    target.insertAdjacentHTML('beforeend', `<div data-profile-reviews><div class="profile-reviews">${summaryHtml({ criteria: {}, tags: [], ...data })}<div class="profile-reviews-list">${data.items.map(itemHtml).join('')}</div></div></div>`);
+    addExpanders(target);
+    return [...target.querySelectorAll('.profile-reviews-item')];
+  };
+
+  window.DokeProfileReviews = Object.freeze({ show, render });
   show();
 })();
