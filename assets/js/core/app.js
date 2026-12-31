@@ -1135,7 +1135,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/admin-order-operations.css?v=20261230-letra-1"
   ],
   "/comunidade.html": [
-    "assets/css/pages/comunidade-foundation.css?v=20261230-inicio-73",
+    "assets/css/pages/comunidade-foundation.css?v=20261230-inicio-74",
     "assets/css/pages/comunidade-ui-foundation.css?v=20261230-letra-1",
     "assets/css/pages/comunidade-post-shell-foundation.css?v=20261230-inicio-54"
   ],
@@ -1255,7 +1255,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/components/chat-audio-player.js?v=20261213-audio-button-v1",
     "assets/js/components/media-lightbox.js?v=20261230-texto-seguro-1",
     "assets/js/components/chat-message-menu.js?v=20261219-menu-reagir-v1",
-    "assets/js/pages/comunidade.js?v=20261230-inicio-50"
+    "assets/js/pages/comunidade.js?v=20261230-inicio-74"
   ],
   "/comunidade-interna.html": [
     "assets/js/pages/comunidade-interna.js?v=20261230-junto-1"

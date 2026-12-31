@@ -474,6 +474,43 @@ body[data-page="comunidade"] .community-room__alert[hidden] {
   display: none;
 }
 
+/* Entrada da comunidade no celular: capa, nome e os chats, em tela cheia; o chat abre ao tocar. */
+@media (max-width: 760px) {
+  body[data-page="comunidade"] .communities-page[data-community-view="room"][data-community-home="true"] .community-room {
+    display: none;
+  }
+
+  /* Tela cheia, como o chat. */
+  body[data-page="comunidade"] .communities-page[data-community-view="room"][data-community-home="true"] .community-sidebar {
+    display: grid;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    align-content: start;
+    gap: 14px;
+    overflow-y: auto;
+    padding: env(safe-area-inset-top, 0px) var(--doke-mobile-gutter, 14px) var(--doke-page-end, 96px);
+  }
+
+  /* A capa vai de ponta a ponta no topo, com a seta por cima dela. */
+  body[data-page="comunidade"] .communities-page[data-community-view="room"][data-community-home="true"] .community-sidebar__cover {
+    margin-inline: calc(var(--doke-mobile-gutter, 14px) * -1);
+    border-radius: 0;
+  }
+
+  body[data-page="comunidade"] .communities-page[data-community-view="room"][data-community-home="true"] .community-sidebar__cover:not([hidden]) + .community-sidebar__header .community-sidebar__back {
+    position: absolute;
+    inset-block-start: calc(env(safe-area-inset-top, 0px) + 10px);
+    inset-inline-start: 10px;
+    background: var(--k-surface);
+  }
+
+  /* Na entrada nenhum chat está aberto, então nenhum aparece marcado. */
+  body[data-page="comunidade"] .communities-page[data-community-view="room"][data-community-home="true"] .community-room-link[aria-current="page"] {
+    background: var(--k-surface);
+  }
+}
+
 body[data-page="comunidade"] .community-sidebar__room-list {
   display: grid;
   gap: 4px;
@@ -1647,6 +1684,34 @@ body[data-page="comunidade"] .community-room-skeleton {
     background: linear-gradient(90deg, #dbe8f5 0%, var(--k-surface-soft) 48%, #dbe8f5 100%);
     background-size: 220% 100%;
     animation: communityRoomShimmer 1.55s ease-in-out infinite;
+  }
+
+  body[data-page="comunidade"] .community-room-skeleton__home,
+  body[data-page="comunidade"] .community-room-skeleton[data-shape="home"] > :not(.community-room-skeleton__home) {
+    display: none;
+  }
+
+  body[data-page="comunidade"] .community-room-skeleton[data-shape="home"] > .community-room-skeleton__home {
+    display: grid;
+    align-content: start;
+    gap: 14px;
+  }
+
+  body[data-page="comunidade"] .community-room-skeleton .community-room-skeleton__cover {
+    aspect-ratio: 3 / 1;
+  }
+
+  body[data-page="comunidade"] .community-room-skeleton .community-room-skeleton__name {
+    inline-size: 60%;
+    block-size: 40px;
+    margin-inline: var(--doke-mobile-gutter, 14px);
+    border-radius: 12px;
+  }
+
+  body[data-page="comunidade"] .community-room-skeleton .community-room-skeleton__row {
+    block-size: 52px;
+    margin-inline: var(--doke-mobile-gutter, 14px);
+    border-radius: 16px;
   }
 
   body[data-page="comunidade"] .community-room-skeleton__header {

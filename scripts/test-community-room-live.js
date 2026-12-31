@@ -123,6 +123,38 @@ const fake = ({ me, tables }) => {
     const denied = await refused.newPage();
     denied.on('pageerror', (e) => errors.push(e.message));
     await denied.goto(base + '/comunidade.html?c=' + C);
+    // No celular, quem é membro entra pela capa com a lista de chats; o chat abre ao tocar.
+    const home = denied.locator('[data-community-sidebar]');
+    const composer = denied.locator('#community-post-body');
+    await home.waitFor({ state: 'visible', timeout: 15000 });
+    assert.equal(await composer.isVisible(), false, 'nenhum chat abre sozinho');
+    assert.equal(await home.locator('[data-channel-id]').count(), 2, 'os chats aparecem na entrada');
+    assert.match(await home.innerText(), /Moradores do Centro/);
+    await home.locator('[data-channel-id="' + id(9) + '"]').click();
+    await composer.waitFor({ state: 'visible' });
+    assert.equal(await home.isVisible(), false);
+    assert.match(denied.url(), new RegExp('canal=' + id(9)));
+    await denied.locator('[data-community-room-back]').click();
+    await home.waitFor({ state: 'visible' });
+    assert.equal(await composer.isVisible(), false, 'a seta do chat volta para a entrada');
+    assert.doesNotMatch(denied.url(), /canal=/);
+    await home.locator('[data-channel-id="' + id(7) + '"]').click();
+    await composer.waitFor({ state: 'visible' });
+    await denied.goBack();
+    await home.waitFor({ state: 'visible' });
+    await home.locator('[data-community-sidebar-back]').click();
+    await home.waitFor({ state: 'hidden' });
+    assert.doesNotMatch(denied.url(), /[?&]c=/, 'da entrada volta para as comunidades');
+    // Vindo da lista, o carregamento já tem o formato da entrada (capa e chats), não o de um chat.
+    await denied.evaluate(() => { window.__slow = 1500; });
+    await denied.locator('[data-community-open]').first().click();
+    const loading = denied.locator('[data-community-room-skeleton]');
+    await loading.waitFor({ state: 'visible' });
+    assert.equal(await loading.getAttribute('data-shape'), 'home');
+    assert.equal(await loading.locator('.community-room-skeleton__composer').isVisible(), false);
+    await home.waitFor({ state: 'visible' });
+    await denied.goto(base + '/comunidade.html?c=' + C);
+    await home.locator('[data-channel-id="' + id(7) + '"]').click();
     await denied.locator('#community-post-body').waitFor({ state: 'visible', timeout: 15000 });
     assert.match(await denied.locator('[data-community-room-meta]').textContent(), /12 membros/);
     assert.doesNotMatch(await denied.locator('[data-community-room-meta]').textContent(), /online|digitando/);

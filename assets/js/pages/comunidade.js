@@ -30,6 +30,11 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const detailsToggle = find('[data-community-room-details-toggle]');
   // Em tela larga a lista fica ao lado da sala; em tela pequena uma troca de lugar com a outra.
   const splitView = window.matchMedia('(min-width: 1024px)');
+  // No celular, quem é membro entra pela capa com a lista de chats; o chat só abre ao tocar (ou por link direto).
+  const phoneView = window.matchMedia('(max-width: 760px)');
+  const linkedChannel = () => new URLSearchParams(window.location.search).get('canal');
+  const setRoomHome = (home) => { page.dataset.communityHome = String(home); };
+  const usesHome = () => phoneView.matches && state.room?.is_member === true;
   const codeFeedback = find('[data-community-code-feedback]');
   const codeModal = document.querySelector('[data-community-code-modal]');
   const createView = document.querySelector('[data-community-create-view]');
@@ -506,12 +511,18 @@ window.DokeInitCommunity = function DokeInitCommunity() {
 
   // No celular, entre tocar na comunidade e a sala chegar, o esqueleto já tem o formato da sala.
   const roomSkeleton = find('[data-community-room-skeleton]');
-  const showRoomSkeleton = (visible) => { if (roomSkeleton) roomSkeleton.hidden = !visible; };
+  const showRoomSkeleton = (visible, id) => {
+    if (!roomSkeleton) return;
+    // Membro no celular vai cair na entrada (capa e chats): o carregamento tem o mesmo formato.
+    if (visible) roomSkeleton.dataset.shape = phoneView.matches && !linkedChannel() && state.mine.some((item) => item.id === id) ? 'home' : 'chat';
+    roomSkeleton.hidden = !visible;
+  };
 
   const showListing = () => {
     disconnectLive();
     showRoomSkeleton(false);
     state.room = null;
+    setRoomHome(false);
     roomView.hidden = true;
     page.dataset.communityView = 'list';
     setDetails(false);
@@ -926,7 +937,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   async function openRoom(id, options) {
     if (!id || roomOpeningId === id) return;
     roomOpeningId = id;
-    if (state.room?.id !== id) showRoomSkeleton(true);
+    if (state.room?.id !== id) showRoomSkeleton(true, id);
     try {
       await openRoomNow(id, options);
     } finally {
@@ -972,6 +983,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     setDetails(false);
     setRoomPane('posts');
     paintRoom(data);
+    setRoomHome(usesHome() && (push || !linkedChannel()));
     if (push) {
       const url = new URL(window.location.href);
       url.searchParams.set('c', id);
@@ -1000,7 +1012,15 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   window.addEventListener('popstate', () => {
     if (!isCurrent()) return;
     const id = new URLSearchParams(window.location.search).get('c');
-    if (id) openRoom(id, { push: false }); else showListing();
+    if (!id) { showListing(); return; }
+    // Entre a capa e um chat da mesma sala não precisa carregar de novo.
+    if (state.room?.id === id && usesHome()) {
+      const channelId = linkedChannel();
+      setRoomHome(!channelId);
+      if (channelId && channelId !== state.channelId) openChannel(channelId);
+      return;
+    }
+    openRoom(id, { push: false });
   }, { signal });
 
   roomNode('[data-community-room-posts-more]').addEventListener('click', async (event) => {
@@ -1779,11 +1799,18 @@ window.DokeInitCommunity = function DokeInitCommunity() {
 
   const onChannelClick = (event) => {
     const button = event.target.closest('[data-channel-id]');
-    if (button) openChannel(button.dataset.channelId);
+    if (!button) return;
+    if (page.dataset.communityHome === 'true') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('canal', button.dataset.channelId);
+      window.history.pushState({ community: state.room?.id, fromHome: true }, '', `${url.pathname}${url.search}${url.hash}`);
+      setRoomHome(false);
+    }
+    openChannel(button.dataset.channelId);
   };
   sidebarList.addEventListener('click', onChannelClick, { signal });
   drawerChannelList.addEventListener('click', onChannelClick, { signal });
-  sidebarChannels?.addEventListener('click', () => setRoomPane('channels'), { signal });
+  sidebarChannels?.addEventListener('click', () => { setRoomHome(false); setRoomPane('channels'); }, { signal });
   drawerReportsButton?.addEventListener('click', () => setRoomPane('reports'), { signal });
   find('[data-community-open-events]')?.addEventListener('click', () => setRoomPane('events'), { signal });
   find('[data-community-open-neighbors]').addEventListener('click', () => setRoomPane('neighbors'), { signal });
@@ -2070,7 +2097,14 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       button.disabled = false;
     }
   }, { signal });
-  roomNode('[data-community-room-back]').addEventListener('click', () => closeRoom());
+  roomNode('[data-community-room-back]').addEventListener('click', () => {
+    if (!usesHome() || page.dataset.communityHome === 'true') { closeRoom(); return; }
+    if (window.history.state?.fromHome) { window.history.back(); return; }
+    const url = new URL(window.location.href);
+    url.searchParams.delete('canal');
+    window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+    setRoomHome(true);
+  });
   roomNode('[data-community-room-join]').addEventListener('click', async (event) => {
     if (!requireViewer()) return;
     const button = event.currentTarget;
