@@ -2118,7 +2118,8 @@
 }
 
 @media (min-width: 761px) and (max-width: 980px) {
-  body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 .community-continue-card:has(> img) {
+  .community-continue-card .community-activity {
+    min-block-size: 2lh;
   }
 
   body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 .community-card-v2__body,

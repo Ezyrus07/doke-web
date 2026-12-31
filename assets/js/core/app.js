@@ -1130,7 +1130,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
   "/comunidade.html": [
     "assets/css/pages/comunidade-foundation.css?v=h1dec5ed124da709b",
     "assets/css/pages/comunidade-ui-foundation.css?v=20261230-letra-1",
-    "assets/css/pages/comunidade-post-shell-foundation.css?v=20261230-contraste-1"
+    "assets/css/pages/comunidade-post-shell-foundation.css?v=h925224b6e9d2757a"
   ],
   "/comunidade-interna.html": [
     "assets/css/pages/comunidade-interna-foundation.css?v=20261230-inicio-29"

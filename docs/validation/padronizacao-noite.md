@@ -73,3 +73,10 @@ Os PNGs e o inventário JSON ficam na pasta de saída da tarefa, em `noite-antes
 - A geometria do esqueleto foi medida para o resumo de Resultados. Os outros esqueletos, as variantes de cartões fora desse cenário e a troca geral de espaçamentos ficam para uma rodada com dados que preencham cada página.
 - A matriz de domínios desatualizada interrompeu a auditoria de governança. Busca, controles, botões, ações e modais passaram nas auditorias direcionadas.
 `npm run test:suite` executou 544 testes com os testes pesados em série. Houve 5 falhas já listadas e nenhuma nova. Os contratos afetados pelo último ajuste no esqueleto foram reexecutados depois dele.
+
+## Retomada
+
+- As duas rotas que faltavam foram capturadas novamente na branch, com dados de exemplo. Na rodada de retomada, Perfil profissional, Tornar-se profissional e Anunciar serviço abriram nas três larguras, com 18 capturas de entrada direta e navegação interna. Anunciar serviço mostrou o formulário pela navegação interna e a guarda na entrada direta. A mesma diferença foi reproduzida em 390 px na base e68e4a31, com os mesmos dados simulados.
+- O editor de perfil profissional e os dois seletores de anúncios abriram no celular. A categoria de Anunciar serviço respondeu ao clique, mas o roteiro não confirmou o menu aberto.
+- Em Comunidade, o cartão de continuidade media 97 px a 768 px e seu esqueleto media 81 px. A linha de membros quebra nessa largura. O cartão e o esqueleto agora reservam duas linhas na faixa compacta do tablet. Ambos mediram 97 px. O teste ganhou verificações em 768 e 1366 px, além das larguras que já cobria.
+- Os testes dos esqueletos de Início, Perfil, Comunidade e Notificações passaram nas larguras cobertas. Uma sondagem extra em 760 px, fora dessa grade, mostrou diferenças nos esqueletos de descoberta da Comunidade e de Notificações, além do cartão de continuidade. Essa faixa merece uma revisão própria.
