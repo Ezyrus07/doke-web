@@ -64,22 +64,35 @@
     'assets/js/components/publication-modal.js?v=20261230-junto-1',
     'assets/js/pages/home/workers.js?v=20261230-junto-1'
   ];
-  const attach = (selector, make) => {
+  const attach = (selector, make, always) => {
     const path = make.src || make.href;
-    if (document.querySelector(selector + '[' + (make.src ? 'src' : 'href') + '*="' + new URL(path).pathname.slice(1) + '"]')) return null;
+    if (!always && document.querySelector(selector + '[' + (make.src ? 'src' : 'href') + '*="' + new URL(path).pathname.slice(1) + '"]')) return null;
     return new Promise((resolve, reject) => {
       make.addEventListener('load', resolve, { once: true });
       make.addEventListener('error', () => { make.remove(); reject(new Error('viewer-unavailable')); }, { once: true });
       document.head.append(make);
     });
   };
-  const style = (href) => attach('link', Object.assign(document.createElement('link'), { rel: 'stylesheet', href }));
-  let workerSheets;
-  const loadWorkerStyles = () => (workerSheets ||= Promise.all(workerStyles.map(style)));
+  // Conferido a cada abertura: a navegação interna desliga ou tira os estilos que não são da página.
+  const style = (href) => {
+    const file = href.split('?')[0];
+    const same = [...document.querySelectorAll('link[rel="stylesheet"]')].filter((link) => (link.getAttribute('href') || '').includes(file));
+    const own = same.find((link) => link.ready);
+    if (same.some((link) => link !== own && link.media !== 'not all')) return null;
+    if (own) {
+      own.media = 'all';
+      own.removeAttribute('data-doke-route-style-inactive');
+      return own.ready;
+    }
+    const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href });
+    link.ready = attach('link', link, true);
+    return link.ready;
+  };
+  const loadStyles = (list) => Promise.all(list.map(style));
   let viewer;
   function loadViewer() {
     viewer ||= (async () => {
-      await Promise.all(viewerStyles.map(style));
+      await loadStyles(viewerStyles);
       // Em ordem: a janela usa o que os anteriores definem.
       for (const src of viewerScripts) await attach('script', Object.assign(document.createElement('script'), { src, async: false }));
       if (!root.DokePublicationModal || !root.DokeHomeWorkers) throw new Error('viewer-unavailable');
@@ -90,14 +103,14 @@
 
   // Toca no cartão e a publicação abre por cima da conversa; o ✕ devolve à conversa.
   function show({ post, author }, card) {
-    if (!post.video) {
-      root.DokePublicationModal.open(post, { ownerId: post.professional_id, trigger: card });
-      return;
-    }
-    const authors = new Map([[post.professional_id, {
-      name: author?.username ? '@' + author.username : 'Profissional', avatar: author?.avatar_url || ''
-    }]]);
-    loadWorkerStyles().then(() => root.DokeHomeWorkers.open([post], post.id, card, authors))
+    const open = () => {
+      if (!post.video) return root.DokePublicationModal.open(post, { ownerId: post.professional_id, trigger: card });
+      const authors = new Map([[post.professional_id, {
+        name: author?.username ? '@' + author.username : 'Profissional', avatar: author?.avatar_url || ''
+      }]]);
+      return root.DokeHomeWorkers.open([post], post.id, card, authors);
+    };
+    loadStyles(post.video ? viewerStyles.concat(workerStyles) : viewerStyles).then(open)
       .catch(() => root.location.assign(card.href));
   }
   function openHere(event, card, id) {
@@ -167,7 +180,7 @@
     const entry = load(id);
     if (entry.data !== undefined) fill(card, entry.data);
     else entry.task.then((data) => fill(card, data)).catch(() => {});
-    entry.task.then((data) => data?.post.video && loadWorkerStyles()).catch(() => {});
+    entry.task.then((data) => data?.post.video && loadStyles(workerStyles)).catch(() => {});
   }
 
   // Na janela e antes de todos: assim a navegação interna não leva a pessoa para fora da conversa.

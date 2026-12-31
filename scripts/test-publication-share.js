@@ -166,6 +166,16 @@ const mock = () => {
         }
         assert.deepEqual(await page.evaluate(() => window.opened), ['publicacao', 'worker @bia']);
         assert.equal(page.url(), address, 'não sai da conversa');
+        // A navegação interna desliga ou tira os estilos da página anterior; o worker tem de trazê-los de volta.
+        const sheets = () => page.evaluate(() => ['before-after-workers-preview', 'workers-feed-base', 'workers-feed-card-layout', 'overlay-contract']
+          .filter((name) => ![...document.querySelectorAll('link[rel="stylesheet"]')].some((link) => link.href.includes(name) && link.media !== 'not all')));
+        for (const [step, harm] of [[3, (link) => { link.media = 'not all'; }], [4, (link) => link.remove()]]) {
+          await page.locator('link[rel="stylesheet"]').evaluateAll((links, code) => links
+            .filter((link) => !link.href.includes('publication-share.css')).forEach(eval(code)), harm.toString());
+          await page.locator('a.doke-shared-post').click();
+          await page.waitForFunction((size) => window.opened.length === size, step);
+          assert.deepEqual(await sheets(), [], 'o worker abre com todos os estilos ligados');
+        }
         console.log(engine.name(), width, 'PASS');
       } finally { await browser.close(); }
     }
