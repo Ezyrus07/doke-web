@@ -43,6 +43,18 @@ begin
   select count(*) into v_total from public.notifications
     where target_url = v_link and type = 'publication_like' and read_at is null;
   if v_total <> 0 then raise exception 'descurtir e curtir de novo não avisa outra vez'; end if;
+
+  -- Vale também para quem curtiu antes da última pessoa.
+  delete from public.professional_portfolio_likes where post_id = v_post and user_id = v_ana;
+  insert into public.professional_portfolio_likes (post_id, user_id) values (v_post, v_ana);
+  select count(*) into v_total from public.notifications
+    where target_url = v_link and type = 'publication_like' and read_at is null;
+  if v_total <> 0 then raise exception 'quem curtiu antes também não repete o aviso'; end if;
+
+  if has_table_privilege('authenticated', 'public.portfolio_like_notices', 'select')
+     or has_table_privilege('anon', 'public.portfolio_like_notices', 'select') then
+    raise exception 'o registro de quem já foi avisado é só do banco';
+  end if;
 end;
 $$;
 rollback;

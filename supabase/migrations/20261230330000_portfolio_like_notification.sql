@@ -2,6 +2,16 @@
 -- entram nele, para não encher a caixa. Descurtir e curtir de novo não repete o aviso.
 begin;
 
+-- Quem já gerou aviso em cada publicação, mesmo que depois descurta. Só o banco usa:
+-- RLS ligada e sem regra nem permissão, porque as curtidas de cada um são privadas.
+create table if not exists public.portfolio_like_notices (
+  post_id uuid not null references public.professional_portfolio_posts(id) on delete cascade,
+  user_id uuid not null references public.users(id) on delete cascade,
+  primary key (post_id, user_id)
+);
+alter table public.portfolio_like_notices enable row level security;
+revoke all on public.portfolio_like_notices from public, anon, authenticated;
+
 create or replace function public.notify_portfolio_like() returns trigger
 language plpgsql security definer set search_path = ''
 as $$
@@ -18,8 +28,9 @@ begin
   select professional_id, has_video into owner_id, video
     from public.professional_portfolio_posts where id = new.post_id for no key update;
   if owner_id is null or owner_id = new.user_id then return null; end if;
-  if exists (select 1 from public.notifications n where n.user_id = owner_id and n.actor_id = new.user_id
-              and n.type = 'publication_like' and n.target_url = link) then return null; end if;
+  insert into public.portfolio_like_notices (post_id, user_id) values (new.post_id, new.user_id)
+    on conflict do nothing;
+  if not found then return null; end if;
 
   select coalesce('@' || nullif(username, ''), nullif(display_name, ''), 'Alguém') into who
     from public.user_profiles where user_id = new.user_id;
