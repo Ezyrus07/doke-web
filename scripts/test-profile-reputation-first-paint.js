@@ -55,7 +55,7 @@ const watch = () => {
     if (title && title.getClientRects().length && getComputedStyle(title).visibility !== 'hidden') {
       const line = document.querySelector('.profile-heading [data-trust-line]');
       window.__primeiro = {
-        linha: line && line.getClientRects().length ? line.textContent.split(' · ')[0] : '',
+        linha: line && line.getClientRects().length ? line.querySelector('[data-reputation]')?.textContent || '' : '',
         anel: document.querySelector('[data-trust-line]').dataset.trustPhoto && document.querySelector(document.querySelector('[data-trust-line]').dataset.trustPhoto)?.dataset.reputation || ''
       };
       return;
@@ -69,7 +69,7 @@ const CASES = [
   ['perfil-profissional.html', { id: PRO, name: 'Pessoa A', role: 'professional' }],
   ['perfil.html?id=' + PRO, { id: CLIENT, name: 'Ana Souza', role: 'client' }]
 ];
-const EXPECTED = { linha: 'Reputação: Ótima', anel: '5' };
+const EXPECTED = { linha: 'Reputação ótima', anel: '5' };
 
 (async () => {
   const server = http.createServer((request, response) => {

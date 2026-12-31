@@ -1,10 +1,63 @@
-/* Linha de confiança do profissional: texto simples, sem selo nem contorno. */
+/* Confiança do profissional: uma etiqueta por informação, sem contorno nem sombra. */
 .kontrat-trust-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin: 0;
-  color: var(--color-text-muted, #5b6b82);
-  font-size: 0.9rem;
-  font-weight: 600;
-  line-height: 1.5;
+}
+
+.kontrat-trust-line[hidden] {
+  display: none;
+}
+
+.kontrat-trust-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 30px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--color-surface-muted);
+  color: var(--color-heading);
+  font-size: 0.82rem;
+  font-weight: var(--k-semibold);
+  line-height: 1.2;
+}
+
+.kontrat-trust-tag--rating {
+  background: var(--color-warning-soft);
+}
+
+.kontrat-trust-tag--rating b {
+  font-weight: var(--k-bold);
+}
+
+/* Cinco estrelas cinzas e, por cima, as amarelas até a média. */
+.kontrat-trust-stars {
+  position: relative;
+  color: #d3d9e2;
+  font-size: 0.95rem;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.kontrat-trust-stars::after {
+  content: "★★★★★";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: var(--trust-score, 0%);
+  overflow: hidden;
+  color: var(--color-warning);
+}
+
+/* A bolinha repete a cor do contorno da foto. */
+.kontrat-trust-tag[data-reputation]::before {
+  content: "";
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--reputation-color);
 }
 
 /* No cabeçalho do perfil, depois do nome: os itens ali têm ordem própria. */
@@ -17,7 +70,7 @@
 .ad-action-card > .kontrat-trust-line,
 .detail-decision-summary > .kontrat-trust-line {
   margin-block-start: 10px;
-  text-align: center;
+  justify-content: center;
 }
 
 /* Cor da reputação, do vermelho ao verde: pinta a borda que a foto já tem. */

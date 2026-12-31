@@ -1,4 +1,4 @@
-/* Linha de confiança do profissional, no perfil e no anúncio. Só dados do banco (projeção pública);
+/* Etiquetas de confiança do profissional, no perfil e no anúncio. Só dados do banco (projeção pública);
    o que a pessoa ainda não tem não aparece. Cada página pede apenas o que ainda não mostra. */
 (function (root) {
   'use strict';
@@ -14,13 +14,13 @@
       verified: row.verification_status === 'verified' ? 'Identidade verificada' : '',
       jobs: jobs ? `${jobs} ${jobs === 1 ? 'serviço concluído' : 'serviços concluídos'}` : fresh ? 'Novo na Kontrat' : '',
       rating: reviews
-        ? `★ ${Number(row.average_rating).toFixed(1).replace('.', ',')} (${reviews} ${reviews === 1 ? 'avaliação' : 'avaliações'})`
+        ? `${Number(row.average_rating).toFixed(1).replace('.', ',')} · ${reviews} ${reviews === 1 ? 'avaliação' : 'avaliações'}`
         : '',
       since: since && !Number.isNaN(since.getTime())
-        ? `Na Kontrat desde ${since.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}`
+        ? `Desde ${since.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}`
         : ''
     };
-    return parts.map((part) => texts[part]).filter(Boolean).join(' · ');
+    return parts.map((part) => texts[part]).filter(Boolean);
   }
 
   // Cor da reputação no contorno da foto: vem da média das avaliações. Com menos de três não há cor,
@@ -32,11 +32,22 @@
     return average >= 4.5 ? 5 : average >= 4 ? 4 : average >= 3 ? 3 : average >= 2 ? 2 : 1;
   }
 
+  const tag = (html, extra = '') => `<span class="kontrat-trust-tag"${extra}>${html}</span>`;
+
+  // Uma etiqueta por informação; só textos e números daqui, nada escrito por usuário.
   // O nível vem escrito, para não depender da cor.
-  function line(row, parts) {
+  function tags(row, parts) {
     const on = level(row);
-    const name = on ? `Reputação: ${LEVELS[on - 1]}` : '';
-    return [name, describe(row, parts)].filter(Boolean).join(' · ');
+    const list = describe(row, parts).map((text) => {
+      if (!/avalia/.test(text)) return tag(text);
+      const [score, count] = text.split(' · ');
+      const filled = Math.round(Number(row.average_rating) * 20);
+      return `<span class="kontrat-trust-tag kontrat-trust-tag--rating"><span class="kontrat-trust-stars" style="--trust-score:${filled}%" aria-hidden="true">★★★★★</span><b>${score}</b> ${count}</span>`;
+    });
+    // A nota vem na frente, numa linha só dela; a reputação e a data ficam logo abaixo.
+    const rating = list.findIndex((html) => html.includes('--rating'));
+    if (on) list.splice(rating + 1, 0, tag(`Reputação ${LEVELS[on - 1].toLowerCase()}`, ` data-reputation="${on}"`));
+    return list.join('');
   }
 
   // Uma leitura por profissional; falha ou linha que não se pode ver não ficam guardadas.
@@ -68,8 +79,8 @@
     const row = await load(id);
     // A página pode ter trocado de profissional enquanto a leitura vinha.
     if (node.dataset.trustUser !== id) return;
-    node.textContent = row ? line(row, parts) : '';
-    node.hidden = !node.textContent;
+    node.innerHTML = row ? tags(row, parts) : '';
+    node.hidden = !node.innerHTML;
     // A linha diz qual é a foto da pessoa; sem cor quando não há o que mostrar.
     const photo = node.dataset.trustPhoto && root.document?.querySelector(node.dataset.trustPhoto);
     const on = row ? level(row) : 0;

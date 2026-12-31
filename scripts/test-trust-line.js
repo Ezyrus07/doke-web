@@ -16,31 +16,39 @@ const id = 'aaaaaaaa-1111-4111-8111-111111111111';
 const row = { verification_status: 'verified', completed_orders_count: 12, reviews_count: 8, average_rating: '4.90', created_at: '2026-10-04T12:00:00Z' };
 
 (async () => {
-  assert.equal(describe(row, ['verified', 'jobs', 'since']), 'Identidade verificada · 12 serviços concluídos · Na Kontrat desde outubro de 2026');
-  assert.equal(describe(row, ['rating', 'since']), '★ 4,9 (8 avaliações) · Na Kontrat desde outubro de 2026');
-  assert.equal(describe({ verification_status: 'not_started', completed_orders_count: 0, reviews_count: 0 }, ['verified', 'jobs', 'rating', 'since']), 'Novo na Kontrat');
-
-  assert.equal(describe({ verification_status: 'verified', completed_orders_count: 0, reviews_count: 4, created_at: row.created_at }, ['verified', 'jobs', 'since']), 'Identidade verificada · Na Kontrat desde outubro de 2026', 'com avaliação já não é novo');
+  const items = (data, parts) => Array.from(describe(data, parts));
+  assert.deepEqual(items(row, ['verified', 'jobs', 'since']), ['Identidade verificada', '12 serviços concluídos', 'Desde outubro de 2026']);
+  assert.deepEqual(items(row, ['rating', 'since']), ['4,9 · 8 avaliações', 'Desde outubro de 2026']);
+  assert.deepEqual(items({ verification_status: 'not_started', completed_orders_count: 0, reviews_count: 0 }, ['verified', 'jobs', 'rating', 'since']), ['Novo na Kontrat']);
+  assert.deepEqual(items({ verification_status: 'verified', completed_orders_count: 0, reviews_count: 4, created_at: row.created_at }, ['verified', 'jobs', 'since']), ['Identidade verificada', 'Desde outubro de 2026']);
+  // Cada informação é uma etiqueta; a nota tem as estrelas pintadas até onde a média vai.
+  answer = { data: row, error: null };
+  const tagged = { dataset: {}, hidden: true, innerHTML: '' };
+  await show(tagged, id.replace(/^a/, 'd'), ['rating', 'since']);
+  assert.equal(tagged.innerHTML.match(/class="kontrat-trust-tag[ "]/g).length, 3, 'reputação, nota e data separadas');
+  assert.match(tagged.innerHTML, /--trust-score:98%/, 'estrelas até 4,9');
+  assert.match(tagged.innerHTML, /data-reputation="5"[^>]*>Reputação ótima</);
 
   const at = (average_rating, reviews_count = 3) => level({ average_rating, reviews_count });
   assert.deepEqual([at(1.9), at(2), at(3), at(4), at(4.5), at(5, 2)], [1, 2, 3, 4, 5, 0], 'cor pela média; poucas avaliações ficam sem cor');
 
-  const node = () => ({ dataset: {}, hidden: false, textContent: '' });
+  const node = () => ({ dataset: {}, hidden: false, innerHTML: '' });
   answer = { data: row, error: null };
   const ok = node(); ok.dataset.trustPhoto = '.foto'; await show(ok, id, ['jobs']);
-  assert.deepEqual([ok.hidden, ok.textContent], [false, 'Reputação: Ótima · 12 serviços concluídos']);
+  assert.equal(ok.hidden, false);
+  assert.match(ok.innerHTML, /Reputação ótima<.*>12 serviços concluídos</);
   assert.equal(photo.dataset.reputation, '5', 'contorno da foto');
   answer = { data: null, error: new Error('sem conexão') };
   const failed = node(); failed.dataset.trustPhoto = '.foto'; await show(failed, id.replace(/^a/, 'b'), ['jobs']);
-  assert.deepEqual([failed.hidden, failed.textContent], [true, '']);
+  assert.deepEqual([failed.hidden, failed.innerHTML], [true, '']);
   answer = { data: null, error: null };
   const denied = node(); await show(denied, id.replace(/^a/, 'c'), ['jobs']);
-  assert.deepEqual([denied.hidden, denied.textContent], [true, ''], 'sem linha visível para quem lê');
+  assert.deepEqual([denied.hidden, denied.innerHTML], [true, ''], 'sem linha visível para quem lê');
   assert.equal(photo.dataset.reputation, undefined, 'sem leitura, sem cor');
 
   answer = { data: row, error: null };
   const retry = node(); await show(retry, id.replace(/^a/, 'b'), ['jobs']);
-  assert.match(retry.textContent, /12 serviços concluídos/, 'depois de uma falha, lê de novo');
+  assert.match(retry.innerHTML, /12 serviços concluídos/, 'depois de uma falha, lê de novo');
 
   const reads = [];
   window.setTimeout = setTimeout;
