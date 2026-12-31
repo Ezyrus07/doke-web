@@ -679,6 +679,14 @@
     });
   }
 
+  async function downloadOrderEvidence(path) {
+    var client = getSupabaseClient();
+    if (!client || !path) throw new Error('Anexo indisponível');
+    var result = await client.storage.from('order-evidence-verified').download(path, {}, { cache: 'no-store' });
+    if (result.error || !result.data) throw result.error || new Error('Anexo indisponível');
+    return result.data;
+  }
+
   function loadDispute(orderId) {
     var client = getSupabaseClient();
     if (!client || !isUuid(orderId)) return Promise.resolve(null);
@@ -1002,6 +1010,7 @@
     contestOrderCompletion: contestOrderCompletion,
     uploadOrderEvidence: uploadOrderEvidence,
     getOrderEvidenceUrl: getOrderEvidenceUrl,
+    downloadOrderEvidence: downloadOrderEvidence,
     loadDispute: loadDispute,
     respondContest: respondContest,
     acceptContest: acceptContest,

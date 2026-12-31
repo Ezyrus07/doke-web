@@ -11,7 +11,8 @@ declare
   v_unlinked_photo text;
 begin
   select d.* into strict v_dispute from public.payment_disputes d
-  where d.metadata ?& array['evidencePath', 'responsePhotoPath']
+  where d.status in ('open', 'responded', 'under_review')
+    and d.metadata ?& array['evidencePath', 'responsePhotoPath']
     and exists (select 1 from storage.objects where bucket_id = 'order-evidence-verified' and name = d.metadata->>'evidencePath')
     and exists (select 1 from storage.objects where bucket_id = 'order-evidence-verified' and name = d.metadata->>'responsePhotoPath')
   order by d.response_at desc nulls last, d.id limit 1;
