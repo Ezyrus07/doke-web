@@ -664,6 +664,7 @@
     if (response.error) {
       var status = response.error.context?.status;
       if (status === 413) throw new Error('A foto ultrapassa o limite de 5 MB. Escolha uma foto menor.');
+      if (status === 409) throw new Error('O pedido já tem três fotos aguardando envio nesta etapa. Use uma foto anterior ou tente de novo depois.');
       if (status === 422) throw new Error('Não foi possível abrir a foto. Envie uma imagem JPEG, PNG ou WEBP válida.');
       throw new Error('Não foi possível enviar a foto. Recarregue a conversa e tente novamente.');
     }

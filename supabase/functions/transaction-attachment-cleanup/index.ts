@@ -57,6 +57,22 @@ Deno.serve(async (req: Request) => {
     else failed += 1;
   }
 
+  const { data: evidence, error: evidenceError } = await serviceClient.rpc(
+    "claim_service_evidence_cleanup", { p_limit: 100 },
+  );
+  if (evidenceError) failed += 1;
+  for (const candidate of Array.isArray(evidence) ? evidence : []) {
+    const path = candidate.object_path;
+    const { error: removeError } = await serviceClient.storage.from("order-evidence-verified").remove([path]);
+    if (removeError) {
+      failed += 1;
+      continue;
+    }
+    const { error: markError } = await serviceClient.rpc("finish_service_evidence_cleanup", { p_path: path });
+    if (markError) failed += 1;
+    else removed += 1;
+  }
+
   console.info(JSON.stringify({
     function: "transaction-attachment-cleanup",
     removed,
