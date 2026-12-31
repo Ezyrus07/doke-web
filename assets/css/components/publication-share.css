@@ -70,6 +70,23 @@
   font-size: 14px;
 }
 
+.doke-share__chats:empty {
+  display: none;
+}
+
+.doke-share__chat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.doke-share__chat > span {
+  flex-basis: 100%;
+  font-size: var(--k-text-small);
+  font-weight: 700;
+}
+
 .doke-share__outside {
   display: flex;
   justify-content: center;

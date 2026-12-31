@@ -1,0 +1,67 @@
+/* Publicação mandada em conversa ou comunidade: cartão com quem publicou, a foto ou o vídeo e a legenda. */
+.doke-shared-post {
+  display: grid;
+  gap: var(--space-2);
+  inline-size: min(240px, 62vw);
+  padding: var(--space-2);
+  border-radius: 18px;
+  background: var(--k-surface);
+  color: var(--color-text);
+  text-align: start;
+  text-decoration: none;
+  white-space: normal;
+}
+
+.doke-shared-post__author {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 28px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.doke-shared-post__face {
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.doke-shared-post__media {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--color-bg);
+}
+
+.doke-shared-post__media > * {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.doke-shared-post__media--video::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  inline-size: 52px;
+  block-size: 52px;
+  border-radius: 50%;
+  background: rgb(15 23 42 / 55%) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M9 7l8 5-8 5z'/%3E%3C/svg%3E") center / 30px no-repeat;
+}
+
+.doke-shared-post__caption {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: var(--k-text-small);
+  font-weight: 400;
+}

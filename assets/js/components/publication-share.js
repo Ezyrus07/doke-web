@@ -48,6 +48,7 @@
         </header>
         <input class="doke-input doke-share__search" type="search" placeholder="Pesquisar" aria-label="Pesquisar" hidden>
         <div class="doke-share__people" data-share-people></div>
+        <div class="doke-share__chats" data-share-chats></div>
         <p class="doke-system-dialog__message" role="status" aria-live="polite"></p>
         <a class="doke-btn doke-btn--primary" data-share-login hidden>Entrar</a>
         <button class="doke-btn doke-btn--primary" type="submit" hidden>Enviar</button>
@@ -70,6 +71,9 @@
     const { signal } = lifecycle;
     const selected = new Set();
     const retries = new Map();
+    // Por comunidade: os chats em que a pessoa pode escrever e o escolhido.
+    const rooms = new Map();
+    const chats = dialog.querySelector('[data-share-chats]');
     let destinations = [], owner = '', pending = false, closing = 0;
     const tell = (text) => { feedback.textContent = text; };
     const sameAccount = async () => {
@@ -81,6 +85,48 @@
       + '&body=' + encodeURIComponent(url);
     more.hidden = !root.navigator.share;
 
+    const loadRooms = (target) => {
+      let room = rooms.get(target.key);
+      if (room) return room.task;
+      room = { options: [], chosen: '' };
+      rooms.set(target.key, room);
+      room.task = (async () => {
+        const repository = root.DokeCommunityRepository;
+        const [channels, permissions] = await Promise.all([repository.channels(target.id), repository.myPermissions(target.id)]);
+        room.options = (channels || []).filter((row) => !row.read_only || permissions?.includes('post_read_only'));
+        room.chosen = (room.options.find((row) => row.is_default) || room.options[0])?.id || '';
+        return room;
+      })();
+      room.task.catch(() => rooms.delete(target.key));
+      return room.task;
+    };
+
+    const showChats = () => {
+      chats.replaceChildren(...destinations.filter(({ key }) => selected.has(key) && rooms.get(key)?.options.length > 1).map((target) => {
+        const room = rooms.get(target.key);
+        const group = document.createElement('div');
+        group.className = 'doke-share__chat';
+        group.setAttribute('role', 'group');
+        group.setAttribute('aria-label', 'Chat de ' + target.name);
+        const title = document.createElement('span');
+        title.textContent = 'Em qual chat de ' + target.name + '?';
+        group.append(title, ...room.options.map((row) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'doke-btn ' + (row.id === room.chosen ? 'doke-btn--primary' : 'doke-btn--tonal');
+          button.setAttribute('aria-pressed', String(row.id === room.chosen));
+          button.textContent = row.name;
+          button.disabled = pending;
+          button.addEventListener('click', () => {
+            room.chosen = row.id;
+            showChats();
+          });
+          return button;
+        }));
+        return group;
+      }));
+    };
+
     // Como no Instagram: com alguém marcado, o botão Enviar toma o lugar dos atalhos.
     const refresh = () => {
       submit.hidden = !selected.size;
@@ -90,6 +136,7 @@
         button.setAttribute('aria-pressed', String(selected.has(button.dataset.key)));
         button.disabled = pending;
       }
+      showChats();
     };
 
     const face = ({ key, name, photo }) => {
@@ -117,6 +164,10 @@
         if (!selected.delete(key)) selected.add(key);
         tell('');
         refresh();
+        if (selected.has(key) && key.startsWith('community:')) {
+          loadRooms(destinations.find((target) => target.key === key)).then(showChats)
+            .catch(() => tell('Não deu para ver os chats dessa comunidade. Toque nela de novo.'));
+        }
       });
       return button;
     };
@@ -186,14 +237,10 @@
       throw refusal;
     };
 
-    // Comunidade é um toque só: vai para o canal principal em que a pessoa pode escrever.
     const sendCommunity = async (target) => {
-      const repository = root.DokeCommunityRepository;
-      const [channels, permissions] = await Promise.all([repository.channels(target.id), repository.myPermissions(target.id)]);
-      const writable = (channels || []).filter((row) => !row.read_only || permissions?.includes('post_read_only'));
-      const channel = writable.find((row) => row.is_default) || writable[0];
-      if (!channel) throw new Error('share-read-only');
-      return repository.publish(target.id, url, channel.id, null, null, null, { expectedAuthorId: owner });
+      const room = await loadRooms(target);
+      if (!room.chosen) throw new Error('share-read-only');
+      return root.DokeCommunityRepository.publish(target.id, url, room.chosen, null, null, null, { expectedAuthorId: owner });
     };
 
     const reason = (error) => {

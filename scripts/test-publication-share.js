@@ -14,7 +14,9 @@ for (const page of pages) {
   for (const name of dependencies) assert.match(html(page), new RegExp('/' + name + '\\.js\\?v='), page + ' ' + name);
 }
 for (const page of ['mensagens', 'comunidade', 'comunidade-interna']) {
-  assert.match(html(page), /\/publication-link\.js\?v=/, page);
+  for (const name of ['publication-link\\.js', 'publication-link\\.css', 'professional-portfolio-repository\\.js']) {
+    assert.match(html(page), new RegExp('/' + name + '\\?v='), page + ' ' + name);
+  }
 }
 
 const fixture = '<!doctype html><meta charset="utf-8"><button id="trigger">Abrir</button><p id="text"></p>'
@@ -49,7 +51,8 @@ const mock = () => {
   window.DokeCommunityRepository = {
     list: async () => [{ id: 'blocked', name: 'Bairro', is_member: true }, { id: 'ok', name: 'Oficina', is_member: true }, { id: 'outside', name: 'Outra' }],
     myPermissions: async () => [],
-    channels: async () => [{ id: 'general', name: 'Geral' }, { id: 'read', name: 'Avisos', read_only: true }],
+    channels: async (id) => [{ id: 'general', name: 'Geral', is_default: true }, { id: 'read', name: 'Avisos', read_only: true }]
+      .concat(id === 'ok' ? [{ id: 'jobs', name: 'Vagas' }] : []),
     publish: async (id, url, channel) => {
       if (id === 'blocked') throw new Error('DOKE_COMMUNITY_BLOCKED_LINK');
       window.deliveries.push([id, channel, url]);
@@ -95,12 +98,15 @@ const mock = () => {
         await person('@bia').click();
         await person('Bairro').click();
         await person('Oficina').click();
+        await page.getByRole('button', { name: 'Vagas' }).click();
+        assert.equal(await page.getByRole('button', { name: 'Avisos' }).count(), 0, 'chat só de leitura não aparece');
+        assert.equal(await page.locator('.doke-share__chat').count(), 1, 'quem só tem um chat não pergunta');
         assert.equal(await page.locator('.doke-share__outside').isVisible(), false);
         if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/share-' + width + '.png' });
         await send().click();
         await page.getByText('Bairro: não aceita links.').waitFor();
         assert.deepEqual(await sent(), [
-          ['thread', origin + '/inicio.html?publicacao=post-1'], ['ok', 'general', origin + '/inicio.html?publicacao=post-1']
+          ['thread', origin + '/inicio.html?publicacao=post-1'], ['ok', 'jobs', origin + '/inicio.html?publicacao=post-1']
         ]);
         assert.equal(await person('Bairro').getAttribute('aria-pressed'), 'true', 'só o que falhou continua marcado');
         assert.equal(await person('@bia').getAttribute('aria-pressed'), 'false');
@@ -117,16 +123,29 @@ const mock = () => {
         await page.getByRole('link', { name: 'Entrar' }).waitFor();
         assert.equal(await page.locator('.doke-share__person').count(), 0);
         await page.getByRole('button', { name: 'Fechar' }).click();
-        for (const [text, linked] of [['https://staging.example/inicio.html?publicacao=post-1', true],
-          ['/inicio.html?publicacao=post-1', true], ['https://example.com/', false],
-          ['javascript:alert(1)', false], ['<img src=x onerror=alert(1)>', false],
-          ['/inicio.html?publicacao=post-1&x=2', false]]) {
-          const actual = await page.locator('#text').evaluate((node, value) => {
+        await page.evaluate(() => {
+          window.account = 'ana';
+          window.DokeProfessionalPortfolioRepository = { listRecent: async (limit, id) => (id === 'gone' ? [] : [{
+            professional_id: 'bia', description: 'Sala <b>limpa</b>', photo: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=',
+            video: id === 'clip' ? '/clip.mp4' : undefined }]) };
+          window.DokeSupabase = { getClient: () => ({ from: () => ({ select: () => ({ eq: async () => ({ data: [{ username: 'bia' }] }) }) }) }) };
+        });
+        for (const [text, linked] of [['https://staging.example/inicio.html?publicacao=post-1', 'post-1'],
+          ['/inicio.html?publicacao=clip', 'clip'], ['/inicio.html?publicacao=gone', 'gone'], ['https://example.com/', ''],
+          ['javascript:alert(1)', ''], ['<img src=x onerror=alert(1)>', ''], ['/inicio.html?publicacao=post-1&x=2', '']]) {
+          await page.locator('#text').evaluate((node, value) => {
             node.textContent = value;
             window.DokePublicationLink.render(node);
-            return [node.querySelector('a')?.href || '', node.textContent, node.querySelectorAll('img').length];
           }, text);
-          assert.deepEqual(actual, linked ? [origin + '/inicio.html?publicacao=post-1', 'Abrir publicação', 0] : ['', text, 0]);
+          await page.waitForTimeout(50);
+          const actual = await page.locator('#text').evaluate((node) => [node.querySelector('a')?.href || '',
+            node.textContent, node.querySelectorAll('video').length, node.querySelectorAll('b').length]);
+          if (!linked) assert.deepEqual(actual, ['', text, 0, 0]);
+          else {
+            assert.equal(actual[0], origin + '/inicio.html?publicacao=' + linked);
+            assert.equal(actual[1], linked === 'gone' ? 'Essa publicação não está mais disponível.' : '@biaSala <b>limpa</b>');
+            assert.deepEqual(actual.slice(2), [linked === 'clip' ? 1 : 0, 0]);
+          }
         }
         console.log(engine.name(), width, 'PASS');
       } finally { await browser.close(); }

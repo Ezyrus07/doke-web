@@ -1096,6 +1096,7 @@
     if (message.type === "audio") return "Áudio enviado";
     if (message.type === "image") return "Imagem enviada";
     if (message.type === "attachment") return message.attachment?.name || message.attachments?.[0]?.name || "Arquivo enviado";
+    if (window.DokePublicationLink?.identify(message.text)) return "Publicação";
     // Conclusão e cobrança usam o mesmo cartão da proposta; a lista precisa distinguir.
     if (message[VERIFIED_QUOTE]?.completion) return "Serviço concluído";
     if (message[VERIFIED_QUOTE]?.charge) return `Cobrança ${message.amount || "enviada"}`;
