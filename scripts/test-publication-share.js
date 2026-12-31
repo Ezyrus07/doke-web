@@ -147,6 +147,25 @@ const mock = () => {
             assert.deepEqual(actual.slice(2), [linked === 'clip' ? 1 : 0, 0]);
           }
         }
+        // Tocar no cartão abre na própria página: foto na janela, vídeo no visualizador de workers.
+        await page.route(/(load-failed|publication-comments-repository|comment-panel|publication-modal|professional-portfolio|workers)\.js/, (route) => route.fulfill({ contentType: 'text/javascript', body: '' }));
+        await page.evaluate(() => {
+          window.opened = [];
+          window.DokePublicationModal = { open: (post) => window.opened.push(post.video ? 'errado' : 'publicacao') };
+          window.DokeHomeWorkers = { open: (posts, id, trigger, authors) => window.opened.push('worker ' + authors.get('bia').name) };
+          window.addEventListener('click', () => { window.stayed = true; });
+        });
+        const address = page.url();
+        for (const [id, count] of [['post-1', 1], ['clip', 2]]) {
+          await page.locator('#text').evaluate((node, value) => {
+            node.textContent = value;
+            window.DokePublicationLink.render(node);
+          }, '/inicio.html?publicacao=' + id);
+          await page.locator('a.doke-shared-post').click();
+          await page.waitForFunction((size) => window.opened.length === size, count);
+        }
+        assert.deepEqual(await page.evaluate(() => window.opened), ['publicacao', 'worker @bia']);
+        assert.equal(page.url(), address, 'não sai da conversa');
         console.log(engine.name(), width, 'PASS');
       } finally { await browser.close(); }
     }

@@ -42,6 +42,77 @@
     return entry;
   }
 
+  // A janela da publicação só é baixada onde aparece um cartão.
+  const viewerStyles = [
+    'assets/css/components/portfolio-post.css?v=20261230-perfil-2',
+    'assets/css/components/publication-modal.css?v=20261230-junto-1',
+    'assets/css/components/publication-share.css?v=20261230-chats-1'
+  ];
+  // Vídeo abre como worker, em tela cheia; estes estilos só entram quando há um vídeo.
+  const workerStyles = [
+    'assets/css/components/before-after-workers-preview.css?v=20261230-teclado-1',
+    'assets/css/pages/home-overlays/workers-feed-base.css?v=20261230-letra-1',
+    'assets/css/pages/home-overlays/workers-feed-card-layout.css?v=20260427-v21',
+    'assets/css/components/overlays/overlay-contract.css?v=20261230-letra-1'
+  ];
+  const viewerScripts = [
+    'assets/js/components/load-failed.js?v=20261230-tentar-1',
+    'assets/js/repositories/publication-comments-repository.js?v=20261230-respostas-2',
+    'assets/js/components/comment-panel.js?v=20261230-respostas-2',
+    'assets/js/components/publication-share.js?v=20261230-chats-1',
+    'assets/js/pages/profile/professional-portfolio.js?v=20261230-iphone-1',
+    'assets/js/components/publication-modal.js?v=20261230-junto-1',
+    'assets/js/pages/home/workers.js?v=20261230-junto-1'
+  ];
+  const attach = (selector, make) => {
+    const path = make.src || make.href;
+    if (document.querySelector(selector + '[' + (make.src ? 'src' : 'href') + '*="' + new URL(path).pathname.slice(1) + '"]')) return null;
+    return new Promise((resolve, reject) => {
+      make.addEventListener('load', resolve, { once: true });
+      make.addEventListener('error', () => { make.remove(); reject(new Error('viewer-unavailable')); }, { once: true });
+      document.head.append(make);
+    });
+  };
+  const style = (href) => attach('link', Object.assign(document.createElement('link'), { rel: 'stylesheet', href }));
+  let workerSheets;
+  const loadWorkerStyles = () => (workerSheets ||= Promise.all(workerStyles.map(style)));
+  let viewer;
+  function loadViewer() {
+    viewer ||= (async () => {
+      await Promise.all(viewerStyles.map(style));
+      // Em ordem: a janela usa o que os anteriores definem.
+      for (const src of viewerScripts) await attach('script', Object.assign(document.createElement('script'), { src, async: false }));
+      if (!root.DokePublicationModal || !root.DokeHomeWorkers) throw new Error('viewer-unavailable');
+    })();
+    viewer.catch(() => { viewer = null; });
+    return viewer;
+  }
+
+  // Toca no cartão e a publicação abre por cima da conversa; o ✕ devolve à conversa.
+  function show({ post, author }, card) {
+    if (!post.video) {
+      root.DokePublicationModal.open(post, { ownerId: post.professional_id, trigger: card });
+      return;
+    }
+    const authors = new Map([[post.professional_id, {
+      name: author?.username ? '@' + author.username : 'Profissional', avatar: author?.avatar_url || ''
+    }]]);
+    loadWorkerStyles().then(() => root.DokeHomeWorkers.open([post], post.id, card, authors))
+      .catch(() => root.location.assign(card.href));
+  }
+  function openHere(event, card, id) {
+    // Abrir em outra aba continua sendo um link comum.
+    if (event.button || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const known = cache.get(id)?.data;
+    if (known === null) return event.preventDefault();
+    event.preventDefault();
+    event.stopPropagation();
+    if (known && root.DokePublicationModal && root.DokeHomeWorkers) return show(known, card);
+    Promise.all([load(id).task, loadViewer()])
+      .then(([data]) => { if (data && card.isConnected) show(data, card); })
+      .catch((error) => { console.error('dbg ' + error.message + ' ' + !!root.DokePublicationModal + !!root.DokeHomeWorkers + !!root.DokeProfessionalPortfolio + !!root.DokeCommentPanel); root.location.assign(card.href); });
+  }
+
   const element = (tag, name, text) => {
     const node = document.createElement(tag);
     node.className = 'doke-shared-post' + name;
@@ -92,10 +163,18 @@
     card.setAttribute('aria-label', 'Abrir publicação');
     card.append(element('span', '__author', 'Publicação'), element('span', '__media'), element('span', '__caption', 'Abrir publicação'));
     container.replaceChildren(card);
+    loadViewer().catch(() => {});
     const entry = load(id);
     if (entry.data !== undefined) fill(card, entry.data);
     else entry.task.then((data) => fill(card, data)).catch(() => {});
+    entry.task.then((data) => data?.post.video && loadWorkerStyles()).catch(() => {});
   }
+
+  // Na janela e antes de todos: assim a navegação interna não leva a pessoa para fora da conversa.
+  root.addEventListener?.('click', (event) => {
+    const card = event.target.closest?.('a.doke-shared-post');
+    if (card) openHere(event, card, identify(card.href));
+  }, true);
 
   root.DokePublicationLink = Object.freeze({ url, identify, render });
 })(window);
