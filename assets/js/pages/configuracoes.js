@@ -842,33 +842,39 @@
     filterSettings(searchInputs[0]?.value);
   };
 
-  // "Aparecer na busca" salva na hora; quem esconde os anúncios é a busca no servidor.
-  const searchableInput = document.querySelector('[data-settings-searchable]');
-  const searchableFeedback = document.querySelector('[data-settings-searchable-feedback]');
+  // As chaves de privacidade salvam na hora; quem cumpre a escolha é o servidor.
   let privacySettings = {};
+  const privacySwitches = [['searchable', 'searchable'], ['followLists', 'follow-lists']].map(([key, name]) => ({
+    key,
+    input: document.querySelector(`[data-settings-${name}]`),
+    feedback: document.querySelector(`[data-settings-${name}-feedback]`)
+  }));
 
-  const renderSearchVisibility = (settings) => {
+  const renderPrivacy = (settings) => {
     privacySettings = { ...(settings?.privacy || {}) };
-    if (searchableInput) searchableInput.checked = privacySettings.searchable !== false;
-    if (searchableFeedback) searchableFeedback.textContent = '';
+    privacySwitches.forEach(({ key, input, feedback }) => {
+      if (input) input.checked = privacySettings[key] !== false;
+      if (feedback) feedback.textContent = '';
+    });
   };
 
-  searchableInput?.addEventListener('change', async () => {
-    const searchable = searchableInput.checked;
-    searchableInput.disabled = true;
-    searchableFeedback.textContent = 'Salvando…';
+  privacySwitches.forEach(({ key, input, feedback }) => input?.addEventListener('change', async () => {
+    const value = input.checked;
+    // Cada gravação leva a seção inteira: uma de cada vez, para uma não desfazer a outra.
+    privacySwitches.forEach((other) => { if (other.input) other.input.disabled = true; });
+    feedback.textContent = 'Salvando…';
     try {
-      const saved = await window.Doke.services.profile.updateCurrentSettings({ privacy: { ...privacySettings, searchable } });
-      if (saved?.privacy?.searchable !== searchable) throw new Error('O servidor não confirmou o salvamento.');
+      const saved = await window.Doke.services.profile.updateCurrentSettings({ privacy: { ...privacySettings, [key]: value } });
+      if (saved?.privacy?.[key] !== value) throw new Error('O servidor não confirmou o salvamento.');
       privacySettings = { ...saved.privacy };
-      searchableFeedback.textContent = 'Salvo.';
+      feedback.textContent = 'Salvo.';
     } catch (error) {
-      searchableInput.checked = !searchable;
-      searchableFeedback.textContent = 'Não foi possível salvar. Tente novamente.';
+      input.checked = !value;
+      feedback.textContent = 'Não foi possível salvar. Tente novamente.';
     } finally {
-      searchableInput.disabled = false;
+      privacySwitches.forEach((other) => { if (other.input) other.input.disabled = false; });
     }
-  }, { signal });
+  }, { signal }));
 
   const loadWorkspace = () => {
     if (readInFlight) return readInFlight;
@@ -937,7 +943,7 @@
         throw new Error('Sessão alterada.');
       }
       syncSecuritySessionSurface();
-      renderSearchVisibility(snapshot.settings);
+      renderPrivacy(snapshot.settings);
       renderWorkspaceProfile(snapshot.profile, confirmed);
       loadHandleStatus().catch(() => {});
       confirmed = true;

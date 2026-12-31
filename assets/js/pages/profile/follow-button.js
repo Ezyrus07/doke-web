@@ -34,6 +34,7 @@
     const repository = root.DokeFollowsRepository;
     if (!button || !ownerId || !repository) return;
     current = ownerId;
+    root.DokeFollowList?.bind(ownerId);
     try {
       const [viewer, following] = await Promise.all([repository.viewerId(), repository.listFollowing(), paintCounts(ownerId)]);
       if (current !== ownerId) return;

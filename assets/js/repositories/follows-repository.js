@@ -17,6 +17,13 @@
     return data;
   }
 
+  // { visible, people }: o banco decide quem pode ver.
+  async function list(userId, kind) {
+    const { data, error } = await root.DokeSupabase.getClient().rpc('list_follows', { p_user: userId, p_kind: kind });
+    if (error) throw error;
+    return data;
+  }
+
   // Sem sessão devolve null: é diferente de não seguir ninguém.
   async function listFollowing() {
     if (!await viewerId()) return null;
@@ -87,5 +94,5 @@
     return data;
   }
 
-  root.DokeFollowsRepository = Object.freeze({ viewerId, counts, listFollowing, setFollowing, searchProfessionals, professionalsByIds });
+  root.DokeFollowsRepository = Object.freeze({ viewerId, counts, list, listFollowing, setFollowing, searchProfessionals, professionalsByIds });
 })(window);
