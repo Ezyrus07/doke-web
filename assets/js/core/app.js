@@ -1095,7 +1095,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/components/profile-products.css?v=20261230-perfil-3",
     "assets/css/components/store-card.css?v=20261230-inicio-18",
     "assets/css/pages/home/products-row.css?v=20261230-inicio-18",
-    "assets/css/pages/search-results.css?v=h42b0a16df87affaa"
+    "assets/css/pages/search-results.css?v=hec66c2473a1b162d"
   ],
   "/pedidos.html": [
     "assets/css/pages/pedidos-foundation.css?v=20261230-inicio-29",
