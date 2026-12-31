@@ -53,11 +53,11 @@ a.follow-list__person:is(:hover, :focus-visible) {
 }
 
 /* O botão cobre o rótulo e o número, sem mudar o desenho da linha. */
-.profile-reputation__item:has(> [data-follow-list]) {
+.profile-reputation__item:has(> :is([data-follow-list], [data-open-jobs])) {
   position: relative;
 }
 
-.profile-reputation__item > [data-follow-list] {
+.profile-reputation__item > :is([data-follow-list], [data-open-jobs]) {
   position: absolute;
   inset: -10px -8px;
   inline-size: calc(100% + 16px);

@@ -31,10 +31,12 @@
     });
   }
 
-  async function list(ownerId, from = 0, size = 24) {
+  // jobs: só as fotos de serviços feitos pela Kontrat, que nascem de um pedido.
+  async function list(ownerId, from = 0, size = 24, { jobs = false } = {}) {
     const api = client();
-    const { data, error } = await api.from(table).select(fields)
-      .eq('professional_id', ownerId).order('published_at', { ascending: false })
+    let query = api.from(table).select(fields).eq('professional_id', ownerId);
+    if (jobs) query = query.not('order_id', 'is', null);
+    const { data, error } = await query.order('published_at', { ascending: false })
       .order('id', { ascending: false }).range(from, from + size - 1);
     if (error) throw error;
     return withPhotos(api, data);

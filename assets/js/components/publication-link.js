@@ -52,7 +52,7 @@
 
   // A janela da publicação só é baixada onde aparece um cartão.
   const viewerStyles = [
-    'assets/css/components/portfolio-post.css?v=20261230-inicio-29',
+    'assets/css/components/portfolio-post.css?v=20261230-inicio-55',
     'assets/css/components/publication-modal.css?v=20261230-junto-1',
     'assets/css/components/publication-share.css?v=20261230-chats-1'
   ];
@@ -68,7 +68,7 @@
     'assets/js/repositories/publication-comments-repository.js?v=20261230-respostas-2',
     'assets/js/components/comment-panel.js?v=20261230-respostas-2',
     'assets/js/components/publication-share.js?v=20261230-previa-1',
-    'assets/js/pages/profile/professional-portfolio.js?v=20261230-antigas-1',
+    'assets/js/pages/profile/professional-portfolio.js?v=20261230-inicio-55',
     'assets/js/components/publication-modal.js?v=20261230-junto-1',
     'assets/js/pages/home/workers.js?v=20261230-junto-1'
   ];

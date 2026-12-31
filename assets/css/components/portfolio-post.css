@@ -251,3 +251,16 @@ body.search-results-body .results-grid:has(> .video-card, > .profile-portfolio-p
   grid-template-columns: repeat(auto-fill, min(210px, calc(50% - 8px)));
   gap: 12px;
 }
+
+/* Publicações vistas pelo número Trabalhos. */
+.profile-portfolio-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.profile-portfolio-filters[hidden],
+#profile-posts:not([data-portfolio-view="jobs"]) > [data-jobs-view]:not(.profile-portfolio-filters),
+#profile-posts[data-portfolio-view="jobs"] > :is([data-portfolio-list], [data-profile-empty-state], [data-portfolio-status], [data-portfolio-more]) {
+  display: none;
+}

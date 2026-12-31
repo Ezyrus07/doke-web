@@ -84,6 +84,58 @@
     return card;
   }
 
+  // O número Trabalhos abre uma grade própria; a lista completa e a aba Workers ficam como estão.
+  function mountJobs(section, ownerId, signal) {
+    section.querySelectorAll('[data-jobs-view]').forEach(node => node.remove());
+    section.removeAttribute('data-portfolio-view');
+    const filters = element('div', 'profile-portfolio-filters');
+    const grid = element('div', 'profile-portfolio-grid');
+    const note = element('p');
+    grid.dataset.jobsGrid = '';
+    note.setAttribute('role', 'status');
+    filters.dataset.jobsView = grid.dataset.jobsView = note.dataset.jobsView = '';
+    filters.hidden = true;
+    const chips = [['jobs', 'Feitos pela Kontrat'], ['all', 'Todas']].map(([view, label]) => {
+      const chip = element('button', 'doke-filter-chip doke-chip doke-btn', label);
+      chip.type = 'button';
+      chip.addEventListener('click', () => select(view), { signal });
+      filters.append(chip);
+      return [view, chip];
+    });
+    section.querySelector('[data-portfolio-list]').before(filters, grid, note);
+    let request = 0;
+
+    async function select(view) {
+      const current = ++request;
+      filters.hidden = false;
+      section.dataset.portfolioView = view;
+      for (const [name, chip] of chips) {
+        chip.setAttribute('aria-pressed', String(name === view));
+        chip.classList.toggle('is-active', name === view);
+      }
+      if (view !== 'jobs') return;
+      grid.replaceChildren(renderSkeleton(), renderSkeleton());
+      note.textContent = '';
+      try {
+        const posts = await root.DokeProfessionalPortfolioRepository.list(ownerId, 0, 100, { jobs: true });
+        if (current !== request) return;
+        grid.replaceChildren(...posts.map(post => renderPost(post, { menu: false })));
+        note.textContent = posts.length ? '' : 'Ainda não há fotos dos trabalhos.';
+      } catch {
+        if (current !== request) return;
+        grid.replaceChildren();
+        note.textContent = 'Não foi possível carregar agora. Tente novamente.';
+      }
+    }
+
+    document.addEventListener('click', event => {
+      if (!event.target.closest('[data-open-jobs]')) return;
+      document.querySelector('a.profile-tabs__item[href="#profile-posts"]')?.click();
+      select('jobs');
+    }, { signal });
+    section.dataset.jobsReady = '';
+  }
+
   function setProfile(ownerId, { canPublish = false } = {}) {
     const section = document.getElementById('profile-posts');
     const list = section?.querySelector('[data-portfolio-list]');
@@ -258,6 +310,7 @@
     }, options);
     observer.observe(section);
     if (workers) observer.observe(workers);
+    mountJobs(section, ownerId, controller.signal);
     retry.addEventListener('click', refresh, options);
     if (!dialog || !opener) return;
 
