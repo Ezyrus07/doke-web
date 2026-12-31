@@ -166,7 +166,7 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-serv
   body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-screen { gap: 14px; }
   body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-intro { padding-inline: 18px; text-align: left; }
   body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-intro .doke-form-page-description { margin-inline: 0; font-size: 0.84rem; }
-  body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-form-card { border-inline: 0; border-radius: 0; box-shadow: none; }
+  body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-form-card { border-inline: 0; border-radius: var(--doke-radius-card, 16px); box-shadow: none; }
   body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-steps.doke-flow-steps { padding: 16px 12px 0; }
   body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-step.doke-flow-step { min-height: 54px; grid-template-columns: 26px minmax(0, 1fr); padding-inline: 8px; }
   body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-step.doke-flow-step > span { width: 26px; height: 26px; }
