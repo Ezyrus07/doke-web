@@ -8,14 +8,22 @@
     return target.href;
   }
 
+  // Fora do site vai o endereço com prévia (foto e texto). No computador ele não existe.
+  function publicUrl(value) {
+    const id = identify(value);
+    const local = /^(localhost$|\[|\d+(\.\d+){3}$)/.test(root.location.hostname);
+    return id && !local ? new URL('/p/' + id, root.location.origin).href : value;
+  }
+
   function identify(value) {
     const text = String(value || '').trim();
     if (!text || /\s/.test(text)) return '';
     try {
       const parsed = new URL(text, root.location.origin);
-      const id = parsed.searchParams.get('publicacao');
+      const shared = /^\/p\/([\w-]+)$/.exec(parsed.pathname);
+      const id = shared ? shared[1] : parsed.searchParams.get('publicacao');
       if (!['https:', 'http:'].includes(parsed.protocol) || parsed.username || parsed.password ||
-          parsed.pathname !== path || parsed.hash || [...parsed.searchParams].length !== 1 ||
+          (!shared && parsed.pathname !== path) || parsed.hash || [...parsed.searchParams].length !== (shared ? 0 : 1) ||
           !/^[\w-]{1,128}$/.test(id || '')) return '';
       return id;
     } catch {
@@ -59,7 +67,7 @@
     'assets/js/components/load-failed.js?v=20261230-tentar-1',
     'assets/js/repositories/publication-comments-repository.js?v=20261230-respostas-2',
     'assets/js/components/comment-panel.js?v=20261230-respostas-2',
-    'assets/js/components/publication-share.js?v=20261230-chats-1',
+    'assets/js/components/publication-share.js?v=20261230-previa-1',
     'assets/js/pages/profile/professional-portfolio.js?v=20261230-antigas-1',
     'assets/js/components/publication-modal.js?v=20261230-junto-1',
     'assets/js/pages/home/workers.js?v=20261230-junto-1'
@@ -189,5 +197,5 @@
     if (card) openHere(event, card, identify(card.href));
   }, true);
 
-  root.DokePublicationLink = Object.freeze({ url, identify, render });
+  root.DokePublicationLink = Object.freeze({ url, publicUrl, identify, render });
 })(window);

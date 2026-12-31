@@ -55,7 +55,11 @@
     try {
       const [post] = await load(1, id);
       if (!track.isConnected || openedLink !== id) return;
-      if (post) root.DokePublicationModal?.open(post, { ownerId: post.professional_id });
+      if (post?.video && root.DokeHomeWorkers) {
+        const name = post.author?.username ? '@' + post.author.username : 'Profissional';
+        root.DokeHomeWorkers.open([post], post.id, null,
+          new Map([[post.professional_id, { name, avatar: post.author?.avatar_url || '' }]]));
+      } else if (post) root.DokePublicationModal?.open(post, { ownerId: post.professional_id });
       else root.DokeDialog?.alert('Essa publicação não está mais disponível.', { title: 'Publicação' });
     } catch {
       if (openedLink === id) openedLink = '';

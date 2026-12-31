@@ -18,6 +18,17 @@
       "permanent": false
     }
   ],
+  "rewrites": [
+    {
+      "source": "/p/:id",
+      "destination": "/api/publicacao?id=:id"
+    }
+  ],
+  "functions": {
+    "api/publicacao.js": {
+      "includeFiles": "assets/js/core/supabase-config.js"
+    }
+  },
   "headers": [
     {
       "source": "/(.*)",

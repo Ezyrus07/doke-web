@@ -67,6 +67,8 @@
     const login = dialog.querySelector('[data-share-login]');
     const outside = dialog.querySelector('.doke-share__outside');
     const more = dialog.querySelector('[data-share-more]');
+    // Para fora da Kontrat vai o endereço com prévia; nas conversas, o de sempre.
+    const publicAddress = root.DokePublicationLink?.publicUrl(url) || url;
     const lifecycle = new AbortController();
     const { signal } = lifecycle;
     const selected = new Set();
@@ -82,7 +84,7 @@
     };
 
     dialog.querySelector('[data-share-email]').href = 'mailto:?subject=' + encodeURIComponent('Publicação na Kontrat')
-      + '&body=' + encodeURIComponent(url);
+      + '&body=' + encodeURIComponent(publicAddress);
     more.hidden = !root.navigator.share;
 
     const loadRooms = (target) => {
@@ -281,7 +283,7 @@
     search.addEventListener('input', show);
     dialog.querySelector('[data-share-copy]').addEventListener('click', async () => {
       try {
-        await root.navigator.clipboard.writeText(url);
+        await root.navigator.clipboard.writeText(publicAddress);
         tell('Link copiado.');
       } catch {
         tell('Não deu para copiar o link.');
@@ -289,7 +291,7 @@
     });
     more.addEventListener('click', async () => {
       try {
-        await root.navigator.share({ url });
+        await root.navigator.share({ url: publicAddress });
         dialog.close();
       } catch (error) {
         if (error?.name !== 'AbortError') tell('Não deu para compartilhar o link.');
