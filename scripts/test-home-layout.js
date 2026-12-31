@@ -30,36 +30,50 @@ assert(home.indexOf('class="home-search-hero ') < home.indexOf('data-home-pendin
         const page = await browser.newPage({ viewport: { width, height: 844 } });
         await page.route((url) => url.origin !== origin, (route) => route.abort());
         await page.goto(origin + '/inicio.html', { waitUntil: 'load' });
-        await page.waitForTimeout(1500);
         // Sem servidor, monta um cartão e os trabalhos com os mesmos componentes do site.
-        const look = () => page.evaluate(() => {
-          const track = document.getElementById('home-publications-track');
-          track.closest('section').hidden = false;
-          track.closest('section').removeAttribute('data-home-posts-empty');
-          const photo = document.createElement('article');
-          photo.className = 'profile-portfolio-post';
-          photo.innerHTML = '<button class="profile-portfolio-post__cover"></button>';
-          const video = window.DokeHomeWorkers.card({ id: 'v', description: 'x', professional_id: 'p' }, [], new Map());
-          track.replaceChildren(photo, video);
-          const box = (node) => [Math.round(node.getBoundingClientRect().width), Math.round(node.getBoundingClientRect().height)];
-          const list = document.querySelector('[data-home-list="featured-services"]');
-          list.closest('section').hidden = false;
-          list.hidden = false;
-          list.replaceChildren(window.Doke.publicServiceCard.create({ id: 'a1', title: 'Pintura', providerUsername: 'ana' }, { simple: true }));
-          const card = list.firstElementChild;
-          card.scrollIntoView({ block: 'center', inline: 'nearest' });
-          const rect = card.getBoundingClientRect();
-          return {
-            photo: box(photo), video: box(video), scroll: track.scrollLeft,
-            href: card.querySelector('.doke-ad-card__open').getAttribute('href'),
-            // Tocar em qualquer ponto do cartão cai no link.
-            hit: document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)?.className,
-            extras: card.querySelectorAll('.doke-ad-card__category, .doke-ad-card__price').length,
-            button: card.querySelector('.doke-ad-card__cta')?.textContent,
-            name: card.querySelector('.doke-ad-card__seller-name').offsetWidth,
-            overflow: document.documentElement.scrollWidth - window.innerWidth
-          };
-        });
+        const look = async () => {
+          await page.locator('[data-doke-document-preloader]').waitFor({ state: 'hidden' });
+          await page.waitForFunction(() => typeof window.DokeHomeWorkers?.card === 'function' &&
+            typeof window.Doke?.publicServiceCard?.create === 'function');
+          await page.evaluate(() => {
+            const track = document.getElementById('home-publications-track');
+            track.closest('section').hidden = false;
+            track.closest('section').removeAttribute('data-home-posts-empty');
+            const photo = document.createElement('article');
+            photo.className = 'profile-portfolio-post';
+            photo.innerHTML = '<button class="profile-portfolio-post__cover"></button>';
+            const video = window.DokeHomeWorkers.card({ id: 'v', description: 'x', professional_id: 'p' }, [], new Map());
+            track.replaceChildren(photo, video);
+            const list = document.querySelector('[data-home-list="featured-services"]');
+            list.closest('section').hidden = false;
+            list.hidden = false;
+            list.replaceChildren(window.Doke.publicServiceCard.create({ id: 'a1', title: 'Pintura', providerUsername: 'ana' }, { simple: true }));
+          });
+          const serviceCardSelector = '[data-home-list="featured-services"] .doke-ad-card--simple';
+          const serviceCard = page.locator(serviceCardSelector);
+          // A URL pode mudar antes de o CSS do cartão ser aplicado no WebKit.
+          await page.waitForFunction((selector) => {
+            const card = document.querySelector(selector);
+            return card && getComputedStyle(card).display === 'grid';
+          }, serviceCardSelector);
+          await serviceCard.scrollIntoViewIfNeeded();
+          return serviceCard.evaluate((card) => {
+            const track = document.getElementById('home-publications-track');
+            const [photo, video] = track.children;
+            const box = (node) => [Math.round(node.getBoundingClientRect().width), Math.round(node.getBoundingClientRect().height)];
+            const rect = card.getBoundingClientRect();
+            return {
+              photo: box(photo), video: box(video), scroll: track.scrollLeft,
+              href: card.querySelector('.doke-ad-card__open').getAttribute('href'),
+              // Tocar em qualquer ponto do cartão cai no link.
+              hit: document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)?.className,
+              extras: card.querySelectorAll('.doke-ad-card__category, .doke-ad-card__price').length,
+              button: card.querySelector('.doke-ad-card__cta')?.textContent,
+              name: card.querySelector('.doke-ad-card__seller-name').offsetWidth,
+              overflow: document.documentElement.scrollWidth - window.innerWidth
+            };
+          });
+        };
         const check = (found, when) => {
           assert.deepEqual(found.photo, found.video, when + ': foto e vídeo do mesmo tamanho');
           assert.equal(found.scroll, 0, when);
@@ -73,10 +87,8 @@ assert(home.indexOf('class="home-search-hero ') < home.indexOf('data-home-pendin
         check(await look(), 'direto');
         await page.evaluate(() => window.DokeNavigate('ajuda.html'));
         await page.waitForURL('**/ajuda.html');
-        await page.waitForTimeout(800);
         await page.evaluate(() => window.DokeNavigate('inicio.html'));
         await page.waitForURL('**/inicio.html');
-        await page.waitForTimeout(1500);
         check(await look(), 'voltando');
         console.log(engine.name(), width, 'PASS');
       } finally { await browser.close(); }
