@@ -396,13 +396,25 @@ html .doke-page-hydration-skeleton[hidden] {
   overflow: hidden;
 }
 
-/* Mesma altura do corpo do cartão (título, profissional, cidade e preço com botão). */
-:where(.doke-page-hydration-skeleton--home) .doke-page-hydration-skeleton__home-grid--featured .doke-page-hydration-skeleton__home-ad-body {
-  gap: 18px;
+/* Mesmo formato do cartão: a foto inteira com o quadro por cima. */
+.doke-page-hydration-skeleton--home .doke-page-hydration-skeleton__home-grid--featured .doke-page-hydration-skeleton__home-ad-card {
+  grid-template: 418px / minmax(0, 1fr);
 }
 
-:where(.doke-page-hydration-skeleton--home) .doke-page-hydration-skeleton__home-grid--featured .doke-page-hydration-skeleton__home-action {
-  block-size: 54px;
+.doke-page-hydration-skeleton--home .doke-page-hydration-skeleton__home-grid--featured .doke-page-hydration-skeleton__home-ad-media {
+  grid-area: 1 / 1;
+  block-size: 100%;
+  aspect-ratio: auto;
+}
+
+.doke-page-hydration-skeleton--home .doke-page-hydration-skeleton__home-grid--featured .doke-page-hydration-skeleton__home-ad-body {
+  grid-area: 1 / 1;
+  align-self: end;
+  z-index: 1;
+  gap: 14px;
+  margin: 10px;
+  border-radius: var(--doke-radius-card, 16px);
+  background: #fff;
 }
 
 :where(.doke-page-hydration-skeleton--home) .doke-page-hydration-skeleton__home-ad-card {
