@@ -78,7 +78,7 @@ if (foreignMatches.length) {
 }
 
 
-const htmlFiles = fs.readdirSync(ROOT).filter((file) => file.endsWith('.html') && !['404.html', 'index.html'].includes(file)).sort(); // páginas soltas, sem menu (index.html só leva a inicio.html)
+const htmlFiles = fs.readdirSync(ROOT).filter((file) => file.endsWith('.html') && !['404.html', 'index.html', 'termos.html', 'privacidade.html'].includes(file)).sort(); // páginas soltas, sem menu (os termos são só leitura; index.html só leva a inicio.html)
 const scriptFailures = [];
 for (const file of htmlFiles) {
   const html = read(path.join(ROOT, file));

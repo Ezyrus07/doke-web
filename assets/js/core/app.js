@@ -1095,7 +1095,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/components/profile-products.css?v=20261230-perfil-3",
     "assets/css/components/store-card.css?v=20261230-cores-2",
     "assets/css/pages/home/products-row.css?v=20261229-anuncio-v2",
-    "assets/css/pages/search-results.css?v=20261230-teclado-1"
+    "assets/css/pages/search-results.css?v=20261230-legal-1"
   ],
   "/pedidos.html": [
     "assets/css/pages/pedidos-foundation.css?v=20261230-topo-2",
@@ -1142,7 +1142,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/components/overlays/test-payment-dialog.css?v=20261230-uma-versao-1"
   ],
   "/perfil.html": [
-    "assets/css/pages/profile-foundation.css?v=20261230-junto-1"
+    "assets/css/pages/profile-foundation.css?v=20261230-legal-1"
   ],
   "/configuracoes.html": [
     "assets/css/pages/configuracoes-foundation.css?v=20261230-topo-2"
@@ -1151,7 +1151,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/verificacao-profissional-foundation.css?v=20261230-topo-2"
   ],
   "/detalhe-anuncio.html": [
-    "assets/css/pages/marketplace-detail-foundation.css?v=20261230-topo-2",
+    "assets/css/pages/marketplace-detail-foundation.css?v=20261230-legal-1",
     "assets/css/components/profile-products.css?v=20261230-perfil-3",
     "assets/css/components/store-card.css?v=20261230-cores-2",
     "assets/css/pages/home/products-row.css?v=20261229-anuncio-v2"
