@@ -594,7 +594,7 @@
         .sort((a, b) => Number(b.category === service.category) - Number(a.category === service.category))
         .slice(0, 4);
       grid.textContent = '';
-      related.forEach((item) => grid.appendChild(window.Doke.publicServiceCard.create(item, { similar: true })));
+      related.forEach((item) => grid.appendChild(window.Doke.publicServiceCard.create(item)));
       section.hidden = related.length === 0;
       return related;
     }).catch(() => {

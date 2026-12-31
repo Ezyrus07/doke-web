@@ -162,7 +162,7 @@
       ui.grid.textContent = '';
       services.forEach(function (item) {
         if (Doke.publicServiceCard && typeof Doke.publicServiceCard.create === 'function') {
-          ui.grid.appendChild(Doke.publicServiceCard.create(item, { results: true }));
+          ui.grid.appendChild(Doke.publicServiceCard.create(item));
         }
       });
       if (ui.count) ui.count.textContent = String(services.length);

@@ -278,6 +278,19 @@ html[data-doke-input-modality="keyboard"] .doke-search-pill--embedded .doke-sear
   padding-block: 0;
 }
 
+/* Botão de anunciar ao lado da busca (Início e Resultados). No celular fica só a busca. */
+.doke-search-cta.doke-search-cta--beside {
+  --doke-hero-cta-height: 52px;
+  --doke-hero-cta-shadow: none;
+  --doke-hero-cta-shadow-hover: none;
+  flex: none;
+  white-space: nowrap;
+}
+
+body.doke-mobile-shell-mounted .doke-search-cta.doke-search-cta--beside {
+  display: none;
+}
+
 .doke-search-cta.doke-search-cta--primary {
   background: var(--doke-hero-cta-primary-bg);
   color: var(--k-on-accent);

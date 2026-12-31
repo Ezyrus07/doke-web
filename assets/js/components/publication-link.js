@@ -52,7 +52,7 @@
 
   // A janela da publicação só é baixada onde aparece um cartão.
   const viewerStyles = [
-    'assets/css/components/portfolio-post.css?v=20261230-inicio-18',
+    'assets/css/components/portfolio-post.css?v=20261230-inicio-29',
     'assets/css/components/publication-modal.css?v=20261230-junto-1',
     'assets/css/components/publication-share.css?v=20261230-chats-1'
   ];

@@ -1,5 +1,5 @@
 'use strict';
-// Resultados no celular: cartão deitado, sem passar da tela, e esqueleto do mesmo tamanho.
+// Resultados no celular: o mesmo cartão do Início, sem passar da tela, e esqueleto do mesmo tamanho.
 // Cartões de exemplo na página real; nada sai deste computador. SHOTS=<pasta> guarda as imagens.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -48,22 +48,21 @@ const SERVICES = [
       const grid = document.querySelector('[data-results-grid]');
       grid.hidden = false;
       grid.innerHTML = '';
-      services.forEach((item) => grid.appendChild(window.Doke.publicServiceCard.create(item, { searchResult: true })));
+      services.forEach((item) => grid.appendChild(window.Doke.publicServiceCard.create(item)));
     }, SERVICES);
     const measure = (scope) => page.evaluate((selector) => [...document.querySelectorAll(selector)].map((card) => {
       const box = card.getBoundingClientRect();
       const media = card.querySelector('.doke-ad-card__media').getBoundingClientRect();
       const body = card.querySelector('.doke-ad-card__body').getBoundingClientRect();
-      return { height: Math.round(box.height), right: Math.round(box.right), side: media.right <= body.left + 1, media: Math.round(media.width) };
+      return { height: Math.round(box.height), right: Math.round(box.right), stacked: media.bottom <= body.top + 1, media: Math.round(media.width) };
     }), scope);
     if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/resultados-cartoes.png' });
     const cards = await measure('[data-results-grid] > article');
     assert.equal(cards.length, 3);
     for (const card of cards) {
-      assert(card.side, 'a foto fica ao lado do texto');
-      assert(card.height <= 232, 'cartão baixo: ' + card.height);
+      assert(card.stacked, 'a foto fica em cima do texto, como no Início');
       assert(card.right <= 390, 'não passa da tela');
-      assert(card.media >= 110 && card.media <= 114, 'largura da foto: ' + card.media);
+      assert(card.media >= 300, 'a foto ocupa a largura do cartão: ' + card.media);
     }
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
 
@@ -73,7 +72,7 @@ const SERVICES = [
     const skeleton = await measure('[data-results-hydration-skeleton] article');
     assert(skeleton.length > 0);
     for (const card of skeleton) {
-      assert(card.side, 'o esqueleto também é deitado');
+      assert(card.stacked, 'o esqueleto tem o mesmo formato');
       assert(Math.abs(card.height - cards[1].height) <= 16, 'mesma altura: ' + card.height + ' x ' + cards[1].height);
     }
     console.log('PASS results mobile card');

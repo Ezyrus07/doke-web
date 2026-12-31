@@ -171,7 +171,7 @@ body.search-results-body .results-layout[data-results-mode="workers"] .results-g
 }
 
 @media (max-width: 760px) {
-  body.search-results-body .results-layout[data-results-mode] :is(.results-grid, .results-empty__grid) {
+  body.search-results-body .results-layout[data-results-mode]:not([data-results-mode="workers"], [data-results-mode="before-after"]) :is(.results-grid, .results-empty__grid) {
     grid-template-columns: minmax(0, 1fr);
   }
 

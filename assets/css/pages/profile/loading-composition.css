@@ -106,12 +106,11 @@
 /* Cada bloco reserva a altura do que vai chegar: a tela não pula quando o perfil carrega. */
 .profile-loading-layout .profile-loading-content { align-content: start; }
 .profile-loading-layout .profile-loading-content--info { min-block-size: 18.5rem; }
-.profile-loading-layout .profile-loading-content--ad { min-block-size: 14rem; }
+.profile-loading-layout .profile-loading-content--ad { min-block-size: 24.5rem; }
 .profile-loading-layout .profile-loading-content--owner-ad { min-block-size: 15rem; }
 
 @media (max-width: 760px) {
   .profile-loading-layout .profile-loading-content--info { min-block-size: 29.75rem; }
-  .profile-loading-layout .profile-loading-content--ad { min-block-size: 25.75rem; }
   .profile-loading-layout .profile-loading-content--owner-ad { min-block-size: 16.25rem; }
 }
 

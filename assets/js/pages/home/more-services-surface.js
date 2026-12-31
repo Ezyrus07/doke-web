@@ -311,7 +311,7 @@
     abortLegacyReveal(grid);
     grid.replaceChildren();
     items.forEach(function (item) {
-      grid.appendChild(Doke.publicServiceCard.create(item, { results: true }));
+      grid.appendChild(Doke.publicServiceCard.create(item));
     });
   }
 

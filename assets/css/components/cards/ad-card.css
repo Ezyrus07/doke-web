@@ -368,7 +368,6 @@
   outline-offset: 2px;
 }
 
-
 .doke-ad-card__favorite {
   position: absolute;
   right: 16px;
@@ -440,40 +439,7 @@
   text-overflow: ellipsis;
 }
 
-.doke-ad-card--results {
-  --doke-ad-title-block-size: auto;
-  --doke-ad-context-height: 71px;
-}
-
 /* Keep result media within the card through the narrow-tablet layout. */
-@media (max-width: 760px) {
-  .doke-ad-card--results {
-    --doke-ad-media-margin: 0 9px 0;
-  }
-}
-
-.doke-ad-card--results .doke-ad-card__context {
-  grid-template-rows: 17px 22px 22px;
-}
-
-.doke-ad-card--results .doke-ad-card__media {
-  --doke-ad-media-height: var(--doke-ad-results-media-height,160px);
-  --doke-ad-media-height-mobile: var(--doke-ad-results-media-height,160px);
-  --doke-ad-media-min-height: max(var(--doke-ad-results-media-min-height,0px),var(--doke-ad-media-height));
-}
-
-.doke-ad-card--results .doke-ad-card__body {
-  --doke-ad-padding: var(--doke-ad-results-body-padding,12px 13px 14px);
-  --doke-ad-padding-mobile: var(--doke-ad-results-body-padding,12px 13px 14px);
-}
-
-.doke-ad-card--results .doke-ad-card__footer {
-  gap: var(--doke-ad-results-footer-gap,8px);
-}
-
-.doke-ad-card--results .doke-ad-card__cta {
-  --doke-ad-cta-min-width: var(--doke-ad-results-cta-min-width,0px);
-}
 
 @container service-card (max-width:270px) {
   .doke-ad-card__footer {
@@ -501,66 +467,6 @@
   }
   .doke-ad-card__location {
     font-size: 12px;
-  }
-}
-
-.doke-ad-card--expanded {
-  --doke-ad-card-grid-template-columns: repeat(auto-fit,minmax(min(100%,320px),1fr));
-  --doke-ad-card-grid-template-rows: auto;
-  --doke-ad-title-lines: unset;
-  --doke-ad-body-grid-template-rows: auto auto auto auto;
-  --doke-ad-media-height: auto;
-  --doke-ad-media-height-mobile: auto;
-  --doke-ad-media-min-height: 220px;
-  --doke-ad-media-max-height: none;
-  --doke-ad-media-margin: 9px;
-  --doke-ad-padding: 20px;
-  --doke-ad-padding-mobile: 16px;
-  --doke-ad-title-font-size: 23px;
-}
-
-.doke-ad-card--expanded .doke-ad-card__media {
-  align-self: stretch;
-  --doke-ad-media-height: auto;
-  --doke-ad-media-height-mobile: auto;
-}
-
-.doke-ad-card--expanded .doke-ad-card__media > img {
-  position: absolute;
-  inset: 0;
-}
-
-.doke-ad-card--expanded .doke-ad-card__body {
-  --doke-ad-body-grid-template-rows: auto auto auto auto;
-}
-
-.doke-ad-card--expanded .doke-ad-card__title {
-  block-size: auto;
-  min-height: 0;
-}
-
-.doke-ad-card--expanded .doke-ad-card__context {
-  grid-template-rows: auto;
-  align-content: start;
-  min-height: 44px;
-}
-
-.doke-ad-card--expanded .doke-ad-card__footer {
-  align-self: end;
-}
-
-@container service-card (min-width:640px) {
-  .doke-ad-card--expanded .doke-ad-card__body {
-    --doke-ad-padding: 58px 24px 24px;
-    --doke-ad-title-font-size: 29px;
-  }
-  .doke-ad-card--expanded .doke-ad-card__badge {
-    left: calc(50% + 24px);
-    top: 24px;
-  }
-  .doke-ad-card--expanded .doke-ad-card__favorite {
-    right: 20px;
-    top: 19px;
   }
 }
 
@@ -674,10 +580,6 @@
   min-block-size: 0;
 }
 
-.doke-ad-card--results.has-decision-facts .doke-ad-card__context {
-  grid-template-rows: minmax(17px, auto) auto minmax(22px, auto);
-}
-
 /* Let the common context row grow with tags and optional decision signals. */
 .doke-ad-card--compact:not(.profile-service-card) .doke-ad-card__body {
   --doke-ad-context-height: auto;
@@ -701,6 +603,49 @@
 
 /* Azul claro: avisa que dá para abrir sem disputar atenção com a foto. */
 .doke-ad-card--compact.doke-ad-card--simple .doke-ad-card__cta {
+  box-shadow: none;
   background: var(--color-primary-soft-strong);
   color: var(--color-primary-strong);
+}
+
+/* O cartão diz só o essencial, e tocar em qualquer parte dele abre. */
+.doke-ad-card--simple {
+  position: relative;
+}
+
+.doke-ad-card--simple .doke-ad-card__identity {
+  display: block;
+}
+
+.doke-ad-card--simple .doke-ad-card__open {
+  color: inherit;
+  text-decoration: none;
+}
+
+.doke-ad-card--simple .doke-ad-card__open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+/* Sem preço, o botão ocupa a linha toda. */
+.doke-ad-card--simple .doke-ad-card__cta:only-child {
+  grid-column: 1 / -1;
+  inline-size: 100%;
+}
+
+.doke-ad-card--simple .doke-ad-card__cta {
+  position: relative;
+  z-index: 2;
+}
+
+.doke-ad-card--simple .doke-ad-card__favorite {
+  z-index: 2;
+}
+
+/* O @ abre o perfil: alvo de toque igual em qualquer página, com ou sem a folha responsiva. */
+.doke-ad-card--simple .doke-ad-card__seller {
+  min-height: var(--doke-touch-target, 44px);
 }

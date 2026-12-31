@@ -537,7 +537,6 @@ body[data-page] :is(.page, .page__content, .app-shell, .app-header, .app-header_
 
 /* P2 — Shared card dimensions aligned to index.html runtime baseline.
    Scope is restricted to detalhe-anuncio equivalents that were measured divergent. */
-body[data-page="detalhe-anuncio"] .detail-related-grid--ads > .doke-ad-card.doke-ad-card--similar,
 body[data-page="detalhe-anuncio"] .detail-related-publications__track > .publication-card,
 body[data-page="detalhe-anuncio"] .detail-related-workers__track > .video-card.doke-worker-card {
   box-sizing: border-box;
@@ -545,16 +544,7 @@ body[data-page="detalhe-anuncio"] .detail-related-workers__track > .video-card.d
 }
 
 @media (max-width: 599px) {
-  body[data-page="detalhe-anuncio"] .detail-related-grid--ads > .doke-ad-card.doke-ad-card--similar {
-    width: 108px;
-    inline-size: 108px;
-    min-width: 108px;
-    max-width: 108px;
-    height: 425.83px;
-    block-size: 425.83px;
-    min-height: 425.83px;
-    max-height: 425.83px;
-  }
+  
 
   body[data-page="detalhe-anuncio"] .detail-related-publications__track > .publication-card {
     width: 354px;
@@ -567,24 +557,10 @@ body[data-page="detalhe-anuncio"] .detail-related-workers__track > .video-card.d
 }
 
 @media (min-width: 600px) and (max-width: 760px) {
-  body[data-page="detalhe-anuncio"] .detail-related-grid--ads > .doke-ad-card.doke-ad-card--similar {
-    width: 572px;
-    inline-size: 572px;
-    min-width: 572px;
-    max-width: 572px;
-  }
-  body[data-page="detalhe-anuncio"] .detail-related-grid--ads > .doke-ad-card.doke-ad-card--similar:nth-of-type(1) {
-    height: 564.47px;
-    block-size: 564.47px;
-  }
-  body[data-page="detalhe-anuncio"] .detail-related-grid--ads > .doke-ad-card.doke-ad-card--similar:nth-of-type(2) {
-    height: 570.48px;
-    block-size: 570.48px;
-  }
-  body[data-page="detalhe-anuncio"] .detail-related-grid--ads > .doke-ad-card.doke-ad-card--similar:nth-of-type(3) {
-    height: 603.92px;
-    block-size: 603.92px;
-  }
+  
+  
+  
+  
 
   body[data-page="detalhe-anuncio"] .detail-related-publications__track > .publication-card {
     width: 572px;
@@ -597,32 +573,11 @@ body[data-page="detalhe-anuncio"] .detail-related-workers__track > .video-card.d
 }
 
 @media (min-width: 761px) and (max-width: 900px) {
-  body[data-page="detalhe-anuncio"] .detail-related-grid--ads > .doke-ad-card.doke-ad-card--similar:nth-of-type(-n+3) {
-    width: 481.39px;
-    inline-size: 481.39px;
-    min-width: 481.39px;
-    max-width: 481.39px;
-  }
-  body[data-page="detalhe-anuncio"] .detail-related-grid--ads > .doke-ad-card.doke-ad-card--similar:nth-of-type(1) {
-    height: 538.47px;
-    block-size: 538.47px;
-  }
-  body[data-page="detalhe-anuncio"] .detail-related-grid--ads > .doke-ad-card.doke-ad-card--similar:nth-of-type(2) {
-    height: 544.48px;
-    block-size: 544.48px;
-  }
-  body[data-page="detalhe-anuncio"] .detail-related-grid--ads > .doke-ad-card.doke-ad-card--similar:nth-of-type(3) {
-    height: 577.92px;
-    block-size: 577.92px;
-  }
-  body[data-page="detalhe-anuncio"] .detail-related-grid--ads > .doke-ad-card.doke-ad-card--similar:nth-of-type(4) {
-    width: 231.69px;
-    inline-size: 231.69px;
-    min-width: 231.69px;
-    max-width: 231.69px;
-    height: 543.52px;
-    block-size: 543.52px;
-  }
+  
+  
+  
+  
+  
 
   body[data-page="detalhe-anuncio"] .detail-related-publications__track > .publication-card {
     width: 345.39px;
@@ -647,32 +602,11 @@ body[data-page="detalhe-anuncio"] .detail-related-workers__track > .video-card.d
 }
 
 @media (min-width: 901px) and (max-width: 1179px) {
-  body[data-page="detalhe-anuncio"] .detail-related-grid--ads > .doke-ad-card.doke-ad-card--similar:nth-of-type(-n+3) {
-    width: 682.55px;
-    inline-size: 682.55px;
-    min-width: 682.55px;
-    max-width: 682.55px;
-  }
-  body[data-page="detalhe-anuncio"] .detail-related-grid--ads > .doke-ad-card.doke-ad-card--similar:nth-of-type(1) {
-    height: 538.47px;
-    block-size: 538.47px;
-  }
-  body[data-page="detalhe-anuncio"] .detail-related-grid--ads > .doke-ad-card.doke-ad-card--similar:nth-of-type(2) {
-    height: 544.48px;
-    block-size: 544.48px;
-  }
-  body[data-page="detalhe-anuncio"] .detail-related-grid--ads > .doke-ad-card.doke-ad-card--similar:nth-of-type(3) {
-    height: 577.92px;
-    block-size: 577.92px;
-  }
-  body[data-page="detalhe-anuncio"] .detail-related-grid--ads > .doke-ad-card.doke-ad-card--similar:nth-of-type(4) {
-    width: 332.27px;
-    inline-size: 332.27px;
-    min-width: 332.27px;
-    max-width: 332.27px;
-    height: 544.98px;
-    block-size: 544.98px;
-  }
+  
+  
+  
+  
+  
 
   body[data-page="detalhe-anuncio"] .detail-related-publications__track > .publication-card {
     width: 546.55px;
@@ -705,20 +639,9 @@ body[data-page="detalhe-anuncio"] .detail-related-workers__track > .video-card.d
 }
 
 @media (min-width: 1180px) {
-  body[data-page="detalhe-anuncio"] .detail-related-grid--ads > .doke-ad-card.doke-ad-card--similar {
-    width: 273.33px;
-    inline-size: 273.33px;
-    min-width: 273.33px;
-    max-width: 273.33px;
-  }
-  body[data-page="detalhe-anuncio"] .detail-related-grid--ads > .doke-ad-card.doke-ad-card--similar:nth-of-type(-n+3) {
-    height: 583.52px;
-    block-size: 583.52px;
-  }
-  body[data-page="detalhe-anuncio"] .detail-related-grid--ads > .doke-ad-card.doke-ad-card--similar:nth-of-type(4) {
-    height: 552.58px;
-    block-size: 552.58px;
-  }
+  
+  
+  
 
   body[data-page="detalhe-anuncio"] .detail-related-publications__track > .publication-card {
     width: 246.66px;
@@ -741,7 +664,6 @@ body[data-page="detalhe-anuncio"] .detail-related-workers__track > .video-card.d
 }
 
 /* P2 v1.1 — high-specificity detalhe-anuncio card parity. */
-body[data-page="detalhe-anuncio"] [data-similar-ads-grid] > article.doke-ad-card.doke-ad-card--similar,
 body[data-page="detalhe-anuncio"] [data-related-publications-list] > article.publication-card.doke-card,
 body[data-page="detalhe-anuncio"] [data-related-workers-list] > article.video-card.doke-worker-card.doke-media-card {
   overflow: hidden;
@@ -756,9 +678,9 @@ body[data-page="detalhe-anuncio"] [data-related-workers-list] > article.video-ca
 }
 
 @media (min-width: 600px) and (max-width: 760px) {
-  body[data-page="detalhe-anuncio"] [data-similar-ads-grid] > article.doke-ad-card.doke-ad-card--similar:nth-of-type(1) { height: 564.47px; min-height: 564.47px; max-height: 564.47px; }
-  body[data-page="detalhe-anuncio"] [data-similar-ads-grid] > article.doke-ad-card.doke-ad-card--similar:nth-of-type(2) { height: 570.48px; min-height: 570.48px; max-height: 570.48px; }
-  body[data-page="detalhe-anuncio"] [data-similar-ads-grid] > article.doke-ad-card.doke-ad-card--similar:nth-of-type(3) { height: 603.92px; min-height: 603.92px; max-height: 603.92px; }
+  
+  
+  
 
   body[data-page="detalhe-anuncio"] [data-related-publications-list] > article.publication-card.doke-card {
     width: 572px; inline-size: 572px; min-width: 572px; max-width: 572px;

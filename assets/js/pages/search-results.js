@@ -696,20 +696,6 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     }).observe(els.resultsCount, { childList: true, characterData: true, subtree: true });
   }
 
-  // No computador e no tablet é o mesmo cartão do início; só no celular ele deita.
-  const phoneLayout = window.matchMedia('(max-width: 760px)');
-  const builtCards = new WeakMap();
-  const buildPublicCard = (item) => {
-    const card = window.Doke.publicServiceCard.create(item, { searchResult: phoneLayout.matches });
-    builtCards.set(card, item);
-    return card;
-  };
-  phoneLayout.addEventListener('change', () => {
-    els.resultsGrid?.querySelectorAll('article.doke-ad-card').forEach((card) => {
-      if (builtCards.has(card)) card.replaceWith(buildPublicCard(builtCards.get(card)));
-    });
-  });
-
   let publicationsRequest = 0;
 
   // Publicações reais, filtradas pela descrição.
@@ -934,7 +920,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
       title: els.resultsTitle,
       description: els.resultsDescription,
       inlineEmpty: els.resultsInlineEmpty,
-      createCard: buildPublicCard,
+      createCard: window.Doke.publicServiceCard.create,
       setResultsState,
       settleHydration: settleResultsHydration,
       failHydration: failResultsHydration,

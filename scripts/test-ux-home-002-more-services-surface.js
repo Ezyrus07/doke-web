@@ -288,7 +288,7 @@ assert.equal(snapshot.resultCount, 7, 'surface must consume only services after 
 assert.equal(snapshot.visibleCount, 6);
 assert.equal(grid.children.length, 6);
 assert.equal(legacyAbortCount, 1, 'surface render must abort the legacy progressive reveal authority');
-assert(grid.children.every((card) => card.options?.results === true), 'surface must reuse canonical public service cards');
+assert(grid.children.every((card) => card.options === undefined), 'surface must reuse canonical public service cards');
 
 assert.deepEqual(tabs.map((tab) => tab.dataset.moreServicesIntent), [
   'for-you', 'following', 'top-rated', 'guaranteed', 'available-today', 'newest'

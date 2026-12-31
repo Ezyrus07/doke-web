@@ -4,7 +4,7 @@
   Consolidates adjacent responsive/marketplace pattern contracts without changing rule order.
   Source files are preserved in this header for traceability.
 */
-@import url("../components/cards/marketplace-responsive-card-stack.css?v=20261217-card-limpo-v1");
+@import url("../components/cards/marketplace-responsive-card-stack.css?v=20261230-inicio-29");
 
 /* === Source: assets/css/components/sections/section-header-canonical-contract.css === */
 /* Doke canonical section header contract
@@ -1268,29 +1268,14 @@ body[data-page] :is(.page, .page__content, .app-shell, .app-header, .app-header_
 
 /* P2 — Shared card dimensions aligned to index.html runtime baseline.
    Scope is restricted to detalhe-anuncio equivalents that were measured divergent. */
-body[data-page="detalhe-anuncio"] .detail-related-grid--ads > .doke-ad-card.doke-ad-card--similar,
 body[data-page="detalhe-anuncio"] .detail-related-publications__track > .publication-card,
 body[data-page="detalhe-anuncio"] .detail-related-workers__track > .video-card.doke-worker-card {
   box-sizing: border-box;
   flex: 0 0 auto;
 }
 
-@media (min-width: 600px) and (max-width: 760px) {
-  body[data-page="detalhe-anuncio"] .detail-related-grid--ads > .doke-ad-card.doke-ad-card--similar {
-    width: 572px;
-    inline-size: 572px;
-    min-width: 572px;
-    max-width: 572px;
-  }
-}
-
 @media (min-width: 761px) and (max-width: 900px) {
-  body[data-page="detalhe-anuncio"] .detail-related-grid--ads > .doke-ad-card.doke-ad-card--similar:nth-of-type(-n+3) {
-    width: 481.39px;
-    inline-size: 481.39px;
-    min-width: 481.39px;
-    max-width: 481.39px;
-  }
+  
 
   body[data-page="detalhe-anuncio"] .detail-related-publications__track > .publication-card {
     width: 345.39px;
@@ -1305,12 +1290,7 @@ body[data-page="detalhe-anuncio"] .detail-related-workers__track > .video-card.d
 }
 
 @media (min-width: 901px) and (max-width: 1179px) {
-  body[data-page="detalhe-anuncio"] .detail-related-grid--ads > .doke-ad-card.doke-ad-card--similar:nth-of-type(-n+3) {
-    width: 682.55px;
-    inline-size: 682.55px;
-    min-width: 682.55px;
-    max-width: 682.55px;
-  }
+  
 
   body[data-page="detalhe-anuncio"] .detail-related-publications__track > .publication-card {
     width: 546.55px;
@@ -1332,17 +1312,7 @@ body[data-page="detalhe-anuncio"] .detail-related-workers__track > .video-card.d
   }
 }
 
-@media (min-width: 1180px) {
-  body[data-page="detalhe-anuncio"] .detail-related-grid--ads > .doke-ad-card.doke-ad-card--similar {
-    width: 273.33px;
-    inline-size: 273.33px;
-    min-width: 273.33px;
-    max-width: 273.33px;
-  }
-}
-
 /* P2 v1.1 — high-specificity detalhe-anuncio card parity. */
-body[data-page="detalhe-anuncio"] [data-similar-ads-grid] > article.doke-ad-card.doke-ad-card--similar,
 body[data-page="detalhe-anuncio"] [data-related-publications-list] > article.publication-card.doke-card,
 body[data-page="detalhe-anuncio"] [data-related-workers-list] > article.video-card.doke-worker-card.doke-media-card {
   overflow: hidden;
@@ -1369,7 +1339,6 @@ body[data-page="detalhe-anuncio"] [data-related-workers-list] > article.video-ca
 
 /* === Source: assets/css/components/layout/responsive-priority-cards.css === */
 /* Doke responsive priority cards contract — objective P2 parity with index.html. */
-body[data-page="detalhe-anuncio"] [data-similar-ads-grid] > article.doke-ad-card.doke-ad-card--similar,
 body[data-page="detalhe-anuncio"] [data-related-publications-list] > article.publication-card.doke-card,
 body[data-page="detalhe-anuncio"] [data-related-workers-list] > article.video-card.doke-worker-card.doke-media-card {
   box-sizing: border-box;
@@ -1377,26 +1346,18 @@ body[data-page="detalhe-anuncio"] [data-related-workers-list] > article.video-ca
   flex: 0 0 auto;
 }
 
-@media (min-width: 600px) and (max-width: 760px) {
-  body[data-page="detalhe-anuncio"] [data-similar-ads-grid] > article.doke-ad-card.doke-ad-card--similar { width:572px; min-width:572px; max-width:572px; }
-}
-
 @media (min-width: 761px) and (max-width: 900px) {
-  body[data-page="detalhe-anuncio"] [data-similar-ads-grid] > article.doke-ad-card.doke-ad-card--similar:nth-of-type(-n+3) { width:481.39px; min-width:481.39px; max-width:481.39px; }
+  
   body[data-page="detalhe-anuncio"] [data-related-publications-list] > article.publication-card.doke-card { width:345.39px; min-width:345.39px; max-width:345.39px; }
   body[data-page="detalhe-anuncio"] [data-related-publications-list] > article.publication-card--before-after.doke-card { height:347.66px; min-height:347.66px; max-height:347.66px; }
 }
 
 @media (min-width: 901px) and (max-width: 1179px) {
-  body[data-page="detalhe-anuncio"] [data-similar-ads-grid] > article.doke-ad-card.doke-ad-card--similar:nth-of-type(-n+3) { width:682.55px; min-width:682.55px; max-width:682.55px; }
+  
   body[data-page="detalhe-anuncio"] [data-related-publications-list] > article.publication-card.doke-card { width:546.55px; min-width:546.55px; max-width:546.55px; }
   body[data-page="detalhe-anuncio"] [data-related-publications-list] > article.publication-card--photo.doke-card { height:358.11px; min-height:358.11px; max-height:358.11px; }
   body[data-page="detalhe-anuncio"] [data-related-publications-list] > article.publication-card--video.doke-card { height:352.03px; min-height:352.03px; max-height:352.03px; }
   body[data-page="detalhe-anuncio"] [data-related-publications-list] > article.publication-card--before-after.doke-card { height:356.84px; min-height:356.84px; max-height:356.84px; }
-}
-
-@media (min-width: 1180px) {
-  body[data-page="detalhe-anuncio"] [data-similar-ads-grid] > article.doke-ad-card.doke-ad-card--similar { width:273.33px; min-width:273.33px; max-width:273.33px; }
 }
 
 /* P2 validation lock: same specificity tier as legacy/detail contracts, objective bbox parity with index runtime baseline. */
@@ -1548,12 +1509,7 @@ html.home-index-root body.home-index-shell :is(#professional-showcase-title, #fe
     overflow: visible;
   }
 
-  html body[data-page="detalhe-anuncio"] .detalhe-anuncio-page .detail-section--similar-ads [data-similar-ads-grid].detail-related-grid--ads > article.doke-ad-card.doke-ad-card--similar {
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    flex: 0 1 auto;
-  }
+  
 }
 
 /* 2026-05-25 — detail generic section titles compactness.

@@ -492,19 +492,9 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-feed {
   .profile-portfolio-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-.profile-portfolio-grid[data-worker-list] {
-  grid-template-columns: repeat(auto-fill, var(--doke-worker-card-width));
-}
-
-.profile-portfolio-grid[data-portfolio-list] {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), var(--doke-publication-card-max, 320px)));
+.profile-portfolio-grid:is([data-portfolio-list], [data-worker-list]) {
+  grid-template-columns: repeat(auto-fill, min(210px, calc(50% - 8px)));
   justify-content: start;
-}
-
-@media (max-width: 560px) {
-  .profile-portfolio-grid[data-portfolio-list] {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-area {
@@ -566,36 +556,6 @@ body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .p
 }
 
 /* Card horizontal no perfil: foto à esquerda, informações à direita (mesma leitura do perfil editável). */
-body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .doke-ad-card--profile-row {
-  display: grid;
-  grid-template-columns: minmax(9rem, 38%) minmax(0, 1fr);
-  align-items: stretch;
-  width: 100%;
-  max-width: none;
-}
-
-body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .doke-ad-card--profile-row .doke-ad-card__media {
-  height: 100%;
-  min-height: 13rem;
-  aspect-ratio: auto;
-}
-
-body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .doke-ad-card--profile-row .doke-ad-card__media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-@media (max-width: 560px) {
-  body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .doke-ad-card--profile-row {
-    grid-template-columns: 1fr;
-  }
-
-  body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .doke-ad-card--profile-row .doke-ad-card__media {
-    min-height: 0;
-    aspect-ratio: 16 / 10;
-  }
-}
 
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-workers-track {
   display: flex;

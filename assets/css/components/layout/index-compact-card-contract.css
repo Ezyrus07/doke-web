@@ -244,79 +244,6 @@ html body .publication-card .publication-card__title {
 }
 
 /* Detail page must not keep legacy oversized anatomy for shared ad cards. */
-@media (min-width: 761px) and (max-width: 900px) {
-  html body[data-page="detalhe-anuncio"] .detalhe-anuncio-page .detail-section--similar-ads .detail-related-grid--ads > article.doke-ad-card.doke-ad-card.doke-ad-card--similar {
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    height: var(--doke-index-ad-card-tablet-height);
-    min-height: var(--doke-index-ad-card-tablet-height);
-    max-height: var(--doke-index-ad-card-tablet-height);
-    flex: 0 1 auto;
-    border-radius: var(--doke-index-ad-card-tablet-radius);
-  }
-
-  html body[data-page="detalhe-anuncio"] .detalhe-anuncio-page .detail-section--similar-ads .detail-related-grid--ads > article.doke-ad-card.doke-ad-card.doke-ad-card--similar > .doke-ad-card__media {
-    height: var(--doke-index-ad-media-tablet-height);
-    min-height: var(--doke-index-ad-media-tablet-height);
-    max-height: var(--doke-index-ad-media-tablet-height);
-  }
-
-  html body[data-page="detalhe-anuncio"] .detalhe-anuncio-page .detail-section--similar-ads .detail-related-grid--ads > article.doke-ad-card.doke-ad-card.doke-ad-card--similar > .doke-ad-card__body {
-    display: grid;
-    grid-template-rows: 10px 17px 16px 29px 44px;
-    align-content: start;
-    row-gap: 2px;
-    height: var(--doke-index-ad-body-tablet-height);
-    min-height: var(--doke-index-ad-body-tablet-height);
-    max-height: var(--doke-index-ad-body-tablet-height);
-    padding: 8px 10px 10px;
-    overflow: hidden;
-  }
-
-  html body[data-page="detalhe-anuncio"] .detalhe-anuncio-page .detail-section--similar-ads .detail-related-grid--ads > article.doke-ad-card.doke-ad-card.doke-ad-card--similar .doke-ad-card__title {
-    margin: 0;
-    font-size: var(--doke-index-ad-title-size);
-    line-height: var(--doke-index-ad-title-line);
-    letter-spacing: -0.035em;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  html body[data-page="detalhe-anuncio"] .detalhe-anuncio-page .detail-section--similar-ads .detail-related-grid--ads > article.doke-ad-card.doke-ad-card.doke-ad-card--similar .doke-ad-card__category {
-    margin: 0;
-    font-size: 0.58rem;
-    line-height: 1;
-    letter-spacing: 0.12em;
-  }
-
-  html body[data-page="detalhe-anuncio"] .detalhe-anuncio-page .detail-section--similar-ads .detail-related-grid--ads > article.doke-ad-card.doke-ad-card.doke-ad-card--similar .doke-ad-card__rating {
-    gap: 4px;
-    margin: -1px 0 0;
-    font-size: 0.74rem;
-    line-height: 1;
-  }
-
-  html body[data-page="detalhe-anuncio"] .detalhe-anuncio-page .detail-section--similar-ads .detail-related-grid--ads > article.doke-ad-card.doke-ad-card.doke-ad-card--similar .doke-ad-card__location {
-    display: grid;
-    grid-template-columns: 24px minmax(0, 1fr);
-    align-items: center;
-    gap: 5px;
-    margin: 0;
-    font-size: 0.62rem;
-    line-height: 1.05;
-  }
-
-  html body[data-page="detalhe-anuncio"] .detalhe-anuncio-page .detail-section--similar-ads .detail-related-grid--ads > article.doke-ad-card.doke-ad-card.doke-ad-card--similar .doke-ad-card__footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 7px;
-    margin-top: 0;
-    padding-top: 7px;
-  }
-}
 
 @media (max-width: 900px) {
   html body[data-page="detalhe-anuncio"] .detalhe-anuncio-page .detail-section__header.detail-section__header--row h2,
@@ -343,53 +270,7 @@ html body .publication-card .publication-card__title {
     overflow: visible;
   }
 
-  html body[data-page="detalhe-anuncio"] .detalhe-anuncio-page .detail-section--similar-ads [data-similar-ads-grid].detail-related-grid--ads > article.doke-ad-card.doke-ad-card--similar {
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    flex: 0 1 auto;
-  }
-}
-
-@media (min-width: 761px) and (max-width: 1179px) {
-  html body[data-page="detalhe-anuncio"] .detalhe-anuncio-page .detail-section--similar-ads [data-similar-ads-grid].detail-related-grid--ads > article.doke-ad-card.doke-ad-card--similar {
-    height: var(--doke-index-ad-card-tablet-height);
-    min-height: var(--doke-index-ad-card-tablet-height);
-    max-height: var(--doke-index-ad-card-tablet-height);
-    border-radius: var(--doke-index-ad-card-tablet-radius);
-  }
-
-  html body[data-page="detalhe-anuncio"] .detalhe-anuncio-page .detail-section--similar-ads [data-similar-ads-grid].detail-related-grid--ads > article.doke-ad-card.doke-ad-card--similar > .doke-ad-card__media {
-    height: var(--doke-index-ad-media-tablet-height);
-    min-height: var(--doke-index-ad-media-tablet-height);
-    max-height: var(--doke-index-ad-media-tablet-height);
-  }
-
-  html body[data-page="detalhe-anuncio"] .detalhe-anuncio-page .detail-section--similar-ads [data-similar-ads-grid].detail-related-grid--ads > article.doke-ad-card.doke-ad-card--similar > .doke-ad-card__body {
-    height: var(--doke-index-ad-body-tablet-height);
-    min-height: var(--doke-index-ad-body-tablet-height);
-    max-height: var(--doke-index-ad-body-tablet-height);
-  }
-}
-
-@media (min-width: 1180px) {
-  html body[data-page="detalhe-anuncio"] .detalhe-anuncio-page .detail-section--similar-ads [data-similar-ads-grid].detail-related-grid--ads > article.doke-ad-card.doke-ad-card--similar {
-    height: 376px;
-    min-height: 376px;
-    max-height: 376px;
-  }
-
-  html body[data-page="detalhe-anuncio"] .detalhe-anuncio-page .detail-section--similar-ads [data-similar-ads-grid].detail-related-grid--ads > article.doke-ad-card.doke-ad-card--similar > .doke-ad-card__media {
-    height: 132px;
-    min-height: 132px;
-    max-height: 132px;
-  }
-
-  html body[data-page="detalhe-anuncio"] .detalhe-anuncio-page .detail-section--similar-ads [data-similar-ads-grid].detail-related-grid--ads > article.doke-ad-card.doke-ad-card--similar > .doke-ad-card__body {
-    height: 244px;
-    min-height: 244px;
-    max-height: 244px;
-  }
+  
 }
 
 /* 2026-05-25 — detail generic section titles compactness.

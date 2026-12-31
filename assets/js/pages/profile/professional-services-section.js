@@ -576,11 +576,8 @@
         providerName: providerName(service),
         providerAvatar: providerAvatar(service)
       });
-      var sharedArticle = sharedCard.create(shared, {});
-      if (sharedArticle) {
-        sharedArticle.classList.add('doke-ad-card--profile-row');
-        return sharedArticle;
-      }
+      var sharedArticle = sharedCard.create(shared);
+      if (sharedArticle) return sharedArticle;
     }
     var article = document.createElement('article');
     article.className = 'doke-ad-card profile-service-card profile-service-card--horizontal profile-service-card--public';

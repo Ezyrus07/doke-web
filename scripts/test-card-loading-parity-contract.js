@@ -22,12 +22,9 @@ const homeRuntimeComponents = read('assets/css/pages/home-runtime-components.css
 const coreComponents = read('assets/css/core/components.css');
 
 assert(
-  /\.doke-ad-card--results\s*\{[^}]*--doke-ad-context-height:\s*71px;/.test(adCardCss),
-  'results card must retain its shared identity/context anatomy'
-);
-assert(
-  /@media\s*\(max-width:\s*760px\)\s*\{\s*\.doke-ad-card--results\s*\{[^}]*--doke-ad-media-margin:\s*0\s+9px\s+0\s*;/.test(adCardCss),
-  'results media must stay within the compact card through the narrow-tablet breakpoint'
+  /\.doke-ad-card--simple \.doke-ad-card__identity\s*\{/.test(adCardCss) &&
+  /\.doke-ad-card--simple \.doke-ad-card__open::after\s*\{/.test(adCardCss),
+  'the shared card must keep its single identity and whole-card link anatomy'
 );
 assert(
   /\.doke-ad-card__media\s*\{[^}]*overflow:\s*hidden;/.test(adCardCss) &&
@@ -35,7 +32,6 @@ assert(
   'media and empty-image note must retain their shared containment and positioning contracts'
 );
 assert(
-  /--doke-ad-media-min-height:\s*max\(var\(--doke-ad-results-media-min-height/.test(adCardCss) &&
   /margin:\s*var\(--doke-ad-media-margin,\s*0\);/.test(cardContractCss) &&
   /min-height:\s*var\(--doke-ad-media-min-height/.test(cardContractCss),
   'the marketplace card contract must consume the media dimensions owned by the shared component'
@@ -70,11 +66,11 @@ assert(
   'card hydration must not preload static media or flip visual loading state after first paint'
 );
 assert(
-  ['doke-ad-card__media', 'doke-ad-card__body', 'doke-ad-card__location',
+  ['doke-ad-card__media', 'doke-ad-card__body', 
     'doke-ad-card__footer', 'doke-ad-card__price', 'doke-ad-card__cta',
     'doke-ad-card__media-note'].every((cls) => renderer.includes(cls)) &&
-  renderer.includes('doke-btn--success'),
-  'canonical renderer must retain media, identity, location, footer, CTA and empty-media note'
+  renderer.includes('doke-btn--soft'),
+  'canonical renderer must retain media, identity, footer, CTA and empty-media note'
 );
 assert(
   /ad-card-interactions\.js\?v=[^"']+/.test(indexHtml),

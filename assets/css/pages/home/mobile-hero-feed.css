@@ -320,7 +320,6 @@ html.home-index-root body.home-index-shell .featured-pros .content-rail{
     box-sizing: border-box;
   }
 
-
   html.home-index-root body.home-index-shell .featured-services .content-rail{
   }
 
@@ -352,7 +351,6 @@ html.home-index-root body.home-index-shell .featured-pros .content-rail{
   html.home-index-root body.home-index-shell .home-mobile-hero__identity strong{
   }
 }
-
 
 /* Recovery v3 — restores the approved refined index after an accidental old mobile layer override.
    Keep this at the end of this file. */
@@ -664,7 +662,6 @@ html.home-index-root body.home-index-shell #featured-services-track{
   }
 }
 
-
 /* Mobile list contract — "Mais anúncios" keeps one card per row on phones; card anatomy remains in components/cards/ad-card.css. */
 @media (max-width: 560px) {
   html.home-index-root body.home-index-shell .doke-page-section > .home-section-header {
@@ -811,7 +808,6 @@ html.home-index-root body.home-index-shell.home-inline-filters-open .home-search
     display: none;
   }
 }
-
 
 /* Bottom sheet filters — single mobile authority: fixed overlay, compact sheet, no layout push. */
 @media (max-width: 560px) {
@@ -1132,7 +1128,6 @@ html.home-index-root body.home-index-shell .filter-chip{
   }
 }
 
-
 /* Index mobile: "Mais anúncios" reuses the resultados.html list-card contract.
    Page CSS owns only the one-column composition; shared card anatomy remains in components/cards. */
 @media (max-width: 560px) {
@@ -1148,11 +1143,5 @@ html.home-index-root body.home-index-shell .filter-chip{
     scroll-snap-type: none;
   }
 
-  html.home-index-root body.home-index-shell section.more-services .service-grid.service-grid--compact[data-more-services-grid] > article.doke-ad-card--results {
-    inline-size: 100%;
-    min-inline-size: 0;
-    max-inline-size: 100%;
-    flex: 0 1 auto;
-    scroll-snap-align: unset;
-  }
+  
 }

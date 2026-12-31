@@ -72,13 +72,13 @@
     if (featured) {
       featured.textContent = '';
       services.slice(0, 6).forEach(function (item) {
-        featured.appendChild(Doke.publicServiceCard.create(item, { simple: true }));
+        featured.appendChild(Doke.publicServiceCard.create(item));
       });
     }
     if (more) {
       more.textContent = '';
       services.slice(6).forEach(function (item) {
-        more.appendChild(Doke.publicServiceCard.create(item, { results: true }));
+        more.appendChild(Doke.publicServiceCard.create(item));
       });
     }
     if (empty) empty.hidden = services.length > 0;

@@ -3,7 +3,7 @@
    Shared shell/header/card contracts are imported around the preserved runtime
    file to keep ownership centralized and reduce HTML CSS fan-out. */
 @import url("../layout/header.css?v=20261230-letra-1");
-@import url("./search-results-runtime.css?v=20261230-inicio-18");
+@import url("./search-results-runtime.css?v=20261230-inicio-29");
 @import url("../components/cards/marketplace-card-contract.css?v=20261230-contraste-1");
 @import url("../components/cards/professional-showcase-card.css?v=20261230-letra-1");
 @import url("../components/footer/public-footer.css?v=20261230-legal-1");
@@ -228,6 +228,7 @@ body.search-results-body .results-searchbar .results-searchbar__panel {
 
 body.search-results-body .results-searchbar .results-searchbar__card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: auto auto;
   align-content: start;
   align-items: center;
@@ -235,13 +236,8 @@ body.search-results-body .results-searchbar .results-searchbar__card {
   max-width: 100%;
   min-height: 0;
   margin: 0;
-  padding: var(--home-search-hero-card-padding-block)
-    var(--home-search-hero-card-padding-inline);
-  gap: var(--home-search-hero-card-gap);
-  border: 1px solid var(--home-search-hero-card-border);
-  border-radius: var(--home-search-hero-card-radius);
-  background: var(--home-search-hero-card-bg);
-  box-shadow: var(--home-search-hero-card-shadow);
+  padding: 0;
+  row-gap: 14px;
   overflow: visible;
   box-sizing: border-box;
 }
@@ -266,7 +262,12 @@ body.search-results-body .results-searchbar .home-search-hero__audio-button {
   display: none;
 }
 
+body.search-results-body .results-searchbar .doke-search-cta--beside {
+  margin-inline-start: 12px;
+}
+
 body.search-results-body .results-searchbar .doke-results-search__scope.search-scope {
+  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -293,15 +294,6 @@ body.search-results-body
 body.search-results-body .results-searchbar .doke-results-search__dropdown {
   border: 0;
   box-shadow: var(--doke-overlay-shadow);
-}
-
-/* Desktop composition is mathematically identical to the Home card:
- * 18 top + 52 search + 12 gap + 40 actions/scope + 24 bottom = 146px.
- */
-@media (min-width: 1180px) {
-  body.search-results-body .results-searchbar .results-searchbar__card {
-    padding-block: 18px 24px;
-  }
 }
 
 /* Header-to-search parity with index.html.
@@ -361,6 +353,7 @@ body.search-results-body .results-searchbar .doke-results-search__dropdown {
   }
 
   body.search-results-body .results-searchbar .results-searchbar__card {
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
     padding: 10px 14px 12px;
     border: 0;

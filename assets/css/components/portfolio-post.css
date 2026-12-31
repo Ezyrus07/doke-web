@@ -206,3 +206,48 @@ body[data-page="home"] {
 .home-publications[data-home-posts-empty] {
   display: none;
 }
+
+/* Vitrine de publicações e workers (Início, Resultados e perfis): mesma miniatura, só a imagem. */
+:is(.publication-grid, .results-grid, .profile-portfolio-grid) .video-card {
+  --doke-worker-aspect: 3 / 4;
+  --doke-worker-mobile-aspect: 3 / 4;
+  --doke-worker-card-aspect: 3 / 4;
+}
+
+:is(.publication-grid, .results-grid, .profile-portfolio-grid) > .profile-portfolio-post:not(.profile-portfolio-post--video),
+:is(.publication-grid, .results-grid, .profile-portfolio-grid) .video-card {
+  inline-size: 100%;
+  max-inline-size: 100%;
+  block-size: auto;
+  min-block-size: 0;
+  aspect-ratio: 3 / 4;
+  /* Todos param no mesmo ponto; se só os vídeos parassem, a fileira abriria no primeiro deles. */
+  scroll-snap-align: start;
+  overflow: hidden;
+}
+
+:is(.publication-grid, .results-grid, .profile-portfolio-grid) .profile-portfolio-post__cover {
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+:is(.publication-grid, .results-grid, .profile-portfolio-grid) .profile-portfolio-post__info,
+:is(.publication-grid, .results-grid, .profile-portfolio-grid) .video-card__content {
+  display: none;
+}
+
+:is(.publication-grid, .results-grid, .profile-portfolio-grid) .video-card::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 14px;
+  inset-inline-start: 14px;
+  border-block: 9px solid transparent;
+  border-inline-start: 14px solid var(--color-white);
+  pointer-events: none;
+}
+
+/* Em Resultados as miniaturas não esticam até a largura dos cartões de anúncio. */
+body.search-results-body .results-grid:has(> .video-card, > .profile-portfolio-post) {
+  grid-template-columns: repeat(auto-fill, min(210px, calc(50% - 8px)));
+  gap: 12px;
+}

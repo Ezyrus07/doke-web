@@ -105,7 +105,7 @@ requireTerm('meu-perfil.html', ownerClient, 'profile-owner-section-tools profile
 
 const services = read('assets/js/pages/profile/professional-services-section.js');
 requireTerm('professional-services-section.js', services, 'window.Doke.publicServiceCard', 'perfil público deve consumir o cartão público compartilhado');
-requireTerm('professional-services-section.js', services, 'sharedCard.create(shared, {})', 'perfil público deve renderizar com o cartão compartilhado');
+requireTerm('professional-services-section.js', services, 'sharedCard.create(shared)', 'perfil público deve renderizar com o cartão compartilhado');
 requireTerm('professional-services-section.js', services, "ownerElement('article', 'profile-service-card--owner')", 'Meus anúncios deve usar o cartão de gerenciamento');
 requireTerm('professional-services-section.js', services, 'createOwnerMenu(service)', 'o cartão de gerenciamento deve manter ações próprias');
 

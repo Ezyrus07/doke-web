@@ -61,7 +61,7 @@ function fake() {
         set('[data-summary-source="region"]', 'Salvador, BA');
       });
       await card.getByText('@maria').waitFor();
-      assert.match(await card.textContent(), /Pintura de parede.*@maria.*Salvador, BA.*R\$ 120/s);
+      assert.match(await card.textContent(), /Pintura de parede.*@maria.*R\$ 120/s);
       assert.strictEqual(await card.evaluate((node) => node.inert), true);
       assert.strictEqual(await card.locator('[data-service-favorite]').count(), 0);
       assert.match(await page.locator('[data-review-price]').textContent(), /R\$ 120/);
