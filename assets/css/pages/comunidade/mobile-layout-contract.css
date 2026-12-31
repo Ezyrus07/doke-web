@@ -2285,6 +2285,13 @@
   }
 }
 
+/* No computador a faixa do topo tem 46px: os botões têm a mesma altura, senão a base fica cortada. */
+@media (min-width: 1025px) {
+  body[data-page="comunidade"].communities-page-shell .app-header.app-header--communities .page-header-context__action {
+    min-height: var(--doke-header-control-size, 46px);
+  }
+}
+
 /* Comunidade v88 — autoridade tipográfica dos títulos de seção no mobile/tablet.
    Responsabilidade: manter h2 de seção com escala de section heading, sem virar hero,
    preservando desktop e sem tocar shell/header/body global. */
