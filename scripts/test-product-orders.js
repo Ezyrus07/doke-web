@@ -286,12 +286,26 @@ function fake({ viewer, fail = false, empty = false }) {
       await page.evaluate((isAdmin) => {
         document.body.innerHTML = '<strong data-admin-stat="disputes">2</strong><div data-admin-kind hidden><button data-admin-kind-tab="services">Serviços<strong data-admin-stat="dispute-services">2</strong></button><button data-admin-kind-tab="products">Produtos<strong data-admin-stat="product-cases" hidden></strong></button><button data-admin-kind-tab="sellers">Vendedores<strong data-admin-stat="sellers" hidden></strong></button></div><div data-admin-disputes>serviço</div><div data-admin-product-cases hidden></div><div data-admin-sellers hidden></div>';
         window.log = [];
+        window.photoRequests = [];
+        window.photoAlerts = [];
         let open = true;
-        window.DokeDialog = { confirm: async () => true, alert: () => window.log.push('alerta') };
+        window.DokeDialog = { confirm: async () => true, alert: (message) => window.photoAlerts.push(message) };
         window.KontratSupportTickets = { open: async (id) => window.log.push(['ticket', id]) };
-        window.DokeSupabase = { getClient: () => ({ rpc: async (name, args) => {
+        const storage = { from: (bucket) => ({
+          download: async (name, _options, request) => {
+            window.photoRequests.push(['download', bucket, name, request?.cache]);
+            if (!isAdmin || window.disputeClosed) return { data: null, error: { statusCode: 403 } };
+            const data = await new Promise((resolve) => document.createElement('canvas').toBlob(resolve));
+            return { data, error: null };
+          },
+          createSignedUrl: () => {
+            window.photoRequests.push(['signed', bucket]);
+            throw new Error('O painel não deve assinar a foto da disputa');
+          }
+        }) };
+        window.DokeSupabase = { getClient: () => ({ storage, rpc: async (name, args) => {
           if (name === 'sync_product_refunds') return { error: null };
-          if (name === 'list_product_refund_cases') return !isAdmin ? { data: null, error: { code: '42501' } } : { data: open ? [{ order_id: 'o1', buyer_username: 'ana', seller_username: 'bia', items: '1 × Bolo', total_cents: 1600, reason: 'Chegou quebrado', declined_reason: 'Saiu inteiro', received: false }] : [], error: null };
+          if (name === 'list_product_refund_cases') return !isAdmin ? { data: null, error: { code: '42501' } } : { data: open ? [{ order_id: 'o1', buyer_username: 'ana', seller_username: 'bia', items: '1 × Bolo', total_cents: 1600, reason: 'Chegou quebrado', declined_reason: 'Saiu inteiro', received: false, photo_path: 'ana/foto-o1' }] : [], error: null };
           if (name === 'decide_product_refund_case' && !args.p_accept && !args.p_reason) return { data: null, error: new Error('DOKE_REASON_REQUIRED') };
           if (name === 'list_rental_cases') return !isAdmin ? { data: null, error: { code: '42501' } } : { data: window.judged ? [] : [{ rental_id: 'r1', item_name: 'Furadeira', renter_username: 'ana', owner_username: 'bia', rent_cents: 3500, deposit_cents: 15000, opened_by_owner: true, asked_cents: 5000, reason: 'Voltou quebrada', answer: 'Já veio assim', received: true, returned: true, photo_paths: [null, null, null] }], error: null };
           if (name === 'decide_rental_case') window.judged = true;
@@ -310,12 +324,35 @@ function fake({ viewer, fail = false, empty = false }) {
         assert.strictEqual(await box.innerHTML(), '');
         assert.strictEqual(await page.locator('[data-admin-sellers]').innerHTML(), '');
         assert.strictEqual(await page.locator('[data-admin-kind]').isHidden(), true);
+        assert.deepStrictEqual(await page.evaluate(() => window.photoRequests), []);
       } else {
         // Um tipo por vez, cada um com o seu número; a aba soma os dois.
         await page.locator('[data-admin-kind-tab="products"]').click();
         assert.strictEqual(await page.locator('[data-admin-disputes]').isHidden(), true);
         assert.strictEqual(await page.locator('[data-admin-stat="product-cases"]').textContent(), '2');
         assert.strictEqual(await page.locator('[data-admin-stat="disputes"]').textContent(), '4');
+        const photoButton = box.getByRole('button', { name: 'Ver foto', exact: true });
+        const photoDialog = page.getByRole('dialog', { name: 'Foto da disputa' });
+        await photoButton.click();
+        const photo = photoDialog.getByRole('img', { name: 'Foto enviada na disputa' });
+        const photoUrl = await photo.evaluate(async (image) => {
+          await image.decode();
+          return image.src;
+        });
+        assert.match(photoUrl, /^blob:/);
+        await photoDialog.locator('.doke-close-button').click();
+        await photoDialog.waitFor({ state: 'hidden' });
+        assert.strictEqual(await page.evaluate((url) => fetch(url).then(() => true, () => false), photoUrl), false);
+
+        // A fila ainda tem o cartão, mas o banco já encerrou a análise.
+        await page.evaluate(() => { window.disputeClosed = true; });
+        await photoButton.click();
+        await page.waitForFunction(() => window.photoAlerts.length === 1);
+        assert.strictEqual(await photoDialog.count(), 0);
+        assert.deepStrictEqual(await page.evaluate(() => window.photoRequests), [
+          ['download', 'product-problem-media', 'ana/foto-o1', 'no-store'],
+          ['download', 'product-problem-media', 'ana/foto-o1', 'no-store']
+        ]);
         await page.getByRole('button', { name: 'Contatar vendedor' }).click();
         await page.waitForFunction(() => window.log.length === 2);
         await page.getByRole('button', { name: 'Manter recusa' }).click();
