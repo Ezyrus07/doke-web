@@ -139,6 +139,18 @@ const fake = ({ me, address, fail, logged }) => {
     const botao = await canto('tornar-profissional.html', '.become-pro-actions .doke-btn--primary');
     assert.ok(botao.canto >= 22 && botao.letra >= 15, 'botão do cadastro como os outros: ' + JSON.stringify(botao));
     assert.ok((await canto('detalhe-anuncio.html', '.detalhe-anuncio-page .doke-empty-state:not([hidden])')).esquerda >= 12, 'anúncio não encontrado sem encostar');
+    // Sem o rodapé grande no celular: o fim da tela respeita a barra de baixo, e termos e privacidade continuam à mão.
+    for (const url of ['inicio.html', 'detalhe-anuncio.html']) {
+      const tela = await open(url);
+      await tela.waitForSelector('footer.home-footer, footer.doke-public-footer', { state: 'attached' });
+      await tela.waitForFunction(() => document.body.classList.contains('doke-mobile-shell-mounted'));
+      assert.equal(await tela.locator('footer.home-footer:visible, footer.doke-public-footer:visible').count(), 0, url + ' sem rodapé');
+      assert.ok(await tela.evaluate(() => parseFloat(getComputedStyle(document.body).paddingBottom)) >= 60, url + ' com folga para a barra de baixo');
+      await tela.context().close();
+    }
+    const ajustes = await open('configuracoes.html');
+    for (const destino of ['termos.html', 'privacidade.html']) assert.equal(await ajustes.locator('[data-settings-panel="shortcuts"] a[href="' + destino + '"]').count(), 1, destino);
+    await ajustes.context().close();
     console.log('PASS telas do celular');
   } finally {
     await browser.close();

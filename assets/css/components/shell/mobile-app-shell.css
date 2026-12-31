@@ -148,7 +148,12 @@
     padding-bottom: 0;
   }
 
-  body.doke-mobile-shell-mounted:not(.chat-room-mobile-open, :has(.home-footer, .doke-public-footer))[data-shell-bottom-nav="true"] {
+  /* No celular o rodapé grande não aparece: a barra de baixo já leva aos lugares, e ajuda e termos ficam em Configurações. */
+  body.doke-mobile-shell-mounted :is(.home-footer, .doke-public-footer) {
+    display: none;
+  }
+
+  body.doke-mobile-shell-mounted:not(.chat-room-mobile-open)[data-shell-bottom-nav="true"] {
     --doke-page-end: 16px;
     padding-bottom: var(--doke-mobile-shell-bottom-reserve);
   }
