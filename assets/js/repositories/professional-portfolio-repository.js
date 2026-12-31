@@ -31,11 +31,11 @@
     });
   }
 
-  async function list(ownerId) {
+  async function list(ownerId, from = 0, size = 24) {
     const api = client();
     const { data, error } = await api.from(table).select(fields)
       .eq('professional_id', ownerId).order('published_at', { ascending: false })
-      .order('id', { ascending: false }).limit(24);
+      .order('id', { ascending: false }).range(from, from + size - 1);
     if (error) throw error;
     return withPhotos(api, data);
   }

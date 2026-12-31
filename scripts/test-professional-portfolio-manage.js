@@ -57,6 +57,17 @@ function load(result) {
     else assert.strictEqual((await call).length, 0);
   }
 
+  // Perfil: as publicações vêm de 24 em 24, sem parar nas mais novas.
+  const ranges = [];
+  const paged = { select() { return this; }, eq() { return this; }, order() { return this; },
+    range: async (from, to) => { ranges.push([from, to]); return { data: [] }; } };
+  const win = { DokeSupabase: { getClient: () => ({ from: () => paged }) } };
+  vm.runInNewContext(read('assets/js/repositories/professional-portfolio-repository.js'), { window: win });
+  await win.DokeProfessionalPortfolioRepository.list('dono');
+  await win.DokeProfessionalPortfolioRepository.list('dono', 24);
+  await win.DokeProfessionalPortfolioRepository.list('dono', 0, 48);
+  assert.deepStrictEqual(ranges, [[0, 23], [24, 47], [0, 47]]);
+
   const sql = read('supabase/migrations/20261216170000_professional_portfolio_edit_delete.sql');
   assert(sql.includes('grant update (description)'), 'só o texto pode ser editado');
   assert.strictEqual((sql.match(/\(select auth\.uid\(\)\)/g) || []).length, 4, 'toda regra limita ao dono');

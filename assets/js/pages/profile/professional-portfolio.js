@@ -138,23 +138,18 @@
 
     async function refresh() {
       const request = ++version;
+      // Depois de editar ou apagar, volta com o mesmo tanto que já estava na tela.
+      const size = Math.max(24, current.length);
       retry.hidden = true;
       empty.hidden = true;
       status.textContent = '';
       list.setAttribute('aria-busy', 'true');
       if (!list.querySelector('[data-portfolio-id]')) list.replaceChildren(renderSkeleton(), renderSkeleton(), renderSkeleton());
       try {
-        const posts = await repository.list(ownerId);
+        const posts = await repository.list(ownerId, 0, size);
         if (request !== version || !section.isConnected) return;
-        const photos = posts.filter(post => !post.video);
-        list.replaceChildren(...photos.map(post => renderPost(post)));
-        const videos = posts.filter(post => post.video);
-        const authors = videos.length ? await root.DokeHomeWorkers.people(videos) : new Map();
-        if (request !== version || !section.isConnected) return;
-        renderWorkers(videos, authors);
-        current = posts;
-        empty.hidden = photos.length !== 0;
-        list.removeAttribute('aria-busy');
+        hasMore = posts.length === size;
+        await show(posts, request);
       } catch {
         if (request !== version || !section.isConnected) return;
         list.removeAttribute('aria-busy');
@@ -164,15 +159,70 @@
       }
     }
 
+    // As mais antigas chegam quando a pessoa chega ao fim da lista; o botão também serve.
+    async function loadMore() {
+      if (loadingMore || !hasMore) return;
+      loadingMore = true;
+      const request = version;
+      for (const button of more) button.disabled = true;
+      try {
+        const posts = await repository.list(ownerId, current.length);
+        if (request !== version || !section.isConnected) return;
+        hasMore = posts.length === 24;
+        const known = new Set(current.map(post => post.id));
+        const added = posts.filter(post => !known.has(post.id));
+        await show(current.concat(added), request, added);
+        // Se o fim continua à vista (poucas fotos entre muitos vídeos), olha de novo e segue.
+        for (const button of more) { nearEnd.unobserve(button); nearEnd.observe(button); }
+      } catch {
+        if (request === version) status.textContent = 'Não foi possível carregar as publicações antigas.';
+      } finally {
+        loadingMore = false;
+        for (const button of more) button.disabled = false;
+      }
+    }
+
+    // Com `added`, só as novas entram na grade: o que já estava na tela não pisca.
+    async function show(posts, request, added) {
+        const photos = posts.filter(post => !post.video);
+        if (added) list.append(...added.filter(post => !post.video).map(post => renderPost(post)));
+        else list.replaceChildren(...photos.map(post => renderPost(post)));
+        const videos = posts.filter(post => post.video);
+        const authors = videos.length ? await root.DokeHomeWorkers.people(videos) : new Map();
+        if (request !== version || !section.isConnected) return;
+        renderWorkers(videos, authors);
+        current = posts;
+        empty.hidden = photos.length !== 0 || hasMore;
+        list.removeAttribute('aria-busy');
+        for (const button of more) button.hidden = !hasMore;
+    }
+
     // Os vídeos ficam na aba Workers, com o mesmo menu de editar e apagar.
     function renderWorkers(videos, authors) {
       if (!workerList) return;
       workerList.replaceChildren(...videos.map(post => renderWorker(post, videos, authors)));
       const count = workers.querySelector('[data-worker-count]');
-      if (count) count.textContent = videos.length === 1 ? '1 Worker publicado' : videos.length + ' Workers publicados';
+      if (count) count.textContent = videos.length === 1 && !hasMore ? '1 Worker publicado' : videos.length + (hasMore ? '+' : '') + ' Workers publicados';
       workers.querySelector('[data-profile-empty-state]').hidden = videos.length !== 0;
     }
 
+    let hasMore = false;
+    let loadingMore = false;
+    // Um botão no fim das publicações e outro no fim dos workers.
+    const more = [list, workerList].filter(Boolean).map(grid => {
+      const button = grid.parentElement.querySelector(':scope > [data-portfolio-more]')
+        || element('button', 'doke-btn doke-btn--tonal', 'Ver mais antigas');
+      button.type = 'button';
+      button.dataset.portfolioMore = '';
+      button.hidden = true;
+      grid.after(button);
+      button.addEventListener('click', loadMore, options);
+      return button;
+    });
+    const nearEnd = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) loadMore();
+    }, { rootMargin: '200px' });
+    more.forEach(button => nearEnd.observe(button));
     const observer = new IntersectionObserver(entries => {
       if (!entries.some(entry => entry.isIntersecting)) return;
       observer.disconnect();
@@ -184,6 +234,7 @@
         version++;
         controller.abort();
         observer.disconnect();
+        nearEnd.disconnect();
       }
     });
     list.replaceChildren(renderSkeleton(), renderSkeleton(), renderSkeleton());

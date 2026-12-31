@@ -9,7 +9,7 @@ const source = fs.readFileSync(path.join(__dirname, '..', 'assets/js/repositorie
 
 function repository({ userId = 'dono', uploadError = null, posts = [] } = {}) {
   const sent = { uploads: [], rows: [] };
-  const query = { select: () => query, eq: () => query, order: () => query, limit: async () => ({ data: posts }),
+  const query = { select: () => query, eq: () => query, order: () => query, limit: async () => ({ data: posts }), range: async () => ({ data: posts }),
     insert: async row => { sent.rows.push(row); return {}; } };
   const api = {
     auth: { getUser: async () => ({ data: { user: { id: userId } } }) },
