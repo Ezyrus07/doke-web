@@ -364,7 +364,7 @@
   const updateAccountSurfaces = () => {
     const user = getCurrentUser();
     const authenticated = Boolean(user);
-    const displayName = authenticated ? getFirstName(user.name || user.email || 'Conta Kontrat') : 'Entrar';
+    const displayName = !authenticated ? 'Entrar' : user.handle ? '@' + user.handle : getFirstName(user.name || user.email || 'Conta Kontrat');
     const initials = authenticated ? user?.initials || user?.avatarInitials || 'K' : 'K';
     const avatarUrl = authenticated ? user?.profile?.avatarUrl || user?.avatarUrl || user?.avatar || '' : '';
     const roleLabel = authenticated ? getRoleLabel(user) : 'Conta';

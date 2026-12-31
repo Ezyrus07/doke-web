@@ -48,6 +48,7 @@
     Doke.setHeaderProfileLocation?.(sessionUser.id, { city: city, state: state });
 
     var username = handle.replace(/^@+/, '');
+    window.DokeFollowList?.bind(sessionUser.id);
     window.KontratProfileQuestions?.mount(sessionUser.id);
     window.KontratProfileCertificates?.mount(sessionUser.id);
     window.KontratProfileProducts?.mount(sessionUser.id);

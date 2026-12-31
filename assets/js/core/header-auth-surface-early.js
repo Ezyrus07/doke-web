@@ -224,7 +224,8 @@
     var strong = ensureElement(identity, 'strong', 'strong', '');
     var span = ensureElement(identity, 'span', 'span', '');
 
-    strong.textContent = state.name;
+    // No canto vem o @ usuário; sem ele, o primeiro nome.
+    strong.textContent = /^@./.test(state.handle || '') ? state.handle : state.name;
     strong.setAttribute('title', state.fullName);
     span.textContent = state.role;
   }

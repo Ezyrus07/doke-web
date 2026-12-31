@@ -272,7 +272,8 @@ body[data-page].has-global-header {
   --doke-header-control-radius: 16px;
   --doke-header-profile-height: 46px;
   --doke-header-profile-width: clamp(128px, 9vw, 136px);
-  --doke-header-profile-copy-width: calc(var(--doke-header-profile-width) - var(--doke-header-avatar-size) - 28px);
+  --doke-header-profile-max-width: 240px;
+  --doke-header-profile-copy-width: calc(var(--doke-header-profile-max-width) - var(--doke-header-avatar-size) - 28px);
   --doke-header-avatar-size: 36px;
   --doke-header-gap: 8px;
   --doke-header-bg: rgba(var(--k-surface-rgb), 0.9);
@@ -447,10 +448,10 @@ body[data-page].has-global-header .app-header .home-side-meta__profile-wrap {
 }
 
 body[data-page].has-global-header .app-header :is(.home-side-meta__profile, .app-header__profile) {
-  inline-size: var(--doke-header-profile-width);
+  inline-size: fit-content;
   min-inline-size: min(100%, var(--doke-header-profile-width));
-  max-inline-size: var(--doke-header-profile-width);
-  flex: 0 1 var(--doke-header-profile-width);
+  max-inline-size: var(--doke-header-profile-max-width);
+  flex: 0 0 auto;
   gap: 8px;
   padding: 5px 12px 5px 6px;
   border: var(--doke-header-border);
@@ -545,6 +546,7 @@ body[data-page].has-global-header .app-header .home-side-meta__identity strong {
   white-space: nowrap;
   font-size: 0.84rem;
   font-weight: 850;
+  line-height: 1.3;
   color: var(--doke-header-ink);
 }
 
@@ -591,6 +593,7 @@ body[data-page].has-global-header .app-header .home-side-meta__profile-caret-but
 @media (max-width: 760px) {
   body[data-page].has-global-header {
     --doke-header-profile-width: 46px;
+    --doke-header-profile-max-width: 46px;
     --doke-header-profile-copy-width: 0px;
     --doke-header-gap: 8px;
   }
@@ -1094,7 +1097,8 @@ body[data-page].has-global-header .app-header.home-side-meta
 @media (min-width: 761px) and (max-width: 1024px) {
   body[data-page].has-global-header {
     --doke-header-profile-width: 128px;
-    --doke-header-profile-copy-width: calc(var(--doke-header-profile-width) - var(--doke-header-avatar-size) - 28px);
+    --doke-header-profile-max-width: 240px;
+    --doke-header-profile-copy-width: calc(var(--doke-header-profile-max-width) - var(--doke-header-avatar-size) - 28px);
   }
 
   body[data-page].has-global-header .app-header .home-side-meta__location {
@@ -1264,7 +1268,8 @@ body[data-page].has-global-header {
   body[data-page].has-global-header {
     --doke-header-profile-height: 46px;
     --doke-header-profile-width: clamp(128px, 9vw, 136px);
-    --doke-header-profile-copy-width: calc(var(--doke-header-profile-width) - var(--doke-header-avatar-size) - 28px);
+    --doke-header-profile-max-width: 240px;
+    --doke-header-profile-copy-width: calc(var(--doke-header-profile-max-width) - var(--doke-header-avatar-size) - 28px);
     --doke-header-avatar-size: 36px;
   }
 
@@ -1281,12 +1286,12 @@ body[data-page].has-global-header {
     min-height: var(--doke-header-profile-height);
     max-block-size: var(--doke-header-profile-height);
     max-height: var(--doke-header-profile-height);
-    inline-size: var(--doke-header-profile-width);
-    width: var(--doke-header-profile-width);
+    inline-size: fit-content;
+    width: fit-content;
     min-inline-size: var(--doke-header-profile-width);
     min-width: var(--doke-header-profile-width);
-    max-inline-size: var(--doke-header-profile-width);
-    max-width: var(--doke-header-profile-width);
+    max-inline-size: var(--doke-header-profile-max-width);
+    max-width: var(--doke-header-profile-max-width);
     overflow: visible;
   }
 
@@ -1298,13 +1303,13 @@ body[data-page].has-global-header {
     display: inline-flex;
     align-items: center;
     justify-content: flex-start;
-    flex: 0 0 var(--doke-header-profile-width);
-    inline-size: var(--doke-header-profile-width);
-    width: var(--doke-header-profile-width);
+    flex: 0 0 auto;
+    inline-size: fit-content;
+    width: fit-content;
     min-inline-size: var(--doke-header-profile-width);
     min-width: var(--doke-header-profile-width);
-    max-inline-size: var(--doke-header-profile-width);
-    max-width: var(--doke-header-profile-width);
+    max-inline-size: var(--doke-header-profile-max-width);
+    max-width: var(--doke-header-profile-max-width);
     block-size: var(--doke-header-profile-height);
     height: var(--doke-header-profile-height);
     min-block-size: var(--doke-header-profile-height);
@@ -1381,7 +1386,7 @@ body[data-page].has-global-header {
     white-space: nowrap;
     font-size: 0.84rem;
     font-weight: 850;
-    line-height: 1.08;
+    line-height: 1.3;
   }
 
   body[data-page].has-global-header

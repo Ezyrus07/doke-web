@@ -93,6 +93,39 @@ const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
     await toggle.click();
     await page.getByText("Não foi possível salvar. Tente novamente.").waitFor();
     assert.equal(await toggle.isChecked(), false, "volta ao que está salvo");
+    // No próprio perfil os números também abrem a janela.
+    const root = path.join(__dirname, '..');
+    const server = require('node:http').createServer((request, response) => {
+      const file = path.join(root, decodeURIComponent(request.url.split('?')[0]).slice(1));
+      if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) { response.writeHead(404); response.end(); return; }
+      response.writeHead(200, { 'content-type': { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript' }[path.extname(file)] || 'application/octet-stream' });
+      fs.createReadStream(file).pipe(response);
+    });
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const base = 'http://127.0.0.1:' + server.address().port;
+    const settings = fs.readFileSync(path.join(__dirname, 'test-settings-address.js'), 'utf8').replace(/\r\n/g, '\n');
+    const fake = new Function('return (' + settings.slice(settings.indexOf('const fake = ') + 13, settings.indexOf('\nconst saved = ')).trim().replace(/;$/, '').replace(/'client'/g, "'professional'").replace('user_profiles:', "professional_profiles: [{ user_id: me, setup_status: 'active', status: 'active', verification_status: 'verified', payload: {}, stats: {} }], user_profiles:") + ')')();
+    try {
+      for (const width of [390, 1366]) {
+        const context = await browser.newContext({ viewport: { width, height: 800 } });
+        await context.route('**/*', (route) => route.request().url().startsWith(base) ? route.continue() : route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+        await context.addInitScript(fake, { me: '11111111-1111-4111-8111-111111111111', logged: true });
+        const own = await context.newPage();
+        await own.goto(base + '/perfil-profissional.html');
+        await own.waitForFunction(() => document.querySelector('[data-follow-list="followers"]')?.onclick && window.DokeFollowsRepository);
+        await own.evaluate(() => { window.DokeFollowsRepository = { list: async () => ({ visible: true, people: [] }) }; });
+        for (const [kind, title] of [['followers', 'Seguidores'], ['following', 'Seguindo']]) {
+          await own.evaluate((key) => document.querySelector('[data-follow-list="' + key + '"]').click(), kind);
+          await own.locator('dialog.follow-list').getByRole('heading', { name: title }).waitFor();
+          await own.locator('dialog.follow-list').getByText('Ninguém ainda.').waitFor();
+          await own.locator('dialog.follow-list [data-follow-close]').click();
+        }
+        await context.close();
+      }
+    } finally {
+      server.close();
+      server.closeAllConnections();
+    }
     console.log("PASS listas de seguidores");
   } finally {
     await browser.close();

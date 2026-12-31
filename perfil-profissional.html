@@ -15,7 +15,7 @@
       rel="stylesheet"
       href="assets/css/core/auth-prepaint-guard.css?v=20261230-cores-1"
     />
-    <script src="assets/js/core/header-auth-surface-early.js?v=20261225-padrao-v5"></script>
+    <script src="assets/js/core/header-auth-surface-early.js?v=20261230-inicio-54"></script>
     <script src="assets/js/core/text-size.js?v=20261225-letras-v1"></script>
     <link href="https://fonts.googleapis.com" rel="preconnect" />
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
@@ -25,7 +25,7 @@
     />
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
     <link
-      href="assets/css/pages/professional-profile-editor.css?v=20261230-inicio-39"
+      href="assets/css/pages/professional-profile-editor.css?v=20261230-inicio-54"
       rel="stylesheet"
     />
     <link
@@ -48,6 +48,7 @@
     <link rel="stylesheet" href="assets/css/components/rental-box.css?v=20261230-cores-1">
   <link rel="stylesheet" href="assets/css/components/overlays/system-dialog.css?v=20261230-cpf-3">
   <link rel="stylesheet" href="assets/css/components/publication-share.css?v=20261230-chats-1">
+  <link href="assets/css/components/follow-list.css?v=20261230-inicio-52" rel="stylesheet"/>
 </head>
   <body
     class="doke-app-shell-page app-shell-page internal-shell-page profile-page-shell professional-profile-shell doke-flow doke-profile-flow has-global-header"
@@ -464,10 +465,12 @@
                 <div class="profile-reputation__item">
                   <dt>Seguidores</dt>
                   <dd data-professional-followers="">—</dd>
+                  <button type="button" class="doke-action-button" data-follow-list="followers" aria-label="Ver seguidores"></button>
                 </div>
                 <div class="profile-reputation__item">
                   <dt>Seguindo</dt>
                   <dd data-professional-following="">—</dd>
+                  <button type="button" class="doke-action-button" data-follow-list="following" aria-label="Ver quem você segue"></button>
                 </div>
                 <div class="profile-reputation__item">
                   <dt>Trabalhos</dt>
@@ -1169,7 +1172,7 @@
     ></script>
     <script
       defer=""
-      src="assets/js/core/app.js?v=20261230-inicio-53"
+      src="assets/js/core/app.js?v=20261230-inicio-54"
     ></script>
     <script src="assets/js/components/support-tickets.js?v=20261230-erro-claro-1" defer></script>
     <script
@@ -1220,7 +1223,7 @@
     ></script>
     <script
       defer=""
-      src="assets/js/services/auth-service.js?v=20261228-inicio-v1"
+      src="assets/js/services/auth-service.js?v=20261230-inicio-54"
     ></script>
     <script
       defer=""
@@ -1368,6 +1371,7 @@
       src="assets/js/pages/profile/profile-quote-template-metrics.js?v=20261230-singular-1"
     ></script>
     <script defer src="assets/js/components/trust-line.js?v=20261230-inicio-35"></script>
+    <script defer src="assets/js/components/follow-list.js?v=20261230-inicio-52"></script>
     <script
       defer=""
       src="assets/js/repositories/follows-repository.js?v=20261230-inicio-52"
@@ -1375,7 +1379,7 @@
     <script defer src="assets/js/components/specialty-suggestions.js?v=20261230-vivo-1"></script>
     <script
       defer=""
-      src="assets/js/pages/professional-profile-experience.js?v=20261230-inicio-35"
+      src="assets/js/pages/professional-profile-experience.js?v=20261230-inicio-54"
     ></script>
     <script
       defer=""
