@@ -138,7 +138,9 @@
     if (verified) verified.hidden = professionalProfile.verificationStatus !== 'verified';
     // Selo e trabalhos já estão na tela; faltam a nota e desde quando.
     // A tela só aparece com ela, para o anel da foto não surgir depois.
-    var trustReady = window.KontratTrustLine?.show(document.querySelector('[data-trust-line]'), ownerId, ['rating', 'since']);
+    var trustReady = Promise.all(Array.from(document.querySelectorAll('[data-trust-line]'), function (node) {
+      return window.KontratTrustLine?.show(node, ownerId, ['rating', 'since']);
+    }));
 
     if (Doke.professionalServicesSection && typeof Doke.professionalServicesSection.render === 'function') {
       Doke.professionalServicesSection.render({

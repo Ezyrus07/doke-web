@@ -177,11 +177,16 @@
   line-height: 1;
 }
 
-/* No tablet em pé a barra quebra em duas linhas. */
-@media (min-width: 761px) and (max-width: 840px) {
-  :is(body[data-profile-mode="owner-edit"], body[data-profile-mode="client-edit"]) .profile-skel-geom-profile-owner-section-tools--island.profile-loading-tools--management {
-    min-block-size: 8.125rem;
-  }
+/* "Meus anúncios" é só o título e o botão, sem quadro; o esqueleto ocupa o mesmo lugar. */
+:is(body[data-profile-mode="owner-edit"], body[data-profile-mode="client-edit"]) .profile-skel-geom-profile-owner-section-tools--island.profile-loading-tools--management {
+  flex-direction: row;
+  align-items: center;
+  min-block-size: var(--control-height-sm, 40px);
+  margin-block-end: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 @media (max-width: 760px) {
@@ -200,11 +205,6 @@
 :is(body[data-profile-mode="owner-edit"], body[data-profile-mode="client-edit"]) .profile-skel-geom-profile-owner-section-tools--island {
     min-block-size: 0;
     padding: 16px;
-  }
-
-  /* No celular a barra de "Meus anúncios" quebra em três linhas; o esqueleto reserva a mesma altura. */
-  :is(body[data-profile-mode="owner-edit"], body[data-profile-mode="client-edit"]) .profile-skel-geom-profile-owner-section-tools--island.profile-loading-tools--management {
-    min-block-size: 10.25rem;
   }
 }
 

@@ -4,8 +4,8 @@
  * Shared profile anatomy, owner controls live in components/profile; the editor is the system dialog.
  */
 @import url("../components/cards/selectable-card.css?v=20261230-cores-2");
-@import url("./profile-foundation.css?v=20261230-inicio-78");
-@import url("../components/profile/profile-owner-controls.css?v=20261230-cores-2");
+@import url("./profile-foundation.css?v=20261230-inicio-79");
+@import url("../components/profile/profile-owner-controls.css?v=20261230-inicio-79");
 @import url("../components/overlays/system-dialog.css?v=20261230-inicio-70");
 @import url("../components/forms/form-controls.css?v=20261230-busca-1");
 @import url("../components/cards/profile-service-owner-card.css?v=20261217-card-dono-v1");
@@ -63,8 +63,8 @@ html body[data-page="perfil-profissional"][data-profile-mode="owner-edit"]
 @media (max-width: 760px) {
   body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-owner-avatar-stack,
 body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-skel-geom-profile-owner-avatar-stack {
-    justify-self: start;
-    align-self: start;
+    justify-self: center;
+    align-self: center;
   }
 
   body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-hero__identity,
@@ -76,16 +76,11 @@ body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-s
 /* Owner service management: section heading, compact controls and one primary creation CTA. */
 body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management {
   display: grid;
-  grid-template-columns: minmax(180px, auto) minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: 18px;
   min-width: 0;
-  margin-bottom: 16px;
-  padding: 18px 20px;
-  border: 1px solid rgba(24, 75, 118, 0.08);
-  border-radius: var(--card-radius-lg, 22px);
-  background: rgba(var(--k-surface-rgb), 0.82);
-  box-shadow: 0 10px 26px rgba(24, 75, 118, 0.06);
+  margin-bottom: 12px;
 }
 
 body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management__heading {
@@ -136,12 +131,8 @@ body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-s
   margin-left: 0;
 }
 
-body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management__statistics {
-  flex: 0 0 auto;
-  min-height: var(--control-height-sm, 40px);
-}
-
-body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management__statistics[hidden] {
+body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management__count[hidden],
+body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management .profile-service-filters[hidden] {
   display: none;
 }
 
@@ -159,8 +150,7 @@ body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-s
 
 @media (max-width: 840px) {
   body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
+    gap: 12px;
   }
 
   body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management__actions {
@@ -170,9 +160,6 @@ body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-s
 }
 
 @media (max-width: 600px) {
-  body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management {
-  }
-
   body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management__actions {
     flex-wrap: wrap;
   }
@@ -246,45 +233,28 @@ body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-a
   container-type: inline-size;
 }
 
-/* v27 — tighter management island on narrow screens. */
+/* No celular o título e o botão ficam numa linha; os filtros, quando aparecem, vão embaixo. */
 @media (max-width: 600px) {
-  body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management {
-    position: relative;
-    gap: 10px;
-    margin-bottom: 12px;
-    padding: 13px;
-    border-radius: 18px;
-  }
-
-  body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management__heading {
-    min-height: 38px;
-    padding-right: 126px;
-  }
-
   body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management__actions {
-    display: block;
-    min-width: 0;
+    display: contents;
+  }
+
+  body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management__create {
+    grid-row: 1;
+    grid-column: 2;
+    justify-self: end;
   }
 
   body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management .profile-service-filters {
+    grid-column: 1 / -1;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 7px;
     width: 100%;
   }
 
-  body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management__statistics {
-    margin-top: 8px;
-    min-height: 36px;
-  }
-
-  body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management__create {
-    position: absolute;
-    top: 13px;
-    right: 13px;
-    min-height: 36px;
-    padding-inline: 12px;
-    font-size: 0.75rem;
+  body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management .profile-service-filters[hidden] {
+    display: none;
   }
 
   body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management .profile-service-filters > [data-doke-select-root] {

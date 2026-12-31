@@ -1149,7 +1149,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/components/overlays/test-payment-dialog.css?v=20261230-uma-versao-1"
   ],
   "/perfil.html": [
-    "assets/css/pages/profile-foundation.css?v=20261230-inicio-78"
+    "assets/css/pages/profile-foundation.css?v=20261230-inicio-79"
   ],
   "/configuracoes.html": [
     "assets/css/pages/configuracoes-foundation.css?v=20261230-inicio-78"

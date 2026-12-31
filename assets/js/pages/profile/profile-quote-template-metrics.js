@@ -5,17 +5,16 @@
 
   function mount(services) {
     var panel = document.querySelector('[data-quote-template-metrics]');
-    var toggle = document.querySelector('[data-quote-metrics-toggle]');
-    if (!panel || !toggle) return;
+    if (!panel) return;
     var setServices = panels.get(panel);
     if (!setServices && Array.isArray(services) && services.length) {
-      setServices = bindPanel(panel, toggle);
+      setServices = bindPanel(panel);
       panels.set(panel, setServices);
     }
     if (setServices) setServices(services);
   }
 
-  function bindPanel(panel, toggle) {
+  function bindPanel(panel) {
     var eligible = false;
     var request = null;
 
@@ -300,22 +299,14 @@
 
     function setExpanded(expanded) {
       panel.hidden = !expanded;
-      toggle.setAttribute('aria-expanded', String(expanded));
     }
 
-    toggle.addEventListener('click', function () {
-      if (!eligible) return;
-      var opening = panel.hidden;
-      setExpanded(opening);
-      if (opening && !panel.dataset.metricsState) load();
-    });
     refresh && refresh.addEventListener('click', function () { load({ force: true }); });
 
     function update(services) {
       var hasAds = Array.isArray(services) && services.length > 0;
       if (hasAds === eligible) return;
       eligible = hasAds;
-      toggle.hidden = !eligible;
       if (!eligible) {
         setExpanded(false);
         request = null;
@@ -323,6 +314,13 @@
       }
     }
     update.refresh = function () { return load({ force: true }); };
+    update.show = function (open) {
+      if (open && !eligible) return;
+      setExpanded(open);
+      if (!open) return;
+      panel.scrollIntoView({ block: 'nearest' });
+      if (!panel.dataset.metricsState) load();
+    };
     return update;
   }
 
@@ -330,6 +328,13 @@
     var panel = document.querySelector('[data-quote-template-metrics]');
     var update = panel && panels.get(panel);
     if (update) update.refresh();
+  });
+  // Abre pelos três pontinhos de cada anúncio; fecha pelo botão do próprio quadro.
+  document.addEventListener('click', function (event) {
+    var button = event.target.closest && event.target.closest('[data-quote-metrics-toggle], [data-quote-metrics-close]');
+    var panel = button && document.querySelector('[data-quote-template-metrics]');
+    var update = panel && panels.get(panel);
+    if (update) update.show(!button.matches('[data-quote-metrics-close]'));
   });
   root.DokeInitProfileQuoteTemplateMetrics = mount;
 })(window);

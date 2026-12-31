@@ -50,6 +50,12 @@
     return list.join('');
   }
 
+  // Nos números do perfil a nota é um número como os outros; tocar abre as avaliações.
+  function stat(row) {
+    const [score, count] = (describe(row, ['rating'])[0] || '').split(' · ');
+    return score ? `<dt>${count}</dt><dd>${score}</dd><a class="doke-action-button" href="#profile-reviews" data-profile-area aria-label="Ver avaliações"></a>` : '';
+  }
+
   // Uma leitura por profissional; falha ou linha que não se pode ver não ficam guardadas.
   const reads = new Map();
   function load(userId) {
@@ -79,7 +85,7 @@
     const row = await load(id);
     // A página pode ter trocado de profissional enquanto a leitura vinha.
     if (node.dataset.trustUser !== id) return;
-    node.innerHTML = row ? tags(row, parts) : '';
+    node.innerHTML = row ? (node.dataset.trustStat === undefined ? tags(row, parts) : stat(row)) : '';
     node.hidden = !node.innerHTML;
     // A linha diz qual é a foto da pessoa; sem cor quando não há o que mostrar.
     const photo = node.dataset.trustPhoto && root.document?.querySelector(node.dataset.trustPhoto);

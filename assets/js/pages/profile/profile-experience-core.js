@@ -303,7 +303,7 @@
   // inclusive depois, quando o conteúdo termina de carregar: por isso a altura fica reservada antes.
   var page = document.documentElement;
   document.addEventListener('click', function (event) {
-    var link = event.target && event.target.closest && event.target.closest('a.profile-tabs__item[href^="#"]');
+    var link = event.target && event.target.closest && event.target.closest('a.profile-tabs__item[href^="#"], a[data-profile-area]');
     if (!link || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
     var left = window.scrollX;

@@ -367,6 +367,11 @@
     }
 
     menu.appendChild(menuItem(service, {
+      label: 'Estatísticas',
+      dataName: 'quoteMetricsToggle'
+    }));
+
+    menu.appendChild(menuItem(service, {
       label: 'Selecionar anúncio',
       dataName: 'profileServiceSelect'
     }));
@@ -718,6 +723,12 @@
       if (options.owner) updateOwnerSelectionUI(root);
     }
     if (empty) empty.hidden = Boolean(services.length);
+    var filters = root.querySelector('[data-professional-services-filters]');
+    if (options.owner && filters) {
+      var all = ownerFilterState.services;
+      // Filtrar só faz sentido com vários anúncios, ou com algum fora do ar.
+      filters.hidden = all.length <= 4 && all.every(function (item) { return item.status === 'active'; });
+    }
     return services.length;
   }
 
@@ -888,6 +899,11 @@
         event.stopPropagation();
         var wrapper = trigger.closest('[data-profile-service-menu]');
         setOwnerMenuOpen(wrapper, trigger.getAttribute('aria-expanded') !== 'true', root);
+        return;
+      }
+
+      if (event.target.closest('[data-quote-metrics-toggle]')) {
+        closeOwnerMenus(root);
         return;
       }
 

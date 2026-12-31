@@ -1,0 +1,141 @@
+'use strict';
+// Topo do perfil: capa no fundo, foto e nome no meio, números juntos e abas com um traço.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const { chromium, webkit, devices } = require('playwright');
+
+const root = path.resolve(__dirname, '..');
+
+(async () => {
+  const server = http.createServer((request, response) => {
+    const file = path.join(root, decodeURIComponent(request.url.split('?')[0]));
+    if (!fs.existsSync(file) || !fs.statSync(file).isFile()) { response.statusCode = 404; return response.end(); }
+    response.setHeader('content-type', { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript' }[path.extname(file)] || 'application/octet-stream');
+    fs.createReadStream(file).pipe(response);
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  const failures = [];
+  try {
+    for (const [engine, options] of [[webkit, devices['iPhone 13']], [webkit, { viewport: { width: 820, height: 1180 }, hasTouch: true }], [chromium, { viewport: { width: 1536, height: 800 } }]]) {
+      const browser = await engine.launch();
+      try {
+        for (const url of ['perfil-profissional.html', 'perfil.html', 'meu-perfil.html']) {
+          const context = await browser.newContext(options);
+          const page = await context.newPage();
+          await page.route((target) => target.origin !== origin, (route) => route.abort());
+          // Só o desenho: sem os scripts da página, o topo é preenchido aqui.
+          await page.route('**/assets/js/pages/**', (route) => route.abort());
+          await page.route('**/assets/js/core/route-guard.js*', (route) => route.abort());
+          await page.goto(origin + '/' + url, { waitUntil: 'load' });
+          await page.waitForTimeout(900);
+          const found = await page.evaluate(() => {
+            const hero = document.querySelector('.profile-hero');
+            for (let node = hero; node && node !== document.body; node = node.parentElement) {
+              node.hidden = false;
+              if (getComputedStyle(node).display === 'none') node.style.display = 'block';
+            }
+            document.querySelectorAll('[data-profile-hydration-skeleton], [data-professional-profile-hydration-skeleton]').forEach((node) => node.remove());
+            hero.querySelector('h1').textContent = '@gabriel';
+            const meta = hero.querySelector('.profile-heading__meta');
+            meta.textContent = 'Gabriel Antônio · Salvador, BA';
+            const badge = hero.querySelector('.profile-badges .doke-badge');
+            if (badge) badge.hidden = false;
+            hero.querySelectorAll('.profile-reputation__item').forEach((item) => {
+              item.hidden = false;
+              if (item.hasAttribute('data-trust-stat')) item.innerHTML = '<dt>4 avaliações</dt><dd>4,8</dd><a class="doke-action-button" href="#profile-reviews" data-profile-area></a>';
+              else item.querySelector('dd').textContent = '3';
+            });
+            const box = (node) => node.getBoundingClientRect();
+            const all = box(hero), middle = all.left + all.width / 2;
+            const off = (node) => Math.round(box(node).left + box(node).width / 2 - middle);
+            const cover = box(hero.querySelector('.profile-hero__cover'));
+            const avatar = hero.querySelector('.profile-avatar');
+            const action = hero.querySelector('.profile-actions');
+            const item = hero.querySelector('.profile-reputation__item');
+            const tabs = [...hero.querySelectorAll('.profile-tabs__item')];
+            const active = getComputedStyle(tabs[0]), other = getComputedStyle(tabs[1]);
+            const stats = hero.querySelector('.profile-reputation');
+            const items = stats ? [...stats.children] : [];
+            const name = hero.querySelector('h1');
+            return {
+              cover: Math.round(cover.height),
+              avatarOff: off(avatar),
+              overlaps: box(avatar).top < cover.bottom && box(avatar).bottom > cover.bottom,
+              nameOff: badge ? Math.round((box(name).left + box(badge).right) / 2 - middle) : off(name),
+              badge: badge ? Math.round(box(badge).width) : null,
+              badgeBeside: badge ? Math.abs((box(badge).top + box(badge).height / 2) - (box(name).top + box(name).height / 2)) < 16 : null,
+              actionOff: off(action), actionWidth: Math.round(box(action).width),
+              statsOff: items.length ? Math.round((box(items[0]).left + box(items[items.length - 1]).right) / 2 - middle) : 0,
+              heights: [...new Set([...hero.querySelectorAll('.profile-reputation__item')].map((node) => Math.round(box(node).height)))],
+              numberOnTop: item ? box(item.querySelector('dd')).bottom <= box(item.querySelector('dt')).top + 2 : null,
+              tab: [active.borderBottomColor, other.borderBottomColor, active.backgroundColor],
+              line: [active.borderBottomWidth, active.borderTopLeftRadius],
+              solid: hero.querySelectorAll('.profile-actions .doke-btn--primary').length,
+              mark: hero.querySelectorAll('.profile-hero__cover-mark').length,
+              sideScroll: document.documentElement.scrollWidth - innerWidth
+            };
+          });
+          const where = url + ' ' + options.viewport.width;
+          try {
+            assert.ok(found.cover >= 100, 'capa no fundo');
+            assert.ok(Math.abs(found.avatarOff) <= 3 && found.overlaps, 'foto no meio, sobre a capa');
+            assert.ok(Math.abs(found.nameOff) <= 4, 'nome no meio');
+            if (found.badge !== null) assert.ok(found.badge <= 30 && found.badgeBeside, 'selo pequeno ao lado do nome');
+            assert.ok(Math.abs(found.actionOff) <= 3 && found.actionWidth <= 440, 'botões no meio, sem atravessar a tela');
+            assert.ok(Math.abs(found.statsOff) <= 6, 'números no meio');
+            if (found.numberOnTop !== null) assert.ok(found.numberOnTop, 'número em cima do nome dele');
+            assert.ok(found.heights.length <= 1, 'os números têm a mesma altura');
+            assert.ok(found.tab[0] !== found.tab[1] && found.tab[2] === 'rgba(0, 0, 0, 0)', 'aba escolhida só com o traço');
+            assert.deepEqual(found.line, ['3px', '0px'], 'o traço aparece, reto');
+            assert.equal(found.mark, 0, 'capa sem marca escrita');
+            if (url !== 'perfil.html') assert.equal(found.solid, 0, 'Editar perfil sem azul cheio');
+            assert.ok(found.sideScroll <= 0, 'sem rolagem para o lado');
+          } catch (error) { failures.push(where + ': ' + error.message.split('\n')[0] + ' ' + JSON.stringify(found)); }
+          await context.close();
+        }
+      } finally { await browser.close(); }
+    }
+
+    // Meus anúncios: só o título e o botão de novo; as estatísticas ficam nos três pontinhos de cada anúncio.
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage({ viewport: { width: 1536, height: 800 } });
+      await page.route((target) => target.origin !== origin, (route) => route.abort());
+      await page.route('**/assets/js/pages/**', (route) => route.abort());
+      await page.route('**/assets/js/core/route-guard.js*', (route) => route.abort());
+      await page.goto(origin + '/perfil-profissional.html', { waitUntil: 'load' });
+      await page.evaluate(() => {
+        window.Doke = window.Doke || {};
+        for (let node = document.querySelector('.profile-service-management'); node && node !== document.body; node = node.parentElement) {
+          node.hidden = false;
+          if (getComputedStyle(node).display === 'none') node.style.display = 'block';
+        }
+        document.querySelectorAll('[data-professional-profile-hydration-skeleton]').forEach((node) => node.remove());
+      });
+      for (const file of ['professional-services-section.js', 'profile-quote-template-metrics.js']) {
+        await page.addScriptTag({ content: fs.readFileSync(path.join(root, 'assets/js/pages/profile', file), 'utf8') });
+      }
+      const show = (services) => page.evaluate((list) => {
+        window.Doke.professionalServicesSection.render({ services: list, owner: true, countSelector: '[data-professional-services-count]' });
+        window.DokeInitProfileQuoteTemplateMetrics(list);
+        window.Doke.professionalServicesSection.bindOwnerActions({ root: document });
+        const seen = (selector) => !!document.querySelector(selector)?.checkVisibility();
+        return { count: seen('[data-professional-services-count]'), filters: seen('[data-professional-services-filters]'), stats: seen('.profile-service-management__actions [data-quote-metrics-toggle]'), create: seen('.profile-service-management__create') };
+      }, services);
+      const ad = (id, status) => ({ id, title: 'Anúncio ' + id, status, moderationStatus: 'published' });
+      assert.deepEqual(await show([ad('a1', 'active')]), { count: false, filters: false, stats: false, create: true }, 'só título e Novo');
+      await page.click('[data-profile-service-menu-trigger]');
+      await page.click('[role="menuitem"][data-quote-metrics-toggle]');
+      assert.equal(await page.isVisible('[data-quote-template-metrics]'), true, 'abre as estatísticas');
+      assert.equal(await page.isVisible('[data-profile-service-menu-popover]'), false, 'menu fecha');
+      await page.click('[data-quote-metrics-close]');
+      assert.equal(await page.isVisible('[data-quote-template-metrics]'), false, 'fecha as estatísticas');
+      assert.equal((await show([ad('a1', 'active'), ad('a2', 'inactive')])).filters, true, 'com inativo, o filtro volta');
+    } finally { await browser.close(); }
+  } finally { server.close(); }
+  assert.deepEqual(failures, []);
+  console.log('PASS topo do perfil');
+})().catch((error) => { console.error(error.actual || error); process.exit(1); });
