@@ -1145,7 +1145,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/profile-foundation.css?v=20261230-inicio-39"
   ],
   "/configuracoes.html": [
-    "assets/css/pages/configuracoes-foundation.css?v=20261230-inicio-39"
+    "assets/css/pages/configuracoes-foundation.css?v=20261230-inicio-43"
   ],
   "/verificacao-profissional.html": [
     "assets/css/pages/verificacao-profissional-foundation.css?v=20261230-inicio-39"

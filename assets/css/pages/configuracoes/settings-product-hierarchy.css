@@ -82,6 +82,21 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__item {
   transition: background-color 150ms ease, color 150ms ease;
 }
 
+/* Tela baixa de computador: as linhas ficam um pouco mais juntas para o menu caber inteiro. */
+@media (min-width: 761px) and (max-height: 720px) {
+  body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__item {
+    min-height: 40px;
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__item + .settings-sidebar__item {
+    margin-top: 2px;
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__section + .settings-sidebar__section {
+    margin-top: 6px;
+  }
+}
+
 body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__item svg {
   width: 17px;
   height: 17px;

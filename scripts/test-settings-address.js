@@ -69,6 +69,27 @@ const saved = { recipient: 'Ana Souza', postal_code: '41810000', street: 'Rua A'
   };
   const box = (page) => page.locator('[data-settings-address]');
   try {
+    // No computador o menu inteiro cabe na tela, sem barra de rolagem; em tela muito baixa ainda dá para rolar, sem a barra.
+    for (const [width, height] of [[1536, 718], [1230, 718], [1366, 660], [1366, 630], [1366, 480]]) {
+      const page = await open({ address: saved }, width, 'configuracoes.html');
+      await page.setViewportSize({ width, height });
+      await page.locator('.settings-sidebar__item').first().waitFor({ state: 'visible', timeout: 15000 });
+      await page.waitForTimeout(600);
+      // O menu mais comprido é o de quem é profissional: todos os itens à mostra.
+      await page.evaluate(() => document.querySelectorAll('.settings-sidebar__item, .settings-sidebar__section').forEach((item) => { item.hidden = item.matches('.settings-sidebar__item:not([data-settings-tab])'); }));
+      const menu = await page.locator('.settings-sidebar').evaluate((node) => {
+        const items = [...node.querySelectorAll('.settings-sidebar__item')].filter((item) => item.getClientRects().length);
+        const last = items[items.length - 1];
+        const barra = getComputedStyle(node).scrollbarWidth;
+        const sobra = node.scrollHeight - node.clientHeight;
+        last.scrollIntoView({ block: 'nearest' });
+        return { sobra, barra, alcanca: last.getBoundingClientRect().bottom <= window.innerHeight + 1, menor: Math.min(...items.map((item) => item.getBoundingClientRect().height)) };
+      });
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/menu-${width}x${height}.png` });
+      assert.deepEqual([menu.barra, menu.alcanca, menu.menor >= 40], ['none', true, true], `${width}x${height} ${JSON.stringify(menu)}`);
+      if (height >= 660) assert.ok(menu.sobra <= 0, `${width}x${height} menu rola ${JSON.stringify(menu)}`);
+      await page.context().close();
+    }
     for (const width of [390, 768, 1366]) {
       const page = await open({ address: saved }, width);
       await box(page).getByText('Rua A, 5 · Pituba').waitFor({ timeout: 15000 });

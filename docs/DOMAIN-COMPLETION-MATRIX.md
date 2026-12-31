@@ -125,7 +125,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 4/6; UI hybrid; servidor canonical; staging staging operational; segurança partial; produção candidate.
 
-**Evidência estática observada:** 1513 arquivos no escopo; 381 referências a localStorage; 95 a sessionStorage; 617 referências mock; 304 referências de rede/Supabase; 50 marcadores de implementação pendente.
+**Evidência estática observada:** 1519 arquivos no escopo; 387 referências a localStorage; 97 a sessionStorage; 617 referências mock; 304 referências de rede/Supabase; 51 marcadores de implementação pendente.
 
 **Evidências:**
 - The machine-readable domain completion matrix and generated living document are active and drift-audited.
@@ -305,7 +305,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 4/6; UI remote; servidor canonical; staging staging operational; segurança partial; produção blocked.
 
-**Evidência estática observada:** 24 arquivos no escopo; 3 referências a localStorage; 5 a sessionStorage; 0 referências mock; 54 referências de rede/Supabase; 0 marcadores de implementação pendente.
+**Evidência estática observada:** 23 arquivos no escopo; 3 referências a localStorage; 5 a sessionStorage; 0 referências mock; 54 referências de rede/Supabase; 0 marcadores de implementação pendente.
 
 **Páginas:** `anunciar-servico.html`, `detalhe-anuncio.html`, `admin-anuncio-revisao.html`, `inicio.html`, `resultados.html`.
 
@@ -558,7 +558,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 3/6; UI local; servidor partial; staging staging canary; segurança partial; produção blocked.
 
-**Evidência estática observada:** 1593 arquivos no escopo; 308 referências a localStorage; 85 a sessionStorage; 343 referências mock; 304 referências de rede/Supabase; 31 marcadores de implementação pendente.
+**Evidência estática observada:** 1599 arquivos no escopo; 314 referências a localStorage; 87 a sessionStorage; 343 referências mock; 304 referências de rede/Supabase; 32 marcadores de implementação pendente.
 
 **Páginas:** `anunciar-servico.html`, `pedidos.html`, `orcamento.html`.
 
@@ -1116,7 +1116,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 3/6; UI hybrid; servidor partial; staging local e2e; segurança partial; produção blocked.
 
-**Evidência estática observada:** 899 arquivos no escopo; 279 referências a localStorage; 105 a sessionStorage; 223 referências mock; 565 referências de rede/Supabase; 12 marcadores de implementação pendente.
+**Evidência estática observada:** 901 arquivos no escopo; 279 referências a localStorage; 105 a sessionStorage; 223 referências mock; 566 referências de rede/Supabase; 13 marcadores de implementação pendente.
 
 **Páginas:** `inicio.html`, `resultados.html`, `detalhe-anuncio.html`, `pedidos.html`, `mensagens.html`, `notificacoes.html`, `carteira.html`, `perfil.html`, `comunidade.html`.
 
@@ -1147,7 +1147,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 0/6; UI local; servidor none; staging absent; segurança blocked; produção blocked.
 
-**Evidência estática observada:** 3410 arquivos no escopo; 724 referências a localStorage; 218 a sessionStorage; 926 referências mock; 1107 referências de rede/Supabase; 111 marcadores de implementação pendente.
+**Evidência estática observada:** 3418 arquivos no escopo; 730 referências a localStorage; 220 a sessionStorage; 926 referências mock; 1108 referências de rede/Supabase; 113 marcadores de implementação pendente.
 
 **Evidências:**
 - The repository contains responsive web and mobile shell work, but no native/cross-platform app project.
