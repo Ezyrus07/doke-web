@@ -131,7 +131,7 @@
     if (known && root.DokePublicationModal && root.DokeHomeWorkers) return show(known, card);
     Promise.all([load(id).task, loadViewer()])
       .then(([data]) => { if (data && card.isConnected) show(data, card); })
-      .catch((error) => { console.error('dbg ' + error.message + ' ' + !!root.DokePublicationModal + !!root.DokeHomeWorkers + !!root.DokeProfessionalPortfolio + !!root.DokeCommentPanel); root.location.assign(card.href); });
+      .catch(() => root.location.assign(card.href));
   }
 
   const element = (tag, name, text) => {

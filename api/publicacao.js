@@ -40,7 +40,7 @@ function createHandler({ fetchImpl = globalThis.fetch } = {}) {
     const [[author], photo] = await Promise.all([
       ask('/rest/v1/user_profiles?select=username,display_name&user_id=eq.' + post.professional_id),
       // Sem a foto a prévia ainda sai com o texto.
-      ask('/storage/v1/object/sign/professional-portfolio/' + post.professional_id + '/' + id, { expiresIn: 86400 })
+      ask('/storage/v1/object/sign/professional-portfolio/' + post.professional_id + '/' + id, { expiresIn: 3600 })
         .catch(() => null)
     ]);
     const who = author?.username ? '@' + author.username : author?.display_name || 'Profissional';
@@ -64,7 +64,8 @@ function createHandler({ fetchImpl = globalThis.fetch } = {}) {
       res.end(html);
     };
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(405, '');
-    const id = new URL(req.url, 'http://local').searchParams.get('id') || '';
+    const asked = new URL(req.url, 'http://local');
+    const id = asked.searchParams.get('id') || asked.pathname.split('/p/')[1] || '';
     if (!UUID.test(id)) return send(404, page('/inicio.html', []));
     const target = '/inicio.html?publicacao=' + id;
     try {

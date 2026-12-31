@@ -24,7 +24,7 @@ function server({ post, name, failing } = {}) {
   });
   return async (query, method = 'GET') => {
     const res = { headers: {}, setHeader(key, value) { this.headers[key.toLowerCase()] = value; }, end(value) { this.body = value || ''; } };
-    await handler({ method, url: '/api/publicacao?' + query }, res);
+    await handler({ method, url: query.startsWith('/') ? query : '/api/publicacao?' + query }, res);
     return { res, calls };
   };
 }
@@ -41,6 +41,14 @@ function server({ post, name, failing } = {}) {
   assert(res.body.includes('content="0;url=/inicio.html?publicacao=' + id + '"'), 'quem toca vai para a publicação');
   // Só a chave pública: o que a prévia mostra é o que um visitante já vê.
   for (const call of calls) assert.match(call.options.headers.apikey, /^sb_publishable_/);
+
+  // Atrás do redirecionamento o servidor pode receber o endereço curto.
+  ({ res } = await server({ post, name: { username: 'ana' } })('/p/' + id));
+  assert.equal(res.statusCode, 200);
+
+  // A foto da prévia vale pouco tempo: publicação retirada não fica um dia no ar.
+  ({ calls } = await server({ post })('id=' + id));
+  assert.equal(JSON.parse(calls.find((call) => call.url.includes('/object/sign/')).options.body).expiresIn, 3600);
 
   // Apagada ou escondida: sem foto nem texto, e a pessoa cai no aviso do site.
   ({ res } = await server()('id=' + id));
