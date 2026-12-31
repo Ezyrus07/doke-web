@@ -7,9 +7,27 @@
     return data?.session?.user?.id || '';
   };
   const icon = (paths) => `<svg viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
+  // A mesma pessoa tem uma conversa por pedido: na lista ela aparece uma vez só.
+  // Vai primeiro a conversa direta, depois a mais recente; as outras ficam de reserva.
+  const onePerPerson = (rows) => {
+    const byPerson = new Map();
+    const ordered = [...rows].sort((a, b) => Boolean(a.orderId) - Boolean(b.orderId)
+      || String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+    for (const row of ordered) {
+      const name = row.name || row.peerName || 'Conversa';
+      const person = row.peerId || (name.startsWith('@') ? name : row.id);
+      const known = byPerson.get(person);
+      if (known) {
+        known.ids.push(row.id);
+        known.photo ||= row.avatarUrl || '';
+      } else {
+        byPerson.set(person, { key: 'messages:' + person, type: 'messages', ids: [row.id], name, photo: row.avatarUrl || '', at: row.updatedAt || '' });
+      }
+    }
+    return [...byPerson.values()].sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  };
   const ICONS = {
     copy: icon('<path d="M9 17H7a5 5 0 0 1 0-10h2M15 7h2a5 5 0 0 1 0 10h-2M8 12h8"></path>'),
-    whatsapp: icon('<path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 18.8z"></path><path d="M9 9c0 3 3 6 6 6l1-1.5-2-1-1 1c-1.2-.4-2.1-1.3-2.5-2.5l1-1-1-2z"></path>'),
     email: icon('<path d="M4 6h16v12H4z"></path><path d="M4 7l8 6 8-6"></path>'),
     more: icon('<path d="M6 12h.01M12 12h.01M18 12h.01"></path>')
   };
@@ -35,7 +53,6 @@
         <button class="doke-btn doke-btn--primary" type="submit" hidden>Enviar</button>
         <div class="doke-share__outside">
           <button type="button" data-share-copy>${ICONS.copy}<span>Copiar link</span></button>
-          <a data-share-whatsapp target="_blank" rel="noopener noreferrer">${ICONS.whatsapp}<span>WhatsApp</span></a>
           <a data-share-email>${ICONS.email}<span>E-mail</span></a>
           <button type="button" data-share-more>${ICONS.more}<span>Mais</span></button>
         </div>
@@ -60,7 +77,6 @@
       return Boolean(id && id === owner);
     };
 
-    dialog.querySelector('[data-share-whatsapp]').href = 'https://wa.me/?text=' + encodeURIComponent(url);
     dialog.querySelector('[data-share-email]').href = 'mailto:?subject=' + encodeURIComponent('Publicação na Kontrat')
       + '&body=' + encodeURIComponent(url);
     more.hidden = !root.navigator.share;
@@ -133,10 +149,7 @@
         if (!await sameAccount() || !dialog.open) return;
         const rows = (result) => (result.status === 'fulfilled' && result.value) || [];
         destinations = [
-          ...rows(conversations).filter((row) => row.id).map((row) => ({
-            key: 'messages:' + row.id, type: 'messages', id: row.id,
-            name: row.name || row.peerName || 'Conversa', photo: row.avatarUrl || ''
-          })),
+          ...onePerPerson(rows(conversations).filter((row) => row.id)),
           ...rows(communities).filter((row) => row.id && row.is_member).map((row) => ({
             key: 'community:' + row.id, type: 'community', id: row.id,
             name: row.name || row.title || 'Comunidade', photo: row.cover_url || ''
@@ -156,17 +169,21 @@
       const delivery = root.Doke.services.messageDelivery;
       const previous = retries.get(target.key);
       if (previous) return delivery.retry(previous);
-      const operation = delivery.send(target.id, { type: 'text', text: url });
-      retries.set(target.key, operation.commandId);
-      try {
-        return await operation.completion;
-      } catch (error) {
-        // Recusa definitiva não se reenvia com o mesmo comando.
-        if (!delivery.list(target.id).some((entry) => entry.commandId === operation.commandId && entry.state === 'recoverable')) {
+      let refusal;
+      for (const id of target.ids) {
+        const operation = delivery.send(id, { type: 'text', text: url });
+        retries.set(target.key, operation.commandId);
+        try {
+          return await operation.completion;
+        } catch (error) {
+          // Sem certeza se chegou, não tenta outra conversa: poderia enviar duas vezes.
+          if (delivery.list(id).some((entry) => entry.commandId === operation.commandId && entry.state === 'recoverable')) throw error;
+          // Recusa definitiva: a conversa não aceita; tenta outra com a mesma pessoa.
           retries.delete(target.key);
+          refusal = error;
         }
-        throw error;
       }
+      throw refusal;
     };
 
     // Comunidade é um toque só: vai para o canal principal em que a pessoa pode escrever.

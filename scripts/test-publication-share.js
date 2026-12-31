@@ -29,9 +29,17 @@ const mock = () => {
   window.Doke = {
     session: { getCurrentUser: () => ({ id: window.account }) },
     services: {
-      messages: { listConversations: async () => [{ id: 'thread', name: '@bia' }, { id: 'other', name: '@leo' }] },
+      messages: { listConversations: async () => [
+        { id: 'order-old', peerId: 'bia', name: '@bia', orderId: 'o1', updatedAt: '2026-01-01' },
+        { id: 'thread', peerId: 'bia', name: '@bia', updatedAt: '2026-01-02',
+          avatarUrl: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="60" height="180"><rect width="60" height="180" fill="teal"/></svg>') },
+        { id: 'closed', peerId: 'leo', name: '@leo', updatedAt: '2026-01-03' },
+        { id: 'other', peerId: 'leo', name: '@leo', orderId: 'o2', updatedAt: '2026-01-01' }
+      ] },
       messageDelivery: {
+        list: () => [],
         send: (id, payload) => {
+          if (id === 'closed') return { commandId: 'refused', completion: Promise.reject(new Error('closed')) };
           window.deliveries.push([id, payload.text]);
           return { commandId: 'command', completion: Promise.resolve({ id: 'ok' }) };
         }
@@ -76,9 +84,11 @@ const mock = () => {
         const send = () => page.getByRole('button', { name: 'Enviar', exact: true });
         await page.locator('#trigger').click();
         await person('@bia').waitFor();
-        assert.equal(await page.locator('.doke-share__person').count(), 4, 'duas conversas e duas comunidades em que participa');
+        assert.equal(await page.locator('.doke-share__person').count(), 4, 'duas pessoas (uma vez cada) e duas comunidades');
         assert.equal(await send().isVisible(), false);
-        assert.match(await page.locator('[data-share-whatsapp]').getAttribute('href'), /^https:\/\/wa\.me\/\?text=http/);
+        assert.equal(await page.getByText('WhatsApp').count(), 0);
+        const photo = await page.locator('.doke-share__photo img').boundingBox();
+        assert.equal(Math.round(photo.width), Math.round(photo.height), 'foto em pé não estica');
         await page.getByLabel('Pesquisar').fill('@bia');
         assert.equal(await page.locator('.doke-share__person').count(), 1);
         await page.getByLabel('Pesquisar').fill('');
@@ -97,9 +107,11 @@ const mock = () => {
         await person('Bairro').click();
         await person('@leo').click();
         await send().click();
+        // A conversa direta recusou: vai pela outra conversa com a mesma pessoa.
         await page.getByText('Enviado.', { exact: true }).waitFor();
         await page.locator('dialog').waitFor({ state: 'detached' });
         assert.equal((await sent()).length, 3);
+        assert.equal((await sent())[2][0], 'other');
         await page.evaluate(() => { window.account = ''; });
         await page.locator('#trigger').click();
         await page.getByRole('link', { name: 'Entrar' }).waitFor();
