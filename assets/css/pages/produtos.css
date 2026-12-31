@@ -8,21 +8,29 @@
 .store__cart { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--color-surface, var(--k-surface)); color: var(--color-primary, #2a5f90); }
 .store__cart svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .store__sell { --doke-hero-cta-height: 52px; --doke-hero-cta-shadow: none; --doke-hero-cta-shadow-hover: none; flex: none; white-space: nowrap; }
-.store__categories { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.store__categories-rail { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: start; column-gap: 32px; }
+/* A seta fica no meio do quadrado, como no Início. */
+.store__arrow { margin-top: 13px; display: grid; place-items: center; inline-size: 44px; block-size: 44px; min-inline-size: 44px; min-block-size: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--k-surface); color: var(--color-primary, #2a5f90); cursor: pointer; }
+.store__arrow svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.store__arrow:disabled { color: var(--color-text-soft, #9aa9bb); cursor: default; }
+.store__categories { display: flex; gap: 19.2px; overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth; }
 .store__categories::-webkit-scrollbar { display: none; }
-.store__category { display: flex; flex: none; align-items: center; gap: 8px; padding: 8px 16px 8px 8px; border: 0; border-radius: 999px; background: var(--color-surface, var(--k-surface)); color: var(--color-text-muted); font: inherit; font-size: .82rem; font-weight: 800; cursor: pointer; }
-.store__category-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--color-surface-soft, var(--k-tint)); color: var(--color-primary, #2a5f90); }
-.store__category-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.store__category.is-active { background: var(--color-primary, #2a5f90); color: var(--k-on-accent); }
-.store__category.is-active .store__category-icon { background: rgba(255, 255, 255, .18); color: var(--k-on-accent); }
-.store__category:focus-visible { outline: 2px solid var(--color-primary, #2a5f90); outline-offset: -2px; }
+/* Lista vazia não soma um espaço embaixo do aviso. */
+.store .profile-products__list:empty { display: none; }
+/* Mesmo formato das categorias do Início: quadrado com o desenho e o nome embaixo. */
+.store__category { display: grid; flex: 0 0 auto; justify-items: center; align-content: start; gap: 7px; width: 94px; padding: 0; border: 0; background: none; color: var(--color-text-muted); font: inherit; font-size: .75rem; font-weight: 800; line-height: 1.15; cursor: pointer; }
+.store__category-icon { display: grid; place-items: center; width: 70px; height: 70px; border: 0; border-radius: 16px; background: var(--k-surface); box-shadow: 0 3px 12px rgba(24, 75, 118, .067); }
+.store__category-icon img { width: 66%; height: 66%; object-fit: contain; }
+.store__category.is-active { color: var(--color-primary, #2a5f90); }
+.store__category.is-active .store__category-icon { border-color: transparent; background: var(--color-search-bg, #dce9f8); }
+.store__category:focus-visible .store__category-icon { outline: 2px solid var(--color-primary, #2a5f90); outline-offset: -2px; }
 .store__heading { margin: 8px 0 -4px; color: var(--color-heading); font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; }
 .store__status { margin: 0; color: var(--color-text-muted); }
 .store__status:empty { display: none; }
 .store [data-store-empty][hidden], .store [data-store-empty] [hidden] { display: none; }
 .store .profile-products__list { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 22px 16px; }
 /* Enquanto carrega: o mesmo desenho dos cartões e das categorias. */
-.store-skeleton__chip { flex: none; --doke-skeleton-line-width: 124px; --doke-skeleton-line-height: 50px; border-radius: 999px; }
+.store-skeleton__chip { flex: none; --doke-skeleton-line-width: 70px; --doke-skeleton-line-height: 70px; border-radius: 16px; }
 .product-view__crumbs { display: flex; gap: 8px; min-width: 0; color: var(--color-text-muted); font-size: .84rem; }
 .product-view__crumbs a { color: var(--color-primary, #2a5f90); font-weight: 700; text-decoration: none; }
 .product-view__crumbs span:last-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -56,7 +64,12 @@
   .store__cart { width: 56px; height: 56px; border-radius: var(--radius-md); }
   .store__sell { --doke-hero-cta-height: 56px; --doke-hero-cta-padding-x: 14px; border-radius: var(--radius-md); }
   .store__sell-more { display: none; }
-  .store__category-icon { width: 30px; height: 30px; }
+  .store__categories-rail { display: block; }
+  .store__arrow { display: none; }
+  .store__categories { gap: 14px; }
+  .store__category { width: 58px; }
+  .store__category-icon { width: 52px; height: 52px; border: 1px solid rgba(36, 88, 135, .094); border-radius: 17px; box-shadow: none; }
+  .store-skeleton__chip { --doke-skeleton-line-width: 52px; --doke-skeleton-line-height: 52px; border-radius: 17px; }
   .store .profile-products__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; }
 }
 /* No celular, carrinho e anunciar vão para o topo, ao lado do título. */
