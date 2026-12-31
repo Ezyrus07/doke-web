@@ -968,8 +968,21 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
   syncResultsSearchSections(els.resultsSearchInput.value);
   closeResultsSearchDropdown();
   loadResults();
+  // Vindo do botão de filtros do Início, o painel já abre.
+  const openFilters = params.has('filtros');
+  if (openFilters) {
+    params.delete('filtros');
+    const query = params.toString();
+    window.history.replaceState(window.history.state, '', window.location.pathname + (query ? '?' + query : ''));
+  }
   syncFilterUi(isDesktopFilters());
   syncFiltersOverlay();
+  // Dois quadros depois: na troca de tela por dentro do site, a limpeza da rota fecha painéis no primeiro.
+  if (openFilters) window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+    if (signal.aborted || isDesktopFilters()) return;
+    openMobileFilters();
+    syncFiltersOverlay();
+  }));
 
   els.resultsSearchForm.addEventListener('submit', (event) => handleSearchSubmit(event, els.resultsSearchInput), { signal });
   els.topbarSearchForm?.addEventListener('submit', (event) => handleSearchSubmit(event, els.topbarSearchInput), { signal });

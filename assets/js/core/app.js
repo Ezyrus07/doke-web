@@ -1105,60 +1105,60 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/search-results.css?v=20261230-inicio-62"
   ],
   "/pedidos.html": [
-    "assets/css/pages/pedidos-foundation.css?v=20261230-inicio-54",
+    "assets/css/pages/pedidos-foundation.css?v=20261230-inicio-67",
     "assets/css/components/compare-proposals.css?v=20261230-cores-2",
     "assets/css/components/product-orders.css?v=20261230-inicio-64",
     "assets/css/components/overlays/test-payment-dialog.css?v=20261230-uma-versao-1"
   ],
   "/mensagens.html": [
-    "assets/css/pages/messaging-foundation.css?v=20261230-inicio-54"
+    "assets/css/pages/messaging-foundation.css?v=20261230-inicio-67"
   ],
   "/notificacoes.html": [
-    "assets/css/pages/notificacoes-foundation.css?v=20261230-inicio-54"
+    "assets/css/pages/notificacoes-foundation.css?v=20261230-inicio-67"
   ],
   "/novidades.html": [
-    "assets/css/pages/novidades-foundation.css?v=20261230-inicio-54"
+    "assets/css/pages/novidades-foundation.css?v=20261230-inicio-67"
   ],
   "/ajuda.html": [
-    "assets/css/pages/ajuda-foundation.css?v=20261230-inicio-54"
+    "assets/css/pages/ajuda-foundation.css?v=20261230-inicio-67"
   ],
   "/carteira.html": [
-    "assets/css/pages/carteira-foundation.css?v=20261230-inicio-54"
+    "assets/css/pages/carteira-foundation.css?v=20261230-inicio-67"
   ],
   "/admin.html": [
     "assets/css/components/profile-products.css?v=20261230-perfil-3",
     "assets/css/components/product-view.css?v=20261230-inicio-60",
-    "assets/css/pages/admin-foundation.css?v=20261230-inicio-54"
+    "assets/css/pages/admin-foundation.css?v=20261230-inicio-67"
   ],
   "/admin-pedidos-operacao.html": [
-    "assets/css/pages/admin-foundation.css?v=20261230-inicio-54",
+    "assets/css/pages/admin-foundation.css?v=20261230-inicio-67",
     "assets/css/pages/admin-order-operations.css?v=20261230-letra-1"
   ],
   "/comunidade.html": [
-    "assets/css/pages/comunidade-foundation.css?v=20261230-inicio-50",
+    "assets/css/pages/comunidade-foundation.css?v=20261230-inicio-67",
     "assets/css/pages/comunidade-ui-foundation.css?v=20261230-letra-1",
     "assets/css/pages/comunidade-post-shell-foundation.css?v=20261230-inicio-54"
   ],
   "/comunidade-interna.html": [
-    "assets/css/pages/comunidade-interna-foundation.css?v=20261230-inicio-54"
+    "assets/css/pages/comunidade-interna-foundation.css?v=20261230-inicio-67"
   ],
   "/produtos.html": [
-    "assets/css/pages/produtos-foundation.css?v=20261230-inicio-63",
+    "assets/css/pages/produtos-foundation.css?v=20261230-inicio-67",
     "assets/css/components/cart.css?v=20261230-inicio-31",
     "assets/css/components/product-orders.css?v=20261230-inicio-64",
     "assets/css/components/overlays/test-payment-dialog.css?v=20261230-uma-versao-1"
   ],
   "/perfil.html": [
-    "assets/css/pages/profile-foundation.css?v=20261230-inicio-62"
+    "assets/css/pages/profile-foundation.css?v=20261230-inicio-67"
   ],
   "/configuracoes.html": [
-    "assets/css/pages/configuracoes-foundation.css?v=20261230-inicio-54"
+    "assets/css/pages/configuracoes-foundation.css?v=20261230-inicio-67"
   ],
   "/verificacao-profissional.html": [
-    "assets/css/pages/verificacao-profissional-foundation.css?v=20261230-inicio-54"
+    "assets/css/pages/verificacao-profissional-foundation.css?v=20261230-inicio-67"
   ],
   "/detalhe-anuncio.html": [
-    "assets/css/pages/marketplace-detail-foundation.css?v=20261230-inicio-60",
+    "assets/css/pages/marketplace-detail-foundation.css?v=20261230-inicio-67",
     "assets/css/components/profile-products.css?v=20261230-perfil-3",
     "assets/css/components/store-card.css?v=20261230-inicio-18",
     "assets/css/pages/home/products-row.css?v=20261230-inicio-18"
@@ -1189,7 +1189,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/search/results-match.js?v=20261228-match-v1",
     "assets/js/pages/search/results-skeleton-shape.js?v=20261228-workers-v1",
     "assets/js/pages/search/ai-search.js?v=20261230-ia-1",
-    "assets/js/pages/search-results.js?v=20261230-inicio-58",
+    "assets/js/pages/search-results.js?v=20261230-inicio-67",
     "assets/js/pages/home/search-guide.js?v=20261230-paginas-1",
     "assets/js/components/search-sections.js?v=20261230-inicio-59",
     "assets/js/pages/home/search-panel.js?v=20261230-inicio-61"

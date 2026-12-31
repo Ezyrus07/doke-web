@@ -142,6 +142,18 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
       await page.close();
     }
 
+    // Celular: o botão de filtros do Início abre o mesmo painel da busca.
+    page = await browser.newPage({ viewport: { width: 390, height: 800 } });
+    await page.route('**/*', (route) => (route.request().url().startsWith(origin) ? route.continue() : route.abort()));
+    await page.goto(origin + '/inicio.html', { waitUntil: 'load' });
+    await page.waitForFunction(() => window.DokeNavigate && window.KontratSearchPanel);
+    await page.evaluate(() => document.querySelectorAll('[data-doke-document-preloader]').forEach((node) => node.remove()));
+    await page.click('[data-shell-filter]');
+    await page.waitForURL(/resultados\.html/);
+    await page.waitForSelector('body.results-filters-open [data-results-pane="filters"]', { state: 'visible' });
+    assert.ok(!new URL(page.url()).searchParams.has('filtros'), 'o aviso de abrir não fica no endereço');
+    await page.close();
+
     // Pedir de novo: só o que a própria pessoa contratou e foi concluído.
     const tables = { orders: [
       { id: 'a', title: 'Troca de tomadas', status: 'completed', client_id: ME, professional_id: PEER, service_id: 'srv-1' },

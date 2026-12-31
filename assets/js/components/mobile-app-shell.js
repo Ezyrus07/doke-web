@@ -302,27 +302,6 @@
     document.body.classList.toggle(className);
   }
 
-  function openHomeFiltersDirect() {
-    if (window.DokeHomeFiltersApi && typeof window.DokeHomeFiltersApi.open === 'function') {
-      window.DokeHomeFiltersApi.open('tabs');
-      return true;
-    }
-
-    var panel = document.querySelector('[data-more-filters-panel]');
-    var toggle = document.querySelector('[data-more-filters-toggle]');
-    if (!panel) return false;
-
-    panel.hidden = false;
-    panel.removeAttribute('hidden');
-    panel.classList.add('is-open');
-    panel.setAttribute('aria-hidden', 'false');
-    document.body.classList.remove('home-search-overlay-active', 'mobile-search-active');
-    document.body.classList.add('home-filter-sheet-open');
-    if (toggle) toggle.setAttribute('aria-expanded', 'true');
-    dispatchShellAction('filters');
-    return true;
-  }
-
   function openResultsFiltersDirect() {
     var panel = document.querySelector('[data-results-pane="filters"]');
     var backdrop = document.querySelector('[data-results-filters-backdrop]');
@@ -612,13 +591,10 @@
     function triggerPageFilters() {
       var pageCfg = config();
 
+      // Um painel de filtros só: o da busca.
       if (pageCfg.key === 'home') {
-        if (openHomeFiltersDirect()) return true;
-        if (window.DokeMoreServicesRepair && typeof window.DokeMoreServicesRepair.open === 'function') {
-          window.DokeMoreServicesRepair.open();
-          return true;
-        }
-        if (clickFirst('[data-more-filters-toggle]')) return true;
+        navigateTo('resultados.html?filtros=1');
+        return true;
       }
 
       if (pageCfg.key === 'resultados') {
@@ -756,13 +732,9 @@
       var filterTarget = event.target.closest('[data-shell-filter]');
       if (!filterTarget || !shell.contains(filterTarget)) return;
       event.preventDefault();
-      if (config().key === 'home') {
-        event.stopPropagation();
-        event.stopImmediatePropagation && event.stopImmediatePropagation();
-        if (openHomeFiltersDirect()) return;
-      } else if (triggerPageFilters()) {
-        return;
-      }
+      // Nenhum outro ouvinte da página abre um segundo painel.
+      event.stopImmediatePropagation();
+      if (triggerPageFilters()) return;
       dispatchShellAction('filters');
     });
 
