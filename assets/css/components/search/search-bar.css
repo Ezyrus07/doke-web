@@ -20,8 +20,6 @@
   --doke-search-pill-button-offset: 14px;
   --doke-search-pill-button-bg: var(--color-primary, #1f5d92);
   --doke-search-pill-button-bg-hover: var(--color-primary-strong, #164771);
-  --doke-search-pill-button-shadow: 0 10px 20px rgba(29, 104, 122, 0.14);
-  --doke-search-pill-button-shadow-hover: 0 14px 28px rgba(29, 104, 122, 0.2);
 
   /* Shared control pills used by search-adjacent actions across pages.
      Page CSS owns placement only; these tokens own the visual anatomy. */
@@ -192,8 +190,8 @@
 
 .doke-search-pill__button:focus-visible {
   background: var(--doke-search-pill-button-bg-hover);
-  box-shadow: var(--doke-search-pill-button-shadow-hover);
-  outline: 0;
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
   transform: translateY(-50%) var(--doke-interaction-media-scale);
 }
 
@@ -224,8 +222,6 @@
     --doke-search-pill-border: transparent;
     --doke-search-pill-button-size: 40px;
     --doke-search-pill-button-offset: 6px;
-    --doke-search-pill-button-shadow: 0 10px 20px rgba(29, 104, 122, 0.14);
-    --doke-search-pill-button-shadow-hover: 0 14px 28px rgba(29, 104, 122, 0.2);
   }
 
   .doke-search-pill--toolbar .doke-search-pill__field,
@@ -357,6 +353,10 @@ body.doke-mobile-shell-mounted .doke-search-cta.doke-search-cta--beside {
     --doke-search-pill-padding-right: 72px;
     --doke-search-pill-button-size: 46px;
     --doke-search-pill-button-offset: 8px;
+  }
+
+  .doke-search-pill--compact {
+    --doke-search-pill-radius: var(--radius-md);
   }
 
   .search-results-body .doke-results-search__form.doke-search-pill {
