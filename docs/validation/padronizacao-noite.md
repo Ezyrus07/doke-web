@@ -57,3 +57,19 @@ Mensagens, Configurações, carrinho e endereço de entrega ficam fora das alter
 ## Evidência
 
 Os PNGs e o inventário JSON ficam na pasta de saída da tarefa, em `noite-antes` e `noite-interno-antes`. Os nomes dos arquivos identificam página e largura. A rodada posterior repete o mesmo roteiro.
+
+## Validação visual
+
+- Entrada direta. Foram obtidas 108 capturas antes e 108 depois, cobrindo 36 páginas nas três larguras.
+- Navegação pelo site. Foram obtidas 107 de 108 capturas em cada rodada. Em 48 combinações, a troca ficou no mesmo documento. As demais incluíram recargas, guardas e redirecionamentos. A captura que faltou antes foi Perfil profissional em 1366 px. Depois, faltou Tornar-se profissional em 390 px. Nos dois casos o navegador trocou o documento durante a leitura.
+- Na amostra de entrada, as capturas concluídas não mostraram rolagem horizontal do documento nem exceções JavaScript. Isso não cobre interações que as capturas não abriram.
+- Resultados com um anúncio e resposta controlada. O resumo pronto mediu 41, 106 e 109 px de altura. O esqueleto mediu 40, 106 e 109 px. As larguras foram 390, 768 e 1366 px. O início horizontal coincidiu nos três casos. A busca simulada também abriu na navegação interna.
+
+## Limites e sugestões
+
+- Em Mensagens e Configurações, a cadeia de cache atualizou apenas referências de versão a arquivos compartilhados. O desenho e a lógica dessas telas ficaram fora da rodada.
+- A validação de campos do editor alcançou Vender produto. O ambiente simulado desviou Anunciar serviço para a página de entrada profissional em parte das tentativas. Convém rever as etapas autorizadas do editor com dados de teste completos.
+- Para revisar todos os modais e estados internos de administração e perfil, faltam dados de exemplo que abram cada etapa. As imagens de janelas registram só os controles acessíveis no roteiro.
+- A geometria do esqueleto foi medida para o resumo de Resultados. Os outros esqueletos, as variantes de cartões fora desse cenário e a troca geral de espaçamentos ficam para uma rodada com dados que preencham cada página.
+- A matriz de domínios desatualizada interrompeu a auditoria de governança. Busca, controles, botões, ações e modais passaram nas auditorias direcionadas.
+`npm run test:suite` executou 544 testes com os testes pesados em série. Houve 5 falhas já listadas e nenhuma nova. Os contratos afetados pelo último ajuste no esqueleto foram reexecutados depois dele.

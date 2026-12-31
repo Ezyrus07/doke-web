@@ -1095,16 +1095,16 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/components/profile-products.css?v=20261230-perfil-3",
     "assets/css/components/store-card.css?v=20261230-inicio-18",
     "assets/css/pages/home/products-row.css?v=20261230-inicio-18",
-    "assets/css/pages/search-results.css?v=hf61703a8faaa920b"
+    "assets/css/pages/search-results.css?v=hcabf6d31e303aa92"
   ],
   "/pedidos.html": [
-    "assets/css/pages/pedidos-foundation.css?v=20261230-inicio-29",
+    "assets/css/pages/pedidos-foundation.css?v=h18f41f792286144d",
     "assets/css/components/compare-proposals.css?v=20261230-cores-2",
     "assets/css/components/product-orders.css?v=20261230-cores-2",
     "assets/css/components/overlays/test-payment-dialog.css?v=20261230-uma-versao-1"
   ],
   "/mensagens.html": [
-    "assets/css/pages/messaging-foundation.css?v=20261230-inicio-29"
+    "assets/css/pages/messaging-foundation.css?v=hcb2db0b19ef97c71"
   ],
   "/notificacoes.html": [
     "assets/css/pages/notificacoes-foundation.css?v=20261230-inicio-29"
@@ -1113,22 +1113,22 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/novidades-foundation.css?v=20261230-inicio-29"
   ],
   "/ajuda.html": [
-    "assets/css/pages/ajuda-foundation.css?v=he929cc9e9e2d1f90"
+    "assets/css/pages/ajuda-foundation.css?v=h48a7cefd9b46b039"
   ],
   "/carteira.html": [
-    "assets/css/pages/carteira-foundation.css?v=20261230-inicio-29"
+    "assets/css/pages/carteira-foundation.css?v=hb50b065e6e2bc372"
   ],
   "/admin.html": [
     "assets/css/components/profile-products.css?v=20261230-perfil-3",
     "assets/css/components/product-view.css?v=20261230-cores-2",
-    "assets/css/pages/admin-foundation.css?v=20261230-inicio-29"
+    "assets/css/pages/admin-foundation.css?v=h6d2b854ad3ef839f"
   ],
   "/admin-pedidos-operacao.html": [
-    "assets/css/pages/admin-foundation.css?v=20261230-inicio-29",
+    "assets/css/pages/admin-foundation.css?v=h6d2b854ad3ef839f",
     "assets/css/pages/admin-order-operations.css?v=20261230-letra-1"
   ],
   "/comunidade.html": [
-    "assets/css/pages/comunidade-foundation.css?v=h0168cfd0159ab427",
+    "assets/css/pages/comunidade-foundation.css?v=h1dec5ed124da709b",
     "assets/css/pages/comunidade-ui-foundation.css?v=20261230-letra-1",
     "assets/css/pages/comunidade-post-shell-foundation.css?v=20261230-contraste-1"
   ],
@@ -1145,7 +1145,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/profile-foundation.css?v=20261230-inicio-29"
   ],
   "/configuracoes.html": [
-    "assets/css/pages/configuracoes-foundation.css?v=20261230-inicio-29"
+    "assets/css/pages/configuracoes-foundation.css?v=h4e6a7e336c590e44"
   ],
   "/verificacao-profissional.html": [
     "assets/css/pages/verificacao-profissional-foundation.css?v=20261230-inicio-29"

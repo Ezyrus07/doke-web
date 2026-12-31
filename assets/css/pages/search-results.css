@@ -3,17 +3,17 @@
    Shared shell/header/card contracts are imported around the preserved runtime
    file to keep ownership centralized and reduce HTML CSS fan-out. */
 @import url("../layout/header.css?v=20261230-letra-1");
-@import url("./search-results-runtime.css?v=h8b181d27190ddad0");
+@import url("./search-results-runtime.css?v=hf1eda2df681e252f");
 @import url("../components/cards/marketplace-card-contract.css?v=20261230-contraste-1");
 @import url("../components/cards/professional-showcase-card.css?v=20261230-letra-1");
 @import url("../components/footer/public-footer.css?v=20261230-legal-1");
-@import url("./results/page-hydration-states.css?v=h50a448fab0049ff8");
+@import url("./results/page-hydration-states.css?v=hed580555c85aefa4");
 @import url("../components/states/empty-state-system.css?v=20261230-tentar-1");
 @import url("../components/feedback/document-preloader.css?v=20261230-cores-2");
 @import url("../components/ui-surface/close-button-authority.css?v=20261230-cores-2");
 @import url("../components/overlays/system-dialog.css?v=20261230-cpf-3");
 @import url("./results/match.css?v=20261230-cores-2");
-@import url("./results/visual-hierarchy.css?v=hd77b2735575fd706");
+@import url("./results/visual-hierarchy.css?v=h22489af03ee92357");
 @import url("./search-filter-presentation.css?v=20261230-letra-1");
 
 /* Stage 06B — search results card composition by viewport.
@@ -114,7 +114,7 @@ body.search-results-body .results-summary {
   gap: 18px;
   min-height: 0;
   margin-bottom: 14px;
-  padding: 16px 18px;
+  padding: var(--space-3) 0;
 }
 
 body.search-results-body .results-summary__content {
@@ -156,9 +156,6 @@ body.search-results-body .results-filters__actions {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  body.search-results-body .results-summary {
-    padding: 14px 16px;
-  }
 }
 
 @media (max-width: 640px) {
@@ -173,7 +170,6 @@ body.search-results-body .results-filters__actions {
   body.search-results-body .results-summary {
     align-items: flex-start;
     gap: 12px;
-    padding: 13px 14px;
   }
 
   body.search-results-body .results-summary__stats {

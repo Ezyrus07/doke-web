@@ -177,18 +177,6 @@ body:is(.home-index-shell, .search-results-body) :where(.service-card__cta, .wor
     gap: 14px;
   }
 
-  body.search-results-body .results-summary {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-
-  body.search-results-body .results-summary__stats {
-    min-width: 0;
-    padding-left: 0;
-    border-left: 0;
-  }
-
   body.messages-page-shell:not(.chat-room-mobile-open) .messages-app {
     display: grid;
     grid-template-columns: 1fr;

@@ -269,14 +269,6 @@ body.search-results-body .results-category-chip input:checked + span {
   font-weight: var(--font-weight-semibold);
 }
 
-@media (max-width: 960px) {
-  body.search-results-body .results-summary__stats {
-    width: 100%;
-    min-width: 0;
-    text-align: left;
-  }
-}
-
 /* PD-RESULTS-001 — mobile discovery hierarchy.
    Page authority is limited to composition, information density and scrolling;
    card anatomy remains in components/cards. */

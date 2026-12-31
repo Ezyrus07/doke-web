@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="assets/css/core/index.css?v=20261230-inicio-29">
   <link rel="stylesheet" href="assets/css/layout/page-rail-authority.css?v=20261229-margem-celular-v1">
   <link rel="stylesheet" href="assets/css/pages/app-shell.css?v=20261230-topo-2">
-  <link rel="stylesheet" href="assets/css/pages/search-results.css?v=hf61703a8faaa920b">
+  <link rel="stylesheet" href="assets/css/pages/search-results.css?v=hcabf6d31e303aa92">
   <link rel="stylesheet" href="assets/css/components/profile-products.css?v=20261230-perfil-3">
   <link rel="stylesheet" href="assets/css/components/store-card.css?v=20261230-inicio-18">
   <link rel="stylesheet" href="assets/css/pages/home/products-row.css?v=20261230-inicio-18">
@@ -204,12 +204,22 @@
               <p data-state-error hidden class="doke-error-state">Não foi possível carregar os resultados.</p>
             </div>
             <div class="results-hydration-skeleton doke-page-hydration-skeleton" data-results-hydration-skeleton aria-hidden="true">
-              <div class="results-hydration-skeleton__layout results-layout is-filters-collapsed" data-results-mode="services">
+              <div class="results-hydration-skeleton__layout results-layout" data-results-mode="services">
+                <div class="results-hydration-skeleton__filters doke-card">
+                  <span class="results-hydration-skeleton__heading doke-skeleton-line"></span>
+                  <span class="results-hydration-skeleton__field doke-skeleton-line"></span>
+                  <span class="results-hydration-skeleton__field doke-skeleton-line"></span>
+                  <span class="results-hydration-skeleton__field doke-skeleton-line"></span>
+                  <div class="results-hydration-skeleton__filter-actions">
+                    <span class="results-hydration-skeleton__filter-button doke-skeleton-line"></span>
+                    <span class="results-hydration-skeleton__filter-button doke-skeleton-line"></span>
+                  </div>
+                </div>
                 <div class="results-hydration-skeleton__content results-main">
-                  <div class="results-hydration-skeleton__summary results-summary">
+                  <div class="results-summary">
                     <div class="results-hydration-skeleton__summary-copy results-summary__content">
-                      <span class="results-hydration-skeleton__summary-title doke-skeleton-line"></span>
-                      <span class="results-hydration-skeleton__summary-text doke-skeleton-line"></span>
+                      <h2><span class="results-hydration-skeleton__summary-title doke-skeleton-line"></span></h2>
+                      <p><span class="results-hydration-skeleton__summary-text doke-skeleton-line"></span><span class="results-hydration-skeleton__summary-text doke-skeleton-line"></span></p>
                     </div>
                     <div class="results-summary__stats"><span class="results-hydration-skeleton__count doke-skeleton-line"></span></div>
                   </div>
@@ -545,7 +555,7 @@
     <script src="assets/js/core/navigation-registry.js?v=20261230-inicio-1"></script>
     <script src="assets/js/core/navigation-lifecycle.js?v=20261228-inicio-v1" defer></script>
     <script src="assets/js/core/page-hydration.js?v=20261228-inicio-v1" defer></script>
-    <script src="assets/js/core/app.js?v=h363af4b95c7ee6cb" defer></script>
+    <script src="assets/js/core/app.js?v=h20a6545d038dbd88" defer></script>
     <script src="assets/js/components/support-tickets.js?v=20261230-erro-claro-1" defer></script>
     <script src="assets/js/components/operational-event-toast.js?v=20261230-textos-1" defer></script>
     <script src="assets/js/core/stable-shell-router.js?v=20261230-acentos-1" defer></script>
