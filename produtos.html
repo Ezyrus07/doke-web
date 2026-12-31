@@ -13,7 +13,7 @@
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20261223-conversa-v1"></script>
 
-  <link rel="stylesheet" href="assets/css/pages/produtos-foundation.css?v=20261230-inicio-57">
+  <link rel="stylesheet" href="assets/css/pages/produtos-foundation.css?v=20261230-inicio-59">
   <link rel="stylesheet" href="assets/css/components/cart.css?v=20261230-inicio-31">
   <link rel="stylesheet" href="assets/css/components/delivery-address.css?v=20261230-inicio-49">
   <link rel="stylesheet" href="assets/css/components/rental-box.css?v=20261230-cores-1">
@@ -87,7 +87,16 @@
             <div class="store__categories-rail">
               <button type="button" class="store__arrow doke-action-button" data-store-arrow="prev" aria-label="Ver categorias anteriores" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6.5-5 5 5 5"></path></svg></button>
               <div class="store__categories" data-store-categories role="group" aria-label="Categorias">
-              <span class="doke-skeleton-line store-skeleton__chip"></span><span class="doke-skeleton-line store-skeleton__chip"></span><span class="doke-skeleton-line store-skeleton__chip"></span><span class="doke-skeleton-line store-skeleton__chip"></span><span class="doke-skeleton-line store-skeleton__chip"></span><span class="doke-skeleton-line store-skeleton__chip"></span><span class="doke-skeleton-line store-skeleton__chip"></span>
+                <button type="button" class="store__category doke-choice-button is-active" data-category="" aria-label="Tudo" aria-pressed="true"><span class="store__category-icon"><img alt="" src="assets/images/categorias/produtos/tudo.webp?v=20261230-inicio-57" width="46" height="46"></span><span class="store__category-label">Tudo</span></button>
+                <button type="button" class="store__category doke-choice-button" data-category="comidas" aria-label="Comidas e doces" aria-pressed="false"><span class="store__category-icon"><img alt="" src="assets/images/categorias/produtos/comidas.webp?v=20261230-inicio-57" width="46" height="46"></span><span class="store__category-label">Comidas</span></button>
+                <button type="button" class="store__category doke-choice-button" data-category="beleza" aria-label="Beleza e cuidados" aria-pressed="false"><span class="store__category-icon"><img alt="" src="assets/images/categorias/produtos/beleza.webp?v=20261230-inicio-57" width="46" height="46"></span><span class="store__category-label">Beleza</span></button>
+                <button type="button" class="store__category doke-choice-button" data-category="limpeza" aria-label="Limpeza" aria-pressed="false"><span class="store__category-icon"><img alt="" src="assets/images/categorias/produtos/limpeza.webp?v=20261230-inicio-57" width="46" height="46"></span><span class="store__category-label">Limpeza</span></button>
+                <button type="button" class="store__category doke-choice-button" data-category="casa" aria-label="Casa e decoração" aria-pressed="false"><span class="store__category-icon"><img alt="" src="assets/images/categorias/produtos/casa.webp?v=20261230-inicio-57" width="46" height="46"></span><span class="store__category-label">Casa</span></button>
+                <button type="button" class="store__category doke-choice-button" data-category="moda" aria-label="Roupas e acessórios" aria-pressed="false"><span class="store__category-icon"><img alt="" src="assets/images/categorias/produtos/moda.webp?v=20261230-inicio-57" width="46" height="46"></span><span class="store__category-label">Roupas</span></button>
+                <button type="button" class="store__category doke-choice-button" data-category="artesanato" aria-label="Artesanato" aria-pressed="false"><span class="store__category-icon"><img alt="" src="assets/images/categorias/produtos/artesanato.webp?v=20261230-inicio-57" width="46" height="46"></span><span class="store__category-label">Artesanato</span></button>
+                <button type="button" class="store__category doke-choice-button" data-category="ferramentas" aria-label="Ferramentas e materiais" aria-pressed="false"><span class="store__category-icon"><img alt="" src="assets/images/categorias/produtos/ferramentas.webp?v=20261230-inicio-57" width="46" height="46"></span><span class="store__category-label">Ferramentas</span></button>
+                <button type="button" class="store__category doke-choice-button" data-category="eletronicos" aria-label="Eletrônicos e peças" aria-pressed="false"><span class="store__category-icon"><img alt="" src="assets/images/categorias/produtos/eletronicos.webp?v=20261230-inicio-57" width="46" height="46"></span><span class="store__category-label">Eletrônicos</span></button>
+                <button type="button" class="store__category doke-choice-button" data-category="outros" aria-label="Outros" aria-pressed="false"><span class="store__category-icon"><img alt="" src="assets/images/categorias/produtos/outros.webp?v=20261230-inicio-57" width="46" height="46"></span><span class="store__category-label">Outros</span></button>
             </div>
               <button type="button" class="store__arrow doke-action-button" data-store-arrow="next" aria-label="Ver próximas categorias" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6.5 5 5-5 5"></path></svg></button>
             </div>
@@ -122,7 +131,7 @@
 
   <script src="assets/js/core/navigation-registry.js?v=20261230-inicio-35" defer></script>
   <script src="assets/js/core/navigation-lifecycle.js?v=20261228-inicio-v1" defer></script>
-  <script src="assets/js/core/app.js?v=20261230-inicio-58" defer></script>
+  <script src="assets/js/core/app.js?v=20261230-inicio-59" defer></script>
   <script src="assets/js/core/page-hydration.js?v=20261228-inicio-v1" defer></script>
   <script src="assets/js/components/operational-event-toast.js?v=20261230-textos-1" defer></script>
   <script src="assets/js/core/experience-runtime.js?v=20261228-inicio-v1" defer></script>
@@ -158,7 +167,9 @@
   <script defer src="assets/js/components/live-reload.js?v=20261229-motivo-1"></script>
   <script src="assets/js/components/rental-box.js?v=20261230-cpf-3" defer></script>
   <script defer src="assets/js/components/load-failed.js?v=20261230-tentar-1"></script>
-  <script src="assets/js/pages/produtos.js?v=20261230-inicio-57" defer></script>
+  <script src="assets/js/components/search-sections.js?v=20261230-inicio-59" defer></script>
+  <script src="assets/js/components/store-search.js?v=20261230-inicio-59" defer></script>
+  <script src="assets/js/pages/produtos.js?v=20261230-inicio-59" defer></script>
   <script src="assets/js/services/profile-service.js?v=20261224-textos-v1" defer></script>
   <script src="assets/js/core/notification-event.js?v=20261229-aviso-aluguel-1" defer></script>
   <script src="assets/js/repositories/notifications-repository.js?v=20261229-aviso-venda-v2" defer></script>

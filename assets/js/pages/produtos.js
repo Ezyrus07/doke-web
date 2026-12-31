@@ -71,7 +71,6 @@
     function fail(message) {
       list.replaceChildren();
       list.removeAttribute('aria-busy');
-      if (!names.size) chips.replaceChildren();
       status.textContent = message;
     }
 
@@ -90,10 +89,19 @@
       if (renting) { offer.href = 'vender-produto.html?tipo=aluguel'; offer.textContent = 'Anunciar para alugar'; }
     }
 
+    function bind(api, button, id) {
+      button.addEventListener('click', () => {
+        category = id;
+        chips.querySelectorAll('button').forEach((other) => { other.setAttribute('aria-pressed', String(other === button)); other.classList.toggle('is-active', other === button); });
+        load(api);
+      });
+    }
+
     function chip(api, id, label) {
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = 'store__category';
+      button.className = 'store__category doke-choice-button';
+      button.dataset.category = id;
       const icon = node('span', 'store__category-icon');
       const image = document.createElement('img');
       image.alt = '';
@@ -104,11 +112,7 @@
       button.setAttribute('aria-label', label);
       button.setAttribute('aria-pressed', String(id === category));
       button.classList.toggle('is-active', id === category);
-      button.addEventListener('click', () => {
-        category = id;
-        chips.querySelectorAll('button').forEach((other) => { other.setAttribute('aria-pressed', String(other === button)); other.classList.toggle('is-active', other === button); });
-        load(api);
-      });
+      bind(api, button, id);
       return button;
     }
 
@@ -158,9 +162,31 @@
         });
         return;
       }
-      const categories = await api.from('product_categories').select('id,name').order('sort_order');
-      (categories.data || []).forEach((item) => names.set(item.id, item.name));
-      chips.replaceChildren(chip(api, '', 'Tudo'), ...(categories.data || []).map((item) => chip(api, item.id, item.name))); paintArrows();
+      // As categorias já vêm na página; a lista do banco só redesenha se tiver mudado.
+      const shown = [...chips.querySelectorAll('[data-category]')];
+      shown.forEach((button) => {
+        if (button.dataset.category) names.set(button.dataset.category, button.getAttribute('aria-label'));
+        bind(api, button, button.dataset.category);
+      });
+      paintArrows();
+      api.from('product_categories').select('id,name').order('sort_order').then(({ data }) => {
+        if (!data?.length) return;
+        const same = data.map((item) => item.id + item.name).join() === shown.slice(1).map((button) => button.dataset.category + button.getAttribute('aria-label')).join();
+        names.clear();
+        data.forEach((item) => names.set(item.id, item.name));
+        if (same) return;
+        chips.replaceChildren(chip(api, '', 'Tudo'), ...data.map((item) => chip(api, item.id, item.name)));
+        paintArrows();
+      });
+      root.KontratStoreSearch?.attach({
+        form,
+        input: search,
+        api: renting ? null : api,
+        search: () => load(api),
+        pick: (id) => chips.querySelector('[data-category="' + id + '"]')?.click(),
+        categories: () => [...chips.querySelectorAll('[data-category]')].filter((button) => button.dataset.category)
+          .map((button) => ({ id: button.dataset.category, name: button.textContent, image: button.querySelector('img').getAttribute('src') }))
+      });
       let timer = 0;
       search.addEventListener('input', () => { root.clearTimeout(timer); timer = root.setTimeout(() => load(api), 300); });
       form.addEventListener('submit', (event) => { event.preventDefault(); root.clearTimeout(timer); search.blur(); load(api); });

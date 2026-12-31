@@ -5,20 +5,15 @@
 
   const FIELD = '#doke-shell-search-input';
   const ICON = {
-    back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
-    clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>'
+    back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'
   };
+  const parts = window.KontratSearchSections;
   let run = 0;
 
   // Roxo com azul marca o guia como ajuda inteligente. Cada botão leva o próprio degradê: o de um botão
   // escondido não pinta o outro.
 
-  const node = (tag, className, text) => {
-    const element = document.createElement(tag);
-    if (className) element.className = className;
-    if (text) element.textContent = text;
-    return element;
-  };
+  const { node, section, rows, bought } = parts;
   const button = (className, label, icon, attribute) => {
     const element = node('button', className);
     element.type = 'button';
@@ -44,40 +39,7 @@
     }
   }
 
-  function section(title, action) {
-    const box = node('section', 'search-panel__section');
-    const header = node('div', 'search-panel__header');
-    header.append(node('h2', '', title));
-    if (action) header.append(action);
-    box.append(header);
-    return box;
-  }
-
-  function renderRecent(box) {
-    const terms = window.DokeSearchData?.getSearchHistory() || [];
-    box.replaceChildren();
-    box.hidden = !terms.length;
-    if (!terms.length) return;
-    const clear = node('button', 'doke-btn doke-btn--link', 'Limpar');
-    clear.type = 'button';
-    clear.setAttribute('data-search-clear-history', '');
-    const filled = section('Recentes', clear);
-    terms.forEach((term) => {
-      const row = node('button', 'search-panel__recent');
-      row.type = 'button';
-      row.dataset.searchTerm = term;
-      row.innerHTML = ICON.clock;
-      row.append(node('span', '', term));
-      filled.append(row);
-    });
-    box.append(...filled.childNodes);
-  }
-
-  const rows = async (query) => {
-    const { data, error } = await query;
-    if (error) throw error;
-    return data || [];
-  };
+  const renderRecent = (box) => parts.renderRecent(box, window.DokeSearchData?.getSearchHistory() || []);
 
   async function hired(api, me) {
     const orders = await rows(api.from('orders').select('id,title,service_id,professional_id,client_id,status')
@@ -89,16 +51,6 @@
     });
   }
 
-  async function bought(api, me) {
-    const orders = (await rows(api.from('product_orders').select('id,buyer_id,received_at,refunded_at')
-      .eq('buyer_id', me).order('created_at', { ascending: false }).limit(20)))
-      .filter((order) => order.received_at && !order.refunded_at).slice(0, 3);
-    if (!orders.length) return [];
-    const items = await rows(api.from('product_order_items').select('order_id,product_id,name').in('order_id', orders.map((order) => order.id)));
-    return items.filter((item) => item.product_id)
-      .map((item) => ({ title: item.name || 'Produto', href: `produto.html?id=${encodeURIComponent(item.product_id)}` }));
-  }
-
   async function renderAgain(box) {
     const turn = ++run;
     const api = window.DokeSupabase?.getClient();
@@ -108,17 +60,7 @@
     const found = await Promise.allSettled([hired(api, me), bought(api, me)]);
     if (turn !== run || !box.isConnected) return;
     found.filter((result) => result.status === 'rejected').forEach((result) => console.warn('[KontratSearchPanel]', result.reason));
-    const seen = new Set();
-    const items = found.flatMap((result) => result.value || []).filter((item) => !seen.has(item.href) && seen.add(item.href)).slice(0, 3);
-    if (!items.length) return;
-    const filled = section('Pedir de novo');
-    items.forEach((item) => {
-      const link = node('a', 'search-panel__again', item.title);
-      link.href = item.href;
-      filled.append(link);
-    });
-    box.append(...filled.childNodes);
-    box.hidden = false;
+    parts.renderAgain(box, 'Pedir de novo', found.flatMap((result) => result.value || []));
   }
 
   function open() {
@@ -160,7 +102,7 @@
   });
 
   document.addEventListener('click', (event) => {
-    const target = event.target.closest?.('[data-search-panel-close], [data-search-guide-open], [data-search-clear-history], [data-search-term], .search-panel__again, [data-search-panel] .search-categories__item');
+    const target = event.target.closest?.('[data-search-panel-close], [data-search-guide-open], [data-search-panel] [data-search-clear-history], [data-search-term], .search-panel__again, [data-search-panel] .search-categories__item');
     if (!target) return;
     if (target.matches('[data-search-panel-close]')) {
       close();

@@ -52,6 +52,8 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
       await home.context.close();
       const { context, page, errors } = await open(address, width);
       await ready(page);
+      // A fileira mostra o quadrado e o nome inteiros, sem cortar.
+      assert.equal(await page.evaluate(() => document.querySelector('.store__category-label').getBoundingClientRect().bottom <= document.querySelector('[data-store-categories]').getBoundingClientRect().bottom + 1), true, 'categoria cortada');
       assert.deepEqual(await measure(page, ['.store__category', '.store__category-icon', '.store__category-label']), expected, 'igual ao Início em ' + width);
       const files = await page.evaluate(() => [...document.querySelectorAll('.store__category img')].map((image) => image.getAttribute('src').split('/').pop().split('?')[0]));
       assert.deepEqual(files.slice(0, 3).concat(files.at(-1)), ['tudo.webp', 'comidas.webp', 'beleza.webp', 'outros.webp']);
@@ -64,6 +66,13 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
       if (process.argv[2]) await page.screenshot({ path: process.argv[2] + '/loja-' + width + '.png' });
       await context.close();
     }
+    // Como no Início, as categorias já vêm na página: aparecem sem esperar o banco nem o programa da loja.
+    const still = await browser.newContext({ viewport: { width: 390, height: 800 }, javaScriptEnabled: false });
+    const bare = await still.newPage();
+    await bare.goto(base + '/produtos.html');
+    assert.equal(await bare.locator('.store__category img').count(), 10);
+    assert.equal(await bare.locator('.store-skeleton__chip').count(), 0);
+    await still.close();
     // Quando não cabem todas, a seta leva até as outras.
     const { context, page } = await open('produtos.html', 900);
     await ready(page);
