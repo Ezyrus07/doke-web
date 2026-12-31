@@ -1107,7 +1107,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/messaging-foundation.css?v=hcb2db0b19ef97c71"
   ],
   "/notificacoes.html": [
-    "assets/css/pages/notificacoes-foundation.css?v=20261230-inicio-29"
+    "assets/css/pages/notificacoes-foundation.css?v=hbda7f6e6ff4aa7cd"
   ],
   "/novidades.html": [
     "assets/css/pages/novidades-foundation.css?v=20261230-inicio-29"
@@ -1128,7 +1128,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/admin-order-operations.css?v=20261230-letra-1"
   ],
   "/comunidade.html": [
-    "assets/css/pages/comunidade-foundation.css?v=h1dec5ed124da709b",
+    "assets/css/pages/comunidade-foundation.css?v=h51cd59dd7b78a19c",
     "assets/css/pages/comunidade-ui-foundation.css?v=20261230-letra-1",
     "assets/css/pages/comunidade-post-shell-foundation.css?v=h925224b6e9d2757a"
   ],

@@ -793,7 +793,7 @@ body[data-page="comunidade"] .communities-hydration-skeleton__line {
 
 body[data-page="comunidade"] .communities-hydration-skeleton__line--title {
   inline-size: 72%;
-  block-size: 15px;
+  block-size: var(--community-continue-skeleton-title-height, 15px);
 }
 
 body[data-page="comunidade"] .communities-hydration-skeleton__line--short {
@@ -878,11 +878,23 @@ body[data-page="comunidade"] .community-find__footer > .communities-hydration-sk
   }
 
   body[data-page="comunidade"] .communities-hydration-skeleton__card .communities-hydration-skeleton__line--short {
-    margin-block: 2.5px;
+    margin-block: var(--community-continue-skeleton-meta-margin, 2.5px);
   }
 
   body[data-page="comunidade"] .communities-hydration-skeleton__card .communities-hydration-skeleton__compact-action {
     inline-size: 74px;
+  }
+}
+
+/* No tablet estreito, a continuidade tem duas colunas com espaço para duas linhas de texto. */
+@media (min-width: 561px) and (max-width: 760px) {
+  .communities-hydration-skeleton__card {
+    --community-continue-skeleton-title-height: calc(2 * .98rem * 1.22 - 4px);
+    --community-continue-skeleton-meta-margin: 0;
+  }
+
+  .communities-hydration-skeleton__card .community-activity {
+    min-block-size: 2lh;
   }
 }
 @media (min-width: 1181px) {
@@ -892,7 +904,7 @@ body[data-page="comunidade"] .community-find__footer > .communities-hydration-sk
 }
 
 /* Nos cartões estreitos a descrição quebra em duas linhas. */
-@media (max-width: 1180px) {
+@media (max-width: 560px), (min-width: 761px) and (max-width: 1180px) {
   body[data-page="comunidade"] .community-find__body > .communities-hydration-skeleton__line:not(.communities-hydration-skeleton__line--title) {
     display: block;
     margin-block: 2px;

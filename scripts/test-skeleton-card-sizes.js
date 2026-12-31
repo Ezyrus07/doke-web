@@ -30,7 +30,7 @@ const CARDS = {
   const browser = await chromium.launch();
   const wrong = [];
   try {
-    for (const width of [390, 768, 820, 1280, 1366]) {
+    for (const width of [390, 760, 768, 820, 1280, 1366]) {
       const page = await browser.newPage({ viewport: { width, height: 900 } });
       await page.route((url) => !url.href.startsWith(origin), (route) => route.abort());
       for (const [name, cards] of Object.entries(CARDS)) {

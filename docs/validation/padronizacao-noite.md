@@ -80,3 +80,7 @@ Os PNGs e o inventário JSON ficam na pasta de saída da tarefa, em `noite-antes
 - O editor de perfil profissional e os dois seletores de anúncios abriram no celular. A categoria de Anunciar serviço respondeu ao clique, mas o roteiro não confirmou o menu aberto.
 - Em Comunidade, o cartão de continuidade media 97 px a 768 px e seu esqueleto media 81 px. A linha de membros quebra nessa largura. O cartão e o esqueleto agora reservam duas linhas na faixa compacta do tablet. Ambos mediram 97 px. O teste ganhou verificações em 768 e 1366 px, além das larguras que já cobria.
 - Os testes dos esqueletos de Início, Perfil, Comunidade e Notificações passaram nas larguras cobertas. Uma sondagem extra em 760 px, fora dessa grade, mostrou diferenças nos esqueletos de descoberta da Comunidade e de Notificações, além do cartão de continuidade. Essa faixa merece uma revisão própria.
+
+## Esqueletos em 760 px
+
+O cartão de continuidade da Comunidade passou de 83 para 119 px para acompanhar a quebra do título e da informação de membros. O de descoberta passou de 346 para 327 px, pois a descrição cabe em uma linha. Em Notificações, o espaço da ação abaixo do texto levou o esqueleto de 89 para 129 px. Nas três medições em 760 px, a altura ficou igual à do cartão pronto. O teste mantém a tolerância de 4 px e também cobre 390, 768 e 1366 px.
