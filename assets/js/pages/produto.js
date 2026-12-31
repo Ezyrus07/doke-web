@@ -22,7 +22,15 @@
     // Sem produto para mostrar, o desenho de carregamento sai junto.
     function fail(message) {
       view.querySelector('[data-view-skeleton]')?.remove();
-      status.textContent = message;
+      const text = root.document.createElement('strong');
+      text.className = 'doke-state__title';
+      text.textContent = message;
+      const back = root.document.createElement('a');
+      back.className = 'doke-btn doke-btn--tonal';
+      back.href = 'produtos.html';
+      back.textContent = 'Ver outros produtos';
+      status.classList.add('doke-empty-state');
+      status.replaceChildren(text, back);
     }
 
     // A página só troca o carregamento quando as fotos estão prontas; foto lenta não segura o resto.

@@ -146,7 +146,8 @@
       root.hidden = false;
       document.body.classList.add('doke-system-dialog-open');
       active = { close: onCancel };
-      window.requestAnimationFrame(function () { (choices.length ? optionList.firstChild : type === 'prompt' ? input : confirm).focus(); });
+      // Sem escolha nem campo, o foco fica na janela: num botão ele desenharia um contorno no celular. Enter confirma do mesmo jeito.
+      window.requestAnimationFrame(function () { (choices.length ? optionList.firstChild : type === 'prompt' ? input : surface).focus(); });
       surface.scrollTop = 0;
     });
   }

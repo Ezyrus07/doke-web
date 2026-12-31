@@ -629,6 +629,11 @@ html[data-professional-access-state="allowed"] body:is([data-page="anunciar-serv
   display: none;
 }
 
+/* O aviso recebe o foco para ser lido; não é um controle, então não ganha contorno. */
+.post-service-guard-error:focus {
+  outline: none;
+}
+
 .post-service-guard-error {
   display: grid;
   justify-items: start;

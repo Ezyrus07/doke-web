@@ -478,6 +478,8 @@
       return false;
     };
 
+    let timedOut = false;
+
     const start = () => {
       if (state !== 'idle') return api;
       setState('hydrating');
@@ -491,6 +493,7 @@
       if (watchdogTimer) window.clearTimeout(watchdogTimer);
       watchdogTimer = window.setTimeout(() => {
         if (state !== 'hydrating') return;
+        timedOut = true;
         error(new Error(`Tempo limite de hidratação excedido para ${page}.`), { source: 'watchdog' });
       }, maxDuration);
       return api;
@@ -503,12 +506,15 @@
       startedAt = Date.now();
       skeletonShownAt = 0;
       lastError = null;
+      timedOut = false;
       state = 'idle';
       start();
       return true;
     };
 
     const ready = ({ hasItems } = {}) => {
+      // Os dados chegaram depois do aviso de demora: o erro sai e a página aparece.
+      if (state === 'error' && timedOut) restart();
       lastHasItems = readHasItems(hasItems);
       waitFor.forEach((source) => readySources.add(source));
       finalize();

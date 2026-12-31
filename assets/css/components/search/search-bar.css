@@ -363,3 +363,19 @@ body.doke-mobile-shell-mounted .doke-search-cta.doke-search-cta--beside {
     display: none;
   }
 }
+
+/* No celular, a busca que envia fica como as outras: lupa à esquerda e sem bolinha. */
+@media (max-width: 760px) {
+  .doke-search-pill.doke-search-pill--leading {
+    --doke-search-pill-padding-left: 52px;
+    --doke-search-pill-padding-right: 16px;
+  }
+
+  .doke-search-pill--leading .doke-search-pill__button {
+    right: auto;
+    left: var(--doke-search-pill-button-offset);
+    background: transparent;
+    color: var(--color-primary);
+    box-shadow: none;
+  }
+}
