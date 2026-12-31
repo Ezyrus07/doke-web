@@ -52,6 +52,10 @@
         if (error) console.warn('[KontratTrustLine]', error);
         if (error || !data) reads.delete(id);
         return error ? null : data;
+      }).catch((error) => {
+        console.warn('[KontratTrustLine]', error);
+        reads.delete(id);
+        return null;
       }));
     }
     return reads.get(id);

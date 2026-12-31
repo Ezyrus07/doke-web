@@ -296,17 +296,8 @@ body.search-results-body .results-searchbar .doke-results-search__dropdown {
   box-shadow: var(--doke-overlay-shadow);
 }
 
-/* Header-to-search parity with index.html.
- * Home owns a 6px header trailing margin plus the hero's responsive leading
- * space. Resultados mirrors both instead of compensating inside the card. */
+/* A busca fica no mesmo lugar e com a mesma altura da do Início (test-results-search-parity.js). */
 @media (min-width: 761px) {
-  body.search-results-body
-    > .app-shell
-    > .page
-    > .app-header.app-header--results {
-    margin-block: 0 6px;
-  }
-
   body.search-results-body > .app-shell > .page > .page__content {
     padding-top: 22px;
   }
@@ -319,8 +310,25 @@ body.search-results-body .results-searchbar .doke-results-search__dropdown {
     padding-top: 0;
   }
 
+}
+
+@media (min-width: 1025px) {
   body.search-results-body .results-searchbar[data-results-searchbox] {
     padding-block-start: clamp(8px, 1.6vw, 16px);
+  }
+}
+
+@media (min-width: 1025px) and (max-width: 1365px) {
+  body.search-results-body .results-searchbar .home-search-hero__field {
+    min-height: 66px;
+    padding: 10px 78px 10px 58px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+  body.search-results-body .results-searchbar .home-search-hero__field {
+    min-height: 60px;
+    padding: 10px 72px 10px 18px;
   }
 }
 

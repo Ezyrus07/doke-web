@@ -393,6 +393,30 @@
     return Object.assign({}, base, { active: active });
   }
 
+  // Lados, Carteira e nome das abas de Pedidos. Vale para a tela aberta direto e para a que o roteador
+  // ainda vai colocar no lugar: assim o cabeçalho nasce junto com o esqueleto, sem um segundo desenho.
+  function applyOrdersHead(scope, value) {
+    var side = scope.querySelector('[data-orders-side]');
+    if (!side) return;
+    var search = value ? new URL(String(value), window.location.origin).search : window.location.search;
+    var sales = /[?&]aba=vendas(&|#|$)/.test(search || '');
+    // Aberta direto, a sessão ainda não carregou: vale o papel lido antes do primeiro desenho.
+    var professional = isProfessionalUser(currentUser()) || document.documentElement.dataset.ordersRole === 'professional';
+    side.closest('.orders-page').dataset.side = sales ? 'sales' : 'purchases';
+    var wallet = scope.querySelector('[data-orders-wallet]');
+    if (wallet) wallet.hidden = !sales;
+    // Quem só compra não tem o que escolher.
+    side.hidden = !professional;
+    Array.prototype.forEach.call(side.querySelectorAll('a'), function (link) {
+      var active = (link.dataset.side === 'sales') === sales;
+      link.classList.toggle('is-active', active);
+      if (active) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+    var label = scope.querySelector('[data-orders-kind-label]');
+    if (label) label.textContent = sales ? 'Vendas e aluguéis' : 'Compras e aluguéis';
+  }
+
   window.DokeNavigationRegistry = {
     version: '20260719-profile-destination-v1',
     normalizePath: normalizePath,
@@ -403,6 +427,7 @@
     isOtherPersonProfile: function (value) { return isOtherPersonProfile(normalizePath(value), value); },
     isActive: isActive,
     isSalesView: isSalesView,
+    applyOrdersHead: applyOrdersHead,
     isProfessionalUser: function (user) { return isProfessionalUser(user || currentUser()); },
     getItemsForSurface: getItemsForSurface,
     getOwnerProfileUrl: getOwnerProfileUrl,
@@ -411,4 +436,5 @@
     getInternalPaths: getInternalPaths,
     getPageConfig: getPageConfig
   };
+  if (typeof document !== 'undefined') applyOrdersHead(document);
 })();

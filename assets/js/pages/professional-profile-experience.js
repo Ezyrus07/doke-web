@@ -98,7 +98,8 @@
     var verifiedBadge = document.querySelector('[data-professional-verified-badge]');
     if (verifiedBadge) verifiedBadge.hidden = professionalProfile.verificationStatus !== 'verified';
     // Mesma linha e mesma cor de borda que os visitantes veem.
-    window.KontratTrustLine?.show(document.querySelector('[data-trust-line]'), userProfile.id || professionalProfile.userId || sessionUser.id, ['rating', 'since']);
+    // A tela só aparece com ela, para o anel da foto não surgir depois.
+    var trustReady = window.KontratTrustLine?.show(document.querySelector('[data-trust-line]'), userProfile.id || professionalProfile.userId || sessionUser.id, ['rating', 'since']);
 
     if (Doke.professionalServicesSection && typeof Doke.professionalServicesSection.render === 'function') {
       Doke.professionalServicesSection.render({
@@ -110,10 +111,12 @@
     window.DokeInitProfileQuoteTemplateMetrics?.((payload.services || []).filter(function (service) {
       return service.status !== 'draft';
     }));
-    return mediaReady;
+    return Promise.all([mediaReady, trustReady]);
   }
 
   function loadProfessionalContext(profileId) {
+    // A leitura da reputação sai junto com as outras; o desenho reaproveita a resposta.
+    window.KontratTrustLine?.load(profileId);
     var profilePromise = Doke.services && Doke.services.profile && typeof Doke.services.profile.getById === 'function'
       ? Promise.resolve(Doke.services.profile.getById(profileId))
       : Promise.resolve((Doke.session && Doke.session.getCurrentUser && Doke.session.getCurrentUser()) || null).then(function (user) {

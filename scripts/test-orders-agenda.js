@@ -52,7 +52,7 @@ function fake({ data, fail, hang }) {
   };
   window.DokeSupabase = { getClient: () => ({ auth: { getSession: async () => ({ data: { session: { user: { id: 'eu' } } } }) }, from: query,
     rpc: async () => ({ data: null, error: null }) }) };
-  window.DokeNavigationRegistry = { isSalesView: () => false, isProfessionalUser: () => true };
+  window.DokeNavigationRegistry = { isSalesView: () => false, isProfessionalUser: () => true, applyOrdersHead: (scope) => { scope.querySelector('[data-orders-side]').hidden = false; scope.querySelector('.orders-page').dataset.side = 'purchases'; } };
 }
 
 (async () => {

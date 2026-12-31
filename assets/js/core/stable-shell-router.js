@@ -1127,6 +1127,7 @@ function replaceShell(nextDoc, path) {
       }
       if (id !== navigationId) return;
       prepareRouteDocument(nextDoc, path, visualMode);
+      window.DokeNavigationRegistry?.applyOrdersHead?.(nextDoc, url.href);
       setRouteVisualMode(visualMode);
       replaceShell(nextDoc, path);
       Doke.syncHeaderLocation?.();

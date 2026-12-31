@@ -8,23 +8,12 @@
     if (!section) return;
     const page = section.closest('.orders-page');
     const sales = root.DokeNavigationRegistry?.isSalesView() === true;
-    page.dataset.side = sales ? 'sales' : 'purchases';
-    const wallet = page.querySelector('[data-orders-wallet]');
-    if (wallet) wallet.hidden = !sales;
-    // Quem só compra não tem o que escolher.
+    root.DokeNavigationRegistry?.applyOrdersHead(document);
     const sides = page.querySelector('[data-orders-side]');
-    sides.hidden = root.DokeNavigationRegistry?.isProfessionalUser() !== true;
-    sides.querySelectorAll('a').forEach((link) => {
-      const active = (link.dataset.side === 'sales') === sales;
-      link.classList.toggle('is-active', active);
-      if (active) link.setAttribute('aria-current', 'page');
-      else link.removeAttribute('aria-current');
-    });
     // Serviço tem aba própria; produto e aluguel dividem a outra, como em Compras e aluguéis da página de Produtos.
     const rentals = page.querySelector('[data-orders-rentals]');
     const bar = page.querySelector('[data-orders-kind]');
     const head = page.querySelector('.orders-head');
-    bar.querySelector('[data-orders-kind-label]').textContent = sales ? 'Vendas e aluguéis' : 'Compras e aluguéis';
     const agenda = page.querySelector('[data-orders-agenda]');
     // O botão da agenda vira a saída dela e devolve a pessoa à aba de onde veio.
     const agendaButton = head.querySelector('button[data-kind="agenda"]');

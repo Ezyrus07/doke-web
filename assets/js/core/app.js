@@ -1095,7 +1095,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/components/profile-products.css?v=20261230-perfil-3",
     "assets/css/components/store-card.css?v=20261230-inicio-18",
     "assets/css/pages/home/products-row.css?v=20261230-inicio-18",
-    "assets/css/pages/search-results.css?v=20261230-inicio-29"
+    "assets/css/pages/search-results.css?v=20261230-inicio-35"
   ],
   "/pedidos.html": [
     "assets/css/pages/pedidos-foundation.css?v=20261230-inicio-29",
@@ -1167,7 +1167,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/home/search.js",
     "assets/js/pages/search/ai-search.js?v=20261230-ia-1",
     "assets/js/pages/home/search-guide.js?v=20261230-paginas-1",
-    "assets/js/pages/home/search-panel.js?v=20261230-ia-8",
+    "assets/js/pages/home/search-panel.js?v=20261230-inicio-35",
     "assets/js/components/cep-dialog.js?v=20261214-cep-v1",
     "assets/js/pages/home.js?v=20261230-exemplo-1"
   ],
@@ -1190,7 +1190,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/components/profile-products.js?v=20261230-perfil-2",
     "assets/js/components/payment/test-payment-dialog.js?v=20261230-cpf-3",
     "assets/js/components/product-orders.js?v=20261230-denovo-1",
-    "assets/js/components/orders-products.js?v=20261230-tentar-1",
+    "assets/js/components/orders-products.js?v=20261230-inicio-35",
     "assets/js/components/compare-proposals.js?v=20261229-revisao-v1",
     "assets/js/pages/pedidos.js?v=20261230-singular-1"
   ],

@@ -137,7 +137,8 @@
     var verified = document.querySelector('[data-public-professional-verified-badge]');
     if (verified) verified.hidden = professionalProfile.verificationStatus !== 'verified';
     // Selo e trabalhos já estão na tela; faltam a nota e desde quando.
-    window.KontratTrustLine?.show(document.querySelector('[data-trust-line]'), ownerId, ['rating', 'since']);
+    // A tela só aparece com ela, para o anel da foto não surgir depois.
+    var trustReady = window.KontratTrustLine?.show(document.querySelector('[data-trust-line]'), ownerId, ['rating', 'since']);
 
     if (Doke.professionalServicesSection && typeof Doke.professionalServicesSection.render === 'function') {
       Doke.professionalServicesSection.render({
@@ -146,10 +147,12 @@
         countSelector: '[data-public-professional-services-count]'
       });
     }
-    return mediaReady;
+    return Promise.all([mediaReady, trustReady]);
   }
 
   function load(profileId) {
+    // A leitura da reputação sai junto com as outras; o desenho reaproveita a resposta.
+    window.KontratTrustLine?.load(profileId);
     var profileApi = Doke.services && Doke.services.profile;
     var profileRepo = Doke.repositories && Doke.repositories.professionalProfiles;
     var servicesApi = Doke.services && Doke.services.services;
