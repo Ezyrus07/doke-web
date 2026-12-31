@@ -50,12 +50,12 @@ const row = { verification_status: 'verified', completed_orders_count: 12, revie
   const retry = node(); await show(retry, id.replace(/^a/, 'b'), ['jobs']);
   assert.match(retry.innerHTML, /12 serviços concluídos/, 'depois de uma falha, lê de novo');
 
-  // Nos números do perfil a nota é um número como os outros, e abre as avaliações.
+  // No topo do perfil a nota fica embaixo do nome, e abre as avaliações.
   answer = { data: row, error: null };
   const stat = { dataset: { trustStat: '' }, hidden: true, innerHTML: '' };
   await show(stat, id.replace(/^a/, 'e'), ['rating']);
   assert.equal(stat.hidden, false);
-  assert.match(stat.innerHTML, /<dt>8 avaliações<\/dt><dd>4,9<\/dd><a [^>]*href="#profile-reviews" data-profile-area/);
+  assert.match(stat.innerHTML, /<a [^>]*href="#profile-reviews" data-profile-area>.*<b>4,9<\/b> · 8 avaliações<\/a>/);
   answer = { data: { ...row, reviews_count: 0 }, error: null };
   const none = { dataset: { trustStat: '' }, hidden: false, innerHTML: 'x' };
   await show(none, id.replace(/^a/, 'f'), ['rating']);
@@ -78,7 +78,7 @@ const row = { verification_status: 'verified', completed_orders_count: 12, revie
 
   for (const file of ['perfil.html', 'perfil-profissional.html']) {
     const html = fs.readFileSync(path.join(root, file), 'utf8');
-    assert.match(html, /data-trust-stat/, file + ': nota nos números');
+    assert.match(html, /data-trust-stat/, file + ': nota embaixo do nome');
     assert.match(html, /id="profile-reviews"[^>]*>\s*<p class="kontrat-trust-line"/, file + ': reputação e data dentro das avaliações');
   }
 

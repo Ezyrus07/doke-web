@@ -69,13 +69,12 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-hero__cover-i
 
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-hero__identity,
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-hero__identity {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: 0 clamp(18px, 3vw, 34px) clamp(16px, 2.2vw, 22px);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: clamp(14px, 2vw, 22px);
+  padding: 0 clamp(18px, 3vw, 34px) 14px;
   margin-top: -56px;
-  text-align: center;
 }
 
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-avatar,
@@ -125,11 +124,12 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-pro
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
+  align-content: start;
   gap: 4px 8px;
   min-width: 0;
   max-inline-size: 100%;
   overflow: hidden;
+  padding-top: 64px;
 }
 
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-heading__meta,
@@ -235,9 +235,11 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-pro
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
   gap: 10px;
-  inline-size: min(100%, 420px);
+  inline-size: min(calc(100% - 2 * clamp(18px, 3vw, 34px)), 420px);
+  box-sizing: border-box;
+  padding: 0 0 8px;
+  margin-inline: clamp(18px, 3vw, 34px);
 }
 
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-action,
@@ -256,8 +258,7 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-reputation,
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-reputation {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px clamp(18px, 4vw, 44px);
+  gap: 8px clamp(18px, 3vw, 32px);
   margin: 0;
   padding: 0 clamp(18px, 3vw, 34px) clamp(12px, 1.6vw, 16px);
 }
@@ -265,9 +266,9 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-pro
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-reputation__item,
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-reputation__item {
   display: flex;
-  flex-direction: column-reverse;
-  align-items: center;
-  gap: 2px;
+  flex-direction: row-reverse;
+  align-items: baseline;
+  gap: 5px;
 }
 
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-reputation__item[hidden] {
@@ -292,7 +293,6 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-pro
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-tabs,
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-tabs {
   display: flex;
-  justify-content: safe center;
   gap: 18px;
   overflow-x: auto;
   margin-inline: clamp(18px, 3vw, 34px);
@@ -377,10 +377,27 @@ body.profile-page-shell[data-profile-contract="clean-v1"]:has(#profile-ads:targe
 
   body.profile-page-shell[data-profile-contract="clean-v1"] .profile-avatar,
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-avatar {
-    width: 104px;
+    width: 88px;
     border-width: 4px;
   }
 
+}
+
+@media (max-width: 560px) {
+  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-heading h1,
+body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-heading .profile-loading-heading-title {
+    font-size: 1.35rem;
+  }
+
+  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-reputation,
+body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-reputation {
+    justify-content: space-between;
+  }
+
+  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-actions,
+body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-actions {
+    inline-size: calc(100% - 2 * clamp(18px, 3vw, 34px));
+  }
 }
 
 @media (max-width: 520px) {

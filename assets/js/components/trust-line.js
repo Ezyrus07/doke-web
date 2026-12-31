@@ -50,10 +50,10 @@
     return list.join('');
   }
 
-  // Nos números do perfil a nota é um número como os outros; tocar abre as avaliações.
+  // No topo do perfil a nota fica embaixo do nome; tocar abre as avaliações.
   function stat(row) {
     const [score, count] = (describe(row, ['rating'])[0] || '').split(' · ');
-    return score ? `<dt>${count}</dt><dd>${score}</dd><a class="doke-action-button" href="#profile-reviews" data-profile-area aria-label="Ver avaliações"></a>` : '';
+    return score ? `<a class="kontrat-trust-score" href="#profile-reviews" data-profile-area><span aria-hidden="true">★</span><b>${score}</b> · ${count}</a>` : '';
   }
 
   // Uma leitura por profissional; falha ou linha que não se pode ver não ficam guardadas.

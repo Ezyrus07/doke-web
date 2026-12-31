@@ -25,7 +25,7 @@
     />
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
     <link
-      href="assets/css/pages/professional-profile-editor.css?v=20261230-inicio-79"
+      href="assets/css/pages/professional-profile-editor.css?v=20261230-inicio-80"
       rel="stylesheet"
     />
     <link
@@ -48,7 +48,7 @@
     <link rel="stylesheet" href="assets/css/components/rental-box.css?v=20261230-cores-1">
   <link rel="stylesheet" href="assets/css/components/overlays/system-dialog.css?v=20261230-inicio-70">
   <link rel="stylesheet" href="assets/css/components/publication-share.css?v=20261230-chats-1">
-  <link href="assets/css/components/follow-list.css?v=20261230-inicio-79" rel="stylesheet"/>
+  <link href="assets/css/components/follow-list.css?v=20261230-inicio-80" rel="stylesheet"/>
 </head>
   <body
     class="doke-app-shell-page app-shell-page internal-shell-page profile-page-shell professional-profile-shell doke-flow doke-profile-flow has-global-header"
@@ -337,17 +337,12 @@
                 </div>
                 <div class="profile-skel-geom-profile-heading">
                   <p class="profile-skel-geom-profile-heading__meta"><span class="profile-loading-text"><span class="profile-loading-sizing">@perfil · Salvador, BA</span><span class="doke-page-hydration-skeleton__block profile-loading-label"></span></span></p>
+<p class="kontrat-trust-line"><span class="profile-loading-text"><span class="profile-loading-sizing">★ 4,8 · 4 avaliações</span><span class="doke-page-hydration-skeleton__block profile-loading-label"></span></span></p>
                   <div class="profile-loading-heading-title"><span class="profile-loading-text"><span class="profile-loading-sizing">@usuario</span><span class="doke-page-hydration-skeleton__block profile-loading-label"></span></span></div>
                   <div class="profile-skel-geom-profile-badges"><span class="doke-badge doke-badge--verified profile-loading-control">Identidade verificada<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span></div>
                 </div>
-                <div class="profile-skel-geom-profile-actions">
-                  <span class="doke-btn doke-btn--soft profile-skel-geom-profile-action profile-loading-control">
-                    Editar perfil
-                  <span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
-                </div>
               </div>
-              <dl class="profile-skel-geom-profile-reputation"><div class="profile-skel-geom-profile-reputation__item"><dt><span class="profile-loading-text"><span class="profile-loading-sizing">4 avaliações</span><span class="doke-page-hydration-skeleton__block profile-loading-label"></span></span></dt><dd><span class="profile-loading-text"><span class="profile-loading-sizing">4,8</span><span class="doke-page-hydration-skeleton__block profile-loading-label"></span></span></dd></div>
-                <div class="profile-skel-geom-profile-reputation__item">
+              <dl class="profile-skel-geom-profile-reputation">                <div class="profile-skel-geom-profile-reputation__item">
                   <dt><span class="profile-loading-text"><span class="profile-loading-sizing">Seguidores</span><span class="doke-page-hydration-skeleton__block profile-loading-label"></span></span></dt>
                   <dd><span class="profile-loading-text"><span class="profile-loading-sizing">0</span><span class="doke-page-hydration-skeleton__block profile-loading-label"></span></span></dd>
                 </div>
@@ -360,6 +355,11 @@
                   <dd><span class="profile-loading-text"><span class="profile-loading-sizing">0</span><span class="doke-page-hydration-skeleton__block profile-loading-label"></span></span></dd>
                 </div>
               </dl>
+<div class="profile-skel-geom-profile-actions">
+                  <span class="doke-btn doke-btn--soft profile-skel-geom-profile-action profile-loading-control">
+                    Editar perfil
+                  <span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+                </div>
               <span class="profile-skel-geom-profile-tabs">
                 <span class="profile-skel-geom-profile-tabs__item doke-tab-pill profile-loading-control">Anúncios<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
 <span class="profile-skel-geom-profile-tabs__item doke-tab-pill profile-loading-control">Produtos<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
@@ -435,6 +435,7 @@
                   <p class="profile-heading__meta" data-professional-meta="">
                     Carregando informações…
                   </p>
+<p class="kontrat-trust-line" data-trust-line data-trust-stat data-trust-photo=".profile-avatar--editable" hidden></p>
 
                   <h1 data-professional-name="" id="profile-title">
                     Perfil profissional
@@ -447,21 +448,8 @@
                       >Identidade verificada</span
                     >                  </div>
                 </div>
-                <div
-                  aria-label="Ações do perfil profissional"
-                  class="profile-actions"
-                >
-                  <button
-                    class="doke-btn doke-btn--soft profile-action"
-                    data-professional-edit-action=""
-                    type="button"
-                  >
-                    Editar perfil
-                  </button>
-                </div>
               </div>
               <dl aria-label="Números do perfil" class="profile-reputation">
-                <div class="profile-reputation__item" data-trust-line data-trust-stat data-trust-photo=".profile-avatar--editable" hidden></div>
                 <div class="profile-reputation__item">
                   <dt>Seguidores</dt>
                   <dd data-professional-followers="">—</dd>
@@ -478,6 +466,18 @@
                   <button type="button" class="doke-action-button" data-open-jobs aria-label="Ver os trabalhos feitos"></button>
                 </div>
               </dl>
+<div
+                  aria-label="Ações do perfil profissional"
+                  class="profile-actions"
+                >
+                  <button
+                    class="doke-btn doke-btn--soft profile-action"
+                    data-professional-edit-action=""
+                    type="button"
+                  >
+                    Editar perfil
+                  </button>
+                </div>
               <nav aria-label="Seções do perfil" class="profile-tabs">
                 <a
                   aria-controls="profile-ads"
@@ -1169,7 +1169,7 @@
     ></script>
     <script
       defer=""
-      src="assets/js/core/app.js?v=20261230-inicio-79"
+      src="assets/js/core/app.js?v=20261230-inicio-80"
     ></script>
     <script src="assets/js/components/support-tickets.js?v=20261230-erro-claro-1" defer></script>
     <script
@@ -1367,7 +1367,7 @@
       defer
       src="assets/js/pages/profile/profile-quote-template-metrics.js?v=20261230-inicio-79"
     ></script>
-    <script defer src="assets/js/components/trust-line.js?v=20261230-inicio-79"></script>
+    <script defer src="assets/js/components/trust-line.js?v=20261230-inicio-80"></script>
     <script defer src="assets/js/components/follow-list.js?v=20261230-inicio-70"></script>
     <script
       defer=""

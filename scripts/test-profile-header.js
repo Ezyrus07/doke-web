@@ -1,5 +1,5 @@
 'use strict';
-// Topo do perfil: capa no fundo, foto e nome no meio, números juntos e abas com um traço.
+// Topo do perfil: capa no fundo, foto à esquerda com o nome e a nota ao lado, números numa linha e abas com um traço.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
@@ -39,38 +39,37 @@ const root = path.resolve(__dirname, '..');
             }
             document.querySelectorAll('[data-profile-hydration-skeleton], [data-professional-profile-hydration-skeleton]').forEach((node) => node.remove());
             hero.querySelector('h1').textContent = '@gabriel';
+            const score = hero.querySelector('.profile-heading [data-trust-stat]');
+            if (score) { score.hidden = false; score.innerHTML = '<a class="kontrat-trust-score" href="#profile-reviews" data-profile-area><span aria-hidden="true">★</span><b>4,8</b> · 4 avaliações</a>'; }
             const meta = hero.querySelector('.profile-heading__meta');
             meta.textContent = 'Gabriel Antônio · Salvador, BA';
             const badge = hero.querySelector('.profile-badges .doke-badge');
             if (badge) badge.hidden = false;
-            hero.querySelectorAll('.profile-reputation__item').forEach((item) => {
-              item.hidden = false;
-              if (item.hasAttribute('data-trust-stat')) item.innerHTML = '<dt>4 avaliações</dt><dd>4,8</dd><a class="doke-action-button" href="#profile-reviews" data-profile-area></a>';
-              else item.querySelector('dd').textContent = '3';
-            });
+            hero.querySelectorAll('.profile-reputation__item').forEach((item) => { item.hidden = false; item.querySelector('dd').textContent = '3'; });
             const box = (node) => node.getBoundingClientRect();
-            const all = box(hero), middle = all.left + all.width / 2;
-            const off = (node) => Math.round(box(node).left + box(node).width / 2 - middle);
+            const all = box(hero);
+            const inset = (node) => Math.round(box(node).left - all.left);
             const cover = box(hero.querySelector('.profile-hero__cover'));
             const avatar = hero.querySelector('.profile-avatar');
+            const name = hero.querySelector('h1');
             const action = hero.querySelector('.profile-actions');
+            const stats = hero.querySelector('.profile-reputation');
             const item = hero.querySelector('.profile-reputation__item');
             const tabs = [...hero.querySelectorAll('.profile-tabs__item')];
             const active = getComputedStyle(tabs[0]), other = getComputedStyle(tabs[1]);
-            const stats = hero.querySelector('.profile-reputation');
-            const items = stats ? [...stats.children] : [];
-            const name = hero.querySelector('h1');
             return {
               cover: Math.round(cover.height),
-              avatarOff: off(avatar),
+              avatarInset: inset(avatar),
               overlaps: box(avatar).top < cover.bottom && box(avatar).bottom > cover.bottom,
-              nameOff: badge ? Math.round((box(name).left + box(badge).right) / 2 - middle) : off(name),
+              nameBeside: box(name).left >= box(avatar).right && box(name).top >= cover.bottom - 2,
+              score: score ? box(score).top >= box(name).bottom - 2 && box(score).left >= box(avatar).right : null,
               badge: badge ? Math.round(box(badge).width) : null,
               badgeBeside: badge ? Math.abs((box(badge).top + box(badge).height / 2) - (box(name).top + box(name).height / 2)) < 16 : null,
-              actionOff: off(action), actionWidth: Math.round(box(action).width),
-              statsOff: items.length ? Math.round((box(items[0]).left + box(items[items.length - 1]).right) / 2 - middle) : 0,
-              heights: [...new Set([...hero.querySelectorAll('.profile-reputation__item')].map((node) => Math.round(box(node).height)))],
-              numberOnTop: item ? box(item.querySelector('dd')).bottom <= box(item.querySelector('dt')).top + 2 : null,
+              actionInset: inset(action), actionWidth: Math.round(box(action).width),
+              actionLast: stats ? box(action).top >= box(stats).bottom - 2 : box(action).top >= box(avatar).bottom - 2,
+              statsInset: item ? inset(item) : null,
+              oneLine: item ? Math.abs(box(item.querySelector('dd')).bottom - box(item.querySelector('dt')).bottom) <= 4 && box(item.querySelector('dd')).right <= box(item.querySelector('dt')).left : null,
+              tabInset: inset(tabs[0]),
               tab: [active.borderBottomColor, other.borderBottomColor, active.backgroundColor],
               line: [active.borderBottomWidth, active.borderTopLeftRadius],
               solid: hero.querySelectorAll('.profile-actions .doke-btn--primary').length,
@@ -81,13 +80,16 @@ const root = path.resolve(__dirname, '..');
           const where = url + ' ' + options.viewport.width;
           try {
             assert.ok(found.cover >= 100, 'capa no fundo');
-            assert.ok(Math.abs(found.avatarOff) <= 3 && found.overlaps, 'foto no meio, sobre a capa');
-            assert.ok(Math.abs(found.nameOff) <= 4, 'nome no meio');
+            assert.ok(found.avatarInset >= 8 && found.avatarInset <= 40 && found.overlaps, 'foto à esquerda, sobre a capa');
+            assert.ok(found.nameBeside, 'nome ao lado da foto, abaixo da capa');
+            if (url !== 'meu-perfil.html') assert.equal(found.score, true, 'nota embaixo do nome');
             if (found.badge !== null) assert.ok(found.badge <= 30 && found.badgeBeside, 'selo pequeno ao lado do nome');
-            assert.ok(Math.abs(found.actionOff) <= 3 && found.actionWidth <= 440, 'botões no meio, sem atravessar a tela');
-            assert.ok(Math.abs(found.statsOff) <= 6, 'números no meio');
-            if (found.numberOnTop !== null) assert.ok(found.numberOnTop, 'número em cima do nome dele');
-            assert.ok(found.heights.length <= 1, 'os números têm a mesma altura');
+            assert.ok(found.actionLast && Math.abs(found.actionInset - found.avatarInset) <= 4 && found.actionWidth <= 440, 'botões por último, alinhados com a foto');
+            if (found.statsInset !== null) {
+              assert.ok(Math.abs(found.statsInset - found.avatarInset) <= 4, 'números alinhados com a foto');
+              assert.ok(found.oneLine, 'número e nome na mesma linha');
+            }
+            assert.ok(Math.abs(found.tabInset - found.avatarInset) <= 4, 'abas começam na mesma margem');
             assert.ok(found.tab[0] !== found.tab[1] && found.tab[2] === 'rgba(0, 0, 0, 0)', 'aba escolhida só com o traço');
             assert.deepEqual(found.line, ['3px', '0px'], 'o traço aparece, reto');
             assert.equal(found.mark, 0, 'capa sem marca escrita');

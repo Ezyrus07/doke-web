@@ -53,9 +53,9 @@ const watch = () => {
   const look = () => {
     const title = document.querySelector('.profile-heading h1');
     if (title && title.getClientRects().length && getComputedStyle(title).visibility !== 'hidden') {
-      const score = document.querySelector('.profile-reputation [data-trust-stat]');
+      const score = document.querySelector('.profile-heading [data-trust-stat]');
       window.__primeiro = {
-        nota: score && score.getClientRects().length ? score.querySelector('dd')?.textContent || '' : '',
+        nota: score && score.getClientRects().length ? score.querySelector('b')?.textContent || '' : '',
         anel: document.querySelector('[data-trust-line]').dataset.trustPhoto && document.querySelector(document.querySelector('[data-trust-line]').dataset.trustPhoto)?.dataset.reputation || ''
       };
       return;
