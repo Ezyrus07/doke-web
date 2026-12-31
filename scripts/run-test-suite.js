@@ -10,7 +10,7 @@ const known = new Set(fs.readFileSync(knownFile, 'utf8').split(/\r?\n/).filter((
 const tests = fs.readdirSync(__dirname).filter((name) => /^test-.*\.m?js$/.test(name)).sort();
 const failed = new Set();
 
-// Os que abrem navegador pesam na memória; os outros só leem arquivos e podem ir mais de uma vez.
+// Testes de navegador e subprocessos rodam sozinhos para evitar disputa por memória.
 const heavy = (name) => /playwright|spawn|execFile/.test(fs.readFileSync(path.join(__dirname, name), 'utf8'));
 const run = (name) => new Promise((done) => {
   const child = spawn(process.execPath, [path.join(__dirname, name)], { cwd: root, stdio: 'ignore', timeout: 100000 });
@@ -20,7 +20,7 @@ const run = (name) => new Promise((done) => {
 (async () => {
   const lanes = (names, size) => Promise.all(Array.from({ length: size }, async () => { while (names.length) await run(names.shift()); }));
   await lanes(tests.filter((name) => !heavy(name)), 8);
-  await lanes(tests.filter(heavy), 4);
+  await lanes(tests.filter(heavy), 1);
   // Com o computador cheio, um teste pode estourar o tempo: quem falhou de novo tem a segunda chance sozinho, e isso é dito.
   const alone = [];
   for (const name of [...failed].filter((item) => !known.has(item)).sort()) {

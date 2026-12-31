@@ -31,7 +31,7 @@
     "activeHtmlPages": 36,
     "repositories": 28,
     "backendModules": 15,
-    "migrations": 366,
+    "migrations": 369,
     "packageScripts": 1022,
     "staging": {
       "publicTotal": 45,
@@ -221,7 +221,7 @@
       "id": "GOV-001",
       "name": "Governança, arquitetura e comando central",
       "maturity": 4,
-      "filesMatched": 1513,
+      "filesMatched": 1522,
       "sampleFiles": [
         "docs/ACTIVE-CONTRACTS-INDEX.md",
         "docs/API-ADAPTER-CONTRACT.md",
@@ -251,12 +251,12 @@
       ],
       "missingRequiredPaths": [],
       "signals": {
-        "localStorage": 381,
-        "sessionStorage": 95,
-        "mock": 617,
+        "localStorage": 387,
+        "sessionStorage": 97,
+        "mock": 616,
         "network": 304,
         "directSupabase": 232,
-        "todo": 50
+        "todo": 51
       },
       "signalFiles": {
         "localStorage": [
@@ -725,6 +725,10 @@
             "count": 1
           },
           {
+            "file": "scripts/test-orders-head-first-paint.js",
+            "count": 1
+          },
+          {
             "file": "scripts/test-orders-role-reload-contract.js",
             "count": 1
           },
@@ -773,6 +777,10 @@
             "count": 1
           },
           {
+            "file": "scripts/test-profile-reputation-first-paint.js",
+            "count": 1
+          },
+          {
             "file": "scripts/test-profile-settings-navigation-lifecycle-contract.js",
             "count": 1
           },
@@ -813,11 +821,19 @@
             "count": 1
           },
           {
+            "file": "scripts/test-saved-address-reuse.js",
+            "count": 1
+          },
+          {
             "file": "scripts/test-sched-001-c01b-frontend-canonical-schedule-read-model.js",
             "count": 1
           },
           {
             "file": "scripts/test-search-panel.js",
+            "count": 2
+          },
+          {
+            "file": "scripts/test-search-recent-list.js",
             "count": 2
           },
           {
@@ -855,6 +871,10 @@
           {
             "file": "scripts/test-session-notify-once.js",
             "count": 2
+          },
+          {
+            "file": "scripts/test-settings-address.js",
+            "count": 1
           },
           {
             "file": "scripts/test-staging-frontend-authority-policy.js",
@@ -1129,6 +1149,10 @@
           {
             "file": "scripts/test-search-panel.js",
             "count": 1
+          },
+          {
+            "file": "scripts/test-search-recent-list.js",
+            "count": 2
           },
           {
             "file": "scripts/test-search-results-server-surface-runtime.js",
@@ -1810,10 +1834,6 @@
           },
           {
             "file": "scripts/validate-private-beta-user-entry-plan.js",
-            "count": 1
-          },
-          {
-            "file": "scripts/zz-res.js",
             "count": 1
           }
         ],
@@ -3203,6 +3223,10 @@
             "count": 1
           },
           {
+            "file": "scripts/test-saved-address-reuse.js",
+            "count": 1
+          },
+          {
             "file": "scripts/test-search-location-filter.js",
             "count": 1
           }
@@ -3228,7 +3252,7 @@
       "id": "SEC-001",
       "name": "Segurança, RLS, grants e autoridade dos dados",
       "maturity": 4,
-      "filesMatched": 537,
+      "filesMatched": 543,
       "sampleFiles": [
         "backend/shared/auth/supabase-actor-resolver.js",
         "backend/shared/security/audit-event-contract.js",
@@ -3800,13 +3824,12 @@
       "id": "CAT-001",
       "name": "Catálogo, publicação e moderação de serviços",
       "maturity": 4,
-      "filesMatched": 24,
+      "filesMatched": 23,
       "sampleFiles": [
         "assets/js/pages/anunciar-servico.js",
         "assets/js/pages/detalhe-anuncio-data-controller.js",
         "assets/js/pages/detalhe-anuncio.js",
         "assets/js/pages/home/favorites-surface.js",
-        "assets/js/pages/home/featured-professionals.js",
         "assets/js/pages/home/filter-route.js",
         "assets/js/pages/home/filters.js",
         "assets/js/pages/home/mobile-interaction-contract.js",
@@ -3992,7 +4015,7 @@
       "id": "SEARCH-001",
       "name": "Busca, descoberta, favoritos e ranking",
       "maturity": 4,
-      "filesMatched": 543,
+      "filesMatched": 549,
       "sampleFiles": [
         "assets/js/components/service-favorites-controller.js",
         "assets/js/pages/resultados-data-controller.js",
@@ -4411,7 +4434,7 @@
       "id": "SCHED-001",
       "name": "Agenda, disponibilidade e execução do serviço",
       "maturity": 3,
-      "filesMatched": 1593,
+      "filesMatched": 1605,
       "sampleFiles": [
         "assets/js/pages/anunciar-servico.js",
         "assets/js/pages/pedidos/orders-action-panels.js",
@@ -4441,12 +4464,12 @@
       ],
       "missingRequiredPaths": [],
       "signals": {
-        "localStorage": 308,
-        "sessionStorage": 85,
-        "mock": 343,
+        "localStorage": 314,
+        "sessionStorage": 87,
+        "mock": 342,
         "network": 304,
         "directSupabase": 239,
-        "todo": 31
+        "todo": 32
       },
       "signalFiles": {
         "localStorage": [
@@ -4795,6 +4818,10 @@
             "count": 1
           },
           {
+            "file": "scripts/test-orders-head-first-paint.js",
+            "count": 1
+          },
+          {
             "file": "scripts/test-orders-role-reload-contract.js",
             "count": 1
           },
@@ -4843,6 +4870,10 @@
             "count": 1
           },
           {
+            "file": "scripts/test-profile-reputation-first-paint.js",
+            "count": 1
+          },
+          {
             "file": "scripts/test-profile-settings-navigation-lifecycle-contract.js",
             "count": 1
           },
@@ -4883,11 +4914,19 @@
             "count": 1
           },
           {
+            "file": "scripts/test-saved-address-reuse.js",
+            "count": 1
+          },
+          {
             "file": "scripts/test-sched-001-c01b-frontend-canonical-schedule-read-model.js",
             "count": 1
           },
           {
             "file": "scripts/test-search-panel.js",
+            "count": 2
+          },
+          {
+            "file": "scripts/test-search-recent-list.js",
             "count": 2
           },
           {
@@ -4925,6 +4964,10 @@
           {
             "file": "scripts/test-session-notify-once.js",
             "count": 2
+          },
+          {
+            "file": "scripts/test-settings-address.js",
+            "count": 1
           },
           {
             "file": "scripts/test-staging-frontend-authority-policy.js",
@@ -5179,6 +5222,10 @@
           {
             "file": "scripts/test-search-panel.js",
             "count": 1
+          },
+          {
+            "file": "scripts/test-search-recent-list.js",
+            "count": 2
           },
           {
             "file": "scripts/test-search-results-server-surface-runtime.js",
@@ -5624,10 +5671,6 @@
           },
           {
             "file": "scripts/validate-private-beta-user-entry-plan.js",
-            "count": 1
-          },
-          {
-            "file": "scripts/zz-res.js",
             "count": 1
           }
         ],
@@ -6921,6 +6964,10 @@
             "count": 1
           },
           {
+            "file": "scripts/test-saved-address-reuse.js",
+            "count": 1
+          },
+          {
             "file": "scripts/test-search-location-filter.js",
             "count": 1
           },
@@ -7301,8 +7348,8 @@
         "localStorage": 1,
         "sessionStorage": 0,
         "mock": 2,
-        "network": 74,
-        "directSupabase": 71,
+        "network": 75,
+        "directSupabase": 72,
         "todo": 2
       },
       "signalFiles": {
@@ -7326,7 +7373,7 @@
           },
           {
             "file": "assets/js/repositories/finance-repository.js",
-            "count": 18
+            "count": 19
           },
           {
             "file": "backend/modules/payments/payment-reconciliation-executor-trust.js",
@@ -7364,7 +7411,7 @@
           },
           {
             "file": "assets/js/repositories/finance-repository.js",
-            "count": 15
+            "count": 16
           },
           {
             "file": "backend/modules/payments/payment-reconciliation-executor-trust.js",
@@ -7492,8 +7539,8 @@
         "localStorage": 11,
         "sessionStorage": 0,
         "mock": 4,
-        "network": 76,
-        "directSupabase": 73,
+        "network": 77,
+        "directSupabase": 74,
         "todo": 4
       },
       "signalFiles": {
@@ -7525,7 +7572,7 @@
           },
           {
             "file": "assets/js/repositories/finance-repository.js",
-            "count": 18
+            "count": 19
           },
           {
             "file": "backend/modules/wallet/wallet-service.js",
@@ -7539,7 +7586,7 @@
           },
           {
             "file": "assets/js/repositories/finance-repository.js",
-            "count": 15
+            "count": 16
           },
           {
             "file": "backend/modules/wallet/wallet-service.js",
@@ -7605,8 +7652,8 @@
         "localStorage": 10,
         "sessionStorage": 0,
         "mock": 4,
-        "network": 58,
-        "directSupabase": 55,
+        "network": 59,
+        "directSupabase": 56,
         "todo": 4
       },
       "signalFiles": {
@@ -7630,7 +7677,7 @@
         "network": [
           {
             "file": "assets/js/repositories/finance-repository.js",
-            "count": 18
+            "count": 19
           },
           {
             "file": "backend/modules/wallet/wallet-service.js",
@@ -7640,7 +7687,7 @@
         "directSupabase": [
           {
             "file": "assets/js/repositories/finance-repository.js",
-            "count": 15
+            "count": 16
           },
           {
             "file": "backend/modules/wallet/wallet-service.js",
@@ -8841,7 +8888,7 @@
       "id": "WEB-001",
       "name": "Fechamento do web, acessibilidade e performance",
       "maturity": 3,
-      "filesMatched": 899,
+      "filesMatched": 901,
       "sampleFiles": [
         "assets/css/components/README.md",
         "assets/css/components/actions/action-button.css",
@@ -8874,9 +8921,9 @@
         "localStorage": 279,
         "sessionStorage": 105,
         "mock": 223,
-        "network": 565,
-        "directSupabase": 537,
-        "todo": 12
+        "network": 573,
+        "directSupabase": 545,
+        "todo": 13
       },
       "signalFiles": {
         "localStorage": [
@@ -9492,7 +9539,7 @@
           },
           {
             "file": "assets/js/components/cart.js",
-            "count": 11
+            "count": 9
           },
           {
             "file": "assets/js/components/chat-audio-player.js",
@@ -9513,6 +9560,10 @@
           {
             "file": "assets/js/components/cpf-dialog.js",
             "count": 2
+          },
+          {
+            "file": "assets/js/components/delivery-address.js",
+            "count": 8
           },
           {
             "file": "assets/js/components/dropdowns.js",
@@ -9884,7 +9935,7 @@
           },
           {
             "file": "assets/js/repositories/finance-repository.js",
-            "count": 18
+            "count": 19
           },
           {
             "file": "assets/js/repositories/follows-repository.js",
@@ -9992,7 +10043,7 @@
           },
           {
             "file": "assets/js/services/postal-code-service.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "assets/js/services/professional-access-service.js",
@@ -10066,7 +10117,7 @@
           },
           {
             "file": "assets/js/components/cart.js",
-            "count": 11
+            "count": 9
           },
           {
             "file": "assets/js/components/chat-audio-player.js",
@@ -10087,6 +10138,10 @@
           {
             "file": "assets/js/components/cpf-dialog.js",
             "count": 2
+          },
+          {
+            "file": "assets/js/components/delivery-address.js",
+            "count": 8
           },
           {
             "file": "assets/js/components/dropdowns.js",
@@ -10442,7 +10497,7 @@
           },
           {
             "file": "assets/js/repositories/finance-repository.js",
-            "count": 15
+            "count": 16
           },
           {
             "file": "assets/js/repositories/follows-repository.js",
@@ -10514,6 +10569,10 @@
           },
           {
             "file": "assets/js/services/page-data-orchestrator.js",
+            "count": 1
+          },
+          {
+            "file": "assets/js/services/postal-code-service.js",
             "count": 1
           },
           {
@@ -10595,6 +10654,10 @@
             "count": 1
           },
           {
+            "file": "assets/js/components/public-service-card.js",
+            "count": 1
+          },
+          {
             "file": "assets/js/components/rental-box.js",
             "count": 1
           },
@@ -10654,7 +10717,7 @@
       "id": "APP-001",
       "name": "Aplicativos Android e iOS",
       "maturity": 0,
-      "filesMatched": 3410,
+      "filesMatched": 3368,
       "sampleFiles": [
         ".agents/skills/animation-vocabulary/SKILL.md",
         ".agents/skills/apple-design/SKILL.md",
@@ -10671,40 +10734,28 @@
         ".agents/skills/review-animations/SKILL.md",
         ".agents/skills/review-animations/STANDARDS.md",
         ".agents/skills/web-design-guidelines/SKILL.md",
-        ".claude/skills/impeccable/SKILL.md",
-        ".claude/skills/impeccable/reference/adapt.md",
-        ".claude/skills/impeccable/reference/adapt.native.md",
-        ".claude/skills/impeccable/reference/android.md",
-        ".claude/skills/impeccable/reference/animate.md",
-        ".claude/skills/impeccable/reference/audit.md",
-        ".claude/skills/impeccable/reference/audit.native.md",
-        ".claude/skills/impeccable/reference/bolder.md",
-        ".claude/skills/impeccable/reference/clarify.md",
-        ".claude/skills/impeccable/reference/colorize.md"
+        ".claude/skills/motion-design/SKILL.md",
+        ".claude/skills/motion-design/director/choreography.md",
+        ".claude/skills/motion-design/director/context-adaptation.md",
+        ".claude/skills/motion-design/director/core-philosophy.md",
+        ".claude/skills/motion-design/director/decision-framework.md",
+        ".claude/skills/motion-design/director/disney-principles.md",
+        ".claude/skills/motion-design/director/emotion-mapping.md",
+        ".claude/skills/motion-design/director/motion-personality.md",
+        ".claude/skills/motion-design/director/narrative-structure.md",
+        ".claude/skills/motion-design/patterns/ambient-continuous.md"
       ],
       "missingRequiredPaths": [],
       "signals": {
-        "localStorage": 724,
-        "sessionStorage": 218,
-        "mock": 926,
-        "network": 1107,
-        "directSupabase": 978,
-        "todo": 111
+        "localStorage": 707,
+        "sessionStorage": 204,
+        "mock": 923,
+        "network": 1081,
+        "directSupabase": 975,
+        "todo": 112
       },
       "signalFiles": {
         "localStorage": [
-          {
-            "file": ".claude/skills/impeccable/reference/onboard.md",
-            "count": 2
-          },
-          {
-            "file": ".claude/skills/impeccable/scripts/live-browser-session.js",
-            "count": 2
-          },
-          {
-            "file": ".claude/skills/impeccable/scripts/live-browser.js",
-            "count": 19
-          },
           {
             "file": "assets/data/README.md",
             "count": 1
@@ -11410,6 +11461,10 @@
             "count": 1
           },
           {
+            "file": "scripts/test-orders-head-first-paint.js",
+            "count": 1
+          },
+          {
             "file": "scripts/test-orders-role-reload-contract.js",
             "count": 1
           },
@@ -11458,6 +11513,10 @@
             "count": 1
           },
           {
+            "file": "scripts/test-profile-reputation-first-paint.js",
+            "count": 1
+          },
+          {
             "file": "scripts/test-profile-settings-navigation-lifecycle-contract.js",
             "count": 1
           },
@@ -11498,11 +11557,19 @@
             "count": 1
           },
           {
+            "file": "scripts/test-saved-address-reuse.js",
+            "count": 1
+          },
+          {
             "file": "scripts/test-sched-001-c01b-frontend-canonical-schedule-read-model.js",
             "count": 1
           },
           {
             "file": "scripts/test-search-panel.js",
+            "count": 2
+          },
+          {
+            "file": "scripts/test-search-recent-list.js",
             "count": 2
           },
           {
@@ -11540,6 +11607,10 @@
           {
             "file": "scripts/test-session-notify-once.js",
             "count": 2
+          },
+          {
+            "file": "scripts/test-settings-address.js",
+            "count": 1
           },
           {
             "file": "scripts/test-staging-frontend-authority-policy.js",
@@ -11719,10 +11790,6 @@
           }
         ],
         "sessionStorage": [
-          {
-            "file": ".claude/skills/impeccable/scripts/live-browser.js",
-            "count": 16
-          },
           {
             "file": "assets/js/components/operational-event-toast.js",
             "count": 2
@@ -11988,6 +12055,10 @@
             "count": 1
           },
           {
+            "file": "scripts/test-search-recent-list.js",
+            "count": 2
+          },
+          {
             "file": "scripts/test-search-results-server-surface-runtime.js",
             "count": 1
           },
@@ -12041,10 +12112,6 @@
           }
         ],
         "mock": [
-          {
-            "file": ".claude/skills/impeccable/reference/degraded/asset-producer.md",
-            "count": 2
-          },
           {
             "file": "admin-anuncio-revisao.html",
             "count": 1
@@ -13018,10 +13085,6 @@
             "count": 1
           },
           {
-            "file": "scripts/zz-res.js",
-            "count": 1
-          },
-          {
             "file": "supabase/seed/002_mvp_controlled_seed.sql",
             "count": 2
           },
@@ -13088,22 +13151,6 @@
         ],
         "network": [
           {
-            "file": ".claude/skills/impeccable/scripts/live-browser-dom.js",
-            "count": 1
-          },
-          {
-            "file": ".claude/skills/impeccable/scripts/live-browser-session.js",
-            "count": 1
-          },
-          {
-            "file": ".claude/skills/impeccable/scripts/live-browser.js",
-            "count": 29
-          },
-          {
-            "file": ".claude/skills/impeccable/scripts/modern-screenshot.umd.js",
-            "count": 7
-          },
-          {
             "file": ".claude/skills/reanimate/scripts/gl.ts",
             "count": 2
           },
@@ -13117,7 +13164,7 @@
           },
           {
             "file": "assets/js/components/cart.js",
-            "count": 11
+            "count": 9
           },
           {
             "file": "assets/js/components/chat-audio-player.js",
@@ -13138,6 +13185,10 @@
           {
             "file": "assets/js/components/cpf-dialog.js",
             "count": 2
+          },
+          {
+            "file": "assets/js/components/delivery-address.js",
+            "count": 8
           },
           {
             "file": "assets/js/components/dropdowns.js",
@@ -13509,7 +13560,7 @@
           },
           {
             "file": "assets/js/repositories/finance-repository.js",
-            "count": 18
+            "count": 19
           },
           {
             "file": "assets/js/repositories/follows-repository.js",
@@ -13617,7 +13668,7 @@
           },
           {
             "file": "assets/js/services/postal-code-service.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "assets/js/services/professional-access-service.js",
@@ -14481,7 +14532,7 @@
           },
           {
             "file": "supabase/functions/order-evidence-upload/index.ts",
-            "count": 5
+            "count": 6
           },
           {
             "file": "supabase/functions/order-evidence-upload/vendor/magick.js",
@@ -14525,7 +14576,7 @@
           },
           {
             "file": "supabase/functions/transaction-attachment-cleanup/index.ts",
-            "count": 4
+            "count": 7
           },
           {
             "file": "tests/auth/test-auth-onboarding-reconciliation-runtime.js",
@@ -14582,22 +14633,6 @@
         ],
         "directSupabase": [
           {
-            "file": ".claude/skills/impeccable/scripts/live-browser-dom.js",
-            "count": 1
-          },
-          {
-            "file": ".claude/skills/impeccable/scripts/live-browser-session.js",
-            "count": 1
-          },
-          {
-            "file": ".claude/skills/impeccable/scripts/live-browser.js",
-            "count": 7
-          },
-          {
-            "file": ".claude/skills/impeccable/scripts/modern-screenshot.umd.js",
-            "count": 6
-          },
-          {
             "file": ".claude/skills/reanimate/scripts/gl.ts",
             "count": 2
           },
@@ -14611,7 +14646,7 @@
           },
           {
             "file": "assets/js/components/cart.js",
-            "count": 11
+            "count": 9
           },
           {
             "file": "assets/js/components/chat-audio-player.js",
@@ -14632,6 +14667,10 @@
           {
             "file": "assets/js/components/cpf-dialog.js",
             "count": 2
+          },
+          {
+            "file": "assets/js/components/delivery-address.js",
+            "count": 8
           },
           {
             "file": "assets/js/components/dropdowns.js",
@@ -14987,7 +15026,7 @@
           },
           {
             "file": "assets/js/repositories/finance-repository.js",
-            "count": 15
+            "count": 16
           },
           {
             "file": "assets/js/repositories/follows-repository.js",
@@ -15059,6 +15098,10 @@
           },
           {
             "file": "assets/js/services/page-data-orchestrator.js",
+            "count": 1
+          },
+          {
+            "file": "assets/js/services/postal-code-service.js",
             "count": 1
           },
           {
@@ -15715,7 +15758,7 @@
           },
           {
             "file": "supabase/functions/order-evidence-upload/index.ts",
-            "count": 5
+            "count": 6
           },
           {
             "file": "supabase/functions/order-evidence-upload/vendor/magick.js",
@@ -15755,7 +15798,7 @@
           },
           {
             "file": "supabase/functions/transaction-attachment-cleanup/index.ts",
-            "count": 4
+            "count": 7
           },
           {
             "file": "tests/auth/test-auth-onboarding-reconciliation-runtime.js",
@@ -15812,10 +15855,6 @@
             "count": 1
           },
           {
-            "file": ".claude/skills/impeccable/scripts/live-browser.js",
-            "count": 1
-          },
-          {
             "file": "CLAUDE.md",
             "count": 1
           },
@@ -15829,6 +15868,10 @@
           },
           {
             "file": "assets/js/components/device-share.js",
+            "count": 1
+          },
+          {
+            "file": "assets/js/components/public-service-card.js",
             "count": 1
           },
           {
@@ -16077,6 +16120,10 @@
           },
           {
             "file": "scripts/test-orders-agenda.js",
+            "count": 1
+          },
+          {
+            "file": "scripts/test-saved-address-reuse.js",
             "count": 1
           },
           {
