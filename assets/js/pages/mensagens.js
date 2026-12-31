@@ -3204,8 +3204,8 @@
         item.classList.remove("is-active");
         item.removeAttribute("aria-current");
       });
-      if (threadAvatar) { threadAvatar.hidden = true; threadAvatar.textContent = ""; delete threadAvatar.dataset.profileUrl; }
-      if (threadName) { threadName.textContent = "Mensagens"; delete threadName.dataset.profileUrl; }
+      if (threadAvatar) { threadAvatar.hidden = true; threadAvatar.textContent = ""; }
+      if (threadName) threadName.textContent = "Mensagens";
       if (threadLastSeen) threadLastSeen.textContent = "";
       // Sem conversa, o celular mostra a lista; só quem veio por um link fica esperando a conversa abrir.
       const opening = !requested && hasDirectThreadRequest && root.dataset.messagesReady !== "true";
@@ -3924,13 +3924,6 @@
         }
       }
       if (threadName) threadName.textContent = conversation.name;
-      // Foto e nome abrem o perfil; o resto do cabeçalho continua abrindo os dados da conversa.
-      const peerProfileUrl = getPeerProfileUrl(conversation);
-      [threadAvatar, threadName].forEach((node) => {
-        if (!node) return;
-        if (peerProfileUrl) node.dataset.profileUrl = peerProfileUrl;
-        else delete node.dataset.profileUrl;
-      });
       // O serviço diz de qual pedido é a conversa antes de pagar ou aprovar.
       const hasOrderContext = conversation.group === "orders" || Boolean(conversation.orderId || conversation.order?.id);
       const productOrder = hasOrderContext ? null : getProductOrder(id);
@@ -5490,7 +5483,7 @@
     const conversationMenu = window.DokeChatMenu.create({
       id: "mensagens-conversa",
       actions: [
-        { id: "profile", label: "Ver perfil" },
+        { id: "details", label: "Dados da conversa" },
         { id: "search", label: "Buscar na conversa" },
         { id: "pin", label: "Fixar conversa" },
         { id: "mute", label: "Silenciar" },
@@ -5502,7 +5495,6 @@
         const conversation = conversations[id];
         const prefs = getConversationPrefs(id);
         const hidden = [];
-        if (!getPeerProfileUrl(conversation)) hidden.push("profile");
         if (id !== activeId) hidden.push("search");
         return {
           hidden,
@@ -5519,9 +5511,13 @@
         if (!conversation) return;
         const prefs = getConversationPrefs(id);
         const count = conversation.messages?.length || 0;
-        if (action === "profile") {
-          const url = getPeerProfileUrl(conversation);
-          if (url) (typeof window.DokeNavigate === "function" ? window.DokeNavigate(url) : window.location.assign(url));
+        // Como no WhatsApp: fotos e arquivos primeiro; o perfil fica num botão lá dentro.
+        if (action === "details") {
+          if (id !== activeId) {
+            renderThread(id);
+            setCompactThreadOpen(true);
+          }
+          openContactPanel();
         }
         if (action === "search") {
           const panel = root.querySelector("[data-messages-advanced-search]");

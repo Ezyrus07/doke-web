@@ -154,6 +154,21 @@ const fake = ({ me, tables, slow, itemRead }) => {
     await page.waitForFunction(() => !/Carregando/.test(document.querySelector('[data-thread-body]')?.innerText || 'Carregando'), null, { timeout: 8000 }).catch(() => {});
     await page.waitForTimeout(700);
     if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `chat_${phase}_${role}.png`) });
+    // Tocar no nome, na foto ou em "Dados da conversa" no menu não sai da conversa: abre mídia e arquivos.
+    if (phase === 'direta') {
+      const stays = async (how) => {
+        await page.locator('.messages-contact-panel').waitFor({ state: 'visible', timeout: 5000 });
+        assert.match(page.url(), /mensagens\.html/, how + ': continua nas mensagens');
+        await page.locator('[data-contact-close]').click();
+      };
+      for (const part of ['[data-thread-name]', '[data-thread-avatar]']) {
+        await page.locator(part).click();
+        await stays(part);
+      }
+      await page.locator('[data-thread-more-toggle]').click();
+      await page.getByText('Dados da conversa', { exact: true }).click();
+      await stays('menu');
+    }
     // O balão é o próprio cartão: os cantos dos dois têm de bater, senão sobra uma ponta atrás.
     const corners = await page.evaluate(() => [...document.querySelectorAll('[data-thread-body] .message-bubble__charge')]
       .map((card) => [getComputedStyle(card.closest('.message-bubble--charge')).borderRadius, getComputedStyle(card).borderRadius])

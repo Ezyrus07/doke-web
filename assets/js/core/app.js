@@ -1207,7 +1207,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
   ],
   "/mensagens.html": [
     "assets/js/components/chat-composer-tools.js?v=20261219-mais-v1",
-    "assets/js/pages/mensagens.js?v=20261230-junto-1"
+    "assets/js/pages/mensagens.js?v=20261230-inicio-66"
   ],
   "/notificacoes.html": [
     "assets/js/pages/notificacoes.js?v=20261225-textos-v1"
