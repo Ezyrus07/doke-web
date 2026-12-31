@@ -343,7 +343,7 @@
   body[data-page="carteira"] :is(.wallet-panel, .wallet-analytics, .wallet-bank-panel),
 body[data-page="carteira"] .wallet-hydration-skeleton__panel {
     padding: 16px;
-    border-radius: var(--radius-surface);
+    border-radius: var(--doke-radius-card, 16px);
   }
 
   body[data-page="carteira"] .wallet-transaction {
@@ -526,7 +526,7 @@ body[data-page="carteira"] .wallet-hydration-skeleton__hero {
   body[data-page="carteira"] .wallet-hero,
 body[data-page="carteira"] .wallet-hydration-skeleton__hero {
     padding: 16px;
-    border-radius: var(--radius-exact-20);
+    border-radius: var(--doke-radius-card, 16px);
   }
 
   body[data-page="carteira"] .wallet-hero__amount {

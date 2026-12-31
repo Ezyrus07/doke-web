@@ -595,7 +595,7 @@ body[data-page="carteira"] .wallet-hydration-skeleton__panel {
 
   .wallet-hero {
     grid-template-columns: 1fr;
-    border-radius: var(--radius-lg);
+    border-radius: var(--doke-radius-card, 16px);
   }
 
   .wallet-hero__balance {
@@ -636,7 +636,7 @@ body[data-page="carteira"] .wallet-hydration-skeleton__panel {
   .wallet-bank-panel,
 .wallet-hydration-skeleton__panel {
     padding: 16px;
-    border-radius: var(--radius-exact-20);
+    border-radius: var(--doke-radius-card, 16px);
   }
 
   .wallet-transaction {

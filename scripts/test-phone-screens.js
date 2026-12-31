@@ -122,6 +122,23 @@ const fake = ({ me, address, fail, logged }) => {
     await page.waitForTimeout(300);
     assert.equal(await aviso.evaluate((node) => (node.hidden = false, node.focus(), getComputedStyle(node).outlineStyle)), 'none', 'aviso sem risco');
     await page.context().close();
+    // Padrão no celular: quadros com o mesmo canto, botão redondo nos cadastros e nada encostado na lateral.
+    const canto = async (url, seletor) => {
+      const tela = await open(url);
+      const alvo = tela.locator(seletor).first();
+      await alvo.waitFor({ state: 'visible', timeout: 20000 });
+      const medida = await alvo.evaluate((node) => ({ canto: parseFloat(getComputedStyle(node).borderTopLeftRadius), letra: parseFloat(getComputedStyle(node).fontSize), esquerda: node.getBoundingClientRect().left }));
+      await tela.context().close();
+      return medida;
+    };
+    assert.equal((await canto('carteira.html', '.wallet-hero')).canto, 16, 'saldo');
+    assert.equal((await canto('carteira.html', '.wallet-panel:not([hidden])')).canto, 16, 'movimentações');
+    assert.equal((await canto('meu-perfil.html', '.profile-surface-card')).canto, 16, 'quadro do perfil');
+    assert.equal((await canto('meu-perfil.html', '.profile-hero')).canto, 16, 'topo do perfil');
+    assert.equal((await canto('comunidade.html', '.communities-empty-v2')).canto, 16, 'quadro vazio de comunidades');
+    const botao = await canto('tornar-profissional.html', '.become-pro-actions .doke-btn--primary');
+    assert.ok(botao.canto >= 22 && botao.letra >= 15, 'botão do cadastro como os outros: ' + JSON.stringify(botao));
+    assert.ok((await canto('detalhe-anuncio.html', '.detalhe-anuncio-page .doke-empty-state:not([hidden])')).esquerda >= 12, 'anúncio não encontrado sem encostar');
     console.log('PASS telas do celular');
   } finally {
     await browser.close();

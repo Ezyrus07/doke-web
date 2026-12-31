@@ -46,7 +46,7 @@ body[data-page] .doke-guided-actions > [hidden] { display:none; }
   .doke-guided-layout .doke-guided-rail .doke-stepper__control { gap:4px;min-block-size:44px;padding:0 2px; }
   .doke-guided-layout .doke-guided-rail .doke-stepper__label { font-size:0.75rem;line-height:1.2; }
   .doke-guided-progress { padding:12px 16px 0; }
-  body[data-page] .doke-guided-actions > :is(.doke-btn,button,a):not([hidden]) { padding:9px 12px;font-size:.82rem; }
+  body[data-page] .doke-guided-actions > :is(.doke-btn,button,a):not([hidden]) { padding:9px 16px;border-radius:var(--k-radius-pill,999px);font-size:.95rem;font-weight:800; }
 }
 /* A contextual wizard shares stepper and actions: steps on top and a single column, at every width. */
 .doke-guided-modal .doke-guided-rail { padding:0;border:0;background:transparent; }

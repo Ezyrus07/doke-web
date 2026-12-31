@@ -759,6 +759,11 @@ body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button:is(
 }
 
 @media (max-width: 760px) {
+  /* Aviso de "não encontrado" com a mesma margem das outras telas. */
+  .detalhe-anuncio-page > .doke-state-region {
+    padding-inline: var(--doke-mobile-gutter, 14px);
+  }
+
   body.detalhe-shell-page {
     --detail-page-max: min(100% - 28px, 680px);
   }
