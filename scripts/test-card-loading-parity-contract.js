@@ -66,7 +66,7 @@ assert(
   'card hydration must not preload static media or flip visual loading state after first paint'
 );
 assert(
-  ['doke-ad-card__media', 'doke-ad-card__body', 
+  ['doke-ad-card__media', 'doke-ad-card__body',
     'doke-ad-card__footer', 'doke-ad-card__price', 'doke-ad-card__cta',
     'doke-ad-card__media-note'].every((cls) => renderer.includes(cls)) &&
   renderer.includes('doke-btn--soft'),
