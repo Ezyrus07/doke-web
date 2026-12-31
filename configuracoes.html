@@ -13,6 +13,7 @@
 
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2" defer></script>
   <link rel="stylesheet" href="assets/css/pages/configuracoes-foundation.css?v=20261230-inicio-29">
+  <link rel="stylesheet" href="assets/css/components/delivery-address.css?v=20261230-inicio-31">
   <link rel="stylesheet" href="assets/css/components/search/workspace-search.css?v=20261229-busca-azul2">
 <script>document.documentElement.classList.add('doke-mobile-shell-pending');</script>
     <script src="assets/js/core/ipad-safari-early-guard.js?v=20261223-conversa-v1" defer></script>
@@ -100,6 +101,7 @@
                   <p class="settings-sidebar__label">Minha conta</p>
                   <button class="settings-sidebar__item is-active" type="button" data-settings-tab="profile" aria-selected="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.3"></circle><path d="M5 19c1.15-3.1 3.7-4.65 7-4.65S17.85 15.9 19 19"></path></svg><span>Perfil</span></button>
                   <button class="settings-sidebar__item" type="button" data-settings-tab="security" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 3.8 18 6v5.2c0 3.7-2.4 6.9-6 8.1-3.6-1.2-6-4.4-6-8.1V6l6-2.2Z"></path><path d="m9.7 11.9 1.6 1.6 3.4-3.8"></path></svg><span>Segurança</span></button>
+                  <button class="settings-sidebar__item" type="button" data-settings-tab="address" data-settings-keywords="cep rua entrega cartão pagamento" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 21s6-5.4 6-11a6 6 0 1 0-12 0c0 5.6 6 11 6 11Z"></path><circle cx="12" cy="10" r="2.2"></circle></svg><span>Endereço e pagamento</span></button>
                 </div>
 
                 <div class="settings-sidebar__section">
@@ -189,6 +191,23 @@
                   <footer class="settings-card__footer doke-settings-surface__footer">
                     <button class="settings-action settings-action--primary doke-btn doke-btn--primary" type="button" data-settings-save-profile data-action-state="idle" data-action-loading-label="Salvando alterações" aria-busy="false">Salvar alterações</button>
                   </footer>
+                </article>
+              </section>
+
+              <section class="settings-panel" data-settings-panel="address" aria-labelledby="settings-address-title" hidden>
+                <article class="settings-card doke-settings-surface">
+                  <header class="settings-card__header doke-settings-surface__header">
+                    <div>
+                      <h1 id="settings-address-title">Endereço e pagamento</h1>
+                    </div>
+                  </header>
+                  <div class="settings-card__body settings-card__body--compact doke-settings-surface__body">
+                    <div data-settings-address></div>
+                    <section class="delivery-address delivery-address--flat delivery-address--next" aria-labelledby="settings-cards-title">
+                      <h2 id="settings-cards-title">Cartões</h2>
+                      <p class="delivery-address__muted">Em breve. O número do cartão vai ficar com o provedor de pagamento, nunca aqui.</p>
+                    </section>
+                  </div>
                 </article>
               </section>
 
@@ -390,13 +409,15 @@
     </div>
 <div class="mobile-scrim" data-sidebar-scrim></div>
     <script src="assets/js/core/auth.js?v=20261213-confirmacao-v1" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="assets/js/core/supabase-config.js?v=20261224-visto-v2" defer></script>
     <script src="assets/js/core/runtime-config.js?v=20261230-uma-versao-1" defer></script>
     <script src="assets/js/core/feature-flags.js?v=20261230-uma-versao-1" defer></script>
     <script src="assets/js/core/rollout-guard.js?v=20261230-uma-versao-1" defer></script>
 
     <script src="assets/js/core/navigation-registry.js?v=20261230-inicio-1" defer></script>
     <script src="assets/js/core/navigation-lifecycle.js?v=20261228-inicio-v1" defer></script>
-    <script src="assets/js/core/app.js?v=20261230-inicio-29" defer></script>
+    <script src="assets/js/core/app.js?v=20261230-inicio-31" defer></script>
     <script src="assets/js/components/support-tickets.js?v=20261230-erro-claro-1" defer></script>
     <script src="assets/js/components/operational-event-toast.js?v=20261230-textos-1" defer></script>
     <script src="assets/js/core/page-hydration.js?v=20261228-inicio-v1" defer></script>
@@ -422,8 +443,10 @@
     <script src="assets/js/core/notification-delivery.js?v=20260809-ux-notif-007-v1" defer></script>
     <script src="assets/js/components/doke-lite-select.js?v=20261229-topo-1" defer></script>
     <script src="assets/js/components/service-interest.js?v=20261228-voce-v3" defer></script>
+    <script src="assets/js/services/postal-code-service.js?v=20261230-uma-versao-1" defer></script>
+    <script src="assets/js/components/delivery-address.js?v=20261230-inicio-30" defer></script>
     <script src="assets/js/pages/account-closure.js?v=20261227-arquivos-v1" defer></script>
-    <script src="assets/js/pages/configuracoes.js?v=20261230-copiar-1" defer></script>
+    <script src="assets/js/pages/configuracoes.js?v=20261230-inicio-31" defer></script>
     <script src="assets/js/services/search-service.js?v=20261224-textos-v1" defer></script>
     <script src="assets/js/services/order-service.js?v=20261224-textos-v1" defer></script>
     <script src="assets/js/services/message-command-executor.js?v=20260802-msg-a07-v1"></script>

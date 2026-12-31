@@ -341,6 +341,7 @@
 
     if (normalizedPanelName === 'professional') loadVerificationStatus();
     if (normalizedPanelName === 'availability') loadAvailability();
+    if (normalizedPanelName === 'address') window.KontratDeliveryAddress?.mount(settingsRoot.querySelector('[data-settings-address]'));
     if (normalizedPanelName === 'notifications') {
       syncBrowserPermission();
       syncNotificationPreferences();

@@ -17,17 +17,11 @@
 .cart__card p { margin: 0; overflow-wrap: anywhere; }
 .cart__subtotal { display: flex; justify-content: space-between; gap: 12px; }
 .cart__total { display: flex; justify-content: space-between; gap: 12px; color: var(--color-heading); font-size: 1.15rem; }
-.cart__form { display: grid; align-items: end; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.cart__field { min-width: 0; }
-.cart__field--recipient, .cart__field--postal_code, .cart__field--street, .cart__form-error, .cart__form-actions { grid-column: 1 / -1; }
-.cart__form-error[hidden] { display: none; }
 .cart__seller { color: var(--color-heading); font-weight: 800; overflow-wrap: anywhere; }
 .cart__way { display: grid; gap: 4px; margin: 0; padding: 0; border: 0; min-width: 0; }
 .cart__way legend { padding: 0; margin-bottom: 4px; color: var(--color-heading); font-weight: 700; overflow-wrap: anywhere; }
 .cart__way-option { display: flex; align-items: center; gap: 10px; min-height: 40px; }
 .cart__way-option input { width: 20px; height: 20px; accent-color: var(--color-primary, #2a5f90); }
-.cart__form-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.cart__form-actions > * { flex: 1 1 130px; }
 /* Carregamento: barras nas mesmas posições do carrinho pronto. */
 .cart-skeleton__photo { --doke-skeleton-line-width: 100%; --doke-skeleton-line-height: auto; aspect-ratio: 1; border-radius: 14px; width: 84px; }
 .cart-skeleton__name { --doke-skeleton-line-width: 60%; --doke-skeleton-line-height: 14px; }

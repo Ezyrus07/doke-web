@@ -72,7 +72,7 @@ function fake({ viewer, items = [], address = null, fail = false }) {
     const tab = await browser.newPage({ viewport: { width, height: 900 } });
     await tab.goto(origin + address);
     await tab.evaluate(fake, data);
-    for (const script of ['components/profile-products.js', 'components/store-card.js', 'components/product-view.js', 'components/submit-dialog.js', 'components/cart.js', pageScript]) {
+    for (const script of ['components/profile-products.js', 'components/store-card.js', 'components/product-view.js', 'components/submit-dialog.js', 'components/delivery-address.js', 'components/cart.js', pageScript]) {
       await tab.addScriptTag({ url: origin + '/assets/js/' + script });
     }
     return tab;
@@ -228,7 +228,7 @@ function fake({ viewer, items = [], address = null, fail = false }) {
       Object.assign(torta, { paused: false, offers_delivery: false });
       window.DokeSupabase = { getClient: () => client };
     });
-    for (const script of ['components/profile-products.js', 'components/store-card.js', 'components/cart.js', 'pages/produtos.js']) await tab.addScriptTag({ url: origin + '/assets/js/' + script });
+    for (const script of ['components/profile-products.js', 'components/store-card.js', 'components/delivery-address.js', 'components/cart.js', 'pages/produtos.js']) await tab.addScriptTag({ url: origin + '/assets/js/' + script });
     await tab.getByText('Só retirada').waitFor();
     await tab.getByRole('button', { name: 'Remover' }).last().click();
     await tab.getByLabel('Entrega na cidade (grátis)').waitFor();
@@ -240,7 +240,7 @@ function fake({ viewer, items = [], address = null, fail = false }) {
       await tab.goto(origin + '/produtos.html?ver=carrinho');
       await tab.evaluate(fake, { viewer: 'outro' });
       await tab.evaluate(() => { const client = window.DokeSupabase.getClient(); client.auth.getSession = () => new Promise(() => {}); window.DokeSupabase = { getClient: () => client }; });
-      for (const script of ['components/profile-products.js', 'components/store-card.js', 'components/cart.js', 'pages/produtos.js']) await tab.addScriptTag({ url: origin + '/assets/js/' + script });
+      for (const script of ['components/profile-products.js', 'components/store-card.js', 'components/delivery-address.js', 'components/cart.js', 'pages/produtos.js']) await tab.addScriptTag({ url: origin + '/assets/js/' + script });
       await tab.locator('.cart[aria-busy="true"] .cart-skeleton__photo').first().waitFor();
       assert.strictEqual(await tab.locator('.cart button').count(), 0);
       assert.ok(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sem sobra lateral em ' + width);
@@ -260,7 +260,7 @@ function fake({ viewer, items = [], address = null, fail = false }) {
       client.from = (table) => (table !== 'user_profiles' ? inner(table) : { select: () => ({ eq: async () => ({ data: known.user_profiles }), in: async () => ({ data: [] }) }) });
       window.DokeSupabase = { getClient: () => client };
     });
-    for (const script of ['components/profile-products.js', 'components/store-card.js', 'components/cart.js', 'pages/produtos.js']) await tab.addScriptTag({ url: origin + '/assets/js/' + script });
+    for (const script of ['components/profile-products.js', 'components/store-card.js', 'components/delivery-address.js', 'components/cart.js', 'pages/produtos.js']) await tab.addScriptTag({ url: origin + '/assets/js/' + script });
     await tab.getByLabel('Quem recebe').waitFor();
     assert.strictEqual(await tab.getByLabel('Quem recebe').inputValue(), 'Gabriel Teste');
     assert.strictEqual(await tab.getByLabel('CEP').inputValue(), '41810000');
