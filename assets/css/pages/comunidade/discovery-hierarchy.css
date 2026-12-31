@@ -34,7 +34,6 @@ body[data-page="comunidade"]
 body[data-page="comunidade"]
   .communities-v2-section--discover
   .communities-v2-section__heading h2 {
-  color: var(--community-discovery-ink);
   font-size: clamp(1.45rem, 2.2vw, 1.85rem);
   line-height: 1.08;
   letter-spacing: -0.035em;
@@ -139,6 +138,11 @@ body[data-page="comunidade"] .community-continue-card .community-open-button:dis
 body[data-page="comunidade"] .community-continue-card .community-open-button:focus-visible {
   outline: 2px solid var(--community-discovery-primary);
   outline-offset: 2px;
+}
+
+/* Sem nada para descobrir, a busca e as categorias somem: o atributo hidden vale sobre o display delas. */
+body[data-page="comunidade"].communities-page-shell :is(.community-discovery-search, .communities-v2-filters, [data-community-mobile-search-toggle])[hidden] {
+  display: none;
 }
 
 /* Tablet keeps comparison density; mobile becomes a single readable stream. */

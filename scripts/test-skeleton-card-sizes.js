@@ -7,7 +7,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.svg':
 const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
 const CARDS = {
   comunidade: [
-    ['.communities-hydration-skeleton__card', '<article class="community-continue-card doke-card doke-community-card"><img alt="" src="' + PIXEL + '"><div class="community-continue-card__content"><span class="community-pill doke-chip">Serviços</span><h3>Eletricistas de Salvador</h3><span class="community-activity">Criada por você · 12 membros</span></div><button class="community-open-button doke-btn" type="button">Abrir</button></article>'],
+    ['.communities-hydration-skeleton__card', '<article class="community-continue-card doke-card doke-community-card"><img alt="" src="' + PIXEL + '"><div class="community-continue-card__content"><h3>Eletricistas de Salvador</h3><span class="community-activity">Sua · 12 membros</span></div><button class="community-open-button doke-btn" type="button">Abrir</button></article>'],
     ['[data-community-hydration-skeleton] .community-find', '<article class="community-find doke-card"><div class="community-find__cover"><span class="community-find__tag doke-chip">Serviços</span></div><div class="community-find__body"><h2>Pintores da Bahia</h2><p>Troca de dicas e indicações entre profissionais da região.</p><div class="community-find__footer"><span>12 membros</span><button class="doke-btn doke-btn--ghost doke-btn--sm">Ver</button><button class="doke-btn doke-btn--primary doke-btn--sm">Participar</button></div></div></article>'],
   ],
   notificacoes: [

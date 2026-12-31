@@ -134,9 +134,8 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     <article class="community-continue-card doke-card doke-community-card" data-community-card data-community-id="${escapeHtml(item.id)}" data-card-kind="community">
       ${coverImage(item)}
       <div class="community-continue-card__content">
-        <span class="community-pill doke-chip">${escapeHtml(CATEGORY_LABELS[item.category] || 'Comunidade')}</span>
         <h3>${escapeHtml(item.name)}</h3>
-        <span class="community-activity">${item.my_role === 'owner' ? 'Criada por você' : visibilityLabel(item)} · ${escapeHtml(memberLabel(item.member_count))}</span>
+        <span class="community-activity">${item.my_role === 'owner' ? 'Sua' : escapeHtml(CATEGORY_LABELS[item.category] || 'Comunidade')} · ${escapeHtml(memberLabel(item.member_count))}</span>
       </div>
       <button class="community-open-button doke-btn" data-community-open type="button">Abrir</button>
     </article>`;
@@ -146,10 +145,16 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     const title = emptyState?.querySelector('.communities-empty-v2__copy strong');
     const text = emptyState?.querySelector('.communities-empty-v2__copy span');
     const retry = emptyState?.querySelector('[data-community-focus-search]');
-    if (title) title.textContent = untouched ? 'Ainda não há comunidades para descobrir' : 'Não encontrou o que procurava?';
-    if (text) text.textContent = untouched
-      ? 'Crie a primeira ou entre em uma com o código de convite.'
-      : 'Tente ajustar os filtros ou buscar por outro termo.';
+    if (title) title.textContent = untouched ? 'Ainda não há outras comunidades.' : 'Não encontrou o que procurava?';
+    if (text) {
+      text.textContent = 'Tente ajustar os filtros ou buscar por outro termo.';
+      text.hidden = untouched;
+    }
+    const code = emptyState?.querySelector('[data-community-code-trigger]');
+    if (code) code.hidden = !untouched;
+    // Sem nada para descobrir, a busca e as categorias não teriam o que mostrar.
+    const nothing = untouched && state.discover.length === 0;
+    page.querySelectorAll('[data-community-discovery-search], .communities-v2-filters:not(.communities-hydration-skeleton__filters), [data-community-mobile-search-toggle]').forEach((node) => { node.hidden = nothing; });
     if (retry) retry.hidden = untouched;
   };
 

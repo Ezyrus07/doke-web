@@ -220,7 +220,6 @@
 
   body.communities-page-shell .communities-v2-section__heading h2 {
     max-width: 12ch;
-    color: #173456;
     font-size: clamp(1.55rem, 8vw, 2.1rem);
     line-height: .98;
     letter-spacing: -.055em;
@@ -509,7 +508,6 @@
   body.communities-page-shell .communities-v2-section__heading h2,
   body.communities-page-shell .communities-v2-section--continue .communities-v2-section__heading h2 {
     max-width: none;
-    color: var(--community-mobile-blue);
     font-size: clamp(1.42rem, 6.3vw, 1.75rem);
     line-height: 1.04;
     letter-spacing: -.045em;
@@ -544,7 +542,6 @@
     column-gap: 10px;
     border-radius: var(--community-mobile-card-radius);
     border-color: var(--community-mobile-border);
-    box-shadow: var(--doke-elevation-surface);
   }
 
   body.communities-page-shell .community-continue-card img {
@@ -1376,12 +1373,10 @@
     max-width: 100%;
     min-width: 0;
     margin: 0;
-    color: #72839a;
     font-size: clamp(0.75rem, 1.8vw, .82rem);
     line-height: 1.18;
     letter-spacing: .025em;
     font-weight: var(--doke-type-weight-display);
-    text-transform: uppercase;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -2148,7 +2143,6 @@
     border: 1px solid rgba(205, 221, 237, .82);
     border-radius: var(--radius-surface);
     background: rgba(var(--k-surface-rgb), .96);
-    box-shadow: var(--doke-elevation-surface-hover);
   }
 
   body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 .community-continue-card img {
@@ -2265,12 +2259,10 @@
   body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 .communities-v2-section__heading h2,
   body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 .communities-v2-section__heading--stack h2 {
     margin: 0;
-    color: #2164a5;
     font-size: clamp(1.18rem, 1.35vw, 1.48rem);
     line-height: 1.12;
     font-weight: var(--doke-type-weight-display);
     letter-spacing: -0.025em;
-    text-transform: uppercase;
   }
 
   body[data-page="comunidade"].communities-page-shell :is(.communities-v2-section__heading, .communities-v2-section__heading--stack) span,
@@ -2321,7 +2313,6 @@
     line-height: 1.12;
     letter-spacing: .015em;
     font-weight: var(--doke-type-weight-display);
-    text-transform: uppercase;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -2379,13 +2370,7 @@ body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 :i
 /* Comunidade v90 — responsive header contrast and title color parity.
    Responsibility: normalize section-title color and contextual header contrast
    across tablet/mobile without touching global header or sidebar contracts. */
-body[data-page="comunidade"].communities-page-shell :is(.communities-v2-section__heading, .communities-v2-section__heading--stack) h2,
-body[data-page="comunidade"].communities-page-shell .communities-v2-section--continue .communities-v2-section__heading h2,
-body[data-page="comunidade"].communities-page-shell .communities-v2-section--discover .communities-v2-section__heading h2,
-body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 .communities-v2-section__heading h2,
-body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 .communities-v2-section__heading--stack h2 {
-  color: #2164a5;
-}
+
 
 body[data-page="comunidade"].communities-page-shell .app-header.app-header--communities .page-header-context__action:is(.is-view-active, [aria-expanded="true"]) {
   color: var(--k-on-accent);
@@ -2427,14 +2412,7 @@ body[data-page="comunidade"].communities-page-shell .app-header.app-header--comm
 }
 
 @media (max-width: 760px) {
-  body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 .communities-v2-section__heading h2,
-  body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 .communities-v2-section__heading--stack h2,
-  body[data-page="comunidade"].communities-page-shell .communities-v2-section__heading h2,
-  body[data-page="comunidade"].communities-page-shell .communities-v2-section__heading--stack h2,
-  body[data-page="comunidade"].communities-page-shell .communities-v2-section--continue .communities-v2-section__heading h2,
-  body[data-page="comunidade"].communities-page-shell .communities-v2-section--discover .communities-v2-section__heading h2 {
-    color: #2164a5;
-  }
+  
 }
 
 @media (min-width: 761px) {
@@ -2483,9 +2461,6 @@ body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 :i
   padding: 0 16px;
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
-  background: var(--k-surface-soft);
-  color: #1261a0;
-  box-shadow: var(--doke-elevation-surface);
   font: inherit;
   font-size: 0.75rem;
   line-height: 1;
