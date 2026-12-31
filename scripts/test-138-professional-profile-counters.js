@@ -18,6 +18,7 @@ async function loadCard({ allowed = true, error = null, counts = { followers: 5,
     console: { warn() {}, error() {} },
     document: {
       querySelector: (selector) => selector === '[data-state-boundary="perfil-profissional"]' ? boundary : fields.get(selector),
+      querySelectorAll: () => [],
       getElementById: () => null
     },
     Doke: {

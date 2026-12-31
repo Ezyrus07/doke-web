@@ -35,6 +35,7 @@ const root = path.resolve(__dirname, '..');
           // Só o desenho: os scripts da página ficam de fora e o cartão vem do componente.
           await page.route('**/assets/js/pages/**', (route) => route.abort());
           await page.goto(origin + '/' + url, { waitUntil: 'load' });
+          await page.locator('.doke-document-preloader').waitFor({ state: 'hidden', timeout: 20000 });
           await page.waitForTimeout(900);
           await page.evaluate(() => window.Doke && window.Doke.publicServiceCard ? null : new Promise((done) => {
             const script = document.createElement('script');
