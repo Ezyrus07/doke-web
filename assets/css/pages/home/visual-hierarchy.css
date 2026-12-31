@@ -41,11 +41,7 @@ body[data-page="home"] :is(
   box-shadow: none;
 }
 
-/* Autocomplete is an overlay; suggestions and refine chips are flat controls. */
-body[data-page="home"] .search-dropdown {
-  border: 0;
-  box-shadow: var(--doke-overlay-shadow);
-}
+/* Suggestions and refine chips are flat controls. */
 
 body[data-page="home"] :is(
   .search-dropdown__chips > *,

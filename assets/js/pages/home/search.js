@@ -74,8 +74,7 @@
             button.type = "button";
             button.className = "search-chip";
             button.dataset.value = item;
-            button.innerHTML = `${searchItemIcon()}<span></span>`;
-            button.lastElementChild.textContent = item;
+            button.textContent = item;
             searchRecommendationList.appendChild(button);
           });
         };
@@ -126,12 +125,10 @@
           searchHistorySection.hidden = false;
           const visibleHistory = isMobileSearchViewport() ? history.slice(0, 2) : history;
           visibleHistory.forEach((item) => {
-            searchHistoryList.appendChild(createSuggestionButton({
-              label: item,
-              meta: "Pesquisa recente",
-              badge: "Histórico",
-              value: item,
-              type: "history"
+            searchHistoryList.appendChild(searchData.recentRow(item, () => {
+              renderSearchHistory();
+              syncDropdownSections(searchInput?.value);
+              searchInput?.focus();
             }));
           });
         };

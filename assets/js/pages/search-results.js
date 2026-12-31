@@ -227,8 +227,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
       button.type = 'button';
       button.className = 'search-chip doke-chip';
       button.dataset.value = item;
-      button.innerHTML = `${searchItemIcon()}<span></span>`;
-      button.lastElementChild.textContent = item;
+      button.textContent = item;
       els.resultsRecommendationList.appendChild(button);
     });
   };
@@ -238,15 +237,10 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     const history = getSearchHistory();
     els.resultsSearchHistoryList.innerHTML = '';
     history.forEach((item) => {
-      els.resultsSearchHistoryList.appendChild(
-        createSuggestionButton({
-          label: item,
-          meta: 'Pesquisa recente',
-          badge: 'Histórico',
-          value: item,
-          type: 'history'
-        })
-      );
+      els.resultsSearchHistoryList.appendChild(searchData.recentRow(item, () => {
+        syncResultsSearchDropdown();
+        els.resultsSearchInput?.focus();
+      }));
     });
     return history.length;
   };

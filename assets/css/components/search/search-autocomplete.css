@@ -9,7 +9,7 @@
   border: var(--border-muted, 1px solid rgba(24, 75, 118, 0.1));
   border-radius: var(--radius-xl, var(--radius-surface));
   background: var(--k-surface);
-  box-shadow: 0 24px 48px rgba(29, 56, 88, 0.16);
+  box-shadow: none;
   color: #18314f;
 }
 
@@ -21,7 +21,8 @@
 
 .search-dropdown__section { min-width: 0; }
 
-.search-dropdown__section + .search-dropdown__section:not([hidden]) {
+/* O risco só separa duas partes que estão aparecendo. */
+.search-dropdown__section:not([hidden]) ~ .search-dropdown__section:not([hidden]) {
   margin-top: 14px;
   padding-top: 14px;
   border-top: var(--border-muted, 1px solid rgba(24, 75, 118, 0.1));
@@ -174,6 +175,54 @@
 }
 
 .search-suggestion__text { min-width: 0; }
+
+.search-recent {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.search-recent .search-suggestion {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding-block: 6px;
+}
+
+.search-recent__clock,
+.search-recent__remove svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.search-recent__clock { color: var(--color-text-soft); }
+
+.search-recent__remove {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-soft);
+  cursor: pointer;
+}
+
+.search-recent__remove:hover,
+.search-recent__remove:focus-visible {
+  background: var(--k-tint);
+  outline: 0;
+}
 
 .search-suggestion__label,
 .search-suggestion__meta {

@@ -49,7 +49,7 @@
 
 .search-dropdown__list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px 12px;
 }
 
@@ -106,9 +106,5 @@ body.home-index-shell .more-services[data-more-services-nothing-new="true"] {
     inset-block-end: calc(var(--doke-bottom-nav-height, 72px) + 16px);
     width: auto;
     max-height: min(68vh, 520px);
-  }
-
-  .search-dropdown__list {
-    grid-template-columns: 1fr;
   }
 }

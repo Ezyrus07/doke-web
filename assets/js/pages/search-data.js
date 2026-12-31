@@ -256,6 +256,30 @@ window.DokeSearchData = (() => {
     saveSearchHistory(nextItems);
   };
 
+  // Uma busca recente: a linha refaz a busca e o × apaga só ela. A mesma no Início e em Resultados.
+  const recentRow = (term, removed) => {
+    const row = document.createElement("div");
+    row.className = "search-recent";
+    row.innerHTML = '<button type="button" class="search-suggestion"><span class="search-suggestion__main">'
+      + '<svg class="search-recent__clock" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.5v5l3 2"></path><path d="M4.8 12a7.2 7.2 0 1 0 2.1-5.1"></path><path d="M4.8 5.7v3.6h3.6"></path></svg>'
+      + '<span class="search-suggestion__label"></span></span></button>'
+      + '<button type="button" class="search-recent__remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10"></path><path d="M17 7 7 17"></path></svg></button>';
+    const [open, remove] = row.children;
+    open.dataset.value = term;
+    // O termo pode vir de um link: entra como texto, nunca como código.
+    open.querySelector(".search-suggestion__label").textContent = term;
+    remove.dataset.removeRecent = term;
+    remove.setAttribute("aria-label", "Apagar a busca " + term);
+    remove.addEventListener("click", (event) => {
+      // A linha sai da tela; sem isto o clique pareceria ter sido fora da lista e a fecharia.
+      event.stopPropagation();
+      saveSearchHistory(getSearchHistory().filter((item) => item !== term));
+      row.remove();
+      removed();
+    });
+    return row;
+  };
+
   const getSuggestionMatches = (query = "") => {
     const normalizedQuery = normalize(query.trim());
     if (!normalizedQuery) return [];
@@ -364,6 +388,7 @@ window.DokeSearchData = (() => {
     getSearchHistory,
     saveSearchHistory,
     addSearchHistory,
+    recentRow,
     getSuggestionMatches,
     getServiceMatches,
     getShortVideoMatches,

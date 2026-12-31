@@ -20,6 +20,15 @@ const measure = (page) => page.evaluate(() => {
   return { topo: Math.round(form.y), altura: Math.round(form.height), lupa: meio(lupa) - meio(form), botao: meio(botao) - meio(form) };
 });
 
+// A lista de sugestões abre sem sombra, nas duas telas.
+const dropdownShadow = async (page) => {
+  await page.locator('.home-search-hero__card input, .results-searchbar__card input').first().click();
+  const list = page.locator('.home-search-hero__dropdown:visible').first();
+  await list.waitFor({ timeout: 8000 });
+  if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/lista-' + page.viewportSize().width + '.png' });
+  return list.evaluate((node) => getComputedStyle(node).boxShadow);
+};
+
 (async () => {
   const server = http.createServer((request, response) => {
     const file = path.join(root, decodeURIComponent(request.url.split('?')[0]).slice(1) || 'inicio.html');
@@ -44,6 +53,8 @@ const measure = (page) => page.evaluate(() => {
     for (const width of [1430, 1190, 1024, 820]) {
       let { context, page } = await open(width, 'inicio.html');
       const inicio = await measure(page);
+      const shadows = [['Início', await dropdownShadow(page)]];
+      await page.keyboard.press('Escape');
       await page.evaluate(() => { window.__mesma = true; window.DokeNavigate('resultados.html?q=pintura'); });
       await page.locator('.results-searchbar__card form').waitFor({ timeout: 15000 });
       await page.waitForTimeout(2500);
@@ -52,7 +63,9 @@ const measure = (page) => page.evaluate(() => {
       await context.close();
       ({ context, page } = await open(width, 'resultados.html?q=pintura'));
       const direct = await measure(page);
+      shadows.push(['Resultados', await dropdownShadow(page)]);
       await context.close();
+      for (const [where, shadow] of shadows) if (shadow !== 'none') failures.push(`${width} ${where}: lista com sombra ${shadow}`);
       for (const [how, found] of [['direto', direct], ['por dentro', inside]]) {
         const wrong = ['topo', 'altura', 'lupa', 'botao'].filter((key) => Math.abs(found[key] - inicio[key]) > 1);
         if (wrong.length) failures.push(`${width} ${how}: ` + wrong.map((key) => `${key} ${found[key]} (Início ${inicio[key]})`).join(', '));
