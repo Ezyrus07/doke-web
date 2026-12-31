@@ -7,9 +7,14 @@
 .delivery-address__pin svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .delivery-address__lines { display: grid; gap: 2px; min-width: 0; }
 .delivery-address__name { color: var(--color-heading); font-weight: 700; }
+.delivery-address__tag { color: var(--color-text-muted); font-size: 0.8rem; font-weight: 700; }
+.delivery-address__others { display: grid; gap: 8px; }
+.delivery-address__others:empty { display: none; }
+.delivery-address__choices { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.delivery-address__add { justify-self: start; }
 @media (max-width: 520px) {
   .delivery-address__saved { grid-template-columns: auto minmax(0, 1fr); }
-  .delivery-address__saved > .doke-btn { grid-column: 2; justify-self: start; }
+  .delivery-address__choices { grid-column: 2; justify-content: flex-start; }
 }
 .delivery-address--next { margin-top: 24px; }
 .delivery-address h2 { margin: 0 0 4px; color: var(--color-heading); font-size: 1.05rem; }

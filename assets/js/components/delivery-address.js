@@ -1,5 +1,5 @@
 // Endereço de entrega: o mesmo cartão e formulário no carrinho e em Configurações.
-// A linha é uma por pessoa e o banco só mostra e grava a da própria conta.
+// delivery_addresses tem o endereço em uso; saved_addresses, os outros. O banco só mostra e grava os da própria conta.
 (function (root) {
   'use strict';
   if (root.KontratDeliveryAddress) return;
@@ -47,7 +47,8 @@
     };
   }
 
-  function addressForm(api, viewer, saved, done, start = saved) {
+  // store grava em outro lugar (um endereço a mais) e back devolve o Cancelar quando não há o que editar.
+  function addressForm(api, viewer, saved, done, { start = saved, store, back } = {}) {
     const form = node('form', 'delivery-address__form');
     form.noValidate = true;
     const inputs = {};
@@ -70,7 +71,7 @@
     const save = button('primary', 'Salvar endereço');
     save.type = 'submit';
     const actions = node('div', 'delivery-address__actions');
-    if (saved) actions.append(button('ghost', 'Cancelar', () => done(saved)));
+    if (saved || back) actions.append(button('ghost', 'Cancelar', () => (back ? back() : done(saved))));
     actions.append(save);
     form.append(error, actions);
 
@@ -114,8 +115,9 @@
       save.disabled = true;
       // Sem upsert: a linha é uma por pessoa, então grava por cima quando já existe.
       const table = api.from('delivery_addresses');
-      const result = saved ? await table.update({ ...data, updated_at: new Date().toISOString() }).eq('user_id', viewer)
-        : await table.insert(data);
+      const result = store ? await store(data)
+        : saved ? await table.update({ ...data, updated_at: new Date().toISOString() }).eq('user_id', viewer)
+          : await table.insert(data);
       if (result.error) {
         console.warn('[KontratCart:address]', result.error);
         save.disabled = false;
@@ -127,24 +129,73 @@
     return form;
   }
 
+  function summary(address, ...actions) {
+    const card = node('div', 'delivery-address__saved');
+    const lines = node('div', 'delivery-address__lines');
+    lines.append(
+      node('p', 'delivery-address__name', address.recipient),
+      node('p', '', [address.street + ', ' + address.number, address.complement].filter(Boolean).join(' · ')),
+      node('p', 'delivery-address__muted', address.district + ' · ' + address.city + ' - ' + address.state),
+      node('p', 'delivery-address__muted', 'CEP ' + address.postal_code.replace(/^(\d{5})/, '$1-')));
+    const side = node('div', 'delivery-address__choices');
+    side.append(...actions);
+    card.append(pin(), lines, side);
+    return card;
+  }
+
+  // Os outros endereços guardados. Se o banco não responder por eles, a tela fica só com o em uso.
+  async function others(api, viewer, area, use, add) {
+    const result = await api.from('saved_addresses').select('*').eq('user_id', viewer).order('updated_at', { ascending: false });
+    if (result.error) return;
+    const error = node('p', 'delivery-address__error');
+    error.setAttribute('role', 'alert');
+    error.hidden = true;
+    const say = (text) => { error.textContent = text; error.hidden = false; };
+    const cards = result.data.map((address) => {
+      const choose = button('tonal doke-btn--sm', 'Usar este', async () => {
+        choose.disabled = true;
+        const done = await api.rpc('use_saved_address', { p_address: address.id });
+        if (!done.error) return use(address);
+        choose.disabled = false;
+        say('Não foi possível trocar o endereço. Tente de novo.');
+      });
+      // Apagar não tem volta: pede o segundo toque no mesmo botão.
+      const remove = button('ghost doke-btn--sm', 'Apagar', async () => {
+        if (remove.textContent === 'Apagar') { remove.textContent = 'Apagar mesmo?'; return; }
+        remove.disabled = true;
+        const done = await api.from('saved_addresses').delete().eq('id', address.id);
+        if (!done.error) return others(api, viewer, area, use, add);
+        remove.disabled = false;
+        say('Não foi possível apagar o endereço. Tente de novo.');
+      });
+      return summary(address, choose, remove);
+    });
+    area.replaceChildren(...cards, error);
+    // Com mais de um na tela, diz qual vale.
+    const lines = area.previousElementSibling.querySelector('.delivery-address__lines');
+    lines.querySelector('.delivery-address__tag')?.remove();
+    if (cards.length) lines.prepend(node('span', 'delivery-address__tag', 'Em uso'));
+    if (result.data.length < 5) area.append(button('outline doke-btn--sm delivery-address__add', 'Adicionar outro endereço', add));
+  }
+
   function box(api, viewer, saved, changed, start, modifier) {
     const card = node('section', modifier ? 'delivery-address ' + modifier : 'delivery-address');
+    const title = () => node('h2', '', 'Endereço de entrega');
     const show = (address) => {
       saved = address;
-      card.replaceChildren(node('h2', '', 'Endereço de entrega'));
-      if (!address) { card.append(addressForm(api, viewer, null, show, start)); return; }
+      card.replaceChildren(title());
+      if (!address) { card.append(addressForm(api, viewer, null, show, { start })); return; }
       changed();
-      const cep = address.postal_code.replace(/^(\d{5})/, '$1-');
-      const lines = node('div', 'delivery-address__lines');
-      lines.append(
-        node('p', 'delivery-address__name', address.recipient),
-        node('p', '', [address.street + ', ' + address.number, address.complement].filter(Boolean).join(' · ')),
-        node('p', 'delivery-address__muted', address.district + ' · ' + address.city + ' - ' + address.state),
-        node('p', 'delivery-address__muted', 'CEP ' + cep));
-      const summary = node('div', 'delivery-address__saved');
-      summary.append(pin(), lines, button('outline doke-btn--sm', 'Alterar',
-        () => card.replaceChildren(node('h2', '', 'Endereço de entrega'), addressForm(api, viewer, saved, show))));
-      card.append(summary);
+      const area = node('div', 'delivery-address__others');
+      card.append(summary(address, button('outline doke-btn--sm', 'Alterar',
+        () => card.replaceChildren(title(), addressForm(api, viewer, saved, show)))), area);
+      // Um endereço a mais entra como guardado e já passa a ser o usado.
+      const store = async (data) => {
+        const added = await api.from('saved_addresses').insert(data).select('id');
+        return added.error ? added : api.rpc('use_saved_address', { p_address: added.data[0].id });
+      };
+      const add = () => card.replaceChildren(title(), addressForm(api, viewer, null, show, { store, back: () => show(saved) }));
+      others(api, viewer, area, show, add).catch((failure) => console.warn('[KontratAddress]', failure));
     };
     show(saved);
     return card;
