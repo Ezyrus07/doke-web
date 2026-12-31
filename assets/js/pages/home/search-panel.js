@@ -1,4 +1,4 @@
-/* Busca aberta da página inicial. No celular, tocar no campo abre uma tela com recentes, o que dá para
+/* Busca aberta do Início e de Resultados. No celular, tocar no campo abre uma tela com recentes, o que dá para
    pedir de novo e as categorias de serviço; no computador, a lista que já existe ganha o símbolo do guia. */
 (() => {
   if (window.KontratSearchPanel) return;
@@ -30,6 +30,9 @@
     const form = document.querySelector('form[data-shell-search]');
     if (form && !form.querySelector('[data-search-panel-close]')) {
       form.prepend(button('search-panel__back', 'Fechar a busca', ICON.back, 'data-search-panel-close'));
+    }
+    // O guia só existe no Início.
+    if (form && window.KontratAI && !form.querySelector('[data-search-guide-open]')) {
       form.querySelector('.doke-mobile-shell__field').after(button('search-guide-open', 'Guia: não sabe o que procurar?', window.KontratAI.icon('search-guide-mobile'), 'data-search-guide-open'));
     }
     // Só na busca do Início: Resultados usa as mesmas classes, mas não carrega o estilo do guia.

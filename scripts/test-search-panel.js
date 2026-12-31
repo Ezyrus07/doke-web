@@ -117,6 +117,31 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
     await page.waitForURL(/resultados\.html\?category=El/);
     await page.close();
 
+    // Celular, Resultados: o mesmo campo e a mesma tela, direto e vindo do Início. A página atrás fica parada.
+    for (const way of ['direto', 'navegando']) {
+      page = await browser.newPage({ viewport: { width: 390, height: 800 } });
+      await page.route('**/*', (route) => (route.request().url().startsWith(origin) ? route.continue() : route.abort()));
+      await page.addInitScript(() => localStorage.setItem('doke.search.history', JSON.stringify(['Encanador'])));
+      await page.goto(origin + (way === 'direto' ? '/resultados.html?q=pintor' : '/inicio.html'), { waitUntil: 'load' });
+      if (way === 'navegando') {
+        await page.waitForFunction(() => window.DokeNavigate);
+        await page.evaluate(() => window.DokeNavigate('resultados.html?q=pintor'));
+        await page.waitForURL(/resultados\.html/);
+      }
+      await page.waitForSelector(FIELD, { state: 'visible' });
+      await page.waitForFunction(() => window.KontratSearchPanel);
+      await page.evaluate(() => document.querySelectorAll('[data-doke-document-preloader]').forEach((node) => node.remove()));
+      assert.strictEqual(await page.locator('[data-shell-search-trigger]:visible').count(), 0, way + ': uma busca só no topo');
+      await page.click(FIELD);
+      await page.waitForSelector(PANEL, { state: 'visible' });
+      assert.ok((await page.textContent(PANEL)).includes('Encanador'), way + ': recentes');
+      assert.strictEqual(await page.locator(PANEL + ' .search-categories__item').count(), 9, way + ': categorias');
+      assert.strictEqual(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY), 'hidden', way + ': a página atrás não rola');
+      await page.click('[data-search-guide-open]:visible');
+      await page.waitForSelector(GUIDE, { state: 'visible' });
+      await page.close();
+    }
+
     // Pedir de novo: só o que a própria pessoa contratou e foi concluído.
     const tables = { orders: [
       { id: 'a', title: 'Troca de tomadas', status: 'completed', client_id: ME, professional_id: PEER, service_id: 'srv-1' },

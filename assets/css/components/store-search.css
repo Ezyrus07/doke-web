@@ -9,6 +9,7 @@
 .store-find .search-panel__recent { cursor: pointer; }
 
 @media (max-width: 760px) {
+  html:has(body.kontrat-store-search-open),
   body.kontrat-store-search-open { overflow: hidden; }
   body.kontrat-store-search-open .store__search { position: fixed; inset: 10px 16px auto 16px; z-index: 1301; width: auto; }
   /* A área da página cria uma camada própria; aberta a busca, o campo precisa ficar acima da tela. */

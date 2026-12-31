@@ -69,6 +69,7 @@
 /* O cabeçalho do celular desenha contorno em todo ícone da busca; o do guia é só preenchido. */
 body.doke-mobile-shell-mounted .doke-mobile-shell__search .search-guide-open svg { inline-size: 32px; block-size: 32px; stroke: none; }
 
+html:has(body.kontrat-search-open),
 body.kontrat-search-open { overflow: hidden; }
 body.kontrat-search-open .search-panel__back,
 body.kontrat-search-open .doke-mobile-shell__search .search-guide-open { display: grid; }

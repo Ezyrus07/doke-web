@@ -1,6 +1,6 @@
 /* Categorias com desenho: três por linha no celular, uma fileira no computador. */
 .search-categories__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3) var(--space-2); }
-.search-categories__item { display: grid; justify-items: center; gap: var(--space-1, 4px); min-inline-size: 0; color: var(--color-heading); font-size: 0.9375rem; font-weight: var(--k-bold); text-align: center; text-decoration: none; }
+.search-categories__item { display: grid; justify-items: center; gap: var(--space-1, 4px); min-inline-size: 0; color: var(--color-heading); font-size: 0.9375rem; font-weight: var(--k-semibold); text-align: center; text-decoration: none; }
 .search-categories__item img { box-sizing: content-box; inline-size: 64px; block-size: 64px; padding: 10px; border-radius: 50%; background: var(--k-surface); }
 :is(#main-search-dropdown, .doke-results-search__dropdown) .search-categories__grid { grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); }
 :is(#main-search-dropdown, .doke-results-search__dropdown) .search-categories__item { font-size: 0.8125rem; }
