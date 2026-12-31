@@ -848,6 +848,8 @@ window.Doke.syncHeaderLocation = syncHeaderLocation;
 window.Doke.setHeaderProfileLocation = (userId, profile) => {
   if (!userId || userId !== window.Doke.session?.getCurrentUser?.()?.id) return;
   headerProfileLocation = { userId, value: formatLocality(profile?.city, profile?.state) };
+  // Guardada para a próxima tela abrir já com a cidade; session.js apaga na troca de conta.
+  try { if (headerProfileLocation.value) window.localStorage.setItem("doke.profileLocation", headerProfileLocation.value); } catch {}
   syncHeaderLocation();
 };
 
