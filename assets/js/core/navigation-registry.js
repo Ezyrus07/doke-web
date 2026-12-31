@@ -158,7 +158,7 @@
     'admin-verificacao.html': { key: 'admin-verificacao', search: false, title: 'Análise de identidade', compactSearchButton: true, hideSearchBar: true, hideLocation: true, bottomNav: false },
     'admin-anuncio-revisao.html': { key: 'admin-anuncio-revisao', search: false, title: 'Revisão de anúncio', compactSearchButton: true, hideSearchBar: true, hideLocation: true, bottomNav: false },
     'admin-pedidos-operacao.html': { key: 'admin-pedidos-operacao', search: false, title: 'Operação de pedidos', compactSearchButton: true, hideSearchBar: true, hideLocation: true, bottomNav: false },
-    'configuracoes.html': { key: 'configuracoes', search: false, title: 'Configurações', compactSearchButton: true, hideSearchBar: true, hideLocation: true, mobileShell: { leading: 'profile', actions: ['search-link'] } },
+    'configuracoes.html': { key: 'configuracoes', search: false, title: 'Configurações', compactSearchButton: true, hideSearchBar: true, hideLocation: true, mobileShell: { leading: 'profile', actions: [] } },
     'ajuda.html': { key: 'ajuda', search: false, title: 'Ajuda', compactSearchButton: true, hideSearchBar: true, hideLocation: true },
     'tornar-profissional.html': { key: 'tornar-profissional', search: false, title: 'Tornar-se profissional', compactSearchButton: true, hideSearchBar: true, hideLocation: true, mobileShell: { leading: 'back', backHref: 'owner-profile', actions: [] } },
     'verificacao-profissional.html': { key: 'verificacao-profissional', search: false, title: 'Verificação profissional', compactSearchButton: true, hideSearchBar: true, hideLocation: true, mobileShell: { leading: 'back', backHref: 'owner-profile', actions: [] } },

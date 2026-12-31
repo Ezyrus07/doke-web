@@ -50,7 +50,7 @@
     'meu-perfil': { leading: 'profile', actions: ['search-link', 'notifications'] },
     'detalhe-anuncio': { leading: 'back', backHref: 'resultados.html', actions: [] },
     orcamento: { leading: 'back', backHref: 'pedidos.html', actions: [] },
-    configuracoes: { leading: 'profile', actions: ['search-link'] },
+    configuracoes: { leading: 'profile', actions: [] },
     'anunciar-servico': { leading: 'back', backHref: 'owner-profile', actions: [] },
     'pagamento-profissional': { leading: 'back', backHref: 'pedidos.html', actions: [] },
     'tornar-profissional': { leading: 'back', backHref: 'owner-profile', actions: [] },
