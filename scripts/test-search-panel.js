@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
 const root = path.resolve(__dirname, '..');
 const ME = '11111111-1111-4111-8111-111111111111';
 const PEER = '22222222-2222-4222-8222-222222222222';
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
 const PANEL = '[data-search-panel]';
 const GUIDE = 'dialog[data-search-guide]';
 const FIELD = '#doke-shell-search-input';
@@ -76,7 +76,33 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
     await page.click(FIELD);
     await page.waitForSelector(PANEL, { state: 'visible' });
     assert.ok((await page.textContent(PANEL)).includes('Pintura de sala'), 'mostra o que foi procurado');
-    assert.ok((await page.textContent(PANEL)).includes('Sugestões'));
+    assert.ok((await page.textContent(PANEL)).includes('Serviços'));
+    // Categorias com desenho, três por linha, cada uma levando ao filtro que os anúncios usam.
+    const grid = (selector) => page.$$eval(selector + ' .search-categories__item', async (links) => Promise.all(links.map(async (link) => {
+      const image = link.querySelector('img');
+      image.loading = 'eager';
+      await image.decode();
+      const box = link.getBoundingClientRect();
+      return { name: link.textContent.trim(), href: link.getAttribute('href'), drawn: image.naturalWidth > 0, x: Math.round(box.x), y: Math.round(box.y), tall: box.height >= 64 };
+    })));
+    const phone = await grid(PANEL);
+    assert.strictEqual(phone.length, 9);
+    assert.ok(phone.every((item) => item.drawn && item.tall), JSON.stringify(phone));
+    assert.strictEqual(new Set(phone.map((item) => item.x)).size, 3, 'três por linha');
+    const form = fs.readFileSync(path.join(root, 'anunciar-servico.html'), 'utf8');
+    const rail = fs.readFileSync(path.join(root, 'inicio.html'), 'utf8').match(/class="home-catégory" href="[^"]+"/g).map((found) => found.split('href="')[1].slice(0, -1));
+    phone.forEach((item) => assert.ok(form.includes('<option value="' + item.href.split('category=')[1] + '">'), 'categoria de anúncio: ' + item.href));
+    assert.deepStrictEqual(rail.slice().sort(), phone.map((item) => item.href).sort(), 'a fileira do Início leva aos mesmos filtros');
+    // A fileira do Início usa os mesmos desenhos.
+    const drawings = await page.$$eval('.home-catégory', async (links) => Promise.all(links.map(async (link) => {
+      const image = link.querySelector('.home-catégory__icon img');
+      if (!image) return '';
+      image.loading = 'eager';
+      await image.decode();
+      return link.getAttribute('href') + ' ' + image.getAttribute('src').split('?')[0];
+    })));
+    const listed = await page.$$eval(PANEL + ' .search-categories__item', (links) => links.map((link) => link.getAttribute('href') + ' ' + link.querySelector('img').getAttribute('src').split('?')[0]));
+    assert.deepStrictEqual(drawings.slice().sort(), listed.sort());
     assert.ok(!(await page.isVisible(`${PANEL} [data-search-again]`)), 'visitante não tem pedir de novo');
     assert.ok(await page.isVisible('[data-search-guide-open]'), 'o símbolo do guia aparece com a busca aberta');
     assert.ok(!(await page.isVisible('[data-shell-filter]')), 'o filtro dá lugar ao guia');
@@ -87,8 +113,8 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
     await page.click(FIELD);
     await page.click(`${PANEL} [data-search-clear-history]`);
     assert.ok(!(await page.textContent(PANEL)).includes('Pintura de sala'), 'limpar apaga os recentes');
-    await page.click(`${PANEL} [data-search-term="Eletricista"]`);
-    await page.waitForURL(/resultados\.html\?q=Eletricista/);
+    await page.click(`${PANEL} a[href$="category=Elétrica"]`);
+    await page.waitForURL(/resultados\.html\?category=El/);
     await page.close();
 
     // Pedir de novo: só o que a própria pessoa contratou e foi concluído.
@@ -235,6 +261,15 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
     await page.waitForSelector('#main-search-dropdown', { state: 'visible' });
     assert.ok(await page.isVisible('[data-search-guide-open]'));
     assert.ok(!(await page.isVisible(PANEL)), 'no computador não há tela cheia');
+    const wide = await page.$$eval('#main-search-dropdown .search-categories__item', (links) => links.map((link) => Math.round(link.getBoundingClientRect().y)));
+    assert.deepStrictEqual([wide.length, new Set(wide).size], [9, 1], 'no computador, uma fileira só');
+    await page.fill('#main-site-search', 'pin');
+    assert.ok(!(await page.isVisible('#main-search-dropdown [data-search-categories]')), 'digitando, saem da frente');
+    // Quem nunca buscou também vê as categorias.
+    await page.fill('#main-site-search', '');
+    await page.evaluate(() => { window.DokeSearchData.saveSearchHistory([]); document.querySelector('#main-site-search').blur(); document.body.click(); });
+    await page.click('#main-site-search');
+    await page.waitForSelector('#main-search-dropdown [data-search-categories]', { state: 'visible' });
     await page.click('[data-search-guide-open]');
     await page.waitForSelector(GUIDE, { state: 'visible' });
     await page.close();

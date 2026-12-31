@@ -18,9 +18,9 @@
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261230-cores-2">
   <link rel="stylesheet" href="assets/css/core/index.css?v=20261230-inicio-39">
   <link rel="stylesheet" href="assets/css/pages/app-shell.css?v=20261230-topo-2">
-  <link rel="stylesheet" href="assets/css/pages/home.css?v=20261230-inicio-39">
+  <link rel="stylesheet" href="assets/css/pages/home.css?v=20261230-inicio-53">
   <link rel="stylesheet" href="assets/css/pages/home/search-top.css?v=20261230-inicio-22">
-  <link rel="stylesheet" href="assets/css/components/search-panel.css?v=20261230-paginas-1">
+  <link rel="stylesheet" href="assets/css/components/search-panel.css?v=20261230-inicio-53">
   <link rel="stylesheet" href="assets/css/components/portfolio-post.css?v=20261230-inicio-29">
   <link rel="stylesheet" href="assets/css/components/chat-composer.css?v=20261230-teclado-1">
   <link rel="stylesheet" href="assets/css/components/publication-modal.css?v=20261230-junto-1">
@@ -150,11 +150,21 @@
                       </div>
                       <div class="search-dropdown__list" data-search-history-list></div>
                     </section>
-                    <section class="search-dropdown__section">
+                    <section class="search-dropdown__section search-categories" data-search-categories>
                       <div class="search-dropdown__section-header">
-                        <strong>Sugestões</strong>
+                        <strong>Serviços</strong>
                       </div>
-                      <div class="search-dropdown__chips" data-search-recommendation-list></div>
+                      <div class="search-categories__grid">
+                        <a class="search-categories__item" href="resultados.html?category=Pintura"><img src="assets/images/categorias/pintura.webp?v=20261230-inicio-53" alt="" width="64" height="64" loading="lazy"><span>Pintura</span></a>
+                        <a class="search-categories__item" href="resultados.html?category=Elétrica"><img src="assets/images/categorias/eletrica.webp?v=20261230-inicio-53" alt="" width="64" height="64" loading="lazy"><span>Eletricista</span></a>
+                        <a class="search-categories__item" href="resultados.html?category=Encanador"><img src="assets/images/categorias/encanador.webp?v=20261230-inicio-53" alt="" width="64" height="64" loading="lazy"><span>Encanador</span></a>
+                        <a class="search-categories__item" href="resultados.html?category=Limpeza"><img src="assets/images/categorias/limpeza.webp?v=20261230-inicio-53" alt="" width="64" height="64" loading="lazy"><span>Limpeza</span></a>
+                        <a class="search-categories__item" href="resultados.html?category=Reformas"><img src="assets/images/categorias/reformas.webp?v=20261230-inicio-53" alt="" width="64" height="64" loading="lazy"><span>Reforma</span></a>
+                        <a class="search-categories__item" href="resultados.html?category=Tecnologia"><img src="assets/images/categorias/tecnologia.webp?v=20261230-inicio-53" alt="" width="64" height="64" loading="lazy"><span>Tecnologia</span></a>
+                        <a class="search-categories__item" href="resultados.html?category=Beleza"><img src="assets/images/categorias/beleza.webp?v=20261230-inicio-53" alt="" width="64" height="64" loading="lazy"><span>Beleza</span></a>
+                        <a class="search-categories__item" href="resultados.html?category=Aulas"><img src="assets/images/categorias/aulas.webp?v=20261230-inicio-53" alt="" width="64" height="64" loading="lazy"><span>Aulas</span></a>
+                        <a class="search-categories__item" href="resultados.html?category=Frete"><img src="assets/images/categorias/frete.webp?v=20261230-inicio-53" alt="" width="64" height="64" loading="lazy"><span>Frete</span></a>
+                      </div>
                     </section>
                     <section class="search-dropdown__section" data-search-results-section>
                       <div class="search-dropdown__section-header">
@@ -188,40 +198,40 @@
                 </svg>
               </button>
               <div class="home-catégories__track" role="list" data-catégory-track>
-              <a class="home-catégory" href="resultados.html?q=Eletricista&catégory=Eletricista" role="listitem">
-                <span class="home-catégory__icon" aria-hidden="true"><i data-lucide="lightbulb"></i></span>
+              <a class="home-catégory" href="resultados.html?category=Elétrica" role="listitem">
+                <span class="home-catégory__icon" aria-hidden="true"><img src="assets/images/categorias/eletrica.webp?v=20261230-inicio-53" alt="" width="64" height="64"></span>
                 <span class="home-catégory__label doke-label">Eletricista</span>
               </a>
-              <a class="home-catégory" href="resultados.html?q=Encanador&catégory=Encanador" role="listitem">
-                <span class="home-catégory__icon" aria-hidden="true"><i data-lucide="wrench"></i></span>
+              <a class="home-catégory" href="resultados.html?category=Encanador" role="listitem">
+                <span class="home-catégory__icon" aria-hidden="true"><img src="assets/images/categorias/encanador.webp?v=20261230-inicio-53" alt="" width="64" height="64"></span>
                 <span class="home-catégory__label doke-label">Encanador</span>
               </a>
-              <a class="home-catégory" href="resultados.html?q=Pintura&catégory=Pintura" role="listitem">
-                <span class="home-catégory__icon" aria-hidden="true"><i data-lucide="paint-roller"></i></span>
+              <a class="home-catégory" href="resultados.html?category=Pintura" role="listitem">
+                <span class="home-catégory__icon" aria-hidden="true"><img src="assets/images/categorias/pintura.webp?v=20261230-inicio-53" alt="" width="64" height="64"></span>
                 <span class="home-catégory__label doke-label">Pintura</span>
               </a>
-              <a class="home-catégory" href="resultados.html?q=Limpeza&catégory=Limpeza" role="listitem">
-                <span class="home-catégory__icon" aria-hidden="true"><i data-lucide="sparkles"></i></span>
+              <a class="home-catégory" href="resultados.html?category=Limpeza" role="listitem">
+                <span class="home-catégory__icon" aria-hidden="true"><img src="assets/images/categorias/limpeza.webp?v=20261230-inicio-53" alt="" width="64" height="64"></span>
                 <span class="home-catégory__label doke-label">Limpeza</span>
               </a>
-              <a class="home-catégory" href="resultados.html?q=Frete&catégory=Frete" role="listitem">
-                <span class="home-catégory__icon" aria-hidden="true"><i data-lucide="truck"></i></span>
+              <a class="home-catégory" href="resultados.html?category=Frete" role="listitem">
+                <span class="home-catégory__icon" aria-hidden="true"><img src="assets/images/categorias/frete.webp?v=20261230-inicio-53" alt="" width="64" height="64"></span>
                 <span class="home-catégory__label doke-label">Frete</span>
               </a>
-              <a class="home-catégory" href="resultados.html?q=Tecnologia&catégory=Tecnologia" role="listitem">
-                <span class="home-catégory__icon" aria-hidden="true"><i data-lucide="laptop"></i></span>
+              <a class="home-catégory" href="resultados.html?category=Tecnologia" role="listitem">
+                <span class="home-catégory__icon" aria-hidden="true"><img src="assets/images/categorias/tecnologia.webp?v=20261230-inicio-53" alt="" width="64" height="64"></span>
                 <span class="home-catégory__label doke-label">Tecnologia</span>
               </a>
-              <a class="home-catégory" href="resultados.html?q=Aulas&catégory=Aulas" role="listitem">
-                <span class="home-catégory__icon" aria-hidden="true"><i data-lucide="graduation-cap"></i></span>
+              <a class="home-catégory" href="resultados.html?category=Aulas" role="listitem">
+                <span class="home-catégory__icon" aria-hidden="true"><img src="assets/images/categorias/aulas.webp?v=20261230-inicio-53" alt="" width="64" height="64"></span>
                 <span class="home-catégory__label doke-label">Aulas</span>
               </a>
-              <a class="home-catégory" href="resultados.html?q=Beleza&catégory=Beleza" role="listitem">
-                <span class="home-catégory__icon" aria-hidden="true"><i data-lucide="scissors"></i></span>
+              <a class="home-catégory" href="resultados.html?category=Beleza" role="listitem">
+                <span class="home-catégory__icon" aria-hidden="true"><img src="assets/images/categorias/beleza.webp?v=20261230-inicio-53" alt="" width="64" height="64"></span>
                 <span class="home-catégory__label doke-label">Beleza</span>
               </a>
-              <a class="home-catégory" href="resultados.html?q=Reforma&catégory=Reforma" role="listitem">
-                <span class="home-catégory__icon" aria-hidden="true"><i data-lucide="hammer"></i></span>
+              <a class="home-catégory" href="resultados.html?category=Reformas" role="listitem">
+                <span class="home-catégory__icon" aria-hidden="true"><img src="assets/images/categorias/reformas.webp?v=20261230-inicio-53" alt="" width="64" height="64"></span>
                 <span class="home-catégory__label doke-label">Reforma</span>
               </a>
               </div>
@@ -748,7 +758,7 @@
 
   <script src="assets/js/core/navigation-registry.js?v=20261230-inicio-35"></script>
   <script src="assets/js/core/navigation-lifecycle.js?v=20261228-inicio-v1" defer></script>
-  <script src="assets/js/core/app.js?v=20261230-inicio-51" defer></script>
+  <script src="assets/js/core/app.js?v=20261230-inicio-53" defer></script>
   <script src="assets/js/components/support-tickets.js?v=20261230-erro-claro-1" defer></script>
   <script src="assets/js/components/operational-event-toast.js?v=20261230-textos-1" defer></script>
   <script src="assets/js/core/page-hydration.js?v=20261228-inicio-v1" defer></script>
@@ -766,7 +776,7 @@
   <script src="assets/js/pages/home/search.js"></script>
   <script src="assets/js/pages/home/search-guide.js?v=20261230-paginas-1"></script>
   <script src="assets/js/pages/search/ai-search.js?v=20261230-ia-1"></script>
-  <script src="assets/js/pages/home/search-panel.js?v=20261230-inicio-35"></script>
+  <script src="assets/js/pages/home/search-panel.js?v=20261230-inicio-53"></script>
   <script src="assets/js/components/publication-viewer.js?v=20261215-modal-v1"></script>
   <script defer src="assets/js/repositories/professional-portfolio-repository.js?v=20261230-antigas-1"></script>
   <script defer src="assets/js/ui/system-dialog.js?v=20261230-cpf-3"></script>

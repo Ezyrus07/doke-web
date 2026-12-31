@@ -1,10 +1,9 @@
 /* Busca aberta da página inicial. No celular, tocar no campo abre uma tela com recentes, o que dá para
-   pedir de novo e sugestões; no computador, a lista que já existe ganha o símbolo do guia. */
+   pedir de novo e as categorias de serviço; no computador, a lista que já existe ganha o símbolo do guia. */
 (() => {
   if (window.KontratSearchPanel) return;
 
   const FIELD = '#doke-shell-search-input';
-  const SUGGESTIONS = ['Eletricista', 'Encanador', 'Pintura', 'Limpeza', 'Frete', 'Aulas'];
   const ICON = {
     back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
     clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>'
@@ -136,17 +135,15 @@
     const again = node('section', 'search-panel__section');
     again.setAttribute('data-search-again', '');
     again.hidden = true;
-    const suggestions = section('Sugestões');
-    const chips = node('div', 'search-panel__chips');
-    SUGGESTIONS.forEach((term) => {
-      const chip = node('button', 'doke-chip', term);
-      chip.type = 'button';
-      chip.dataset.searchTerm = term;
-      chips.append(chip);
-    });
-    suggestions.append(chips);
+    // As categorias são as mesmas da lista do computador: uma só fonte, no Início.
+    const categories = document.querySelector('[data-search-categories]')?.cloneNode(true);
+    if (categories) {
+      categories.className = 'search-panel__section search-categories';
+      categories.hidden = false;
+      categories.querySelector('.search-dropdown__section-header').replaceWith(...section('Serviços').childNodes);
+    }
     renderRecent(recent);
-    root.append(recent, again, suggestions);
+    root.append(recent, again, ...(categories ? [categories] : []));
     document.body.append(root);
     renderAgain(again).catch((error) => console.warn('[KontratSearchPanel]', error));
   }
@@ -163,7 +160,7 @@
   });
 
   document.addEventListener('click', (event) => {
-    const target = event.target.closest?.('[data-search-panel-close], [data-search-guide-open], [data-search-clear-history], [data-search-term], .search-panel__again');
+    const target = event.target.closest?.('[data-search-panel-close], [data-search-guide-open], [data-search-clear-history], [data-search-term], .search-panel__again, [data-search-panel] .search-categories__item');
     if (!target) return;
     if (target.matches('[data-search-panel-close]')) {
       close();
@@ -174,7 +171,7 @@
     } else if (target.matches('[data-search-clear-history]')) {
       window.DokeSearchData?.saveSearchHistory([]);
       renderRecent(target.closest('.search-panel__section'));
-    } else if (target.matches('.search-panel__again')) {
+    } else if (target.matches('.search-panel__again, .search-categories__item')) {
       close();
     } else if (target.closest('[data-search-panel]')) {
       const term = target.dataset.searchTerm;
