@@ -30,6 +30,7 @@ function fake({ viewer, fail = false, empty = false }) {
   if (window.declined) Object.assign(db.product_orders[0], { refund_declined_at: '2026-12-27T11:00:00Z', refund_declined_reason: 'Saiu inteiro' });
   if (window.asked) Object.assign(db.product_orders[0], { refund_requested_at: '2026-12-27T10:00:00Z', refund_reason: 'Comprei por engano' });
   window.log = [];
+  window.photoWrites = [];
   window.reviewReads = [];
   window.DokeDialog = { confirm: async () => true };
   window.DokeDeclineReasonDialog = { SKIP: 'Prefiro não explicar', request: async (o) => { window.confirmed = o.message; window.kind = o.kind; return window.reason ?? 'Imprevisto'; } };
@@ -45,6 +46,10 @@ function fake({ viewer, fail = false, empty = false }) {
   // Como o Supabase de verdade: a chamada só tem then, não tem catch.
   const thenable = (promise) => ({ then: (ok, fail) => promise.then(ok, fail) });
   window.api = { auth: { getSession: async () => ({ data: { session: viewer ? { user: { id: viewer } } : null } }) }, from: query,
+    storage: { from: (bucket) => ({
+      remove: async (paths) => { window.photoWrites.push(['remove', bucket, paths]); return { error: null }; },
+      upload: async (pathname, _file, options) => { window.photoWrites.push(['upload', bucket, pathname, options.contentType]); return { error: null }; }
+    }) },
     rpc: (name, args) => thenable((async () => {
       if (name === 'list_my_product_order_reviews') {
         window.reviewReads.push(args.p_order_ids);
@@ -228,6 +233,23 @@ function fake({ viewer, fail = false, empty = false }) {
       assert.deepStrictEqual(await tab.evaluate(() => window.log[0]), ['request_product_refund', { p_order_id: 'o1', p_reason: 'Chegou quebrado ou estragado. Comprei por engano', p_photo: null }]);
       await tab.getByRole('heading', { name: 'Problema enviado' }).waitFor();
       assert.strictEqual(await tab.locator('dialog .doke-success-check').count(), 1);
+      await tab.getByRole('link', { name: 'Entendi' }).click();
+      await show('ana');
+      await tab.evaluate(() => { window.DokePortfolioComposer = { shrink: async (file) => file }; });
+      await tab.getByRole('button', { name: 'Tive um problema' }).click();
+      await tab.getByRole('button', { name: 'Chegou quebrado ou estragado' }).click();
+      await tab.getByLabel('Motivo').fill('Chegou com avaria');
+      await tab.locator('[data-doke-chat-dialog] input[type="file"]').setInputFiles({
+        name: 'foto.png', mimeType: 'image/png', buffer: Buffer.from('foto sintética')
+      });
+      await tab.locator('[data-dialog-confirm]').click();
+      await tab.getByRole('heading', { name: 'Problema enviado' }).waitFor();
+      assert.deepStrictEqual(await tab.evaluate(() => window.photoWrites), [
+        ['remove', 'product-problem-media', ['ana/o1']],
+        ['upload', 'product-problem-media', 'ana/o1', 'image/png']
+      ]);
+      assert.deepStrictEqual(await tab.evaluate(() => window.log[0]), ['request_product_refund',
+        { p_order_id: 'o1', p_reason: 'Chegou quebrado ou estragado. Chegou com avaria', p_photo: 'o1' }]);
       await tab.getByRole('link', { name: 'Entendi' }).click();
       await tab.evaluate(() => { window.asked = true; });
       // Conversar leva para Mensagens; quem não pode recebe o aviso.

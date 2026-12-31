@@ -173,13 +173,13 @@
   // Avaliação de produto: nota, comentário e até 3 fotos de como chegou. O banco confere quem pode.
   const PHOTO_BUCKET = 'product-review-media';
   // Envia as fotos para a pasta de quem está logado e grava com os ids; se a gravação falhar, as fotos saem.
-  const withPhotos = async (api, bucket, files, save) => {
+  const withPhotos = async (api, bucket, files, save, photoId = () => window.crypto.randomUUID()) => {
     const userId = (await api.auth.getSession()).data?.session?.user?.id;
     const paths = [];
     const ids = [];
     try {
       for (const file of files) {
-        const id = window.crypto.randomUUID();
+        const id = photoId();
         const photo = await window.DokePortfolioComposer.shrink(file);
         const sent = await api.storage.from(bucket).upload(userId + '/' + id, photo, { contentType: photo.type });
         if (sent.error) throw sent.error;

@@ -209,8 +209,15 @@
           const options = PROBLEMS.slice(order.received_at ? 1 : 0).map((label) => ({ id: label, label }));
           const picked = await root.DokeChatDialog.chooseOne({ title: 'O que aconteceu?', options });
           if (!picked) return;
-          const send = (details, files) => root.DokeReview.withPhotos(api, PROBLEM_BUCKET, files, ([photo]) => api.rpc('request_product_refund',
-            { p_order_id: order.id, p_reason: picked === 'Outro motivo' ? details : (picked + '. ' + details).slice(0, 500), p_photo: photo || null }));
+          const send = async (details, files) => {
+            if (files.length) {
+              const draft = await api.storage.from(PROBLEM_BUCKET).remove([order.buyer_id + '/' + order.id]);
+              if (draft.error) throw draft.error;
+            }
+            const reason = picked === 'Outro motivo' ? details : (picked + '. ' + details).slice(0, 500);
+            return root.DokeReview.withPhotos(api, PROBLEM_BUCKET, files, ([photo]) => api.rpc('request_product_refund',
+              { p_order_id: order.id, p_reason: reason, p_photo: photo || null }), () => order.id);
+          };
           if (await askReason(picked, 'Enviar', send, ['Problema enviado', 'Quem vende já foi avisado.'], 10, PHOTO_FIELD)) await changed();
         }));
       }
