@@ -1105,7 +1105,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
   "/pedidos.html": [
     "assets/css/pages/pedidos-foundation.css?v=20261230-inicio-54",
     "assets/css/components/compare-proposals.css?v=20261230-cores-2",
-    "assets/css/components/product-orders.css?v=20261230-cores-2",
+    "assets/css/components/product-orders.css?v=20261230-inicio-64",
     "assets/css/components/overlays/test-payment-dialog.css?v=20261230-uma-versao-1"
   ],
   "/mensagens.html": [
@@ -1143,7 +1143,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
   "/produtos.html": [
     "assets/css/pages/produtos-foundation.css?v=20261230-inicio-63",
     "assets/css/components/cart.css?v=20261230-inicio-31",
-    "assets/css/components/product-orders.css?v=20261230-cores-2",
+    "assets/css/components/product-orders.css?v=20261230-inicio-64",
     "assets/css/components/overlays/test-payment-dialog.css?v=20261230-uma-versao-1"
   ],
   "/perfil.html": [

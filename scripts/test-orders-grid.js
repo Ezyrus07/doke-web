@@ -68,6 +68,10 @@ const fake = ({ me, tables }) => {
       await page.goto(`${base}/pedidos.html`);
       await page.locator('.orders-list .order-card:visible').first().waitFor({ timeout: 15000 });
       await page.waitForTimeout(800);
+      if (width < 600) {
+        const edges = await page.evaluate(() => ['.orders-kind > *', '.orders-head .orders-filter > :first-child:not([hidden])', '.orders-list > .order-card'].map((q) => Math.round([...document.querySelectorAll(q)].find((n) => n.offsetWidth).getBoundingClientRect().left)));
+        assert.equal(new Set(edges).size, 1, 'abas, filtro e cartões começam na mesma margem: ' + edges);
+      }
       if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `pedidos_${size}.png`) });
       const state = await page.evaluate(() => {
         const cards = [...document.querySelectorAll('.orders-list .order-card')].filter((card) => card.getClientRects().length).map((card) => card.getBoundingClientRect());

@@ -76,7 +76,7 @@
   .orders-title { display: none; }
   .orders-products { padding-inline: 16px; }
   /* Sem o título, o botão da carteira divide a linha com as abas. */
-  .orders-head { grid-template-areas: "side side side" "tabs tabs tabs" "filter . actions"; padding-inline: 16px; }
+  .orders-head { grid-template-areas: "side side side" "tabs tabs tabs" "filter . actions"; padding-inline: 18px; }
   .orders-head .orders-filter { justify-self: start; }
 }
 .orders-page[data-kind="items"] :is(.orders-list, [data-orders-empty-state], [data-compare-proposals], [data-orders-hydration-skeleton="list"], [data-state-region]) { display: none; }
