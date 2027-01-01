@@ -56,7 +56,8 @@
   /* No celular a busca segue o campo do Início, e carrinho e anunciar ficam na mesma linha. */
   .store__top { gap: 8px; }
   .store__search { gap: 6px; min-height: 0; padding: 0 8px 0 6px; border-radius: var(--radius-md); }
-  .store__search:has(.store__search-input:focus) { outline: 1px solid var(--color-text-muted); outline-offset: -1px; }
+  /* Contorno só para quem usa teclado: no toque o cursor já mostra onde se digita. */
+  html[data-doke-input-modality="keyboard"] .store__search:has(.store__search-input:focus) { outline: 1px solid var(--color-text-muted); outline-offset: -1px; }
   /* A altura vem do botão: a pílula de busca compartilhada zera a altura mínima no celular. */
   .store__search-button { order: -1; width: 36px; height: 56px; background: transparent; color: var(--color-primary, #1f5d92); }
   .store__search-button svg { width: 20px; height: 20px; }

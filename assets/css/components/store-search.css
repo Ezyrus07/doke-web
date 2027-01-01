@@ -18,8 +18,19 @@
   body.kontrat-store-search-open .store-find__back { display: grid; place-items: center; flex: none; order: -2; inline-size: 36px; block-size: 56px; min-inline-size: 36px; padding: 0; border: 0; background: transparent; color: var(--color-primary); box-shadow: none; }
   body.kontrat-store-search-open .store-find__back svg { inline-size: 20px; block-size: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   body.kontrat-store-search-open .store__search-button { display: none; }
-  body.kontrat-store-search-open .store__search:has(.store__search-input:focus) { outline: 0; }
   .store-find.search-panel .search-categories__item { font-size: 0.9375rem; }
   .store-find.search-panel .search-categories__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .store-find.search-panel .search-categories__item img { inline-size: 64px; block-size: 64px; padding: 10px; background: var(--k-surface); }
+}
+
+/* Microfone e filtro dentro do campo, só no celular; lá a lupa da esquerda é o botão de buscar. */
+.store__search-tool { display: none; }
+.store-filters__field { display: grid; gap: 6px; text-align: start; font-weight: 600; color: var(--color-heading); }
+
+@media (max-width: 760px) {
+  .store__search-tool { display: grid; place-items: center; flex: none; order: 2; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--color-primary); box-shadow: none; cursor: pointer; }
+  .store__search-tool svg { inline-size: 22px; block-size: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .store__search-tool[aria-pressed="true"] { background: var(--k-surface); }
+  .store.is-searching .store-tabs,
+  .store.is-searching .store__categories-rail { display: none; }
 }

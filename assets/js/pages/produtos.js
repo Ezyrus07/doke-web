@@ -34,6 +34,10 @@
     const renting = new URLSearchParams(root.location.search).get('ver') === 'aluguel';
     const mode = renting ? 'rent' : 'sale';
     let category = '';
+    const filters = { order: '', ways: '' };
+    // Preço que se paga: a diária no aluguel, a opção mais barata na Loja.
+    const priceOf = (row) => renting ? row.rental_day_cents
+      : products.withDiscount(Math.min(...(row.product_variants || []).map((variant) => variant.price_cents)), row.discount_percent);
     let asked = 0;
 
     function node(tag, className, text) {
@@ -46,7 +50,12 @@
     async function load(api) {
       const mine = ++asked;
       let query = store.onSale(api).eq('mode', mode);
-      if (category) query = query.eq('category_id', category);
+      const typed = search.value.trim();
+      // No celular as categorias saem durante a busca, então a procura é em tudo.
+      const wholeStore = typed && root.matchMedia('(max-width: 760px)').matches;
+      list.closest('[data-store]')?.classList.toggle('is-searching', Boolean(typed));
+      if (category && !wholeStore) query = query.eq('category_id', category);
+      if (filters.ways) query = query.eq(filters.ways, true);
       // % e _ são curingas na busca: quem digita quer o texto mesmo.
       const term = search.value.trim().replace(/[\\%_]/g, '\\$&');
       if (term) query = query.ilike('name', '%' + term + '%');
@@ -60,11 +69,12 @@
       }
       const urls = await products.signedUrls(api, data);
       if (mine !== asked) return;
-      list.replaceChildren(...data.map((row) => store.create(row, urls)));
+      const sorted = filters.order ? [...data].sort((a, b) => (filters.order === 'low' ? 1 : -1) * (priceOf(a) - priceOf(b))) : data;
+      list.replaceChildren(...sorted.map((row) => store.create(row, urls)));
       list.removeAttribute('aria-busy');
       status.textContent = '';
       title.textContent = term ? 'Resultados' : names.get(category) || (renting ? 'Para alugar' : 'Chegaram agora');
-      showEmpty(data.length ? '' : term ? 'search' : category ? 'category' : 'store');
+      showEmpty(data.length ? '' : term || filters.ways ? 'search' : category ? 'category' : 'store');
     }
 
     // Sem resposta, o desenho de carregamento sai junto.
@@ -182,6 +192,7 @@
         form,
         input: search,
         api: renting ? null : api,
+        filters,
         search: () => load(api),
         pick: (id) => chips.querySelector('[data-category="' + id + '"]')?.click(),
         categories: () => [...chips.querySelectorAll('[data-category]')].filter((button) => button.dataset.category)

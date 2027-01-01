@@ -11,7 +11,7 @@ const settings = fs.readFileSync(path.join(ROOT, 'scripts/test-settings-address.
 const fake = new Function('return (' + settings.slice(settings.indexOf('const fake = ') + 13, settings.indexOf('\nconst saved = ')).trim().replace(/;$/, '') + ')')();
 const ME = '11111111-1111-4111-8111-111111111111';
 const store = new Function('return (' + String(fake).replace('user_profiles:',
-  "product_categories: ['comidas', 'beleza'].map((id) => ({ id, name: id })), products: [], "
+  "product_categories: ['comidas', 'beleza'].map((id) => ({ id, name: id })), products: ['Bolo caro:900:true', 'Bolo barato:100:false'].map((line) => { const [name, price, ships] = line.split(':'); return { id: name, seller_id: me, category_id: 'comidas', name, city: 'Salvador', mode: 'sale', review_status: 'approved', paused: false, offers_pickup: true, offers_delivery: ships === 'true', discount_percent: 0, product_variants: [{ id: name, price_cents: Number(price), stock: 5, sort_order: 0 }], product_media: [] }; }), "
   + "product_orders: [{ id: 'p1', buyer_id: me, received_at: '2026-01-02', refunded_at: null }], product_order_items: [{ order_id: 'p1', product_id: 'b1', name: 'Bolo de pote' }], user_profiles:") + ')')();
 
 (async () => {
@@ -114,6 +114,47 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
     await list(page).getByText('torta', { exact: true }).waitFor();
     assert.deepEqual(errors, []);
     await context.close();
+
+    // Celular: microfone e filtro no campo; ao digitar, os resultados aparecem logo embaixo.
+    const phone = await open('produtos.html', 390);
+    await phone.context.addInitScript(() => { window.SpeechRecognition = window.webkitSpeechRecognition = class { start() { this.onresult({ results: [[{ transcript: 'bolo.' }]] }); this.onend(); } stop() {} }; });
+    await phone.page.reload();
+    await ready(phone.page);
+    const names = () => phone.page.locator('[data-store-list] .profile-products__link').allInnerTexts().then((texts) => texts.map((text) => text.match(/Bolo (caro|barato)/)?.[1]));
+    const mic = phone.page.locator('[data-store-voice]');
+    const sliders = phone.page.locator('[data-store-filter]');
+    assert.equal(await mic.isVisible() && await sliders.isVisible(), true, 'microfone e filtro no campo');
+    await mic.click();
+    assert.equal(await field(phone.page).inputValue(), 'bolo');
+    await phone.page.waitForFunction(() => document.querySelector('[data-store-title]').textContent === 'Resultados');
+    assert.equal(await list(phone.page).count(), 0, 'com texto, a tela de categorias sai');
+    assert.equal(await phone.page.locator('.store-tabs').isVisible() || await phone.page.locator('.store__categories').isVisible(), false, 'resultados logo embaixo do campo');
+    await field(phone.page).fill('');
+    await phone.page.locator('.store-tabs').waitFor();
+    if (await list(phone.page).count()) await phone.page.locator('.store-find__back').click();
+    await sliders.click();
+    const dialog = phone.page.locator('dialog[data-store-filters]');
+    await dialog.locator('select[name="order"]').selectOption('low', { force: true });
+    await dialog.getByRole('button', { name: 'Ver resultados' }).click();
+    await phone.page.waitForFunction(() => document.querySelector('[data-store-filter]').getAttribute('aria-pressed') === 'true');
+    await phone.page.waitForTimeout(300);
+    assert.deepEqual(await names(), ['barato', 'caro'], 'menor preço primeiro');
+    await sliders.click();
+    await dialog.locator('select[name="ways"]').selectOption('offers_delivery', { force: true });
+    await dialog.getByRole('button', { name: 'Ver resultados' }).click();
+    await phone.page.waitForTimeout(300);
+    assert.deepEqual(await names(), ['caro'], 'só quem entrega');
+    await sliders.click();
+    await dialog.getByRole('button', { name: 'Limpar' }).click();
+    await phone.page.waitForTimeout(300);
+    assert.equal((await names()).length, 2);
+    assert.equal(await sliders.getAttribute('aria-pressed'), 'false');
+    assert.deepEqual(phone.errors, []);
+    await phone.context.close();
+    const wide = await open('produtos.html', 1366);
+    await ready(wide.page);
+    assert.equal(await wide.page.locator('[data-store-voice]').isVisible() || await wide.page.locator('[data-store-filter]').isVisible(), false, 'só no celular');
+    await wide.context.close();
 
     // Sem conta: recentes e categorias continuam, sem o que comprar de novo.
     const visitor = await open('produtos.html?ver=aluguel', 390, false);

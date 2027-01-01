@@ -20,9 +20,97 @@
   };
   const remember = (term) => { if (term) save([term, ...history().filter((other) => other !== term)].slice(0, 5)); };
 
+  const MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a2.8 2.8 0 0 0-2.8 2.8v4.2a2.8 2.8 0 1 0 5.6 0V7.8A2.8 2.8 0 0 0 12 5Z"/><path d="M7.8 11.4a4.2 4.2 0 1 0 8.4 0"/><path d="M12 17v2.2"/><path d="M9.6 19.2h4.8"/></svg>';
+  const SLIDERS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h14M5 12h14M5 17.5h14"/><circle cx="9" cy="6.5" r="1.75"/><circle cx="15" cy="12" r="1.75"/><circle cx="11" cy="17.5" r="1.75"/></svg>';
+  const FILTERS = [
+    ['order', 'Ordenar por', [['', 'Mais novos'], ['low', 'Menor preço'], ['high', 'Maior preço']]],
+    ['ways', 'Como receber', [['', 'Tanto faz'], ['offers_delivery', 'Entrega'], ['offers_pickup', 'Retirada']]]
+  ];
+
+  function tool(parts, className, label, attribute, icon) {
+    const button = parts.node('button', 'store__search-tool doke-icon-btn doke-icon-btn--flat ' + className);
+    button.type = 'button';
+    button.setAttribute('aria-label', label);
+    button.setAttribute(attribute, '');
+    button.setAttribute('aria-pressed', 'false');
+    button.innerHTML = icon;
+    return button;
+  }
+
+  // Falar em vez de digitar; sem reconhecimento de fala no navegador o microfone nem aparece.
+  function voice(parts, form, input) {
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!Recognition) return;
+    const button = tool(parts, 'store__search-voice', 'Buscar por voz', 'data-store-voice', MIC);
+    let listening = null;
+    button.addEventListener('click', () => {
+      if (listening) { listening.stop(); return; }
+      listening = new Recognition();
+      listening.lang = 'pt-BR';
+      listening.onresult = (event) => {
+        input.value = event.results[0][0].transcript.replace(/[.]$/, '');
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+      listening.onerror = (event) => {
+        if (event.error === 'aborted') return;
+        window.DokeToast?.error?.(event.error === 'not-allowed' || event.error === 'service-not-allowed'
+          ? 'Permita o uso do microfone para buscar por voz.'
+          : 'Não entendi. Tente de novo.');
+      };
+      listening.onend = () => { listening = null; button.setAttribute('aria-pressed', 'false'); };
+      button.setAttribute('aria-pressed', 'true');
+      listening.start();
+    });
+    form.append(button);
+  }
+
+  // Janela de filtros: filters é o que está valendo; apply refaz a lista.
+  function filtering(parts, form, filters, apply) {
+    const button = tool(parts, 'store__search-filter', 'Filtrar produtos', 'data-store-filter', SLIDERS);
+    form.append(button);
+    let dialog = null;
+
+    function build() {
+      dialog = parts.node('dialog', 'doke-system-dialog');
+      dialog.setAttribute('data-store-filters', '');
+      dialog.setAttribute('aria-labelledby', 'kontrat-store-filters');
+      dialog.innerHTML = '<form class="doke-system-dialog__surface" method="dialog">'
+        + '<header class="doke-system-dialog__header"><h2 class="doke-system-dialog__title" id="kontrat-store-filters">Filtros</h2>'
+        + '<button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" aria-label="Fechar" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></header>'
+        + FILTERS.map(([name, label, options]) => '<label class="store-filters__field"><span>' + label + '</span><select class="doke-input" name="' + name + '" data-doke-select>'
+          + options.map(([value, text]) => '<option value="' + value + '">' + text + '</option>').join('') + '</select></label>').join('')
+        + '<footer class="doke-system-dialog__actions"><button class="doke-btn doke-btn--tonal doke-btn--pill" type="button" data-clear>Limpar</button>'
+        + '<button class="doke-btn doke-btn--primary doke-btn--pill" type="submit">Ver resultados</button></footer></form>';
+      const fields = dialog.querySelector('form');
+      const done = () => {
+        FILTERS.forEach(([name]) => { filters[name] = fields.elements[name].value; });
+        button.setAttribute('aria-pressed', String(FILTERS.some(([name]) => filters[name])));
+        dialog.close();
+        apply();
+      };
+      fields.addEventListener('submit', (event) => { event.preventDefault(); done(); });
+      fields.querySelector('[data-close]').addEventListener('click', () => dialog.close());
+      fields.querySelector('[data-clear]').addEventListener('click', () => { FILTERS.forEach(([name]) => { fields.elements[name].value = ''; }); done(); });
+    }
+
+    button.addEventListener('click', () => {
+      if (!dialog) build();
+      // A janela mora na página: trocar de página leva junto.
+      form.closest('[data-store]').append(dialog);
+      FILTERS.forEach(([name]) => {
+        const select = dialog.querySelector('[name="' + name + '"]');
+        select.value = filters[name] || '';
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      input.blur();
+      dialog.showModal();
+    });
+    const input = form.querySelector('input');
+  }
+
   /* form e input são o campo da Loja; categories() devolve [{ id, name, image }]; pick(id) filtra a lista;
-     search(termo) refaz a busca; api só vem quando há o que comprar de novo. */
-  function attach({ form, input, categories, pick, search, api }) {
+     search(termo) refaz a busca; filters guarda a ordem e a entrega escolhidas; api só vem quando há o que comprar de novo. */
+  function attach({ form, input, categories, pick, search, filters, api }) {
     const parts = window.KontratSearchSections;
     let panel = null;
     let turn = 0;
@@ -32,6 +120,8 @@
     back.setAttribute('aria-label', 'Fechar a busca');
     back.innerHTML = BACK;
     form.prepend(back);
+    voice(parts, form, input);
+    filtering(parts, form, filters, () => { close(); search(); });
 
     function close() {
       turn += 1;
@@ -113,9 +203,9 @@
 
     input.addEventListener('focus', open);
     input.addEventListener('click', open);
-    // No computador a lista some ao digitar, porque o que foi achado já aparece na página.
+    // A lista some ao digitar, porque o que foi achado já aparece na página.
     input.addEventListener('input', () => {
-      if (input.value.trim() && !phone()) close();
+      if (input.value.trim()) close();
       else open();
     });
     back.addEventListener('click', () => { close(); input.blur(); });
