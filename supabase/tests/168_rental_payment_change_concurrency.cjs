@@ -11,13 +11,12 @@ const [psql, port, user, database] = process.argv.slice(2);
 assert.ok(psql && /^\d{1,5}$/.test(port) && user && database, 'Provide the local test database arguments');
 const args = ['-X', '-w', '-qAt', '-h', '127.0.0.1', '-p', port, '-U', user, '-d', database, '-v', 'ON_ERROR_STOP=1'];
 const sql = (statement) => execFileSync(psql, [...args, '-c', statement], { encoding: 'utf8' }).trim();
-const [renter, owner, product, rental] = Array.from({ length: 4 }, randomUUID);
 const day = "(now() at time zone 'America/Sao_Paulo')::date";
 const identity = (id) => `set local role authenticated;
   select set_config('request.jwt.claim.sub', '${id}', true);
   select set_config('request.jwt.claims', '{"sub":"${id}","role":"authenticated"}', true);`;
 
-function connection(label) {
+function connection(label, rental) {
   const name = label + '-' + rental;
   const child = spawn(psql, args, { env: { ...process.env, PGAPPNAME: name }, stdio: ['pipe', 'pipe', 'pipe'] });
   let output = '';
@@ -39,7 +38,16 @@ async function until(condition) {
   throw new Error('The expected connection state did not occur');
 }
 
-async function main() {
+function isBlockedBy(waiter, holder) {
+  return sql(`select exists (
+    select 1 from pg_stat_activity waiting
+    join pg_stat_activity holding on holding.pid = any(pg_blocking_pids(waiting.pid))
+    where waiting.application_name='${waiter.name}' and holding.application_name='${holder.name}'
+  )`) === 't';
+}
+
+async function runRace(first) {
+  const [renter, owner, product, rental] = Array.from({ length: 4 }, randomUUID);
   let change;
   let payment;
   try {
@@ -56,16 +64,42 @@ async function main() {
         day_cents,rent_cents,deposit_cents,pay_by,new_starts_on,new_ends_on,new_rent_cents)
       values ('${rental}','${product}','${renter}','${owner}','Rental fixture','accepted',${day}+1,${day}+3,
         100,200,200,now()+interval '1 day',${day}+4,${day}+7,300);`);
-    change = connection('rental-change');
+    if (first === 'payment') {
+      payment = connection('rental-payment', rental);
+      payment.child.stdin.write(`begin; set local statement_timeout='12s';
+        ${identity(renter)} select public.pay_rental_test('${rental}',400,'pix');
+        \n\\echo PAYMENT_LOCKED\n`);
+      await until(() => payment.has('PAYMENT_LOCKED'));
+
+      change = connection('rental-change', rental);
+      change.child.stdin.end(`begin; set local statement_timeout='12s';
+        ${identity(owner)} select public.decide_rental_change('${rental}',true,${day}+4,${day}+7); commit;\n`);
+      await until(() => isBlockedBy(change, payment));
+      payment.child.stdin.end('commit;\n');
+
+      const [renterResult, ownerResult] = await Promise.all([payment.done, change.done]);
+      const diagnostics = renterResult.output + ownerResult.output;
+      assert.doesNotMatch(diagnostics, /deadlock detected/i);
+      assert.equal(renterResult.code, 0, diagnostics);
+      assert.notEqual(ownerResult.code, 0, diagnostics);
+      assert.match(ownerResult.output, /DOKE_RENTAL_CHANGED/);
+      assert.equal(sql(`select (paid_at is not null and payment_method='sandbox_pix'
+        and starts_on=${day}+1 and ends_on=${day}+3 and rent_cents=200 and deposit_cents=200
+        and new_starts_on is null and new_ends_on is null and new_rent_cents is null)
+        from public.rental_requests where id='${rental}'`), 't');
+      console.log('PASS: payment wins, the original dates and total remain, and the change is refused.');
+      return;
+    }
+
+    change = connection('rental-change', rental);
     change.child.stdin.write(`begin; set local statement_timeout='12s';
       select 1 from public.products where id='${product}' for update;
       \n\\echo PRODUCT_LOCKED\n`);
     await until(() => change.has('PRODUCT_LOCKED'));
-    payment = connection('rental-payment');
+    payment = connection('rental-payment', rental);
     payment.child.stdin.end(`begin; set local statement_timeout='12s';
       ${identity(renter)} select public.pay_rental_test('${rental}',400,'pix'); commit;\n`);
-    await until(() => sql(`select exists (select 1 from pg_stat_activity a
-      where a.application_name='${payment.name}' and cardinality(pg_blocking_pids(a.pid)) > 0)`) === 't');
+    await until(() => isBlockedBy(payment, change));
     change.child.stdin.end(`${identity(owner)}
       select public.decide_rental_change('${rental}',true,${day}+4,${day}+7); commit;\n`);
     const [ownerResult, renterResult] = await Promise.all([change.done, payment.done]);
@@ -93,4 +127,4 @@ async function main() {
   }
 }
 
-main().catch((error) => { console.error(error); process.exitCode = 1; });
+runRace('change').then(() => runRace('payment')).catch((error) => { console.error(error); process.exitCode = 1; });
