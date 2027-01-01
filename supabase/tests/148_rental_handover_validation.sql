@@ -65,6 +65,8 @@ begin
   exception when insufficient_privilege then null; end;
 
   perform set_config('request.jwt.claims', json_build_object('sub', v_ana, 'role', 'authenticated')::text, true);
+  v_photo := public.reserve_rental_photo_draft(v_id, 'pickup');
+  v_loose := public.reserve_rental_photo_draft(v_id, 'pickup');
   insert into storage.objects (bucket_id, name) values ('rental-photos', v_ana::text || '/' || v_photo);
   insert into storage.objects (bucket_id, name) values ('rental-photos', v_ana::text || '/' || v_loose);
   perform public.receive_rental(v_id, v_photo);

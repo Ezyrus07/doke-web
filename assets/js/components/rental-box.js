@@ -129,14 +129,29 @@
   }
 
   // Retirada e devolução: uma foto opcional registra como o item estava.
+  async function uploadRentalDraft(api, id, stage, file) {
+    if (!file) return null;
+    const userId = (await api.auth.getSession()).data?.session?.user?.id;
+    const photo = await root.DokePortfolioComposer.shrink(file);
+    const { data: draft, error } = await api.rpc('reserve_rental_photo_draft', { p_id: id, p_stage: stage });
+    if (error) throw error;
+    const uploaded = await api.storage.from(PHOTOS).upload(userId + '/' + draft, photo, { contentType: photo.type });
+    if (uploaded.error) throw uploaded.error;
+    return draft;
+  }
+
   const handOver = (api, reload, rpc, id, title) => root.DokeChatDialog.open({
     title,
     confirmText: title,
     bodyHtml: '<label class="doke-upload-card doke-chat-dialog__upload" data-upload-idle="Toque para escolher"><input type="file" accept="image/jpeg,image/png,image/webp"><span>Foto do item (opcional)</span><small data-upload-status aria-live="polite">Toque para escolher</small></label>',
     collect: (dialog) => ({ files: Array.from(dialog.querySelector('input[type="file"]')?.files || []) }),
-    errorText: () => 'Não foi possível. Atualize a página e confira.',
+    errorText: (failure) => failure?.message === 'DOKE_RENTAL_PHOTO_DRAFT_LIMIT'
+      ? 'O limite de fotos pendentes desta etapa foi atingido. Tente depois ou confirme sem foto.'
+      : 'Não foi possível. Atualize a página e confira.',
     submit: async ({ files }) => {
-      await root.DokeReview.withPhotos(api, PHOTOS, files, ([photo]) => api.rpc(rpc, { p_id: id, p_photo: photo || null }));
+      const photo = await uploadRentalDraft(api, id, rpc === 'receive_rental' ? 'pickup' : 'return', files[0]);
+      const { error } = await api.rpc(rpc, { p_id: id, p_photo: photo });
+      if (error) throw error;
       await reload();
       return true;
     }
@@ -184,15 +199,19 @@
       + photoField('Foto (opcional)'),
     collect: (dialog) => ({ reason: dialog.querySelector('textarea').value.trim(), amount: dialog.querySelector('[data-amount]')?.value,
       files: Array.from(dialog.querySelector('input[type="file"]')?.files || []) }),
-    errorText: (failure) => String(failure?.message).includes('AMOUNT') ? 'Escreva um valor até ' + money(request.deposit_cents) + '.'
+    errorText: (failure) => failure?.message === 'DOKE_RENTAL_PHOTO_DRAFT_LIMIT'
+      ? 'O limite de fotos pendentes desta etapa foi atingido. Tente depois ou envie sem foto.'
+      : String(failure?.message).includes('AMOUNT') ? 'Escreva um valor até ' + money(request.deposit_cents) + '.'
       : String(failure?.message).includes('REASON') ? 'Conte em pelo menos 3 letras.' : 'Não foi possível. Atualize a página e confira.',
     submit: async ({ reason, amount, files }) => {
       if (reason.length < 3) throw new Error('DOKE_REASON_REQUIRED');
       const cents = asks ? toCents(amount) : null;
       if (asks && !(cents >= 1 && cents <= request.deposit_cents)) throw new Error('DOKE_RENTAL_AMOUNT');
       const full = kind === 'other' ? reason : (PROBLEMS[kind] + '. ' + reason).slice(0, 500);
-      await root.DokeReview.withPhotos(api, PHOTOS, files, ([photo]) => api.rpc('open_rental_problem',
-        { p_id: request.id, p_kind: kind, p_reason: full, p_owner_cents: cents, p_photo: photo || null }));
+      const photo = await uploadRentalDraft(api, request.id, 'problem', files[0]);
+      const { error } = await api.rpc('open_rental_problem',
+        { p_id: request.id, p_kind: kind, p_reason: full, p_owner_cents: cents, p_photo: photo });
+      if (error) throw error;
       await reload();
       return true;
     }

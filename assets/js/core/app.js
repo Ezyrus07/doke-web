@@ -1254,7 +1254,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
   "/admin.html": [
     "assets/js/ui/admin-view-tabs.js?v=20261230-uma-versao-1",
     "assets/js/ui/system-dialog.js?v=20261230-inicio-73",
-    "assets/js/pages/admin-publication-reports.js?v=20261229-equipe-1",
+    "assets/js/pages/admin-publication-reports.js?v=20261230-inicio-151",
     "assets/js/pages/admin-search-demand.js?v=20261225-procuras-v1",
     "assets/js/components/support-tickets.js?v=20261230-erro-claro-1",
     "assets/js/pages/admin-support-tickets.js?v=20261219-aviso-v1",

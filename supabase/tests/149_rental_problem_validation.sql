@@ -121,6 +121,7 @@ begin
     perform public.open_rental_problem(v_ids[1], 'damaged', 'x', 5000);
     raise exception 'Sem motivo.';
   exception when invalid_parameter_value then null; end;
+  v_photo := public.reserve_rental_photo_draft(v_ids[1], 'problem');
   insert into storage.objects (bucket_id, name) values ('rental-photos', v_owner::text || '/' || v_photo);
   perform public.open_rental_problem(v_ids[1], 'damaged', 'Voltou com a broca quebrada.', 5000, v_photo);
   begin
