@@ -416,8 +416,16 @@
       dialog.close();
     }
 
-    opener.addEventListener('click', () => {
+    // O mesmo formulário serve para um serviço e para um produto; só os textos mudam.
+    const title = find('.doke-system-dialog__title');
+    const pickerText = find('[data-portfolio-picker] span');
+    const label = description.closest('label').querySelector('span');
+    const usual = [title.textContent, pickerText.textContent, label.textContent, description.placeholder];
+    function open(product) {
       if (!canPublish() || dialog.open) return;
+      [title.textContent, pickerText.textContent, label.textContent, description.placeholder] = product
+        ? ['Publicar sobre ' + product.name, 'Arraste fotos ou um vídeo do produto aqui', 'Legenda', 'Conte o que mostrar deste produto.']
+        : usual;
       const left = root.scrollX;
       const top = root.scrollY;
       // Para a rolagem suave antes de o foco entrar na janela.
@@ -425,7 +433,8 @@
       reset();
       dialog.showModal();
       if (root.scrollX !== left || root.scrollY !== top) root.scrollTo({ left, top, behavior: 'instant' });
-    }, options);
+    }
+    opener.addEventListener('click', () => open(), options);
     find('[data-portfolio-choose]').addEventListener('click', () => input.click(), options);
     input.addEventListener('change', () => { addFiles(input.files).then(() => { input.value = ''; }); }, options);
     find('[data-portfolio-cover-choose]').addEventListener('click', () => coverInput.click(), options);
@@ -572,6 +581,7 @@
       }
     }, options);
     paint();
+    return { open };
   }
 
   // A mesma redução de foto, para quem só precisa enviar uma (certificados).

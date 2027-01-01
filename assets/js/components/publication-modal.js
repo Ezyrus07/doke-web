@@ -158,6 +158,13 @@
     return box;
   }
 
+  // Na publicação de produto, o lugar do orçamento leva ao produto.
+  function productLink(post) {
+    const link = element('a', 'doke-btn doke-btn--primary doke-publication-modal__quote doke-publication-product', 'Ver produto');
+    link.href = 'produto.html?id=' + encodeURIComponent(post.product_id);
+    return link;
+  }
+
   function open(post, { ownerId, trigger } = {}) {
     if (document.querySelector('.doke-publication-modal[open]')) return;
     const repository = root.DokePublicationCommentsRepository;
@@ -243,7 +250,7 @@
     // As ações aparecem juntas, sempre na mesma ordem.
     Promise.allSettled([
       showLike(likeSlot, repository, post.id),
-      showQuote(quoteSlot, repository, ownerId),
+      post.product_id ? quoteSlot.append(productLink(post)) : showQuote(quoteSlot, repository, ownerId),
       showReport(reportSlot, repository, post.id, ownerId)
     ]).then(() => actions.removeAttribute('aria-busy'));
     // O painel aparece na hora; quem está vendo é descoberto junto com os comentários.
@@ -446,7 +453,8 @@
     }
     return Promise.allSettled([
       showLike(reserved ? likeSlot : like, repository, post.id, likeSlot && 'worker-preview__action-icon'),
-      showQuote(quote, repository, post.professional_id).finally(() => held[0]?.remove()),
+      (post.product_id ? Promise.resolve(quote.append(productLink(post))) : showQuote(quote, repository, post.professional_id))
+        .finally(() => held[0]?.remove()),
       showReport(report, repository, post.id, post.professional_id)
     ]);
   }

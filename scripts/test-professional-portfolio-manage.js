@@ -48,7 +48,7 @@ function load(result) {
   await assert.rejects(run.repository.remove('dono', 'p1'), /falha do banco/);
 
   // Página inicial: erro do banco chega a quem chamou; sem publicações, lista vazia.
-  const chain = result => ({ select() { return this; }, order() { return this; }, limit: async () => result });
+  const chain = result => ({ select() { return this; }, order() { return this; }, is() { return this; }, limit: async () => result });
   for (const result of [{ data: [] }, { error: new Error('falha do banco') }]) {
     const window = { DokeSupabase: { getClient: () => ({ from: () => chain(result) }) } };
     vm.runInNewContext(read('assets/js/repositories/professional-portfolio-repository.js'), { window });

@@ -2,6 +2,7 @@
   'use strict';
 
   const bindings = new WeakMap();
+  let publishAbout;
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -314,17 +315,23 @@
     retry.addEventListener('click', refresh, options);
     if (!dialog || !opener) return;
 
-    root.DokePortfolioComposer.mount(dialog, opener, {
+    let product;
+    const composer = root.DokePortfolioComposer.mount(dialog, opener, {
       signal: controller.signal,
-      canPublish: () => canPublish,
+      // Quem vende publica o próprio produto mesmo sem ser profissional verificado; o banco confere.
+      canPublish: () => canPublish || Boolean(product),
       canTrim: () => repository.supportsTrim().catch(() => false),
       publish: async draft => {
+        if (product) draft.productId = product.id;
         await repository.publish(ownerId, draft);
         await refresh();
         if (!status.textContent) status.textContent = 'Publicação adicionada ao seu perfil.';
       }
     });
+    dialog.addEventListener('close', () => { product = undefined; }, options);
+    publishAbout = (item) => { product = item; composer.open(item); };
   }
 
-  root.DokeProfessionalPortfolio = Object.freeze({ setProfile, renderPost, renderSkeleton, showWhenLoaded });
+  root.DokeProfessionalPortfolio = Object.freeze({ setProfile, renderPost, renderSkeleton, showWhenLoaded,
+    publishProduct: (item) => publishAbout?.(item) });
 })(window);

@@ -44,13 +44,22 @@
 
   // Página inicial: as publicações mais novas de todos os profissionais.
   // video: true traz só os workers, false só as fotos; sem isso, tudo.
-  async function listRecent(limit = 8, id, { video } = {}) {
+  // products: true traz só as de produto (busca de Produtos); sem isso, só as de serviço. Com id, qualquer uma.
+  async function listRecent(limit = 8, id, { video, products } = {}) {
     const api = client();
-    let query = api.from(table).select(fields);
-    if (id) query = query.eq('id', id);
-    if (video !== undefined) query = query.eq('has_video', video);
-    const { data, error } = await query
-      .order('published_at', { ascending: false }).order('id', { ascending: false }).limit(limit);
+    const read = (scoped) => {
+      let query = api.from(table).select(fields);
+      if (id) query = query.eq('id', id);
+      if (video !== undefined) query = query.eq('has_video', video);
+      if (scoped) query = products ? query.not('product_id', 'is', null) : query.is('product_id', null);
+      return query.order('published_at', { ascending: false }).order('id', { ascending: false }).limit(limit);
+    };
+    let { data, error } = await read(!id);
+    // Banco ainda sem a coluna do produto: não há publicação de produto, e as de serviço continuam abrindo.
+    if (error?.code === '42703') {
+      if (products) return [];
+      ({ data, error } = await read(false));
+    }
     if (error) throw error;
     return withPhotos(api, data);
   }
@@ -92,6 +101,7 @@
     const result = await api.from(table).insert({
       id: draft.id, professional_id: ownerId, description: draft.description,
       ...(draft.orderId && { order_id: draft.orderId }),
+      ...(draft.productId && { product_id: draft.productId }),
       ...(draft.video
         ? { has_video: true, video_frame: draft.videoFrame }
         : files.length > 1 && { photo_count: files.length, before_after: Boolean(draft.beforeAfter) && files.length === 2 })

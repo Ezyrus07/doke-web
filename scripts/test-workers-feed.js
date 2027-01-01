@@ -9,7 +9,7 @@ const source = fs.readFileSync(path.join(__dirname, '..', 'assets/js/repositorie
 
 function repository(result) {
   const filters = [];
-  const query = { select: () => query, order: () => query, eq: (...args) => { filters.push(args); return query; }, limit: async () => result };
+  const query = { select: () => query, order: () => query, is: () => query, eq: (...args) => { filters.push(args); return query; }, limit: async () => result };
   // Sem api.auth: a leitura não depende de haver alguém logado.
   const api = { from: () => query, storage: { from: () => ({ createSignedUrls: async names => ({ data: names.map(name => ({ path: name, signedUrl: name })) }) }) } };
   const window = { DokeSupabase: { getClient: () => api } };

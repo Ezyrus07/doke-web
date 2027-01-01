@@ -89,6 +89,30 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
       assert.deepEqual(errors, []);
       await context.close();
     }
+    // Nas abas Workers e Publicações da busca de Produtos vêm só as publicações de produto.
+    {
+      const tabs = await browser.newContext({ viewport: { width: 1366, height: 800 } });
+      await tabs.route('**/*', (route) => route.request().url().startsWith(base) ? route.continue() : route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+      await tabs.addInitScript(() => {
+        window.__asked = [];
+        Object.defineProperty(window, 'KontratPublications', { configurable: true, set(api) {
+          Object.defineProperty(window, 'KontratPublications', { configurable: true, value: { ...api, load: async (limit, id, filter) => { window.__asked.push(filter); return []; } } });
+        } });
+      });
+      for (const [address, products] of [['resultados.html?area=produtos&q=bolo', true], ['resultados.html?q=pintura', false]]) {
+        const tab = await tabs.newPage();
+        await tab.goto(base + '/' + address);
+        for (const name of ['Workers', 'Publicações']) {
+          const before = await tab.evaluate(() => window.__asked.length);
+          await tab.locator('.search-scope__option .doke-tab-pill:visible', { hasText: name }).first().click();
+          await tab.waitForFunction((count) => window.__asked.length > count, before, { timeout: 12000 });
+          assert.strictEqual(Boolean(await tab.evaluate(() => window.__asked.at(-1).products)), products, address + ' ' + name);
+        }
+        await tab.close();
+      }
+      await tabs.close();
+    }
+
     // Os três botões da busca (lupa, microfone e IA) no Início e nos resultados.
     for (const [address, width] of [['inicio.html', 1366], ['resultados.html?q=pintura', 1366], ['inicio.html', 390], ['resultados.html?q=pintura', 390]]) {
       const shell = await browser.newContext({ viewport: { width, height: 800 } });

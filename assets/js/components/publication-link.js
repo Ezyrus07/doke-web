@@ -68,9 +68,9 @@
     'assets/js/repositories/publication-comments-repository.js?v=20261230-respostas-2',
     'assets/js/components/comment-panel.js?v=20261230-respostas-2',
     'assets/js/components/publication-share.js?v=20261230-previa-1',
-    'assets/js/pages/profile/professional-portfolio.js?v=20261230-inicio-55',
-    'assets/js/components/publication-modal.js?v=20261230-inicio-112',
-    'assets/js/pages/home/workers.js?v=20261230-junto-1'
+    'assets/js/pages/profile/professional-portfolio.js?v=20261230-inicio-153',
+    'assets/js/components/publication-modal.js?v=20261230-inicio-153',
+    'assets/js/pages/home/workers.js?v=20261230-inicio-152'
   ];
   const attach = (selector, make, always) => {
     const path = make.src || make.href;

@@ -676,20 +676,24 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
 
   let publicationsRequest = 0;
 
+  // Na busca de Produtos, as abas Workers e Publicações trazem só o que é de produto.
+  const ofProducts = () => Boolean(window.KontratProductResults?.active());
+
   // Publicações reais, filtradas pela descrição.
   const renderPublications = async (query, filters) => {
     const request = ++publicationsRequest;
     const publications = window.KontratPublications;
     const stale = () => request !== publicationsRequest || getSearchMode() !== 'before-after' || !els.resultsGrid.isConnected;
     if (els.resultsTitle) els.resultsTitle.textContent = query ? `Publicações para "${query}"` : 'Publicações em destaque';
-    if (els.resultsDescription) els.resultsDescription.textContent = 'Trabalhos publicados por profissionais.';
+    const about = ofProducts() ? 'Fotos de produtos à venda e para alugar.' : 'Trabalhos publicados por profissionais.';
+    if (els.resultsDescription) els.resultsDescription.textContent = about;
     if (els.resultsCount) els.resultsCount.textContent = '…'; // o número da aba anterior não vale aqui
     els.resultsGrid.replaceChildren(...Array.from({ length: 4 }, window.DokeProfessionalPortfolio.renderSkeleton));
     setResultsState('loading');
     let posts = [];
     let failed = false;
     try {
-      posts = await publications.load(24, undefined, { video: false });
+      posts = await publications.load(24, undefined, { video: false, products: ofProducts() });
     } catch {
       failed = true;
     }
@@ -705,9 +709,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     }
     if (els.resultsDescription) {
       if (failed) els.resultsDescription.textContent = 'Não foi possível carregar as publicações.';
-      else els.resultsDescription.textContent = found.length
-        ? 'Trabalhos publicados por profissionais.'
-        : 'Não encontramos publicações com esse termo.';
+      else els.resultsDescription.textContent = found.length ? about : 'Não encontramos publicações com esse termo.';
     }
     renderActiveChips(query, filters, found.length);
     settleResultsHydration();
@@ -729,7 +731,8 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     const request = ++publicationsRequest;
     const stale = () => request !== publicationsRequest || getSearchMode() !== 'workers' || !els.resultsGrid.isConnected;
     if (els.resultsTitle) els.resultsTitle.textContent = query ? `Workers para "${query}"` : 'Workers em destaque';
-    if (els.resultsDescription) els.resultsDescription.textContent = 'Vídeos curtos publicados por profissionais.';
+    const about = ofProducts() ? 'Vídeos curtos de produtos à venda e para alugar.' : 'Vídeos curtos publicados por profissionais.';
+    if (els.resultsDescription) els.resultsDescription.textContent = about;
     if (els.resultsCount) els.resultsCount.textContent = '…'; // o número da aba anterior não vale aqui
     els.resultsGrid.replaceChildren(...Array.from({ length: 4 }, window.DokeHomeWorkers.skeleton));
     setResultsState('loading');
@@ -739,8 +742,9 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     let failed = false;
     try {
       [posts, offering] = await Promise.all([
-        window.KontratPublications.load(24, undefined, { video: true }),
-        advertisers(query).then((ids) => new Set(ids))
+        window.KontratPublications.load(24, undefined, { video: true, products: ofProducts() }),
+        // Quem anuncia o serviço buscado só vale para vídeo de serviço.
+        ofProducts() ? new Set() : advertisers(query).then((ids) => new Set(ids))
       ]);
       authors = await window.DokeHomeWorkers.people(posts);
     } catch {
@@ -760,9 +764,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     }
     if (els.resultsDescription) {
       if (failed) els.resultsDescription.textContent = 'Não foi possível carregar os vídeos.';
-      else els.resultsDescription.textContent = found.length
-        ? 'Vídeos curtos publicados por profissionais.'
-        : 'Não encontramos workers com esse termo.';
+      else els.resultsDescription.textContent = found.length ? about : 'Não encontramos workers com esse termo.';
     }
     renderActiveChips(query, filters, found.length);
     settleResultsHydration();

@@ -296,6 +296,9 @@
         foot.append(...(row.mode === 'rent' ? [] : [stockControl(row, drawState)]),
           button('doke-btn doke-btn--tonal doke-btn--sm', 'Editar', () => root.location.assign(formPage + '?produto=' + row.id)),
           moreMenu(row.name, [
+            // Só o que o público vê pode virar publicação, e só onde há a janela de publicar.
+            ...(row.review_status === 'approved' && !row.paused && document.querySelector('[data-portfolio-dialog]')
+              ? [['Publicar foto ou vídeo', false, () => root.DokeProfessionalPortfolio?.publishProduct({ id: row.id, name: row.name })]] : []),
             [!row.paused ? 'Pausar' : row.mode === 'rent' ? 'Voltar a alugar' : 'Voltar a vender', false, () => act(
               async () => must(await api.from('products').update({ paused: !row.paused }).eq('id', row.id)),
               'Não foi possível mudar. Tente novamente.')],
