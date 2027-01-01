@@ -41,8 +41,8 @@
     if (form && window.KontratAI && !form.querySelector('[data-search-guide-open]')) {
       form.querySelector('.doke-mobile-shell__field').after(button('search-guide-open', 'Guia: não sabe o que procurar?', window.KontratAI.icon('search-guide-mobile'), 'data-search-guide-open'));
     }
-    // Só na busca do Início: Resultados usa as mesmas classes, mas não carrega o estilo do guia.
-    const submit = document.querySelector('[data-searchbox] .home-search-hero__button');
+    // O campo do Início e o da tela de resultados têm os mesmos botões.
+    const submit = document.querySelector(':is([data-searchbox], [data-results-search-form]) .home-search-hero__button');
     if (submit && !submit.parentElement.querySelector('[data-search-guide-open]')) {
       submit.before(button('search-guide-open', 'Guia: não sabe o que procurar?', window.KontratAI.icon('search-guide-desktop'), 'data-search-guide-open'));
     }

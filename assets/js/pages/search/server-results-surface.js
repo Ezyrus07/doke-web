@@ -28,6 +28,7 @@
     SERVICES: 'services',
     USERS: 'users',
     WORKERS: 'workers',
+    PRODUCTS: 'products',
     BEFORE_AFTER: 'before-after'
   });
 
@@ -137,8 +138,8 @@
   function describeMode(mode, contract) {
     var normalizedMode = modeValue(mode);
     contract = contract || {};
-    // Usuários vêm dos perfis reais: não há amostra a avisar.
-    if (normalizedMode === MODES.USERS) {
+    // Usuários e produtos vêm do banco: não há amostra a avisar.
+    if (normalizedMode === MODES.USERS || normalizedMode === MODES.PRODUCTS) {
       return freeze({ mode: normalizedMode, authority: AUTHORITIES.REMOTE_CATALOG, coverage: COVERAGE.CATALOG, canonical: true, label: '' });
     }
     if (normalizedMode !== MODES.SERVICES) {

@@ -320,7 +320,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     els.searchModeInputs.find((input) => input.checked)?.value || activeSearchMode || 'services';
 
   const setSearchMode = (mode = 'services') => {
-    activeSearchMode = ['services', 'users', 'workers', 'before-after'].includes(mode) ? mode : 'services';
+    activeSearchMode = ['services', 'products', 'users', 'workers', 'before-after'].includes(mode) ? mode : 'services';
     els.searchModeInputs.forEach((input) => {
       input.checked = input.value === activeSearchMode;
     });
@@ -339,9 +339,11 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
   };
 
   const syncResultsMode = (mode = getSearchMode()) => {
-    const safeMode = ['services', 'users', 'workers', 'before-after'].includes(mode) ? mode : 'services';
+    const safeMode = ['services', 'products', 'users', 'workers', 'before-after'].includes(mode) ? mode : 'services';
     resultsLayout?.setAttribute('data-results-mode', safeMode);
     els.resultsGrid?.setAttribute('data-results-mode', safeMode);
+    // No celular os filtros saem do layout para a folha: o modo vai junto no formulário.
+    els.filtersForm?.setAttribute('data-results-mode', safeMode);
   };
 
   const refreshResultPreviews = () => {
@@ -867,6 +869,17 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
       });
     }
 
+    if (filters.searchType === 'products') {
+      publicationsRequest += 1;
+      if (els.resultsActiveChips) els.resultsActiveChips.hidden = true;
+      return window.KontratProductResults.render({
+        query, form: els.filtersForm, grid: els.resultsGrid, count: els.resultsCount, title: els.resultsTitle,
+        description: els.resultsDescription, setResultsState, settle: settleResultsHydration,
+        present: (found) => presentLocalResults({ mode: 'products', query, count: found, filters }),
+        refresh: (select) => uiSelectApi?.refresh(select)
+      });
+    }
+
     if (isUserSearch) {
       renderUsers(query, filters);
       return;
@@ -957,6 +970,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     }
   };
 
+  window.KontratProductResults?.adapt(els.filtersForm);
   const initialQuery = String(params.get('q') || '');
   const initialType = String(params.get('type') || '').trim().replace(/^publications$/, 'before-after');
   const inferredType = (() => {
@@ -964,7 +978,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     if (initialType) return initialType;
     if (/\bworkers?\b|\bvideos?\b/.test(normalizedQuery)) return 'workers';
     if (normalizedQuery.includes('antes e depois') || normalizedQuery.includes('antes depois') || normalizedQuery.includes('publicacoes') || normalizedQuery.includes('publicações')) return 'before-after';
-    return 'services';
+    return window.KontratProductResults?.active() ? 'products' : 'services';
   })();
   syncInputs(initialQuery);
   setSearchMode(inferredType);

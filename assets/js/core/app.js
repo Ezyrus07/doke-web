@@ -1095,16 +1095,16 @@ const BASE_SHELL_STYLE_PATTERNS = [
 const INTERNAL_VIEW_STYLE_HINTS = {
   "/inicio.html": [
     "assets/css/components/search-panel.css?v=20261230-inicio-122",
-    "assets/css/components/search-ai.css?v=20261230-inicio-125"
+    "assets/css/components/search-ai.css?v=20261230-inicio-150"
   ],
   "/resultados.html": [
     "assets/css/components/search-categories.css?v=20261230-inicio-61",
     "assets/css/components/search-panel.css?v=20261230-inicio-122",
-    "assets/css/components/search-ai.css?v=20261230-inicio-125",
+    "assets/css/components/search-ai.css?v=20261230-inicio-150",
     "assets/css/components/profile-products.css?v=20261230-inicio-97",
     "assets/css/components/store-card.css?v=20261230-inicio-137",
     "assets/css/pages/home/products-row.css?v=20261230-inicio-18",
-    "assets/css/pages/search-results.css?v=20261230-inicio-131"
+    "assets/css/pages/search-results.css?v=20261230-inicio-150"
   ],
   "/pedidos.html": [
     "assets/css/pages/pedidos-foundation.css?v=20261230-inicio-136",
@@ -1119,7 +1119,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/notificacoes-foundation.css?v=20261230-inicio-136"
   ],
   "/ia.html": [
-    "assets/css/pages/ia-foundation.css?v=20261230-inicio-137"
+    "assets/css/pages/ia-foundation.css?v=20261230-inicio-150"
   ],
   "/novidades.html": [
     "assets/css/pages/novidades-foundation.css?v=20261230-inicio-136"
@@ -1148,7 +1148,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/comunidade-interna-foundation.css?v=20261230-inicio-136"
   ],
   "/produtos.html": [
-    "assets/css/pages/produtos-foundation.css?v=20261230-inicio-141",
+    "assets/css/pages/produtos-foundation.css?v=20261230-inicio-150",
     "assets/css/components/cart.css?v=20261230-inicio-31",
     "assets/css/components/product-orders.css?v=20261230-inicio-87",
     "assets/css/components/overlays/test-payment-dialog.css?v=20261230-uma-versao-1"
@@ -1177,11 +1177,11 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/search-data.js?v=20261230-inicio-127",
     "assets/js/pages/home/filters.js?v=20261214-cep-v1",
     "assets/js/pages/home/search.js",
-    "assets/js/pages/search/ai-search.js?v=20261230-ia-1",
+    "assets/js/pages/search/ai-search.js?v=20261230-inicio-148",
     "assets/js/components/voice-search.js?v=20261230-inicio-117",
     "assets/js/components/search-guide.js?v=20261230-inicio-126",
     "assets/js/components/search-sections.js?v=20261230-inicio-122",
-    "assets/js/pages/home/search-panel.js?v=20261230-inicio-127",
+    "assets/js/pages/home/search-panel.js?v=20261230-inicio-150",
     "assets/js/components/cep-dialog.js?v=20261214-cep-v1",
     "assets/js/pages/home.js?v=20261230-inicio-115"
   ],
@@ -1194,12 +1194,13 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/components/cep-dialog.js?v=20261214-cep-v1",
     "assets/js/pages/search/results-match.js?v=20261228-match-v1",
     "assets/js/pages/search/results-skeleton-shape.js?v=20261228-workers-v1",
-    "assets/js/pages/search/ai-search.js?v=20261230-ia-1",
-    "assets/js/pages/search-results.js?v=20261230-inicio-127",
+    "assets/js/pages/search/ai-search.js?v=20261230-inicio-148",
+    "assets/js/pages/search/product-results.js?v=20261230-inicio-147",
+    "assets/js/pages/search-results.js?v=20261230-inicio-150",
     "assets/js/components/voice-search.js?v=20261230-inicio-117",
     "assets/js/components/search-guide.js?v=20261230-inicio-126",
     "assets/js/components/search-sections.js?v=20261230-inicio-122",
-    "assets/js/pages/home/search-panel.js?v=20261230-inicio-127"
+    "assets/js/pages/home/search-panel.js?v=20261230-inicio-150"
   ],
   "/pedidos.html": [
     "assets/js/components/load-failed.js?v=20261230-tentar-1",
@@ -1225,15 +1226,15 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/components/service-favorites-controller.js?v=20261225-entrar-v3",
     "assets/js/core/service-price.js?v=20261230-preco-1",
     "assets/js/components/public-service-card.js?v=20261230-inicio-128",
-    "assets/js/repositories/search-repository.js?v=20261230-inicio-118",
+    "assets/js/repositories/search-repository.js?v=20261230-inicio-150",
     "assets/js/pages/search-data.js?v=20261230-inicio-127",
-    "assets/js/pages/search/ai-search.js?v=20261230-ia-1",
+    "assets/js/pages/search/ai-search.js?v=20261230-inicio-148",
     "assets/js/components/voice-search.js?v=20261230-inicio-117",
     "assets/js/components/profile-products.js?v=20261230-perfil-2",
     "assets/js/components/store-card.js?v=20261230-inicio-137",
     "assets/js/components/search-guide.js?v=20261230-inicio-126",
     "assets/js/components/search-guide-products.js?v=20261230-inicio-120",
-    "assets/js/pages/ia.js?v=20261230-inicio-127"
+    "assets/js/pages/ia.js?v=20261230-inicio-150"
   ],
   "/novidades.html": [
     "assets/js/components/load-failed.js?v=20261230-tentar-1",

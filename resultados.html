@@ -19,10 +19,10 @@
   <link rel="stylesheet" href="assets/css/core/index.css?v=20261230-inicio-136">
   <link rel="stylesheet" href="assets/css/layout/page-rail-authority.css?v=20261229-margem-celular-v1">
   <link rel="stylesheet" href="assets/css/pages/app-shell.css?v=20261230-inicio-131">
-  <link rel="stylesheet" href="assets/css/pages/search-results.css?v=20261230-inicio-131">
+  <link rel="stylesheet" href="assets/css/pages/search-results.css?v=20261230-inicio-150">
   <link rel="stylesheet" href="assets/css/components/search-categories.css?v=20261230-inicio-61">
   <link rel="stylesheet" href="assets/css/components/search-panel.css?v=20261230-inicio-122">
-  <link rel="stylesheet" href="assets/css/components/search-ai.css?v=20261230-inicio-125">
+  <link rel="stylesheet" href="assets/css/components/search-ai.css?v=20261230-inicio-150">
   <link rel="stylesheet" href="assets/css/components/profile-products.css?v=20261230-inicio-97">
   <link rel="stylesheet" href="assets/css/components/store-card.css?v=20261230-inicio-137">
   <link rel="stylesheet" href="assets/css/pages/home/products-row.css?v=20261230-inicio-18">
@@ -251,6 +251,47 @@
                   </div>
 
                   <form class="results-filters__form" data-results-filters-form>
+                    <div class="results-product-filters" data-results-product-filters>
+                    <label class="results-field doke-field">
+                      <span class="results-field__label doke-label">Loja ou aluguel</span>
+                      <select class="doke-select" name="productMode" data-ui-select>
+                        <option value="">Tudo</option>
+                        <option value="sale">Loja</option>
+                        <option value="rent">Aluguel</option>
+                      </select>
+                    </label>
+                    <label class="results-field doke-field">
+                      <span class="results-field__label doke-label">Categoria</span>
+                      <select class="doke-select" name="productCategory" data-ui-select>
+                        <option value="">Todas</option>
+                      </select>
+                    </label>
+                    <label class="results-field doke-field">
+                      <span class="results-field__label doke-label">Estado</span>
+                      <select class="doke-select" name="productState" data-ui-select>
+                        <option value="">Qualquer estado</option>
+                      </select>
+                    </label>
+                    <label class="results-field doke-field">
+                      <span class="results-field__label doke-label">Cidade</span>
+                      <select class="doke-select" name="productCity" data-ui-select>
+                        <option value="">Qualquer cidade</option>
+                      </select>
+                    </label>
+                    <label class="results-field doke-field">
+                      <span class="results-field__label doke-label">Preço</span>
+                      <select class="doke-select" name="productOrder" data-ui-select>
+                        <option value="">Mais recentes</option>
+                        <option value="low">Menor preço</option>
+                        <option value="high">Maior preço</option>
+                      </select>
+                    </label>
+                    <div class="results-checks">
+                      <label class="results-check"><input class="doke-checkbox" type="checkbox" name="productPickup" /><span>Retirada</span></label>
+                      <label class="results-check"><input class="doke-checkbox" type="checkbox" name="productDelivery" /><span>Entrega</span></label>
+                    </div>
+                  </div>
+
                     <fieldset class="results-category-group">
                       <legend class="results-field__label doke-label">Categorias</legend>
                       <div
@@ -553,7 +594,7 @@
     <script src="assets/js/core/navigation-registry.js?v=20261230-inicio-120"></script>
     <script src="assets/js/core/navigation-lifecycle.js?v=20261228-inicio-v1" defer></script>
     <script src="assets/js/core/page-hydration.js?v=20261230-inicio-73" defer></script>
-    <script src="assets/js/core/app.js?v=20261230-inicio-141" defer></script>
+    <script src="assets/js/core/app.js?v=20261230-inicio-150" defer></script>
     <script src="assets/js/components/support-tickets.js?v=20261230-erro-claro-1" defer></script>
     <script src="assets/js/components/operational-event-toast.js?v=20261230-inicio-136" defer></script>
     <script src="assets/js/core/stable-shell-router.js?v=20261230-inicio-120" defer></script>
@@ -564,13 +605,13 @@
     <script src="assets/js/components/service-favorites-controller.js?v=20261225-entrar-v3"></script>
     <script src="assets/js/core/service-price.js?v=20261230-preco-1"></script>
     <script src="assets/js/components/public-service-card.js?v=20261230-inicio-128"></script>
-    <script src="assets/js/repositories/search-repository.js?v=20261228-ordem-v3"></script>
+    <script src="assets/js/repositories/search-repository.js?v=20261230-inicio-150"></script>
     <script src="assets/js/services/search-service.js?v=20261224-textos-v1"></script>
     <script src="assets/js/repositories/follows-repository.js?v=20261230-inicio-52"></script>
     <script src="assets/js/components/trust-line.js?v=20261230-inicio-105"></script>
     <script src="assets/js/components/professional-card.js?v=20261230-inicio-127"></script>
     <script src="assets/js/pages/search-results-presentation.js?v=20261228-abas-v1"></script>
-    <script src="assets/js/pages/search/server-results-surface.js?v=20261230-guia-2"></script>
+    <script src="assets/js/pages/search/server-results-surface.js?v=20261230-inicio-150"></script>
     <script src="assets/js/services/postal-code-service.js?v=20261230-inicio-47"></script>
     <script src="assets/js/services/search-demand-service.js?v=20261225-registro-v1"></script>
     <script src="assets/js/components/cep-dialog.js?v=20261214-cep-v1"></script>
@@ -595,12 +636,13 @@
     <script src="assets/js/pages/profile/professional-portfolio.js?v=20261230-inicio-55"></script>
     <script src="assets/js/pages/home/publications.js?v=20261230-inicio-18"></script>
     <script src="assets/js/pages/search/results-match.js?v=20261228-match-v1"></script>
-    <script src="assets/js/pages/search/ai-search.js?v=20261230-ia-1"></script>
-    <script src="assets/js/pages/search-results.js?v=20261230-inicio-127"></script>
+    <script src="assets/js/pages/search/ai-search.js?v=20261230-inicio-148"></script>
+    <script src="assets/js/pages/search/product-results.js?v=20261230-inicio-147"></script>
+    <script src="assets/js/pages/search-results.js?v=20261230-inicio-150"></script>
     <script src="assets/js/components/search-sections.js?v=20261230-inicio-122"></script>
     <script src="assets/js/components/voice-search.js?v=20261230-inicio-117"></script>
     <script src="assets/js/components/search-guide.js?v=20261230-inicio-126"></script>
-    <script src="assets/js/pages/home/search-panel.js?v=20261230-inicio-127"></script>
+    <script src="assets/js/pages/home/search-panel.js?v=20261230-inicio-150"></script>
     <script src="assets/js/components/profile-products.js?v=20261230-perfil-2" defer></script>
     <script src="assets/js/components/store-card.js?v=20261230-inicio-137" defer></script>
     <script src="assets/js/pages/home/products-row.js?v=20261230-inicio-1" defer></script>

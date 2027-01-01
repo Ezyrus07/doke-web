@@ -75,9 +75,13 @@
 /* O cabeçalho do celular desenha contorno em todo ícone da busca; o do guia é só preenchido. */
 body.doke-mobile-shell-mounted .doke-mobile-shell__search .search-guide-open svg { inline-size: 32px; block-size: 32px; stroke: none; }
 body.kontrat-search-open .doke-mobile-shell__search .search-guide-open { display: grid; }
-[data-searchbox] :is(.search-guide-open, .search-voice) { display: grid; position: absolute; z-index: 2; inset-block-start: 50%; transform: translateY(-50%); }
-[data-searchbox] .search-guide-open { inset-inline-end: 68px; }
-[data-searchbox] .search-voice { inset-inline-end: 112px; }
+:is([data-searchbox], [data-results-search-form]) :is(.search-guide-open, .search-voice) { display: grid; position: absolute; z-index: 2; inset-block-start: 50%; transform: translateY(-50%); }
+:is([data-searchbox], [data-results-search-form]) .search-guide-open { inset-inline-end: 68px; }
+:is([data-searchbox], [data-results-search-form]) .search-voice { inset-inline-end: 112px; }
+/* No celular o campo fechado também tem os três, na ordem de Produtos: microfone e depois a IA. */
+body.doke-mobile-shell-mounted:not(.kontrat-search-open) .doke-mobile-shell__search:has(.search-guide-open) { grid-template-columns: 30px minmax(0, 1fr) 40px 40px 46px; }
+body.doke-mobile-shell-mounted:not(.kontrat-search-open) .doke-mobile-shell__search .search-guide-open { display: grid; order: 1; }
+body.doke-mobile-shell-mounted:not(.kontrat-search-open) .doke-mobile-shell__search .doke-mobile-shell__filter { order: 2; }
 .search-voice svg { inline-size: 24px; block-size: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .search-voice[aria-pressed="true"] { border-radius: 50%; background: var(--k-surface); }
 

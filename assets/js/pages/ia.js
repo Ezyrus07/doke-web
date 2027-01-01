@@ -83,7 +83,7 @@
 
   // A busca do site é a autoridade dos anúncios; a página inicial só a carrega quando o guia precisa.
   async function search(service, extra) {
-    if (!window.Doke?.repositories?.search) await script('assets/js/repositories/search-repository.js?v=20261228-ordem-v3');
+    if (!window.Doke?.repositories?.search) await script('assets/js/repositories/search-repository.js?v=20261230-inicio-150');
     const result = await window.Doke.services.search.queryPage({ query: service, pageSize: 3, ...extra });
     return result.items || [];
   }

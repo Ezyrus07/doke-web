@@ -172,12 +172,6 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
     await tab.getByRole('heading', { name: 'Comidas e doces' }).waitFor();
     await tab.close();
 
-    // A busca enviada vem no endereço, e o % digitado é procurado como texto.
-    tab = await open('/produtos.html?q=50%25', { viewer: null }, ['components/profile-products.js', 'components/store-card.js', 'pages/produtos.js'], 1280);
-    await tab.getByText('Nada encontrado').waitFor();
-    assert.deepStrictEqual(await tab.evaluate(() => window.log.at(-1)), ['busca', '%50\\%%']);
-    await tab.close();
-
     // Página do produto: começa na opção com estoque; dá para pôr no carrinho.
     for (const width of [1280, 390]) {
       tab = await open('/produto.html?id=Bolo', { viewer: 'outro', more: true }, ['components/profile-products.js', 'components/store-card.js', 'components/product-view.js', 'pages/produto.js'], width);

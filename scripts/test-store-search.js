@@ -85,7 +85,9 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
       await field(page).fill('xyz');
       await list(page).waitFor({ state: 'detached' });
       await term(page, 'bolo');
-      await page.locator('h1, body').first().click({ position: { x: 5, y: 5 } });
+      await page.waitForURL(/resultados\.html/);
+      await page.goto(base + '/produtos.html');
+      await ready(page);
       await field(page).click();
       await list(page).getByText('bolo', { exact: true }).waitFor();
       await list(page).getByText('Limpar').click();
@@ -96,34 +98,15 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
       await context.close();
     }
 
-    // Como no Início: escrever não mexe na loja; enviar abre a tela de resultados, e a seta volta.
+    // Como no Início: escrever não mexe na loja; enviar abre a tela de resultados.
     for (const width of [1366, 390]) {
       const found = await open('produtos.html', width);
       await ready(found.page);
-      const title = found.page.locator('[data-store-title]');
-      const back = found.page.locator('[data-store-back]');
       await field(found.page).fill('bolo');
       await found.page.waitForTimeout(700);
-      assert.equal(await title.textContent(), 'Chegaram agora', 'escrever não filtra a loja');
+      assert.equal(await found.page.locator('[data-store-title]').textContent(), 'Chegaram agora', 'escrever não filtra a loja');
       await field(found.page).press('Enter');
-      await found.page.waitForURL(/produtos\.html\?q=bolo/);
-      await back.waitFor();
-      const [arrow, head] = [await back.boundingBox(), await title.boundingBox()];
-      assert.ok(head.x > arrow.x + arrow.width && Math.abs((head.y + head.height / 2) - (arrow.y + arrow.height / 2)) < 12, 'seta na linha do título');
-      await found.page.waitForFunction(() => document.querySelector('[data-store-title]').textContent === 'Resultados para “bolo”');
-      assert.equal(await field(found.page).inputValue(), 'bolo');
-      assert.match(await found.page.locator('[data-store-status]').textContent(), /^\d+ resultados?$/);
-      assert.equal(await found.page.locator('.store-tabs').isVisible() || await found.page.locator('.store__categories').isVisible(), false, 'só os resultados');
-      // As mesmas letras da tela de resultados do Início.
-      const letters = (locator) => locator.evaluate((node) => { const c = getComputedStyle(node); return [c.fontSize, c.fontWeight]; });
-      const [size] = await letters(title);
-      assert.ok(Math.abs(parseFloat(size) - (width === 390 ? 16 : 27.32)) < 0.1, 'título ' + size);
-      assert.deepEqual(await letters(found.page.locator('[data-store-status]')), width === 390 ? ['12.16px', '600'] : ['16px', '400']);
-      assert.deepEqual((await letters(found.page.locator('[data-store-status] strong'))).slice(1), ['800']);
-      await back.click();
-      await found.page.waitForURL((url) => !url.search.includes('q='));
-      await found.page.locator('.store-tabs').waitFor();
-      assert.equal(await back.count(), 0);
+      await found.page.waitForURL(/resultados\.html\?area=produtos&q=bolo&modo=sale/);
       assert.deepEqual(found.errors, []);
       await found.context.close();
     }
@@ -157,7 +140,9 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
     assert.equal(await field(page).inputValue(), 'Bolo barato');
     await field(page).click();
     await term(page, 'torta');
-    await list(page).waitFor({ state: 'detached' });
+    await page.waitForURL(/resultados\.html/);
+    await page.goto(base + '/produtos.html');
+    await ready(page);
     await field(page).click();
     await list(page).getByText('torta', { exact: true }).waitFor();
     assert.deepEqual(errors, []);
@@ -174,12 +159,10 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
     assert.equal(await mic.isVisible() && await sliders.isVisible(), true, 'microfone e filtro no campo');
     assert.equal(await sliders.evaluate((node) => getComputedStyle(node).backgroundColor), 'rgb(220, 251, 241)', 'filtro verde, como o do Início');
     await mic.click();
-    await phone.page.waitForFunction(() => document.querySelector('[data-store-title]').textContent === 'Resultados para “bolo”');
-    assert.equal(await field(phone.page).inputValue(), 'bolo');
-    assert.equal(await list(phone.page).count(), 0, 'com texto, a tela de categorias sai');
-    assert.equal(await phone.page.locator('.store-tabs').isVisible() || await phone.page.locator('.store__categories').isVisible(), false, 'resultados logo embaixo do campo');
-    await phone.page.locator('[data-store-back]').click();
-    await phone.page.locator('.store-tabs').waitFor();
+    await phone.page.waitForURL(/resultados\.html\?area=produtos&q=bolo/);
+    // O resto é da loja: volta para ela.
+    await phone.page.goto(base + '/produtos.html');
+    await ready(phone.page);
     if (await list(phone.page).count()) await phone.page.locator('.store-find__back').click();
     await sliders.click();
     const dialog = phone.page.locator('dialog[data-filter-sheet]');

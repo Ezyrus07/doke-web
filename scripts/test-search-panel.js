@@ -108,7 +108,7 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
     assert.strictEqual(await page.$eval('form[data-shell-search] [data-search-guide-open] path', (path) => getComputedStyle(path).stroke), 'none', 'sem contorno azul por cima do roxo');
     await page.click('[data-search-panel-close]');
     assert.ok(!(await page.isVisible(PANEL)), 'voltar fecha');
-    assert.ok(!(await page.isVisible('[data-search-guide-open]')));
+    assert.ok(await page.isVisible('[data-search-guide-open]'), 'fechada, a busca continua com o guia');
     await page.click(FIELD);
     await page.click(`${PANEL} [data-search-clear-history]`);
     assert.ok(!(await page.textContent(PANEL)).includes('Pintura de sala'), 'limpar apaga os recentes');

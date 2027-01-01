@@ -188,8 +188,8 @@ body.home-index-shell .professional-showcase > .professional-showcase__rail > .p
 }
 
 /* Esperando o perfil: as linhas do nome e da cidade e o lugar do botão. */
-.professional-showcase-card__name:has(> .doke-skeleton-line) { inline-size: 62%; }
-.professional-showcase-card__role:has(> .doke-skeleton-line) { inline-size: 44%; }
+.professional-showcase-card__name > .doke-skeleton-line { --doke-skeleton-line-width: min(9rem, 100%); }
+.professional-showcase-card__role > .doke-skeleton-line { --doke-skeleton-line-width: min(6.5rem, 100%); }
 .professional-showcase-card__cta.doke-skeleton-line { --doke-skeleton-line-height: 44px; }
 
 .professional-showcase-card__name {
