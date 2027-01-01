@@ -24,6 +24,18 @@
 .store__category.is-active { color: var(--color-primary, #2a5f90); }
 .store__category.is-active .store__category-icon { border-color: transparent; background: var(--color-search-bg, #dce9f8); }
 .store__category:focus-visible .store__category-icon { outline: 2px solid var(--color-primary, #2a5f90); outline-offset: -2px; }
+.store.is-results :is(.store-tabs, .store__categories-rail) { display: none; }
+.store__results-head { display: flex; align-items: center; gap: 12px; }
+/* Mesmas letras da tela de resultados do Início. */
+.store__results-head .store__heading { min-width: 0; margin: 0; font-size: clamp(1.5rem, 2vw, 1.9rem); line-height: 1.08; overflow-wrap: anywhere; }
+.store__status strong { font-weight: 800; }
+@media (max-width: 760px) {
+  .store__results-head .store__heading { font-size: 1rem; line-height: 1.25; }
+  .store.is-results .store__status { color: var(--color-primary-strong); font-size: .76rem; font-weight: 600; }
+  .store.is-results .store__status strong { font-weight: 800; }
+}
+.store__back { display: inline-grid; flex: none; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--color-surface, var(--k-surface)); color: var(--color-primary, #2a5f90); cursor: pointer; }
+.store__back svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .store__heading { margin: 8px 0 -4px; color: var(--color-heading); font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; }
 .store__status { margin: 0; color: var(--color-text-muted); }
 .store__status:empty { display: none; }

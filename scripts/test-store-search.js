@@ -96,6 +96,38 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
       await context.close();
     }
 
+    // Como no Início: escrever não mexe na loja; enviar abre a tela de resultados, e a seta volta.
+    for (const width of [1366, 390]) {
+      const found = await open('produtos.html', width);
+      await ready(found.page);
+      const title = found.page.locator('[data-store-title]');
+      const back = found.page.locator('[data-store-back]');
+      await field(found.page).fill('bolo');
+      await found.page.waitForTimeout(700);
+      assert.equal(await title.textContent(), 'Chegaram agora', 'escrever não filtra a loja');
+      await field(found.page).press('Enter');
+      await found.page.waitForURL(/produtos\.html\?q=bolo/);
+      await back.waitFor();
+      const [arrow, head] = [await back.boundingBox(), await title.boundingBox()];
+      assert.ok(head.x > arrow.x + arrow.width && Math.abs((head.y + head.height / 2) - (arrow.y + arrow.height / 2)) < 12, 'seta na linha do título');
+      await found.page.waitForFunction(() => document.querySelector('[data-store-title]').textContent === 'Resultados para “bolo”');
+      assert.equal(await field(found.page).inputValue(), 'bolo');
+      assert.match(await found.page.locator('[data-store-status]').textContent(), /^\d+ resultados?$/);
+      assert.equal(await found.page.locator('.store-tabs').isVisible() || await found.page.locator('.store__categories').isVisible(), false, 'só os resultados');
+      // As mesmas letras da tela de resultados do Início.
+      const letters = (locator) => locator.evaluate((node) => { const c = getComputedStyle(node); return [c.fontSize, c.fontWeight]; });
+      const [size] = await letters(title);
+      assert.ok(Math.abs(parseFloat(size) - (width === 390 ? 16 : 27.32)) < 0.1, 'título ' + size);
+      assert.deepEqual(await letters(found.page.locator('[data-store-status]')), width === 390 ? ['12.16px', '600'] : ['16px', '400']);
+      assert.deepEqual((await letters(found.page.locator('[data-store-status] strong'))).slice(1), ['800']);
+      await back.click();
+      await found.page.waitForURL((url) => !url.search.includes('q='));
+      await found.page.locator('.store-tabs').waitFor();
+      assert.equal(await back.count(), 0);
+      assert.deepEqual(found.errors, []);
+      await found.context.close();
+    }
+
     // Celular: tela inteira, com o campo no alto e a seta de voltar.
     const { context, page, errors } = await open('produtos.html', 390);
     await ready(page);
@@ -131,7 +163,7 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
     assert.deepEqual(errors, []);
     await context.close();
 
-    // Celular: microfone e filtro no campo; ao digitar, os resultados aparecem logo embaixo.
+    // Celular: microfone e filtro no campo; falar já busca, com os resultados logo embaixo.
     const phone = await open('produtos.html', 390);
     await phone.context.addInitScript(() => { window.SpeechRecognition = window.webkitSpeechRecognition = class { start() { this.onresult({ results: [[{ transcript: 'bolo.' }]] }); this.onend(); } stop() {} }; });
     await phone.page.reload();
@@ -142,11 +174,11 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
     assert.equal(await mic.isVisible() && await sliders.isVisible(), true, 'microfone e filtro no campo');
     assert.equal(await sliders.evaluate((node) => getComputedStyle(node).backgroundColor), 'rgb(220, 251, 241)', 'filtro verde, como o do Início');
     await mic.click();
+    await phone.page.waitForFunction(() => document.querySelector('[data-store-title]').textContent === 'Resultados para “bolo”');
     assert.equal(await field(phone.page).inputValue(), 'bolo');
-    await phone.page.waitForFunction(() => document.querySelector('[data-store-title]').textContent === 'Resultados');
     assert.equal(await list(phone.page).count(), 0, 'com texto, a tela de categorias sai');
     assert.equal(await phone.page.locator('.store-tabs').isVisible() || await phone.page.locator('.store__categories').isVisible(), false, 'resultados logo embaixo do campo');
-    await field(phone.page).fill('');
+    await phone.page.locator('[data-store-back]').click();
     await phone.page.locator('.store-tabs').waitFor();
     if (await list(phone.page).count()) await phone.page.locator('.store-find__back').click();
     await sliders.click();

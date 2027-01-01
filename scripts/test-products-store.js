@@ -170,7 +170,10 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
     // A categoria escolhida vira o título da lista.
     await tab.getByRole('button', { name: 'Comidas e doces' }).click();
     await tab.getByRole('heading', { name: 'Comidas e doces' }).waitFor();
-    await tab.getByRole('searchbox').fill('50%');
+    await tab.close();
+
+    // A busca enviada vem no endereço, e o % digitado é procurado como texto.
+    tab = await open('/produtos.html?q=50%25', { viewer: null }, ['components/profile-products.js', 'components/store-card.js', 'pages/produtos.js'], 1280);
     await tab.getByText('Nada encontrado').waitFor();
     assert.deepStrictEqual(await tab.evaluate(() => window.log.at(-1)), ['busca', '%50\\%%']);
     await tab.close();

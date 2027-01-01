@@ -113,7 +113,7 @@
     back.setAttribute('aria-label', 'Fechar a busca');
     back.innerHTML = BACK;
     form.prepend(back);
-    const mic = window.KontratVoice?.button('store__search-tool store__search-voice', input);
+    const mic = window.KontratVoice?.button('store__search-tool store__search-voice', input, () => search());
     if (mic) form.append(mic);
     guide(parts, form);
     filtering(parts, form, { filters, categories, pick, places, apply: () => { close(); search(); } });
