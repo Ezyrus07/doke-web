@@ -36,7 +36,10 @@ function fake({ viewer, requests = [], busy = [], error = null, week = null, tim
   window.DokeSupabase = { getClient: () => ({
     auth: { getSession: async () => ({ data: { session: viewer ? { user: { id: viewer } } : null } }) },
     from: query,
-    storage: { from: () => ({ createSignedUrls: async () => ({ data: [] }) }) },
+    storage: { from: (bucket) => ({
+      createSignedUrls: async () => ({ data: [] }),
+      upload: async (path) => { window.unexpectedUpload = { bucket, path }; return { error: null }; }
+    }) },
     rpc: async (name, args) => {
       if (name === 'rental_busy_dates') return { data: busy, error: null };
       if (name === 'sync_rentals') return { data: null, error: null };
@@ -76,7 +79,7 @@ function fake({ viewer, requests = [], busy = [], error = null, week = null, tim
   }) };
   // A janela e o envio de fotos têm teste próprio: aqui ela confirma na hora, sem foto.
   window.DokeChatDialog = { chooseOne: async ({ options }) => { window.offered = options.map((item) => item.label); return window.pick || options[0].id; }, open: async (options) => { window.asked = options.title; await options.submit(window.answers || { files: [] }); return true; } };
-  window.DokeReview = { askRenter: async (api, id, name) => { window.ratedRenter = [id, name]; window.renterRatings = { [id]: { my_rating: 5, average: 5, total: 1 } }; return true; }, withPhotos: async (api, bucket, files, save) => { window.bucket = bucket; return save([]); },
+  window.DokeReview = { askRenter: async (api, id, name) => { window.ratedRenter = [id, name]; window.renterRatings = { [id]: { my_rating: 5, average: 5, total: 1 } }; return true; },
     starsText: (rating) => '★'.repeat(rating), askRental: async (api, id, name) => { window.rated = [id, name]; ratings.push({ rental_id: id, rating: 5 }); return true; } };
   // A janela de pagamento tem teste próprio: aqui só se confere o que o aluguel pede a ela.
   window.DokeTestPayment = { open: (options) => { window.paying = options; } };
@@ -382,11 +385,11 @@ for (const name of fs.readdirSync(root).filter((file) => file.endsWith('.html'))
     box = tab.locator('#aluguel');
     await box.getByRole('button', { name: 'Recebi o item' }).click();
     await box.getByText('Em uso', { exact: true }).waitFor();
-    assert.strictEqual(await tab.evaluate(() => window.bucket), 'rental-photos');
     await box.getByRole('button', { name: 'Devolvi o item' }).click();
     await box.getByText('Devolvido', { exact: true }).waitFor();
     assert.match(await box.textContent(), /a caução volta sozinha/);
     assert.deepStrictEqual(await log(tab), [['receive_rental', { p_id: 'r7', p_photo: null }], ['return_rental', { p_id: 'r7', p_photo: null }]]);
+    assert.strictEqual(await tab.evaluate(() => window.unexpectedUpload), undefined, 'sem foto, não envia arquivo');
     for (const name of ['Recebi o item', 'Devolvi o item', 'Voltou tudo certo']) assert.strictEqual(await box.getByRole('button', { name }).count(), 0);
     await tab.close();
 
