@@ -31,7 +31,9 @@
     form.classList.add('is-ai');
     document.body.classList.add('kontrat-ai-writing');
     stars(true);
-    input.placeholder = form.matches('[data-store-form]') ? 'Preciso de uma furadeira...' : 'Meu chuveiro quebrou...';
+    // No celular o campo é estreito, com os botões dentro: o exemplo vira uma pergunta curta.
+    input.placeholder = window.matchMedia('(max-width: 760px)').matches ? 'O que precisa?'
+      : form.matches('[data-store-form]') ? 'Preciso de uma furadeira...' : 'Meu chuveiro quebrou...';
     input.maxLength = 500;
     input.focus();
   }

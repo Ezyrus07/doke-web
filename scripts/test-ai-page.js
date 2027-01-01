@@ -91,7 +91,7 @@ const fake = ({ user, ai, products }) => {
       await page.click(star);
       assert.match(page.url(), /inicio\.html$/, 'a estrela não troca de página');
       assert.equal(await page.getAttribute(star, 'aria-pressed'), 'true');
-      assert.equal(await page.getAttribute(ask, 'placeholder'), 'Meu chuveiro quebrou...');
+      assert.equal(await page.getAttribute(ask, 'placeholder'), width < 641 ? 'O que precisa?' : 'Meu chuveiro quebrou...');
       assert.equal(await page.locator('[data-search-dropdown]:visible, [data-search-panel] > *:visible').count(), 0, 'nada embaixo do campo');
       const ringed = width < 641 ? form : `${form} .home-search-hero__field`;
       assert.match(await page.$eval(ringed, (node) => getComputedStyle(node).boxShadow), /rgb\(124, 58, 237\)/, 'borda roxa');
