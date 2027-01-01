@@ -37,7 +37,9 @@ const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascrip
         halo: getComputedStyle(groups).backgroundColor,
         offset: Math.round(chip.getBoundingClientRect().left - chips.getBoundingClientRect().left),
         label: chips.querySelector('.results-active-chip-group__label').getBoundingClientRect().width,
-        chip: chip.getBoundingClientRect().height
+        chip: chip.getBoundingClientRect().height,
+        above: Math.round(chip.getBoundingClientRect().top - document.querySelector('.results-summary__stats').getBoundingClientRect().bottom),
+        below: parseFloat(getComputedStyle(chips).marginBottom) + parseFloat(getComputedStyle(chips).paddingBottom) + parseFloat(getComputedStyle(chips.parentElement).rowGap)
       };
     });
     assert.equal(found.counterLine, '0px', 'o contador não tem risco em cima');
@@ -45,6 +47,8 @@ const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascrip
     assert(found.offset >= 0 && found.offset <= 2, 'o filtro começa junto do texto: ' + found.offset);
     assert(found.label <= 1, 'o nome do grupo não ocupa linha no celular');
     assert(found.chip >= 34, 'o filtro continua fácil de tocar');
+    assert(found.above <= 18, 'sem vão entre o contador e o filtro: ' + found.above);
+    assert(found.below <= 18, 'sem vão entre o filtro e os anúncios: ' + found.below);
     console.log('PASS results clean head');
   } finally {
     await browser.close();

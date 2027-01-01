@@ -338,9 +338,13 @@
     padding: 16px;
   }
 
-  .results-main,
   .results-filters__form,
   .results-location-group {
     gap: 14px;
+  }
+
+  /* A coluna é uma seção da página: o espaço dela vem desta medida. */
+  .results-main {
+    --doke-section-gap: 14px;
   }
 }
