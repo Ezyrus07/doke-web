@@ -208,6 +208,11 @@
 
   function createShellLeading(cfg) {
     var presentation = shellPresentation(cfg);
+    // Aba principal mostra a foto; o que se abre dentro dela mostra voltar, no mesmo lugar.
+    if (cfg && cfg.key === 'configuracoes' && document.body.classList.contains('settings-narrow-panel-mode')) {
+      return '<button class="doke-mobile-shell__leading doke-mobile-shell__back" type="button" data-shell-settings-back aria-label="Voltar">' + ICONS.back + '</button>';
+    }
+    if (cfg && cfg.key === 'produtos' && new URLSearchParams(window.location.search).get('ver') === 'carrinho') presentation = { leading: 'back', backHref: 'produtos.html' };
     if (presentation && presentation.leading === 'back') {
       return '<a class="doke-mobile-shell__leading doke-mobile-shell__back" href="' + shellBackHref(presentation) + '" aria-label="Voltar">' + ICONS.back + '</a>';
     }
@@ -801,6 +806,11 @@
       });
     });
 
+    var settingsBack = shell.querySelector('[data-shell-settings-back]');
+    // O cabeçalho assumiu o voltar: a linha de voltar da página sai.
+    document.body.toggleAttribute('data-shell-back', Boolean(settingsBack));
+    if (settingsBack) settingsBack.addEventListener('click', function () { clickFirst('[data-settings-mobile-back]'); });
+
     var agendaButton = shell.querySelector('[data-shell-agenda]');
     if (agendaButton) {
       agendaButton.addEventListener('click', function () {
@@ -935,6 +945,11 @@
   window.DokeMobileAppShell.refresh = render;
 
   document.addEventListener('doke:route-ready', render);
+  // Entrar ou sair de uma área das configurações troca o voltar do cabeçalho.
+  document.addEventListener('doke:settings-mode', function () {
+    var inside = document.body.classList.contains('settings-narrow-panel-mode');
+    if (inside !== document.body.hasAttribute('data-shell-back')) render();
+  });
   window.addEventListener('resize', renderOnResize, { passive: true });
   window.addEventListener('orientationchange', renderOnResize, { passive: true });
 

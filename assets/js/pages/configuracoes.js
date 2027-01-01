@@ -324,6 +324,7 @@
     pageBody.classList.toggle('settings-narrow-panel-mode', !isMenuMode);
     pageBody.classList.toggle('settings-mobile-menu-mode', isMenuMode && isMobileSettings());
     syncNavigationSelection();
+    document.dispatchEvent(new CustomEvent('doke:settings-mode'));
   };
 
   const activateTab = (panelName, { scroll = true, updateLocation = true, fromMenu = false } = {}) => {

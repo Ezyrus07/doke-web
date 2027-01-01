@@ -502,7 +502,11 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-panel-topbar {
     gap: 12px;
   }
 
-  body[data-page="configuracoes"].doke-settings-redesign.settings-narrow-panel-mode .settings-panel-topbar {
+  body[data-page="configuracoes"].doke-settings-redesign.settings-narrow-panel-mode[data-shell-back] .settings-panel-topbar {
+    display: none;
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign.settings-narrow-panel-mode:not([data-shell-back]) .settings-panel-topbar {
     display: flex;
     align-items: center;
     justify-content: flex-start;
