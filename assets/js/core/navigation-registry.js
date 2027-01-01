@@ -147,6 +147,7 @@
     'mensagens.html': { key: 'mensagens', search: false, title: 'Mensagens', mobileShell: { leading: 'profile', actions: ['search', 'notifications'] } },
     'notificacoes.html': { key: 'notificacoes', search: false, title: 'Notificações', compactSearchButton: true, hideSearchBar: true, bottomNav: false, mobileShell: { leading: 'profile', actions: ['search', 'filters'], inlineSearch: 'notifications' } },
     'novidades.html': { key: 'novidades', search: false, title: 'Novidades', bottomNav: false },
+    'ia.html': { key: 'ia', search: false, title: 'Kontrat IA', hideSearchBar: true, bottomNav: false },
     'comunidade.html': { key: 'comunidade', search: false, title: 'Comunidade', mobileShell: { leading: 'profile', actions: ['search', 'community-code', 'community-create'] } },
     'comunidade-interna.html': { key: 'comunidade-interna', search: false, title: 'Comunidade', mobileShell: { leading: 'back', backHref: 'comunidade.html', actions: ['search'] } },
     'perfil.html': { key: 'perfil', search: false, title: 'Perfil', mobileShell: { leading: 'profile', actions: ['search-link', 'notifications'] } },

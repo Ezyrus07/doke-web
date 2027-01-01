@@ -1,4 +1,4 @@
-/* O guia na Loja e no Aluguel: do que a pessoa contou saem a categoria e o nome a procurar, e os primeiros
+/* A Kontrat IA na Loja e no Aluguel: do que a pessoa contou saem a categoria e o nome a procurar, e os
    itens aparecem na própria conversa. Quem entrou é atendido pela IA; os demais, pelas palavras conhecidas. */
 (() => {
   if (window.KontratGuideProducts) return;
@@ -23,20 +23,12 @@
     return null;
   };
 
-  window.KontratGuideProducts = ({ node, action, reveal, say, choose, think, current, close, input, form }) => {
-    const page = form.closest('[data-store]') || document;
-    const chips = () => [...page.querySelectorAll('[data-store-categories] [data-category]')].filter((chip) => chip.dataset.category);
-    const nameOf = (id) => chips().find((chip) => chip.dataset.category === id)?.getAttribute('aria-label') || '';
-    const mode = new URLSearchParams(window.location.search).get('ver') === 'aluguel' ? 'rent' : 'sale';
-
-    // "Ver todos" leva o que foi entendido para a própria página, com a categoria ou o nome já escolhido.
-    const seeAll = (category, term) => {
-      close();
-      if (term) {
-        input.value = term;
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-      } else chips().find((chip) => chip.dataset.category === category)?.click();
-      input.blur();
+  window.KontratGuideProducts = ({ node, action, reveal, say, choose, think, current, keep, mode }) => {
+    let listed = null;
+    const names = () => {
+      listed ||= window.DokeSupabase.getClient().from('product_categories').select('id, name').order('sort_order')
+        .then(({ data, error }) => { if (error) { listed = null; throw error; } return data || []; });
+      return listed;
     };
 
     const show = async (id, category, term) => {
@@ -47,7 +39,7 @@
         let query = store.onSale(api).eq('mode', mode);
         if (category) query = query.eq('category_id', category);
         if (byName) query = query.ilike('name', `%${byName.replace(/[\\%_]/g, '\\$&')}%`);
-        const { data, error } = await query.order('created_at', { ascending: false }).limit(3);
+        const { data, error } = await query.order('created_at', { ascending: false }).limit(12);
         if (error) throw error;
         return data;
       };
@@ -63,11 +55,13 @@
           choose([['Escolher uma categoria', () => categories()]]);
           return;
         }
-        note.textContent = named ? `Veja o que achei de "${named}":` : `Veja o que há em ${nameOf(category)}:`;
+        const group = named ? '' : (await names()).find((item) => item.id === category)?.name || category;
+        if (!current(id)) return;
+        keep({ shop: { category, term } });
+        note.textContent = named ? `Veja o que achei de "${named}":` : `Veja o que há em ${group}:`;
         const list = node('div', 'ai-chat__ads');
         list.append(...rows.map((row) => store.create(row, urls)));
         reveal(list);
-        reveal(action('doke-btn doke-btn--link ai-chat__all', 'Ver todos', () => seeAll(category, named)));
       } catch (error) {
         console.warn('[KontratGuideProducts]', error);
         if (!current(id)) return;
@@ -76,10 +70,19 @@
       }
     };
     let round = 0;
-    const categories = (id = round) => {
+    const categories = async (id = round) => {
       round = id;
-      say('O que você procura?');
-      choose(chips().map((chip) => [chip.getAttribute('aria-label'), () => show(round, chip.dataset.category, '')]));
+      try {
+        const all = await names();
+        if (!current(id)) return;
+        say('O que você procura?');
+        choose(all.map((item) => [item.name, () => show(round, item.id, '')]));
+      } catch (error) {
+        console.warn('[KontratGuideProducts]', error);
+        if (!current(id)) return;
+        say('Não consegui carregar as categorias.');
+        choose([['Tentar de novo', () => categories(id)]]);
+      }
     };
     const find = async (id, text) => {
       round = id;
@@ -90,6 +93,6 @@
       if (found) show(id, found.category, found.term);
       else { say('Ainda não entendi.'); categories(); }
     };
-    return { find, categories };
+    return { find, categories, show };
   };
 })();

@@ -29,6 +29,7 @@ const pageContracts = {
   'notificacoes.html': { variant: 'contextual', context: true },
   'meu-perfil.html': { variant: 'standard', context: false },
   'novidades.html': { variant: 'standard', context: false },
+  'ia.html': { variant: 'standard', context: false },
   'orcamento.html': { variant: 'standard', context: false },
   'pagamento-profissional.html': { variant: 'contextual', context: false },
   'perfil.html': { variant: 'standard', context: false },
