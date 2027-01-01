@@ -285,7 +285,7 @@ body.search-results-body .results-summary__stats span {
   font-weight: var(--font-weight-semibold);
 }
 
-body.search-results-body .results-active-chips > * {
+body.search-results-body .results-active-chips > .results-active-chip {
   background: var(--color-primary-soft);
   color: var(--color-primary-strong);
 }
@@ -365,7 +365,7 @@ body.search-results-body .results-category-chip input:checked + span {
     display: none;
   }
 
-  body.search-results-body .results-active-chips > * {
+  body.search-results-body .results-active-chips > .results-active-chip {
     flex: 0 0 auto;
     white-space: nowrap;
   }

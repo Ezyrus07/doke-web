@@ -121,8 +121,6 @@
 
   .search-results-body .results-summary__stats {
     border: 0;
-    border-top: var(--border-soft);
-    padding-top: 12px;
     padding-left: 0;
   }
 
@@ -174,9 +172,14 @@
   }
 
   .search-results-body .results-filters__actions {
+    /* Rodapé encostado na borda: nada aparece rolando por baixo dos botões. */
     position: sticky;
-    bottom: 0;
-    background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(var(--k-surface-rgb), 0.98) 22%);
-    padding-top: 14px;
+    bottom: calc(-18px - env(safe-area-inset-bottom, 0px));
+    z-index: 2;
+    inline-size: auto;
+    margin-inline: -16px;
+    margin-bottom: calc(-18px - env(safe-area-inset-bottom, 0px));
+    background: var(--k-surface);
+    padding: 12px 16px calc(env(safe-area-inset-bottom, 0px) + 14px);
   }
 }

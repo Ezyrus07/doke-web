@@ -229,3 +229,16 @@ body.search-results-body .results-filters .results-check input[type="checkbox"]:
 .results-filters .results-field select {
   border-color: transparent;
 }
+
+/* Na janela do celular os campos ficam soltos, sem uma segunda caixa em volta. */
+@media (max-width: 760px) {
+  .results-filters .results-location-group {
+    padding: 0;
+    overflow: visible;
+    background: transparent;
+  }
+
+  .results-filters .results-location-group__cep {
+    background: var(--k-surface-soft);
+  }
+}

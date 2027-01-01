@@ -199,7 +199,7 @@
   display: none;
 }
 
-.results-active-chips > * {
+.results-active-chips > .results-active-chip {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -243,8 +243,6 @@
     min-width: 0;
     padding-left: 0;
     border-left: 0;
-    border-top: var(--border-soft);
-    padding-top: 14px;
     text-align: left;
   }
 

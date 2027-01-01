@@ -117,6 +117,16 @@
     scrollbar-width: thin;
   }
 
+  /* O filtro já diz o que é: o nome do grupo fica só para o leitor de tela. */
+  .results-active-chip-group__label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   .results-active-chip-group {
     flex: 0 0 auto;
   }
