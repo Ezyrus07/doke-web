@@ -88,7 +88,7 @@
     return result.items || [];
   }
 
-  // Uma conversa em tela cheia: a pessoa escreve embaixo e as respostas aparecem soltas na tela.
+  // A conversa abre a partir da busca: no computador desce do próprio campo, no celular sobe de baixo.
   function open(trigger) {
     if (document.querySelector('dialog[data-search-guide]')) return;
     const dialog = node('dialog', 'doke-system-dialog ai-chat is-empty');
@@ -108,6 +108,7 @@
     const title = node('h2', 'ai-chat__title', 'Do que você precisa?');
     title.id = 'search-guide-title';
     title.tabIndex = -1;
+    title.classList.add('sr-only');
     const thread = node('div', 'ai-chat__thread');
     thread.setAttribute('data-guide-thread', '');
     thread.setAttribute('aria-live', 'polite');
@@ -196,10 +197,8 @@
     const think = async (id, text, answers) => {
       const waiting = node('p', 'ai-chat__ai ai-chat__thinking', 'Pensando...');
       reveal(waiting);
-      dialog.classList.add('is-thinking');
       const reply = await window.KontratAI.ask({ text, answers });
       waiting.remove();
-      if (current(id)) dialog.classList.remove('is-thinking');
       if (reply?.kind !== 'limit') return reply;
       if (current(id)) say('Você chegou ao limite de uso da IA por agora. Sigo pelas opções, e mais tarde ela volta.');
       return null;
@@ -314,7 +313,7 @@
     const start = () => {
       round += 1;
       thread.replaceChildren();
-      dialog.classList.remove('is-empty', 'is-thinking');
+      dialog.classList.remove('is-empty');
       field.placeholder = 'Escreva outro pedido...';
       return round;
     };
@@ -350,7 +349,7 @@
       composer.requestSubmit();
     });
 
-    surface.append(header, title, thread, composer, about, options);
+    surface.append(header, title, composer, about, options, thread);
     dialog.append(surface);
     dialog.addEventListener('click', (event) => {
       if (event.target.closest('a[href]')) dialog.close();
@@ -361,6 +360,12 @@
       document.body.classList.remove('doke-system-dialog-open');
       if (trigger?.isConnected) trigger.focus({ preventScroll: true });
     });
+    const anchor = trigger?.closest('form')?.getBoundingClientRect() || document.querySelector('[data-searchbox]')?.getBoundingClientRect();
+    if (anchor?.width) {
+      dialog.style.setProperty('--guide-top', `${Math.round(anchor.top)}px`);
+      dialog.style.setProperty('--guide-left', `${Math.round(anchor.left)}px`);
+      dialog.style.setProperty('--guide-width', `${Math.round(anchor.width)}px`);
+    }
     document.body.append(dialog);
     document.body.classList.add('doke-system-dialog-open');
     dialog.showModal();

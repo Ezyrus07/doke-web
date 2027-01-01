@@ -23,6 +23,12 @@
     return element;
   };
   const panel = () => document.querySelector('[data-search-panel]');
+  // A estrela sozinha não diz o que faz: dentro da busca o guia vai escrito por extenso.
+  const guideRow = () => {
+    const row = button('search-panel__guide', 'Não sabe o nome? Conte o problema', window.KontratAI.icon('search-guide-row'), 'data-search-guide-open');
+    row.append(node('span', '', 'Não sabe o nome? Conte o problema'));
+    return row;
+  };
   const go = (url) => (window.DokeNavigate ? window.DokeNavigate(url) : window.location.assign(url));
 
   // O cabeçalho é refeito a cada página: os botões entram de novo quando faltam.
@@ -40,6 +46,8 @@
     if (submit && !submit.parentElement.querySelector('[data-search-guide-open]')) {
       submit.before(button('search-guide-open', 'Guia: não sabe o que procurar?', window.KontratAI.icon('search-guide-desktop'), 'data-search-guide-open'));
     }
+    const list = window.KontratAI && document.querySelector('[data-searchbox] [data-search-dropdown]');
+    if (list && !list.querySelector('[data-search-guide-open]')) list.prepend(guideRow());
   }
 
   const renderRecent = (box) => parts.renderRecent(box, window.DokeSearchData?.getSearchHistory() || []);
@@ -87,7 +95,7 @@
       categories.querySelector('.search-dropdown__section-header').replaceWith(...section('Serviços').childNodes);
     }
     renderRecent(recent);
-    root.append(recent, again, ...(categories ? [categories] : []));
+    root.append(...(window.KontratAI ? [guideRow()] : []), recent, again, ...(categories ? [categories] : []));
     document.body.append(root);
     follow();
     renderAgain(again).catch((error) => console.warn('[KontratSearchPanel]', error));
@@ -121,6 +129,7 @@
       document.querySelector(FIELD)?.blur();
     } else if (target.matches('[data-search-guide-open]')) {
       event.preventDefault();
+      document.dispatchEvent(new CustomEvent('doke:home-search-close'));
       window.KontratSearchGuide?.open(target);
     } else if (target.matches('[data-search-clear-history]')) {
       window.DokeSearchData?.saveSearchHistory([]);

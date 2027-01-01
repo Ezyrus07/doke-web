@@ -138,8 +138,14 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
       assert.ok((await page.textContent(PANEL)).includes('Encanador'), way + ': recentes');
       assert.strictEqual(await page.locator(PANEL + ' .search-categories__item').count(), 9, way + ': categorias');
       assert.strictEqual(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY), 'hidden', way + ': a página atrás não rola');
-      await page.click('[data-search-guide-open]:visible');
+      const row = page.locator(PANEL + ' [data-search-guide-open]');
+      if (await page.evaluate(() => Boolean(window.KontratAI))) {
+        assert.strictEqual((await row.textContent()).trim(), 'Não sabe o nome? Conte o problema', way + ': o guia escrito por extenso');
+        await row.click();
+      } else await page.click('[data-search-guide-open]:visible');
       await page.waitForSelector(GUIDE, { state: 'visible' });
+      const sheet = await page.locator(GUIDE + ' .ai-chat__surface').boundingBox();
+      assert.ok(sheet.y > 100 && Math.abs(sheet.y + sheet.height - 800) <= 2, way + ': no celular a janela sobe de baixo, sem cobrir tudo');
       await page.close();
     }
 
@@ -242,6 +248,21 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
     assert.ok(!(await page.isVisible(GUIDE)));
     await page.close();
 
+    // Computador: o guia desce do próprio campo de busca, pela linha escrita ou pela estrela.
+    page = await browser.newPage({ viewport: { width: 1366, height: 800 } });
+    await page.route('**/*', (route) => (route.request().url().startsWith(origin) ? route.continue() : route.abort()));
+    await page.goto(origin + '/inicio.html', { waitUntil: 'load' });
+    await page.waitForFunction(() => window.KontratSearchPanel && window.KontratAI);
+    await page.evaluate(() => document.querySelectorAll('[data-doke-document-preloader]').forEach((node) => node.remove()));
+    await page.click('#main-site-search');
+    await page.click('[data-search-dropdown] [data-search-guide-open]');
+    await page.waitForSelector(GUIDE, { state: 'visible' });
+    const field = await page.locator('[data-searchbox]').boundingBox();
+    const box = await page.locator(GUIDE + ' .ai-chat__surface').boundingBox();
+    assert.ok(Math.abs(box.x - field.x) <= 2 && Math.abs(box.y - field.y) <= 2 && Math.abs(box.width - field.width) <= 2, 'abre em cima do campo: ' + JSON.stringify([field, box]));
+    assert.ok(box.height < 400, 'no começo é só o campo e a explicação, sem cobrir a tela');
+    await page.close();
+
     // Os anúncios aparecem na própria conversa, cada um com o seu orçamento.
     const ads = [1, 2, 3, 4, 5].map((n) => ({ serviceId: `srv-${n}`, remoteId: `srv-${n}`, title: `Eletricista ${n}`, providerName: 'Carlos', rating: n === 5 ? 4.8 : 3, city: n === 2 ? 'Salvador' : 'Feira de Santana' }));
     const chuveiro = async (current, when) => {
@@ -314,7 +335,7 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
     // Computador: o símbolo fica no campo antes mesmo de tocar, em roxo e azul.
     page = await open(browser, origin, { width: 1280 });
     assert.ok(await page.isVisible('[data-search-guide-open]'), 'visível antes de tocar no campo');
-    assert.deepStrictEqual(await page.$$eval('[data-searchbox] [data-search-guide-open] stop', (stops) => stops.map((stop) => stop.getAttribute('stop-color'))), ['#2563eb', '#7c3aed']);
+    assert.deepStrictEqual(await page.$$eval('[data-searchbox] .search-guide-open stop', (stops) => stops.map((stop) => stop.getAttribute('stop-color'))), ['#2563eb', '#7c3aed']);
     await page.click('#main-site-search');
     await page.waitForSelector('#main-search-dropdown', { state: 'visible' });
     assert.ok(await page.isVisible('[data-search-guide-open]'));
@@ -349,11 +370,10 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
         const surface = node.querySelector('.doke-system-dialog__surface');
         return { width: surface.offsetWidth, height: surface.offsetHeight, card: getComputedStyle(surface).backgroundColor, page: getComputedStyle(node).backgroundColor };
       });
-      assert.strictEqual(look.width, width, 'ocupa a largura toda');
-      assert.ok(look.height >= 790, 'ocupa a altura toda');
-      assert.strictEqual(look.card, 'rgba(0, 0, 0, 0)', 'sem cartão');
-      assert.strictEqual(look.page, 'rgba(251, 250, 255, 0.82)', 'o site aparece de leve atrás');
-      assert.strictEqual(await page.$eval(GUIDE, (node) => getComputedStyle(node).backdropFilter), 'blur(7px)', 'desfocado, para não atrapalhar a leitura');
+      assert.ok(width < 641 ? look.width === width : look.width < width, 'no celular na largura toda; no computador, a do campo: ' + look.width);
+      assert.ok(look.height < 500, 'no começo não cobre a tela');
+      assert.notStrictEqual(look.card, 'rgba(0, 0, 0, 0)', 'é um cartão');
+      assert.strictEqual(await page.$eval(GUIDE, (node) => getComputedStyle(node).backdropFilter), 'none', 'o site continua nítido atrás');
       // Sem moldura no campo: o destaque é da caixa inteira.
       await page.focus(`${GUIDE} textarea`);
       assert.deepStrictEqual(await page.$eval(`${GUIDE} textarea`, (field) => [getComputedStyle(field).outlineStyle, getComputedStyle(field).boxShadow, getComputedStyle(field).borderTopWidth]), ['none', 'none', '0px']);
