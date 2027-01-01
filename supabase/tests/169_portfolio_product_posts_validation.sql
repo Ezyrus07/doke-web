@@ -17,7 +17,7 @@ begin
   set local session_replication_role = replica;
   -- Vende sem ter o selo de verificado. Quem só aluga não tem perfil profissional.
   delete from public.professional_profiles where user_id in (v.seller, v.renter, v.stranger);
-  insert into public.professional_profiles (user_id, setup_status, verification_status) values (v.seller, 'active', 'pending');
+  insert into public.professional_profiles (user_id, setup_status, verification_status) values (v.seller, 'active', 'not_started');
   insert into public.products (id, seller_id, category_id, name, description, city, state, review_status)
   values (v.product, v.seller, 'comidas', 'Bolo de teste', 'Bolo caseiro para o teste.', 'Salvador', 'BA', 'approved'),
          (v.pending, v.seller, 'comidas', 'Torta de teste', 'Torta ainda em revisao.', 'Salvador', 'BA', 'pending');
