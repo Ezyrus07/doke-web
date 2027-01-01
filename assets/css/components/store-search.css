@@ -7,6 +7,7 @@
 .store-find .search-categories__item { font-size: 0.8125rem; }
 .store-find .search-categories__item img { inline-size: 56px; block-size: 56px; padding: 4px; background: var(--color-bg, #ecedf2); }
 .store-find .search-panel__recent { cursor: pointer; }
+.store-find.is-typing .search-panel__section:not([data-search-complete]) { display: none; }
 
 @media (max-width: 760px) {
   html:has(body.kontrat-store-search-open),

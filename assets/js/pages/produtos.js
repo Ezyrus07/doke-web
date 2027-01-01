@@ -195,7 +195,7 @@
         input: search,
         api: renting ? null : api,
         filters,
-        places: () => api.from('products').select('state,city,district').eq('review_status', 'approved').eq('paused', false).eq('mode', mode),
+        places: () => api.from('products').select('name,state,city,district').eq('review_status', 'approved').eq('paused', false).eq('mode', mode),
         search: () => load(api),
         pick: (id) => chips.querySelector('[data-category="' + id + '"]')?.click(),
         categories: () => [...chips.querySelectorAll('[data-category]')].filter((button) => button.dataset.category)

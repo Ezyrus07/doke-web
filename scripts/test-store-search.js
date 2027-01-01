@@ -71,7 +71,18 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
       await list(page).waitFor({ state: 'detached' });
       assert.equal(await pressed(page), 'beleza');
       await field(page).click();
-      await field(page).fill('bo');
+      // Escrevendo, as sugestões completam com o que há à venda; sem nada parecido, a lista sai da frente.
+      const rows = list(page).locator('[data-search-complete] button');
+      await field(page).fill('car');
+      await rows.first().waitFor();
+      assert.deepEqual((await rows.allInnerTexts()).map((text) => text.trim()), ['Bolo caro']);
+      assert.equal(await list(page).locator('.search-categories').isVisible(), false);
+      await field(page).fill('bel');
+      await rows.filter({ hasText: 'beleza' }).click();
+      await list(page).waitFor({ state: 'detached' });
+      assert.equal(await pressed(page), 'beleza');
+      await field(page).click();
+      await field(page).fill('xyz');
       await list(page).waitFor({ state: 'detached' });
       await term(page, 'bolo');
       await page.locator('h1, body').first().click({ position: { x: 5, y: 5 } });
@@ -107,6 +118,11 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
     await list(page).locator('.search-categories__item').first().click();
     await list(page).waitFor({ state: 'detached' });
     assert.equal(await pressed(page), 'comidas');
+    await field(page).click();
+    await field(page).fill('bolo ba');
+    await list(page).locator('[data-search-complete] button').filter({ hasText: 'Bolo barato' }).click();
+    await list(page).waitFor({ state: 'detached' });
+    assert.equal(await field(page).inputValue(), 'Bolo barato');
     await field(page).click();
     await term(page, 'torta');
     await list(page).waitFor({ state: 'detached' });

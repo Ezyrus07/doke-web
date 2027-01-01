@@ -20,6 +20,9 @@
   };
   const remember = (term) => { if (term) save([term, ...history().filter((other) => other !== term)].slice(0, 5)); };
 
+  // Completa pelo começo das palavras, sem ligar para acento.
+  const plain = (text) => ` ${String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()}`;
+
   const SLIDERS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h14M5 12h14M5 17.5h14"/><circle cx="9" cy="6.5" r="1.75"/><circle cx="15" cy="12" r="1.75"/><circle cx="11" cy="17.5" r="1.75"/></svg>';
   const FILTERS = [
     ['order', 'Ordenar por', [['', 'Mais novos'], ['low', 'Menor preço'], ['high', 'Maior preço']]],
@@ -151,13 +154,45 @@
       return box;
     }
 
+    // O que há à venda é lido uma vez, quando a pessoa começa a escrever.
+    let listed = null;
+    const onSale = () => {
+      listed ||= Promise.resolve(places()).then(({ data, error }) => {
+        if (error) throw error;
+        return [...new Set((data || []).map((row) => row.name).filter(Boolean))];
+      }).catch((error) => { listed = null; console.warn('[KontratStoreSearch]', error); return []; });
+      return listed;
+    };
+
+    // Buscas antigas, categorias e nomes do que há à venda, nessa ordem: tudo o que aparece leva a algum item.
+    async function suggest() {
+      const typed = plain(input.value.trim());
+      const completes = (text) => plain(text).includes(typed);
+      const names = typed.length < 3 ? [] : await onSale();
+      if (plain(input.value.trim()) !== typed || document.activeElement !== input) return;
+      const past = typed.length < 3 ? [] : history().filter(completes).slice(0, 2).map((term) => ({ type: 'history', label: term, value: term }));
+      const groups = typed.length < 3 ? [] : categories().filter((item) => item.id && completes(item.name)).map((item) => ({ label: item.name, value: item.name, category: item.id }));
+      const found = names.filter((name) => completes(name) && !past.some((item) => plain(item.value) === plain(name))).map((name) => ({ label: name, value: name }));
+      const items = [...past, ...groups, ...found].slice(0, 4);
+      // Nada parecido: a lista sai da frente e o que a página achou aparece.
+      if (!items.length) { close(); return; }
+      open();
+      const box = panel.querySelector('[data-search-complete]');
+      parts.renderComplete(box, items);
+      items.forEach((item, index) => { if (item.category) box.children[index].dataset.category = item.category; });
+      panel.classList.add('is-typing');
+    }
+
     function open() {
       if (panel) return;
       panel = parts.node('div', 'store-find');
       const recent = parts.node('section', 'search-panel__section');
       parts.renderRecent(recent, history());
       if (window.KontratSearchGuide && window.KontratAI) panel.append(guideRow(parts));
-      panel.append(recent);
+      const complete = parts.node('section', 'search-panel__section');
+      complete.setAttribute('data-search-complete', '');
+      complete.hidden = true;
+      panel.append(complete, recent);
       if (phone()) {
         window.scrollTo(0, 0);
         document.body.classList.add('kontrat-store-search-open');
@@ -194,12 +229,18 @@
       (phone() ? document.body : form).append(panel);
     }
 
+    // Tocar no campo abre recentes e categorias; escrever troca pelas sugestões.
     input.addEventListener('focus', open);
     input.addEventListener('click', open);
-    // A lista some ao digitar, porque o que foi achado já aparece na página.
     input.addEventListener('input', () => {
-      if (input.value.trim()) close();
-      else open();
+      // Pela voz o campo não está em uso: o que foi achado já aparece na página.
+      if (input.value.trim()) {
+        if (document.activeElement === input) suggest(); else close();
+        return;
+      }
+      open();
+      panel.classList.remove('is-typing');
+      parts.renderComplete(panel.querySelector('[data-search-complete]'), []);
     });
     back.addEventListener('click', () => { close(); input.blur(); });
     form.addEventListener('submit', () => { remember(input.value.trim()); close(); });
