@@ -137,7 +137,8 @@ for (const name of fs.readdirSync(root).filter((file) => file.endsWith('.html'))
       if (await previous.isDisabled()) break;
       await previous.click();
     }
-    for (let step = 0; step < 6 && !await cell.count(); step += 1) await box.getByRole('button', { name: 'Próximo mês' }).click();
+    // Dia que já passou não está adiante: no dia 1º, "ontem" é do mês anterior, que nem abre.
+    for (let step = 0; ahead >= 0 && step < 6 && !await cell.count(); step += 1) await box.getByRole('button', { name: 'Próximo mês' }).click();
     return cell;
   };
   const dates = async (box, from, to) => {

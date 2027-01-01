@@ -1104,16 +1104,58 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-pro
     overscroll-behavior-x: contain;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
-    /* A aba da ponta some aos poucos: mostra que dá para puxar, sem letra cortada. */
-    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent);
-    mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent);
-    padding-inline-end: 40px;
 
 }
 
   body.profile-page-shell[data-profile-contract="clean-v1"] .profile-tabs__item,
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-tabs__item {
     flex: 0 0 auto;
+  }
+
+  /* Três abas e "Mais". Aberto, o resto aparece embaixo, tudo à vista, sem puxar para o lado. */
+  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-tabs:has(.profile-tabs__more),
+body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-tabs:has(.profile-tabs__more) {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
+    gap: 0 8px;
+    overflow: visible;
+  }
+
+  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-tabs__item--extra,
+body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-tabs__item.profile-tabs__item--extra {
+    display: none;
+    order: 1;
+  }
+
+  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-tabs.is-open .profile-tabs__item--extra {
+    display: inline-flex;
+  }
+
+  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-tabs__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-block-size: 44px;
+    cursor: pointer;
+  }
+
+  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-tabs__more::after {
+    content: "";
+    inline-size: 6px;
+    block-size: 6px;
+    border-inline-end: 2px solid currentColor;
+    border-block-end: 2px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+  }
+
+  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-tabs__more[aria-expanded="true"]::after {
+    transform: translateY(1px) rotate(225deg);
+  }
+
+  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-tabs__more.is-current {
+    border-block-end-color: var(--color-primary, #1f5d92);
+    color: var(--color-primary-strong, #17466f);
   }
 }
 
@@ -1577,4 +1619,10 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-service-card-
   --doke-ad-seller-name-size: 0.82rem;
   --doke-ad-seller-avatar-size-mobile: 30px;
   --doke-ad-seller-name-size-mobile: 0.76rem;
+}
+
+@media (min-width: 561px) {
+  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-tabs__more {
+    display: none;
+  }
 }

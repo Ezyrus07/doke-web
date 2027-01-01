@@ -85,10 +85,10 @@ const settle = async (page) => {
     page.on('pageerror', (error) => errors.push(error.message));
     const visibleText = (target) => target.evaluate(() => document.querySelector('[data-state-boundary="perfil"]').innerText.replace(/[ \t]+/g, ' ').replace(/\n+/g, '\n').trim());
     const layout = (target) => target.evaluate(() => [...document.querySelectorAll('[data-state-boundary="perfil"] :is(h1, h2, a, button, img, article, section, dl)')].filter((node) => node.offsetParent !== null).map((node) => { const r = node.getBoundingClientRect(); return [node.tagName, String(node.className).split(' ')[0], Math.round(r.x), Math.round(r.width), Math.round(r.height)].join(' '); }));
-    // As abas do perfil são atalhos para as partes da própria página.
+    // As abas do perfil são atalhos para as partes da própria página (no celular, parte fica em "Mais").
     const tabs = async (target) => {
       const out = [];
-      const items = target.locator('[data-state-boundary="perfil"] a.profile-tabs__item:visible');
+      const items = target.locator('[data-state-boundary="perfil"] a.profile-tabs__item');
       const count = await items.count();
       for (let index = 0; index < count; index += 1) {
         const before = await target.evaluate(() => { window.scrollTo({ top: 200, behavior: 'instant' }); return Math.round(window.scrollY); });
@@ -206,7 +206,7 @@ const settle = async (page) => {
     await settle(page);
     await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
     const bottom = await page.evaluate(() => Math.round(window.scrollY));
-    const areas = page.locator('[data-state-boundary="perfil"] a.profile-tabs__item:visible');
+    const areas = page.locator('[data-state-boundary="perfil"] a.profile-tabs__item');
     for (let index = 0; index < await areas.count(); index += 1) {
       await areas.nth(index).evaluate((link) => link.click());
       await page.waitForTimeout(300);
