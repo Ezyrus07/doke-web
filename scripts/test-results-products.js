@@ -113,6 +113,26 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
       await tabs.close();
     }
 
+    // Enquanto carrega, a busca de Produtos desenha cartão de produto, na abertura e numa nova busca.
+    for (const [address, products] of [['resultados.html?area=produtos&q=bolo', true], ['resultados.html?area=produtos&q=bolo&type=products', true], ['resultados.html?q=pintura', false]]) {
+      const early = await browser.newContext({ viewport: { width: 390, height: 800 } });
+      // Sem os scripts adiados, fica só o que aparece na abertura.
+      await early.route('**/*', (route) => route.request().url().startsWith(base) && !/search-results\.js|page-hydration\.js/.test(route.request().url()) ? route.continue() : route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+      const tab = await early.newPage();
+      await tab.goto(base + '/' + address);
+      const drawn = await tab.evaluate(() => {
+        const shown = (card) => card.offsetParent !== null || card.getClientRects().length > 0;
+        const all = (selector) => [...document.querySelectorAll('[data-results-hydration-skeleton] ' + selector)].filter(shown);
+        const first = all('.store-skeleton__card')[0];
+        return { products: all('.store-skeleton__card').length, ads: all('.results-hydration-skeleton__card').length, width: first?.getBoundingClientRect().width };
+      });
+      if (products) {
+        assert.deepEqual([drawn.products > 0, drawn.ads], [true, 0], address + ' ' + JSON.stringify(drawn));
+        assert.ok(drawn.width > 120 && drawn.width < 200, 'dois por linha: ' + drawn.width);
+      } else assert.deepEqual([drawn.products, drawn.ads > 0], [0, true], address);
+      await early.close();
+    }
+
     // Os três botões da busca (lupa, microfone e IA) no Início e nos resultados.
     for (const [address, width] of [['inicio.html', 1366], ['resultados.html?q=pintura', 1366], ['inicio.html', 390], ['resultados.html?q=pintura', 390]]) {
       const shell = await browser.newContext({ viewport: { width, height: 800 } });
