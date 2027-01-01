@@ -67,4 +67,19 @@ create policy portfolio_posts_product_visible on public.professional_portfolio_p
     or private.product_visible(product_id)
   );
 
+-- Ocultada pela equipe, a publicação fica (com as denúncias) quando o dono apaga o produto.
+-- Sem produto ela continua oculta: hidden_at não muda. A cascata leva só as outras.
+create function private.keep_hidden_product_posts() returns trigger
+language plpgsql security definer set search_path = ''
+as $$
+begin
+  update public.professional_portfolio_posts set product_id = null
+   where product_id = old.id and hidden_at is not null;
+  return old;
+end $$;
+revoke all on function private.keep_hidden_product_posts() from public, anon, authenticated;
+
+create trigger products_keep_hidden_posts before delete on public.products
+  for each row execute function private.keep_hidden_product_posts();
+
 commit;

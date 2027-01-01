@@ -80,6 +80,13 @@ begin
   perform pg_temp.as_user(v.stranger);
   if pg_temp.seen(v_post) <> 1 or pg_temp.seen(v_rent) <> 1 then raise exception 'publicacao de produto invisivel'; end if;
   insert into public.professional_portfolio_reports (post_id, reason) values (v_post, 'Não é o produto');
+  reset role;
+  set local role anon;
+  perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+  if pg_temp.seen(v_rent) <> 1 then raise exception 'visitante nao ve a publicacao do item'; end if;
+  reset role;
+  set local role authenticated;
+  perform pg_temp.as_user(v.stranger);
 
   -- Produto pausado: a publicação e o arquivo somem para os outros; o dono continua vendo.
   reset role;
@@ -99,19 +106,29 @@ begin
   set local role authenticated;
   perform pg_temp.as_user(v.stranger);
   if pg_temp.seen(v_post) <> 1 then raise exception 'moderador nao ve a publicacao denunciada'; end if;
+
+  -- Ocultada pela equipe, apagar o produto não leva junto a publicação nem a denúncia.
+  perform public.resolve_portfolio_report(v_post, true);
+  reset role;
+  delete from public.products where id = v.product;
+  if (select count(*) from public.professional_portfolio_posts where id = v_post and hidden_at is not null) <> 1 then
+    raise exception 'publicacao ocultada sumiu com o produto'; end if;
+  if (select count(*) from public.professional_portfolio_reports where post_id = v_post) <> 1 then
+    raise exception 'denuncia sumiu com o produto'; end if;
+  -- A que não foi ocultada vai embora junto com o item.
+  delete from public.products where id = v.rental;
+  if exists (select 1 from public.professional_portfolio_posts where id = v_rent) then
+    raise exception 'publicacao ficou sem produto'; end if;
+  set local role authenticated;
 end;
 $$;
 
 set local role anon;
 do $$
-declare v post_ids;
 begin
-  select * into v from post_ids;
   perform set_config('request.jwt.claims', '{"role":"anon"}', true);
-  if (select count(*) from public.professional_portfolio_posts where product_id = v.rental) <> 1 then
-    raise exception 'visitante nao ve a publicacao do item'; end if;
-  if (select count(*) from public.professional_portfolio_posts where product_id = v.product) <> 0 then
-    raise exception 'visitante ve publicacao de produto pausado'; end if;
+  if exists (select 1 from public.professional_portfolio_posts p, post_ids v where p.professional_id in (v.seller, v.renter)) then
+    raise exception 'visitante ve publicacao ocultada ou apagada'; end if;
 end;
 $$;
 
