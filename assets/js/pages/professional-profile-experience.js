@@ -62,7 +62,7 @@
     } else {
       setText('[data-professional-name]', name);
     }
-    var meta = [username ? name : '', location].filter(Boolean).join(' · ');
+    var meta = [username ? Doke.profilePresentation.shortName(name) : '', location].filter(Boolean).join(' · ');
     setText('[data-professional-meta]', meta || 'Perfil profissional ativo');
     setText('[data-professional-avatar]', clean(userProfile.initials || sessionUser.initials) || initialsFromName(name));
     setText('[data-professional-bio]', clean(fields.shortBio || userProfile.bio) || 'Complete sua apresentação profissional para contar aos clientes o que você faz.');

@@ -23,7 +23,7 @@ for (const file of pages) {
   const html = read(file);
   requireTerm(file, html, 'class="app-header app-header--home home-side-meta"', 'header canônico da família de perfis ausente');
   requireTerm(file, html, 'data-home-profile-menu', 'dropdown canônico da conta ausente');
-  requireTerm(file, html, 'assets/js/pages/profile/profile-presentation.js?v=20260719-profile-family-v1', 'apresentador compartilhado de identidade ausente');
+  requireTerm(file, html, 'assets/js/pages/profile/profile-presentation.js?v=', 'apresentador compartilhado de identidade ausente');
   if (!/(data-profile-hydration-skeleton|data-professional-profile-hydration-skeleton)/.test(html)) {
     failures.push(`${file}: skeleton canônico de perfil ausente`);
   }

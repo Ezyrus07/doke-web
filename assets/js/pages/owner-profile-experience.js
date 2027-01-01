@@ -250,7 +250,7 @@
     } else {
       set('[data-profile-name]', name);
     }
-    set('[data-profile-meta]', [username ? name : '', place].filter(Boolean).join(' · '));
+    set('[data-profile-meta]', [username ? Doke.profilePresentation.shortName(name) : '', place].filter(Boolean).join(' · '));
     set('[data-profile-avatar-initials]', initials(profile.name));
     var mediaReady = renderMedia(profile);
     set('[data-profile-about-title]', profile.name ? 'Sobre ' + text(profile.name).split(' ')[0] : 'Sobre você');

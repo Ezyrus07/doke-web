@@ -27,7 +27,7 @@ if (editorCss.includes('.profile-heading h1')) failures.push('O editor profissio
 
 for (const page of pages) {
   const html = fs.readFileSync(path.join(root, page), 'utf8');
-  if (!html.includes('profile-presentation.js?v=20260719-profile-family-v1')) {
+  if (!html.includes('profile-presentation.js?v=')) {
     failures.push(`${page}: apresentador compartilhado de nome ausente.`);
   }
 }

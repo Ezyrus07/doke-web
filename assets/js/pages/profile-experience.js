@@ -103,7 +103,7 @@
     } else {
       setText('[data-public-professional-name]', name);
     }
-    setText('[data-public-professional-meta]', [username ? name : '', place].filter(Boolean).join(' · '), 'Perfil profissional ativo');
+    setText('[data-public-professional-meta]', [username ? Doke.profilePresentation.shortName(name) : '', place].filter(Boolean).join(' · '), 'Perfil profissional ativo');
     setText('[data-public-professional-about-title]', 'Sobre ' + name);
     setText('[data-public-professional-bio]', fields.shortBio || profile.bio, 'Apresentação ainda não informada.');
     renderFacts(fields);
