@@ -75,7 +75,6 @@
     document.body.classList.add('kontrat-search-open');
     const root = node('div', 'search-panel');
     root.setAttribute('data-search-panel', '');
-    root.style.top = `${Math.round(form.getBoundingClientRect().bottom)}px`;
     const recent = node('section', 'search-panel__section');
     const again = node('section', 'search-panel__section');
     again.setAttribute('data-search-again', '');
@@ -90,7 +89,17 @@
     renderRecent(recent);
     root.append(recent, again, ...(categories ? [categories] : []));
     document.body.append(root);
+    follow();
     renderAgain(again).catch((error) => console.warn('[KontratSearchPanel]', error));
+  }
+
+  // Com o teclado aberto o iPhone rola a página mesmo travada: ela volta, e a tela continua colada no campo.
+  function follow() {
+    const root = panel();
+    const form = document.querySelector('form[data-shell-search]');
+    if (!root || !form) return;
+    if (window.scrollY || window.visualViewport?.offsetTop) window.scrollTo({ top: 0, behavior: 'instant' });
+    root.style.top = `${Math.round(form.getBoundingClientRect().bottom)}px`;
   }
 
   function close() {
@@ -139,6 +148,9 @@
   // Virar o aparelho refaz o cabeçalho: os botões da busca voltam.
   document.addEventListener('doke:mobile-shell-rendered', controls);
   window.addEventListener('popstate', close);
+  window.addEventListener('scroll', follow, { passive: true });
+  window.visualViewport?.addEventListener('resize', follow, { passive: true });
+  window.visualViewport?.addEventListener('scroll', follow, { passive: true });
 
   window.KontratSearchPanel = Object.freeze({ open, close });
   controls();
