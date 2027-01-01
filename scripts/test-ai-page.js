@@ -84,13 +84,33 @@ const fake = ({ user, ai, products }) => {
     for (const width of [390, 1280]) {
       const { page, errors, serve } = await open('inicio.html', { width });
       if (width < 641) await page.click('#doke-shell-search-input');
-      await page.click(width < 641 ? 'form[data-shell-search] [data-search-guide-open]' : '[data-searchbox] [data-search-guide-open]');
+      const form = width < 641 ? 'form[data-shell-search]' : '[data-searchbox]';
+      const ask = width < 641 ? '#doke-shell-search-input' : '#main-site-search';
+      const star = `${form} [data-search-guide-open]`;
+      // A estrela só liga a IA no próprio campo: a pessoa continua onde está.
+      await page.click(star);
+      assert.match(page.url(), /inicio\.html$/, 'a estrela não troca de página');
+      assert.equal(await page.getAttribute(star, 'aria-pressed'), 'true');
+      assert.equal(await page.getAttribute(ask, 'placeholder'), 'Meu chuveiro quebrou...');
+      assert.equal(await page.locator('[data-search-dropdown]:visible, [data-search-panel] > *:visible').count(), 0, 'nada embaixo do campo');
+      const ringed = width < 641 ? form : `${form} .home-search-hero__field`;
+      assert.match(await page.$eval(ringed, (node) => getComputedStyle(node).boxShadow), /rgb\(124, 58, 237\)/, 'borda roxa');
+      // Enviar vazio não faz nada; tocar de novo na estrela desliga.
+      await page.press(ask, 'Enter');
+      assert.match(page.url(), /inicio\.html$/);
+      await page.click(star);
+      assert.equal(await page.getAttribute(star, 'aria-pressed'), 'false');
+      await page.click(star);
+      await page.fill(ask, 'Meu chuveiro quebrou');
+      assert.equal(await page.locator('[data-search-dropdown]:visible, [data-search-panel] > *:visible').count(), 0, 'sem sugestões enquanto conta');
+      // A lupa de enviar está à vista, no celular também.
+      await page.click(`${form} :is(.home-search-hero__button, .doke-mobile-shell__search-button)`);
       await page.waitForURL(/\/ia\.html$/);
       await page.waitForSelector(ASK);
       await serve();
-      await shows(page, 'O que você precisa?');
-      assert.equal(await cards(page), 0, 'nenhum anúncio antes de a pessoa contar');
-      assert.equal(await page.locator('body.kontrat-search-open').count(), 0, 'a busca aberta ficou para trás');
+      await shows(page, 'O que acontece?');
+      assert.equal(await cards(page), 0, 'nenhum anúncio antes de a pessoa responder');
+      assert.equal(await page.locator('body.kontrat-search-open, body.kontrat-ai-writing').count(), 0, 'a busca aberta ficou para trás');
       const look = await page.$eval('[data-ai-form]', (form) => [getComputedStyle(form).backgroundColor, getComputedStyle(form).boxShadow]);
       assert.deepEqual(look, ['rgb(220, 233, 248)', 'rgb(124, 58, 237) 0px 0px 0px 2px inset'], 'só a borda roxa: ' + width);
       assert.equal(await page.locator('[data-ai-form] [data-ai-back]').isVisible(), true, 'a seta fica dentro do campo');
@@ -102,10 +122,6 @@ const fake = ({ user, ai, products }) => {
         assert.deepEqual([field.x, field.y].map(Math.round), [16, 16], 'no celular o campo fica no alto');
         assert.ok(field.width > width - 56 && field.x + field.width <= width - 16, 'e dentro da tela: ' + field.width);
       }
-      // Primeiro a pergunta; os anúncios só depois da resposta.
-      await tell(page, 'Meu chuveiro quebrou');
-      await shows(page, 'O que acontece?');
-      assert.equal(await cards(page), 0, 'ainda só a pergunta');
       assert.equal(await page.inputValue(ASK), 'Meu chuveiro quebrou', 'o que foi escrito fica no campo');
       await page.click(`${CHAT} >> text=Parou de funcionar`);
       await shows(page, 'Você precisa de um eletricista');
@@ -137,10 +153,12 @@ const fake = ({ user, ai, products }) => {
       await page.close();
     }
 
-    // O que já estava escrito na busca vai junto.
     let tab = await open('inicio.html', { width: 1280 });
+    // O que já estava escrito na busca continua no campo e vai junto.
     await tab.page.fill('#main-site-search', 'minha torneira está pingando');
     await tab.page.click('[data-searchbox] .search-guide-open');
+    assert.equal(await tab.page.inputValue('#main-site-search'), 'minha torneira está pingando');
+    await tab.page.press('#main-site-search', 'Enter');
     await tab.page.waitForURL(/ia\.html/);
     await shows(tab.page, 'Está vazando');
     assert.equal(await tab.page.inputValue(ASK), 'minha torneira está pingando');
@@ -148,6 +166,8 @@ const fake = ({ user, ai, products }) => {
 
     // Abrindo direto: escolher em opções, falha ao buscar e tentar de novo.
     tab = await open('ia.html', { fails: true });
+    await shows(tab.page, 'O que você precisa?');
+    assert.equal(await cards(tab.page), 0);
     await tab.page.click(`${CHAT} >> text=Prefiro escolher em opções`);
     await tab.page.click(`${CHAT} >> text=Algo quebrou`);
     await tab.page.click(`${CHAT} >> text=Chuveiro, luz ou tomada`);
@@ -184,10 +204,12 @@ const fake = ({ user, ai, products }) => {
     const product = { id: 'b1', mode: 'sale', category_id: 'comidas', name: 'Bolo de pote', product_variants: [{ price_cents: 900, stock: 3 }], product_media: [], discount_percent: 0, city: 'Salvador' };
     tab = await open('produtos.html', { width: 1280, products: [product] });
     await tab.page.click('[data-store-form] [data-search-guide-open]');
+    assert.match(tab.page.url(), /produtos\.html$/);
+    await tab.page.fill('[data-store-search]', 'quero um bolo');
+    await tab.page.press('[data-store-search]', 'Enter');
     await tab.page.waitForURL(/ia\.html\?loja=1$/);
     await tab.page.waitForSelector(ASK);
     assert.equal(await tab.page.getAttribute(ASK, 'placeholder'), 'Preciso de uma furadeira...');
-    await tell(tab.page, 'quero um bolo');
     await shows(tab.page, 'Bolo de pote');
     await tell(tab.page, 'preciso de uma furadeira');
     await shows(tab.page, 'Ainda não há nada disso à venda.');

@@ -140,6 +140,9 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
       const row = page.locator(PANEL + ' [data-search-guide-open]');
       assert.strictEqual((await row.textContent()).trim(), 'Não sabe o nome? Conte o problema', way + ': o guia escrito por extenso');
       await row.click();
+      assert.strictEqual(await page.getAttribute('form[data-shell-search] [data-search-guide-open]', 'aria-pressed'), 'true', way + ': a linha liga a IA no campo');
+      await page.fill('#doke-shell-search-input', 'meu chuveiro quebrou');
+      await page.press('#doke-shell-search-input', 'Enter');
       await page.waitForURL(/ia\.html/);
       await page.waitForSelector('[data-ai-input]');
       assert.strictEqual(await page.locator('[data-search-panel]:visible').count(), 0, way + ': a busca aberta ficou para trás');
@@ -236,6 +239,8 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
     await page.click('#main-site-search');
     await page.waitForSelector('#main-search-dropdown [data-search-categories]', { state: 'visible' });
     await page.click('#main-search-dropdown [data-search-guide-open]');
+    await page.fill('#main-site-search', 'meu chuveiro quebrou');
+    await page.press('#main-site-search', 'Enter');
     await page.waitForURL(/ia\.html/);
     await page.close();
 

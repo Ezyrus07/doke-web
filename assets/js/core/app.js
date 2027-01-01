@@ -1095,12 +1095,12 @@ const BASE_SHELL_STYLE_PATTERNS = [
 const INTERNAL_VIEW_STYLE_HINTS = {
   "/inicio.html": [
     "assets/css/components/search-panel.css?v=20261230-inicio-122",
-    "assets/css/components/search-ai.css?v=20261230-inicio-121"
+    "assets/css/components/search-ai.css?v=20261230-inicio-125"
   ],
   "/resultados.html": [
     "assets/css/components/search-categories.css?v=20261230-inicio-61",
     "assets/css/components/search-panel.css?v=20261230-inicio-122",
-    "assets/css/components/search-ai.css?v=20261230-inicio-121",
+    "assets/css/components/search-ai.css?v=20261230-inicio-125",
     "assets/css/components/profile-products.css?v=20261230-inicio-97",
     "assets/css/components/store-card.css?v=20261230-inicio-18",
     "assets/css/pages/home/products-row.css?v=20261230-inicio-18",
@@ -1119,7 +1119,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/notificacoes-foundation.css?v=20261230-inicio-103"
   ],
   "/ia.html": [
-    "assets/css/pages/ia-foundation.css?v=20261230-inicio-121"
+    "assets/css/pages/ia-foundation.css?v=20261230-inicio-125"
   ],
   "/novidades.html": [
     "assets/css/pages/novidades-foundation.css?v=20261230-inicio-103"
@@ -1148,7 +1148,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/comunidade-interna-foundation.css?v=20261230-inicio-103"
   ],
   "/produtos.html": [
-    "assets/css/pages/produtos-foundation.css?v=20261230-inicio-123",
+    "assets/css/pages/produtos-foundation.css?v=20261230-inicio-125",
     "assets/css/components/cart.css?v=20261230-inicio-31",
     "assets/css/components/product-orders.css?v=20261230-inicio-87",
     "assets/css/components/overlays/test-payment-dialog.css?v=20261230-uma-versao-1"
@@ -1179,7 +1179,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/home/search.js",
     "assets/js/pages/search/ai-search.js?v=20261230-ia-1",
     "assets/js/components/voice-search.js?v=20261230-inicio-117",
-    "assets/js/components/search-guide.js?v=20261230-inicio-120",
+    "assets/js/components/search-guide.js?v=20261230-inicio-125",
     "assets/js/components/search-sections.js?v=20261230-inicio-122",
     "assets/js/pages/home/search-panel.js?v=20261230-inicio-122",
     "assets/js/components/cep-dialog.js?v=20261214-cep-v1",
@@ -1197,7 +1197,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/search/ai-search.js?v=20261230-ia-1",
     "assets/js/pages/search-results.js?v=20261230-inicio-122",
     "assets/js/components/voice-search.js?v=20261230-inicio-117",
-    "assets/js/components/search-guide.js?v=20261230-inicio-120",
+    "assets/js/components/search-guide.js?v=20261230-inicio-125",
     "assets/js/components/search-sections.js?v=20261230-inicio-122",
     "assets/js/pages/home/search-panel.js?v=20261230-inicio-122"
   ],
@@ -1231,7 +1231,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/components/voice-search.js?v=20261230-inicio-117",
     "assets/js/components/profile-products.js?v=20261230-perfil-2",
     "assets/js/components/store-card.js?v=20261229-aluguel-v1",
-    "assets/js/components/search-guide.js?v=20261230-inicio-120",
+    "assets/js/components/search-guide.js?v=20261230-inicio-125",
     "assets/js/components/search-guide-products.js?v=20261230-inicio-120",
     "assets/js/pages/ia.js?v=20261230-inicio-118"
   ],

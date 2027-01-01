@@ -80,3 +80,19 @@ body.kontrat-search-open .doke-mobile-shell__search .search-guide-open { display
 [data-searchbox] .search-voice { inset-inline-end: 112px; }
 .search-voice svg { inline-size: 24px; block-size: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .search-voice[aria-pressed="true"] { border-radius: 50%; background: var(--k-surface); }
+
+/* A IA ligada no campo de busca: só a borda roxa, sem brilho nem sombra, e nada embaixo até enviar. Vai
+   por animação parada porque cada campo zera borda e sombra com regras próprias. */
+.doke-mobile-shell__search.is-ai,
+.store__search.is-ai,
+.is-ai .home-search-hero__field { animation: ai-ring 0s both; }
+@keyframes ai-ring {
+  from, to { border-color: transparent; outline-color: transparent; box-shadow: inset 0 0 0 2px #7c3aed; }
+}
+/* A lupa envia, sempre na ponta direita do campo; no celular ela só aparece com a IA ligada. */
+body .is-ai :is(.home-search-hero__button, .doke-mobile-shell__search-button, .store__search-button) { background: #5b21b6; color: var(--k-on-accent); }
+body.doke-mobile-shell-mounted .doke-mobile-shell__search.is-ai .doke-mobile-shell__search-button,
+body .store__search.is-ai .store__search-button { display: grid; place-items: center; order: 3; inline-size: 40px; block-size: 40px; min-block-size: 0; max-block-size: 40px; border-radius: 50%; background: #5b21b6; color: var(--k-on-accent); }
+body.kontrat-ai-writing [data-searchbox] [data-search-dropdown],
+body.kontrat-ai-writing [data-store-form] .store-find:not(.search-panel),
+body.kontrat-ai-writing .search-panel > * { display: none; }
