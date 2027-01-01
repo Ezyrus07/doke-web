@@ -55,9 +55,15 @@ const root = path.resolve(__dirname, '..');
             const action = hero.querySelector('.profile-actions');
             const stats = hero.querySelector('.profile-reputation');
             const item = hero.querySelector('.profile-reputation__item');
+            const columns = [...hero.querySelectorAll('.profile-reputation__item')].map((node) => {
+              const number = box(node.querySelector('dd')), label = box(node.querySelector('dt'));
+              return { width: Math.round(box(node).width), above: number.bottom <= label.top + 2, off: Math.abs((number.left + number.width / 2) - (label.left + label.width / 2)) };
+            });
             const tabs = [...hero.querySelectorAll('.profile-tabs__item')];
             const active = getComputedStyle(tabs[0]), other = getComputedStyle(tabs[1]);
             return {
+              phone: innerWidth <= 560,
+              columns,
               cover: Math.round(cover.height),
               avatarInset: inset(avatar),
               overlaps: box(avatar).top < cover.bottom && box(avatar).bottom > cover.bottom,
@@ -87,7 +93,11 @@ const root = path.resolve(__dirname, '..');
             assert.ok(found.actionLast && Math.abs(found.actionInset - found.avatarInset) <= 4 && found.actionWidth <= 440, 'botões por último, alinhados com a foto');
             if (found.statsInset !== null) {
               assert.ok(Math.abs(found.statsInset - found.avatarInset) <= 4, 'números alinhados com a foto');
-              assert.ok(found.oneLine, 'número e nome na mesma linha');
+              if (found.phone) {
+                const widths = found.columns.map((column) => column.width);
+                assert.ok(Math.max(...widths) - Math.min(...widths) <= 1, 'no celular, colunas iguais');
+                assert.ok(found.columns.every((column) => column.above && column.off <= 1), 'no celular, número em cima do nome, no meio');
+              } else assert.ok(found.oneLine, 'número e nome na mesma linha');
             }
             assert.ok(Math.abs(found.tabInset - found.avatarInset) <= 4, 'abas começam na mesma margem');
             assert.ok(found.tab[0] !== found.tab[1] && found.tab[2] === 'rgba(0, 0, 0, 0)', 'aba escolhida só com o traço');

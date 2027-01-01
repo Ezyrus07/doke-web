@@ -391,9 +391,20 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-pro
     font-size: 1.35rem;
   }
 
+  /* No celular: colunas iguais, número em cima e nome embaixo. */
   body.profile-page-shell[data-profile-contract="clean-v1"] .profile-reputation,
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-reputation {
-    justify-content: space-between;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-reputation__item,
+body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-reputation__item {
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: 2px;
   }
 
   body.profile-page-shell[data-profile-contract="clean-v1"] .profile-actions,
