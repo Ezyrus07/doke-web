@@ -24,8 +24,8 @@
   };
   const panel = () => document.querySelector('[data-search-panel]');
   // A estrela sozinha não diz o que faz: dentro da busca o guia vai escrito por extenso.
-  const guideRow = () => {
-    const row = button('search-panel__guide', 'Não sabe o nome? Conte o problema', window.KontratAI.icon('search-guide-row'), 'data-search-guide-open');
+  const guideRow = (star) => {
+    const row = button('search-panel__guide', 'Não sabe o nome? Conte o problema', window.KontratAI.icon(star), 'data-search-guide-open');
     row.append(node('span', '', 'Não sabe o nome? Conte o problema'));
     return row;
   };
@@ -52,7 +52,7 @@
       if (mic) submit.before(mic);
     }
     const list = window.KontratAI && document.querySelector('[data-searchbox] [data-search-dropdown]');
-    if (list && !list.querySelector('[data-search-guide-open]')) list.prepend(guideRow());
+    if (list && !list.querySelector('[data-search-guide-open]')) list.prepend(guideRow('search-guide-row'));
   }
 
   const renderRecent = (box) => parts.renderRecent(box, window.DokeSearchData?.getSearchHistory() || []);
@@ -88,6 +88,9 @@
     document.body.classList.add('kontrat-search-open');
     const root = node('div', 'search-panel');
     root.setAttribute('data-search-panel', '');
+    const complete = node('section', 'search-panel__section');
+    complete.setAttribute('data-search-complete', '');
+    complete.hidden = true;
     const recent = node('section', 'search-panel__section');
     const again = node('section', 'search-panel__section');
     again.setAttribute('data-search-again', '');
@@ -100,10 +103,20 @@
       categories.querySelector('.search-dropdown__section-header').replaceWith(...section('Serviços').childNodes);
     }
     renderRecent(recent);
-    root.append(...(window.KontratAI ? [guideRow()] : []), recent, again, ...(categories ? [categories] : []));
+    root.append(...(window.KontratAI ? [guideRow('search-guide-panel')] : []), complete, recent, again, ...(categories ? [categories] : []));
     document.body.append(root);
     follow();
+    suggest();
     renderAgain(again).catch((error) => console.warn('[KontratSearchPanel]', error));
+  }
+
+  // Escrevendo, as sugestões tomam o lugar dos recentes e das categorias.
+  function suggest() {
+    const box = panel()?.querySelector('[data-search-complete]');
+    if (!box) return;
+    const typed = document.querySelector(FIELD)?.value.trim() || '';
+    parts.renderComplete(box, typed.length < 2 ? [] : window.DokeSearchData?.getSuggestionMatches(typed) || []);
+    panel().classList.toggle('is-typing', !box.hidden);
   }
 
   // Com o teclado aberto o iPhone rola a página mesmo travada: ela volta, e a tela continua colada no campo.
@@ -125,6 +138,8 @@
     if (event.target.matches?.(FIELD)) open();
     else if (event.target.matches?.('#main-site-search')) controls();
   });
+
+  document.addEventListener('input', (event) => { if (event.target.matches?.(FIELD)) suggest(); });
 
   document.addEventListener('click', (event) => {
     const target = event.target.closest?.('[data-search-panel-close], [data-search-panel] [data-search-clear-history], [data-search-term], .search-panel__again, [data-search-panel] .search-categories__item');

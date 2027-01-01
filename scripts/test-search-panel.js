@@ -264,6 +264,23 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
     await page.waitForSelector('[data-searchbox] .search-guide-open');
     assert.strictEqual(await page.locator('.search-voice').count(), 0);
     await page.close();
+    // Escrevendo no celular, as sugestões completam a palavra; tocar numa delas procura.
+    page = await open(browser, origin, { width: 390 });
+    await page.click('#doke-shell-search-input');
+    // A estrela da linha do guia aparece: o degradê dela é só dela.
+    const ids = await page.evaluate(() => [...document.querySelectorAll('.search-panel__guide linearGradient')].map((item) => item.id));
+    assert.strictEqual(new Set(ids).size, ids.length, 'degradês repetidos: ' + ids);
+    await page.fill('#doke-shell-search-input', 'enca');
+    const row = page.locator('[data-search-panel] [data-search-complete] button');
+    assert.deepStrictEqual((await row.allTextContents()).map((text) => text.trim()), ['Encanador']);
+    assert.strictEqual(await page.locator('[data-search-panel] .search-categories').isVisible(), false, 'as categorias saem da frente das sugestões');
+    await page.fill('#doke-shell-search-input', '');
+    assert.strictEqual(await page.locator('[data-search-panel] .search-categories').isVisible(), true);
+    await page.fill('#doke-shell-search-input', 'enca');
+    await row.click();
+    await page.waitForURL(/resultados\.html\?q=encanador/i);
+    await page.close();
+
     console.log('search panel: ok');
   } finally {
     await browser.close();

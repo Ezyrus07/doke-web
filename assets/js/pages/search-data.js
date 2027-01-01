@@ -18,7 +18,25 @@ window.DokeSearchData = (() => {
     { label: "Frete", meta: "Mudança e entrega", badge: "Serviço", value: "frete" },
     { label: "Montagem de móveis", meta: "Armários e estantes", badge: "Serviço", value: "montagem de móveis" },
     { label: "Aulas de inglês", meta: "Professor particular", badge: "Serviço", value: "aulas de inglês" },
-    { label: "Designer", meta: "Logo e material gráfico", badge: "Serviço", value: "designer" }
+    { label: "Designer", meta: "Logo e material gráfico", badge: "Serviço", value: "designer" },
+    { label: "Pedreiro", meta: "Obras e reformas", badge: "Serviço", value: "pedreiro" },
+    { label: "Chaveiro", meta: "Fechaduras e chaves", badge: "Serviço", value: "chaveiro" },
+    { label: "Jardineiro", meta: "Jardim e poda", badge: "Serviço", value: "jardineiro" },
+    { label: "Manicure", meta: "Unhas", badge: "Serviço", value: "manicure" },
+    { label: "Cabeleireiro", meta: "Corte e cor", badge: "Serviço", value: "cabeleireiro" },
+    { label: "Mecânico", meta: "Carro e moto", badge: "Serviço", value: "mecânico" },
+    { label: "Técnico de informática", meta: "Computador e internet", badge: "Serviço", value: "técnico de informática" },
+    { label: "Conserto de geladeira", meta: "Eletrodomésticos", badge: "Serviço", value: "conserto de geladeira" },
+    { label: "Ar-condicionado", meta: "Instalação e limpeza", badge: "Serviço", value: "ar-condicionado" },
+    { label: "Dedetização", meta: "Insetos e pragas", badge: "Serviço", value: "dedetização" },
+    { label: "Fotógrafo", meta: "Festas e eventos", badge: "Serviço", value: "fotógrafo" },
+    { label: "Personal trainer", meta: "Treino", badge: "Serviço", value: "personal trainer" },
+    { label: "Cuidador de idosos", meta: "Cuidado em casa", badge: "Serviço", value: "cuidador de idosos" },
+    { label: "Babá", meta: "Cuidado com crianças", badge: "Serviço", value: "babá" },
+    { label: "Costureira", meta: "Ajustes e consertos", badge: "Serviço", value: "costureira" },
+    { label: "Gesseiro", meta: "Forro e parede", badge: "Serviço", value: "gesseiro" },
+    { label: "Vidraceiro", meta: "Vidros e box", badge: "Serviço", value: "vidraceiro" },
+    { label: "Serralheiro", meta: "Portões e grades", badge: "Serviço", value: "serralheiro" }
   ];
 
   const servicePool = [];
@@ -284,9 +302,12 @@ window.DokeSearchData = (() => {
     const normalizedQuery = normalize(query.trim());
     if (!normalizedQuery) return [];
 
-    return suggestionPool
-      .filter((item) => normalize(`${item.label} ${item.meta} ${item.value}`).includes(normalizedQuery))
-      .slice(0, 4);
+    // Completa pelo começo das palavras; o que a pessoa já procurou vem primeiro.
+    const completes = (text) => ` ${normalize(text)}`.includes(` ${normalizedQuery}`);
+    const mine = getSearchHistory().filter(completes).slice(0, 2).map((term) => ({ label: term, value: term, type: "history" }));
+    const known = suggestionPool.filter((item) => completes(`${item.label} ${item.meta}`)
+      && !mine.some((past) => normalize(past.value) === normalize(item.value)));
+    return [...mine, ...known].slice(0, 4);
   };
 
   const getShortVideoMatches = (query = "") => {

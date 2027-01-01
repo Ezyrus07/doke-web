@@ -3,6 +3,7 @@
   if (window.KontratSearchSections) return;
 
   const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>';
+  const LENS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>';
   const node = (tag, className, text) => {
     const element = document.createElement(tag);
     if (className) element.className = className;
@@ -39,6 +40,19 @@
     box.append(...filled.childNodes);
   }
 
+  // Enquanto a pessoa escreve: o que completa o texto, um por linha.
+  function renderComplete(box, items) {
+    box.replaceChildren(...items.map((item) => {
+      const row = node('button', 'search-panel__recent');
+      row.type = 'button';
+      row.dataset.searchTerm = item.value;
+      row.innerHTML = item.type === 'history' ? CLOCK : LENS;
+      row.append(node('span', '', item.label));
+      return row;
+    }));
+    box.hidden = !items.length;
+  }
+
   const rows = async (query) => {
     const { data, error } = await query;
     if (error) throw error;
@@ -72,5 +86,5 @@
     box.append(...filled.childNodes);
   }
 
-  window.KontratSearchSections = Object.freeze({ node, section, rows, renderRecent, renderAgain, bought });
+  window.KontratSearchSections = Object.freeze({ node, section, rows, renderRecent, renderComplete, renderAgain, bought });
 })();

@@ -61,6 +61,8 @@
           button.querySelector(".search-suggestion__label").textContent = label;
           button.querySelector(".search-suggestion__meta").textContent = meta || "";
           button.querySelector(".search-suggestion__badge").textContent = badge || "";
+          // Uma busca antiga não tem etiqueta: sem isto sobrava uma bolinha vazia.
+          if (!badge) button.querySelector(".search-suggestion__badge").remove();
           return button;
         };
 

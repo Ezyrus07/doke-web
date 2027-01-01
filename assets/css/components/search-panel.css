@@ -10,7 +10,7 @@
   background: var(--color-bg-page, var(--k-tint));
 }
 
-.search-panel__section[hidden] { display: none; }
+.search-panel__section[hidden], .search-panel.is-typing .search-panel__section:not([data-search-complete]) { display: none; }
 .search-panel__section { margin-block-end: var(--space-4); }
 .search-panel__header { display: flex; align-items: center; justify-content: space-between; min-block-size: 40px; }
 .search-panel__header h2 { margin: 0; color: var(--color-heading); font-size: var(--k-text-body, 1rem); font-weight: var(--k-bold); }

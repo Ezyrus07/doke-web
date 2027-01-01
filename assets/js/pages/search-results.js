@@ -215,6 +215,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     button.querySelector('.search-suggestion__label').textContent = label;
     button.querySelector('.search-suggestion__meta').textContent = meta || '';
     button.querySelector('.search-suggestion__badge').textContent = badge || '';
+    if (!badge) button.querySelector('.search-suggestion__badge').remove();
     return button;
   };
 
