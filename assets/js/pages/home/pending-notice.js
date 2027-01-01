@@ -101,7 +101,8 @@
   };
   const copy = (title, text) => {
     const box = node('div', 'home-pending__copy');
-    box.append(node('strong', '', title), node('span', '', text));
+    box.append(node('strong', '', title));
+    if (text) box.append(node('span', '', text));
     return box;
   };
   const link = (item, label) => {
@@ -128,7 +129,7 @@
     if (pending.length === 1) {
       bar.append(copy(pending[0].title, pending[0].text), link(pending[0], pending[0].button));
     } else {
-      bar.append(copy(`${pending.length} esperam você`, 'Veja o que falta fazer'));
+      bar.append(copy(`${pending.length} esperam você`));
       // Todas na mesma aba de Pedidos: vai até ela. Espalhadas: abre aqui, cada uma com o seu botão.
       const [first] = pending;
       if (pending.every((item) => item.items === first.items && item.sales === first.sales)) {

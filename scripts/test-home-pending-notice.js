@@ -135,6 +135,9 @@ const open = async (browser, origin, { width = 390, user = ME, tables = {}, brok
       rental_requests: [{ id: 'r1', renter_id: ME, owner_id: PEER, item_name: 'Furadeira', status: 'accepted', starts_on: day(2), ends_on: day(3), rent_cents: 5000, deposit_cents: 10000, pay_by: new Date(Date.now() + 3600000).toISOString() }],
     } });
     await notice(page).getByText('3 esperam você').waitFor();
+    // Fechado é uma linha só: o número e o botão. A lista só abre quando a pessoa pede.
+    assert.strictEqual(await notice(page).locator('li').first().isVisible(), false, 'a lista começa fechada');
+    assert.ok((await notice(page).boundingBox()).height <= 72, 'o aviso fechado é uma linha só');
     await notice(page).getByRole('button', { name: 'Ver' }).click();
     const rows = notice(page).locator('li');
     assert.strictEqual(await rows.count(), 3);
