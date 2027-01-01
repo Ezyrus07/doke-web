@@ -1,4 +1,4 @@
-/* Busca aberta e guia da página inicial. */
+/* Busca aberta do Início e de Resultados. */
 .search-panel {
   position: fixed;
   inset: 0;
@@ -11,9 +11,6 @@
 }
 
 .search-panel__section[hidden] { display: none; }
-.search-panel__guide { display: flex; align-items: center; gap: var(--space-2); inline-size: 100%; min-block-size: 52px; margin-block-end: var(--space-4); padding: 0 var(--space-3); border: 0; border-radius: 12px; background: #f1ecfd; color: #3f1d8f; font: inherit; font-weight: var(--k-bold); text-align: start; cursor: pointer; }
-.search-panel__guide svg { flex: none; inline-size: 24px; block-size: 24px; }
-[data-search-dropdown] .search-panel__guide { margin-block-end: var(--space-3); }
 .search-panel__section { margin-block-end: var(--space-4); }
 .search-panel__header { display: flex; align-items: center; justify-content: space-between; min-block-size: 40px; }
 .search-panel__header h2 { margin: 0; color: var(--color-heading); font-size: var(--k-text-body, 1rem); font-weight: var(--k-bold); }
@@ -42,8 +39,7 @@
   font-weight: var(--k-bold);
 }
 
-.search-panel__back,
-.search-guide-open {
+.search-panel__back {
   display: none;
   place-items: center;
   flex: none;
@@ -68,137 +64,8 @@
   stroke-linejoin: round;
 }
 
-.search-guide-open svg { inline-size: 32px; block-size: 32px; }
-/* O cabeçalho do celular desenha contorno em todo ícone da busca; o do guia é só preenchido. */
-body.doke-mobile-shell-mounted .doke-mobile-shell__search .search-guide-open svg { inline-size: 32px; block-size: 32px; stroke: none; }
-
 html:has(body.kontrat-search-open),
 body.kontrat-search-open { overflow: hidden; }
-body.kontrat-search-open .search-panel__back,
-body.kontrat-search-open .doke-mobile-shell__search .search-guide-open { display: grid; }
-body.doke-mobile-shell-mounted.kontrat-search-open .doke-mobile-shell__search :is(.doke-mobile-shell__search-button, .doke-mobile-shell__filter) { display: none; }
-
-/* Brilho e piscar marcam o que é inteligência artificial. */
-.ai-spark { overflow: visible; filter: drop-shadow(0 0 5px rgb(124 58 237 / 0.55)); }
-.ai-spark__small,
-.ai-spark__tiny { transform-box: fill-box; transform-origin: center; animation: ai-twinkle 2.4s ease-in-out infinite; }
-.ai-spark__tiny { animation-delay: 1.2s; }
-.is-thinking .ai-spark__main { transform-origin: 10px 10px; animation: ai-twinkle 0.9s ease-in-out infinite; }
-
-@keyframes ai-twinkle {
-  50% { opacity: 0.45; transform: scale(0.65); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ai-spark path { animation: none; }
-}
-
-/* A conversa sai da busca e o site continua à vista, só escurecido. */
-[data-search-guide].doke-system-dialog { padding: 0; place-items: start; background: transparent; overflow: hidden; }
-[data-search-guide].doke-system-dialog::backdrop { background: rgb(20 36 61 / 0.24); }
-[data-search-guide] .ai-chat__surface {
-  position: absolute;
-  inset-block-start: var(--guide-top, 16px);
-  inset-inline-start: var(--guide-left, 16px);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  box-sizing: border-box;
-  inline-size: var(--guide-width, calc(100% - 32px));
-  max-block-size: calc(var(--doke-visible-height, 100dvh) - var(--guide-top, 16px) - 16px);
-  overflow: hidden;
-  padding: var(--space-3);
-  border-radius: 16px;
-  background: var(--k-surface);
-}
-.ai-chat__surface > * { inline-size: 100%; margin: 0; box-sizing: border-box; }
-.ai-chat__header { display: flex; align-items: center; justify-content: space-between; }
-.ai-chat__brand { display: flex; align-items: center; gap: var(--space-2); color: #5b21b6; font-weight: var(--k-bold); }
-.ai-chat__brand svg { inline-size: 28px; block-size: 28px; }
-.ai-chat__thread { flex: 1; display: flex; flex-direction: column; gap: var(--space-3); min-block-size: 0; overflow-y: auto; color: var(--color-heading); font-size: 1.125rem; }
-.ai-chat__thread > * { flex: none; margin: 0; animation: ai-arrive 0.35s ease-out both; }
-.ai-chat__me { align-self: flex-end; max-inline-size: 85%; padding: var(--space-3) var(--space-4); border-radius: var(--radius-surface); background: #efe9fd; }
-.ai-chat__verdict { font-size: 1.5rem; font-weight: var(--k-bold); }
-.ai-chat__page { align-self: flex-start; }
-.ai-chat__thinking { color: #5b21b6; }
-.ai-chat__options { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.ai-chat__result { display: grid; gap: var(--space-3); justify-items: center; }
-.ai-chat__note { margin: 0; justify-self: start; }
-.ai-chat__note:empty { display: none; }
-.ai-chat__result > .ai-chat__options { justify-self: start; }
-[data-search-guide] .ai-chat__result .search-guide__option { min-block-size: 44px; padding: var(--space-2) var(--space-3); font-size: 1rem; }
-[data-search-guide] .search-guide__option[aria-pressed="true"] { background: #5b21b6; color: var(--k-on-accent); }
-.ai-chat__ads { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: var(--space-3); inline-size: 100%; }
-.ai-chat__ads:empty { display: none; }
-/* No celular os três ficam lado a lado, com o próximo aparecendo para a pessoa arrastar. */
-@media (max-width: 640px) {
-  .ai-chat__ads { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 78%; overflow-x: auto; scroll-snap-type: x mandatory; }
-  .ai-chat__ad { scroll-snap-align: start; }
-}
-.ai-chat__ad { display: grid; align-content: start; gap: var(--space-2); min-inline-size: 0; }
-.ai-chat__composer { display: flex; align-items: flex-end; gap: var(--space-2); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); border-radius: 16px; background: var(--color-search-bg); }
-.ai-chat__field { flex: 1; min-inline-size: 0; min-block-size: 52px; max-block-size: 160px; padding: 14px 0; border: 0; outline: 0; resize: none; field-sizing: content; background: transparent; color: var(--color-heading); font: inherit; font-size: 1.0625rem; line-height: 1.4; }
-.ai-chat__send { display: grid; place-items: center; flex: none; inline-size: 52px; block-size: 52px; border: 0; border-radius: 50%; background: var(--color-primary); color: var(--k-on-accent); }
-.ai-chat__send:focus-visible { outline: 2px solid #7c3aed; outline-offset: 2px; }
-.ai-chat__voice { display: grid; place-items: center; flex: none; inline-size: 52px; block-size: 52px; border: 0; border-radius: 50%; background: transparent; color: #5b21b6; }
-.ai-chat__voice:focus-visible { outline: 2px solid #7c3aed; outline-offset: 2px; }
-.ai-chat__voice[aria-pressed="true"] { background: #5b21b6; color: var(--k-on-accent); animation: ai-listen 1.4s ease-out infinite; }
-.ai-chat__voice svg { inline-size: 26px; block-size: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-@keyframes ai-listen { from { box-shadow: 0 0 0 0 rgb(124 58 237 / 0.45); } to { box-shadow: 0 0 0 14px rgb(124 58 237 / 0); } }
-@media (prefers-reduced-motion: reduce) { .ai-chat__voice[aria-pressed="true"] { animation: none; } }
-.ai-chat__send svg { inline-size: 24px; block-size: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.ai-chat__about { color: var(--color-text); text-align: center; }
-[data-search-guide] .ai-chat__alternative { inline-size: auto; }
-
-/* A moldura de foco do site sai do campo; quem se destaca é a caixa inteira. */
-[data-search-guide] .ai-chat__composer .ai-chat__field:is(:focus, :focus-visible) { outline: none; border: 0; box-shadow: none; }
-/* Com a conversa aberta, a página atrás não rola nem muda de largura: a janela fica em cima do campo. */
-html:has([data-search-guide][open]) { overflow: hidden; scrollbar-gutter: stable; }
-
-/* Começo: o campo e a explicação; a conversa aparece depois. */
-[data-search-guide].is-empty .ai-chat__thread { display: none; }
-[data-search-guide]:not(.is-empty) .ai-chat__alternative { display: none; }
-[data-search-guide]:not(.is-empty):not(.is-asking) .ai-chat__about { display: none; }
-
-@media (max-width: 640px) {
-  html:has([data-search-guide][open]) { scrollbar-gutter: auto; }
-  [data-search-guide].doke-system-dialog { place-items: end center; block-size: var(--doke-visible-height, 100dvh); inset-block-end: auto; }
-  [data-search-guide] .ai-chat__surface { position: static; inline-size: 100%; max-block-size: 85%; padding: var(--space-3) var(--space-4) max(var(--space-4), env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; }
-}
-
-@keyframes ai-arrive {
-  from { opacity: 0; transform: translateY(10px); }
-}
-
-@media (min-width: 641px) {
-  .ai-chat__thread { font-size: 1.25rem; }
-  .ai-chat__field { font-size: 1.2rem; min-block-size: 64px; padding-block: 18px; }
-  .ai-chat__send, .ai-chat__voice { margin-block-end: 6px; } /* centrada com o campo, que aqui é mais alto */
-  .search-guide__option { font-size: 1.0625rem; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ai-chat__thread > * { animation: none; }
-}
-
-.search-guide__option {
-  box-sizing: border-box;
-  min-block-size: 52px;
-  padding: var(--space-3) var(--space-4);
-  border: 0;
-  border-radius: var(--radius-surface);
-  background: var(--k-surface-soft);
-  color: var(--color-heading);
-  font: inherit;
-  text-align: start;
-}
-
-/* No computador a lupa é absoluta no campo; o guia fica logo antes dela. */
-[data-searchbox] .search-guide-open {
-  display: grid;
-  position: absolute;
-  z-index: 2;
-  inset-block-start: 50%;
-  inset-inline-end: 68px;
-  transform: translateY(-50%);
-}
+body.kontrat-search-open .search-panel__back { display: grid; }
+body.doke-mobile-shell-mounted.kontrat-search-open .doke-mobile-shell__search:not(.is-ai) .doke-mobile-shell__search-button,
+body.doke-mobile-shell-mounted.kontrat-search-open .doke-mobile-shell__search .doke-mobile-shell__filter { display: none; }

@@ -20,7 +20,6 @@
   };
   const remember = (term) => { if (term) save([term, ...history().filter((other) => other !== term)].slice(0, 5)); };
 
-  const MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a2.8 2.8 0 0 0-2.8 2.8v4.2a2.8 2.8 0 1 0 5.6 0V7.8A2.8 2.8 0 0 0 12 5Z"/><path d="M7.8 11.4a4.2 4.2 0 1 0 8.4 0"/><path d="M12 17v2.2"/><path d="M9.6 19.2h4.8"/></svg>';
   const SLIDERS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h14M5 12h14M5 17.5h14"/><circle cx="9" cy="6.5" r="1.75"/><circle cx="15" cy="12" r="1.75"/><circle cx="11" cy="17.5" r="1.75"/></svg>';
   const FILTERS = [
     ['order', 'Ordenar por', [['', 'Mais novos'], ['low', 'Menor preço'], ['high', 'Maior preço']]],
@@ -38,31 +37,19 @@
     return button;
   }
 
-  // Falar em vez de digitar; sem reconhecimento de fala no navegador o microfone nem aparece.
-  function voice(parts, form, input) {
-    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!Recognition) return;
-    const button = tool(parts, 'store__search-voice', 'Buscar por voz', 'data-store-voice', MIC);
-    let listening = null;
-    button.addEventListener('click', () => {
-      if (listening) { listening.stop(); return; }
-      listening = new Recognition();
-      listening.lang = 'pt-BR';
-      listening.onresult = (event) => {
-        input.value = event.results[0][0].transcript.replace(/[.]$/, '');
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-      };
-      listening.onerror = (event) => {
-        if (event.error === 'aborted') return;
-        window.DokeToast?.error?.(event.error === 'not-allowed' || event.error === 'service-not-allowed'
-          ? 'Permita o uso do microfone para buscar por voz.'
-          : 'Não entendi. Tente de novo.');
-      };
-      listening.onend = () => { listening = null; button.setAttribute('aria-pressed', 'false'); };
-      button.setAttribute('aria-pressed', 'true');
-      listening.start();
-    });
-    form.append(button);
+  // A estrela liga a IA no próprio campo.
+  function guide(parts, form) {
+    if (!window.KontratSearchGuide || !window.KontratAI) return;
+    form.append(tool(parts, 'store__search-guide', 'Guia: não sabe o que procurar?', 'data-search-guide-open', window.KontratAI.icon('search-guide-store')));
+  }
+  // A estrela sozinha não diz o que faz: dentro da busca o guia vai escrito por extenso.
+  function guideRow(parts) {
+    const row = parts.node('button', 'search-panel__guide');
+    row.type = 'button';
+    row.setAttribute('data-search-guide-open', '');
+    row.innerHTML = window.KontratAI.icon('search-guide-store-row');
+    row.append(parts.node('span', '', 'Não sabe o nome? Conte o que precisa'));
+    return row;
   }
 
   // O filtro abre a janela padrão. filters é o que está valendo; places lista onde há anúncios.
@@ -123,7 +110,9 @@
     back.setAttribute('aria-label', 'Fechar a busca');
     back.innerHTML = BACK;
     form.prepend(back);
-    voice(parts, form, input);
+    const mic = window.KontratVoice?.button('store__search-tool store__search-voice', input);
+    if (mic) form.append(mic);
+    guide(parts, form);
     filtering(parts, form, { filters, categories, pick, places, apply: () => { close(); search(); } });
 
     function close() {
@@ -167,6 +156,7 @@
       panel = parts.node('div', 'store-find');
       const recent = parts.node('section', 'search-panel__section');
       parts.renderRecent(recent, history());
+      if (window.KontratSearchGuide && window.KontratAI) panel.append(guideRow(parts));
       panel.append(recent);
       if (phone()) {
         window.scrollTo(0, 0);

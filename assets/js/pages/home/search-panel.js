@@ -46,6 +46,11 @@
     if (submit && !submit.parentElement.querySelector('[data-search-guide-open]')) {
       submit.before(button('search-guide-open', 'Guia: não sabe o que procurar?', window.KontratAI.icon('search-guide-desktop'), 'data-search-guide-open'));
     }
+    if (submit && !submit.parentElement.querySelector('.search-voice')) {
+      const field = submit.parentElement.querySelector('input');
+      const mic = window.KontratVoice?.button('search-voice', field, () => field.form.requestSubmit());
+      if (mic) submit.before(mic);
+    }
     const list = window.KontratAI && document.querySelector('[data-searchbox] [data-search-dropdown]');
     if (list && !list.querySelector('[data-search-guide-open]')) list.prepend(guideRow());
   }
@@ -122,15 +127,11 @@
   });
 
   document.addEventListener('click', (event) => {
-    const target = event.target.closest?.('[data-search-panel-close], [data-search-guide-open], [data-search-panel] [data-search-clear-history], [data-search-term], .search-panel__again, [data-search-panel] .search-categories__item');
+    const target = event.target.closest?.('[data-search-panel-close], [data-search-panel] [data-search-clear-history], [data-search-term], .search-panel__again, [data-search-panel] .search-categories__item');
     if (!target) return;
     if (target.matches('[data-search-panel-close]')) {
       close();
       document.querySelector(FIELD)?.blur();
-    } else if (target.matches('[data-search-guide-open]')) {
-      event.preventDefault();
-      document.dispatchEvent(new CustomEvent('doke:home-search-close'));
-      window.KontratSearchGuide?.open(target);
     } else if (target.matches('[data-search-clear-history]')) {
       window.DokeSearchData?.saveSearchHistory([]);
       renderRecent(target.closest('.search-panel__section'));

@@ -11,7 +11,10 @@ const ME = '11111111-1111-4111-8111-111111111111';
 const PEER = '22222222-2222-4222-8222-222222222222';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
 const PANEL = '[data-search-panel]';
-const GUIDE = 'dialog[data-search-guide]';
+const GUIDE = '[data-search-guide]';
+// O campo é o mesmo da busca: com a IA ligada, é nele que se escreve.
+const ASK = 'form.is-ai input';
+const BACK = '[data-search-panel-close]';
 const FIELD = '#doke-shell-search-input';
 
 const open = async (browser, origin, { width = 390, user = null, tables = {}, broken = [], services = [], searchFails = false, ai = null } = {}) => {
@@ -144,8 +147,12 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
         await row.click();
       } else await page.click('[data-search-guide-open]:visible');
       await page.waitForSelector(GUIDE, { state: 'visible' });
-      const sheet = await page.locator(GUIDE + ' .ai-chat__surface').boundingBox();
-      assert.ok(sheet.y > 100 && Math.abs(sheet.y + sheet.height - 800) <= 2, way + ': no celular a janela sobe de baixo, sem cobrir tudo');
+      assert.strictEqual(await page.locator('dialog[open]').count(), 0, way + ': sem janela por cima');
+      assert.strictEqual(await page.locator(PANEL + ' .search-categories').isVisible(), false, way + ': a conversa toma o lugar dos recentes e serviços');
+      assert.strictEqual(await page.locator(ASK).count(), 1, way + ': escreve no mesmo campo');
+      await page.click(BACK);
+      assert.ok(await page.locator(PANEL + ' .search-categories').isVisible(), way + ': a seta volta para a busca');
+      assert.strictEqual(await page.locator(GUIDE).count(), 0);
       await page.close();
     }
 
@@ -212,13 +219,13 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
     // Guia: a pessoa descreve e recebe a sugestão.
     await page.click('[data-search-guide-open]');
     await page.waitForSelector(GUIDE, { state: 'visible' });
-    const suggest = () => page.click(`${GUIDE} [data-guide-suggest]`);
+    const suggest = () => page.press(ASK, 'Enter');
     await suggest();
     assert.ok((await page.textContent(GUIDE)).includes('Escreva o que você precisa'), 'vazio pede o texto');
-    await page.fill(`${GUIDE} textarea`, 'xyz qwerty');
+    await page.fill(ASK, 'xyz qwerty');
     await suggest();
     assert.ok((await page.textContent(GUIDE)).includes('Ainda não entendi'), 'não inventa sugestão');
-    await page.fill(`${GUIDE} textarea`, 'Meu chuveiro parou de esquentar');
+    await page.fill(ASK, 'Meu chuveiro parou de esquentar');
     await suggest();
     assert.ok((await page.textContent(GUIDE)).includes('O que acontece?'), 'pergunta antes de sugerir');
     await page.click(`${GUIDE} >> text=Parou de funcionar`);
@@ -228,12 +235,13 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
     // É uma conversa: o que foi dito continua na tela e um pedido novo recomeça.
     assert.ok((await page.textContent(`${GUIDE} [data-guide-thread]`)).includes('Meu chuveiro parou de esquentar'));
     assert.ok((await page.textContent(`${GUIDE} [data-guide-thread]`)).includes('Esta semana'));
-    await page.fill(`${GUIDE} textarea`, 'minha torneira está pingando');
-    await page.press(`${GUIDE} textarea`, 'Enter');
+    await page.fill(ASK, 'minha torneira está pingando');
+    await page.press(ASK, 'Enter');
     await page.waitForSelector(`${GUIDE} >> text=Está vazando`);
     assert.ok(!(await page.textContent(GUIDE)).includes('Esta semana'), 'recomeça limpo');
-    assert.strictEqual(await page.inputValue(`${GUIDE} textarea`), '', 'o campo fica livre para o próximo pedido');
-    await page.click(`${GUIDE} [data-guide-close]`);
+    assert.strictEqual(await page.inputValue(ASK), '', 'o campo fica livre para o próximo pedido');
+    await page.click(BACK);
+    await page.click(FIELD);
 
     // Quem não quer escrever escolhe em opções: duas perguntas e a resposta, com um profissional de verdade quando há.
     await page.click('[data-search-guide-open]');
@@ -244,7 +252,8 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
     await page.click(`${GUIDE} >> text=Sem pressa`);
     assert.ok((await page.textContent(GUIDE)).includes('Você precisa de um eletricista'));
     await page.waitForSelector(`${GUIDE} >> text=Ainda não há anúncios desse serviço`);
-    await page.click(`${GUIDE} [data-guide-close]`);
+    await page.click(BACK);
+    await page.click(FIELD);
     assert.ok(!(await page.isVisible(GUIDE)));
     await page.close();
 
@@ -258,9 +267,25 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
     await page.click('[data-search-dropdown] [data-search-guide-open]');
     await page.waitForSelector(GUIDE, { state: 'visible' });
     const field = await page.locator('[data-searchbox]').boundingBox();
-    const box = await page.locator(GUIDE + ' .ai-chat__surface').boundingBox();
-    assert.ok(Math.abs(box.x - field.x) <= 2 && Math.abs(box.y - field.y) <= 2 && Math.abs(box.width - field.width) <= 2, 'abre em cima do campo: ' + JSON.stringify([field, box]));
-    assert.ok(box.height < 400, 'no começo é só o campo e a explicação, sem cobrir a tela');
+    const box = await page.locator(GUIDE).boundingBox();
+    assert.ok(Math.abs(box.x - field.x) <= 2 && box.y >= field.y + field.height && Math.abs(box.width - field.width) <= 2, 'a conversa abre embaixo do campo: ' + JSON.stringify([field, box]));
+    assert.ok(box.height < 300, 'no começo é curta, sem cobrir a tela');
+    assert.strictEqual(await page.getAttribute('#main-site-search', 'placeholder'), 'Meu chuveiro quebrou...');
+    assert.ok(!(await page.isVisible('#main-search-dropdown')), 'a lista comum dá lugar à conversa');
+    assert.ok(!(await page.isVisible('[data-searchbox] .search-guide-open')));
+    await page.fill('#main-site-search', 'Meu chuveiro parou');
+    await page.press('#main-site-search', 'Enter');
+    await page.waitForSelector(GUIDE + ' >> text=O que acontece?');
+    assert.match(page.url(), /inicio\.html/, 'Enter conversa, não troca de página');
+    await page.click('[data-guide-close]');
+    assert.strictEqual(await page.locator(GUIDE).count(), 0);
+    assert.strictEqual(await page.getAttribute('#main-site-search', 'placeholder'), 'Ex: Pintor, Encanador...', 'o campo volta ao normal');
+    await page.click('[data-searchbox] .search-guide-open');
+    await page.keyboard.press('Escape');
+    assert.strictEqual(await page.locator(GUIDE).count(), 0, 'Esc fecha');
+    await page.click('[data-searchbox] .search-guide-open');
+    await page.mouse.click(1200, 700);
+    assert.strictEqual(await page.locator(GUIDE).count(), 0, 'clicar fora fecha');
     await page.close();
 
     // Os anúncios aparecem na própria conversa, cada um com o seu orçamento.
@@ -276,12 +301,12 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
     page = await open(browser, origin, { services: ads });
     await chuveiro(page, 'Sem pressa');
     await page.waitForSelector(`${GUIDE} .doke-ad-card`);
-    const cards = (count) => page.waitForFunction((n) => document.querySelectorAll('dialog[data-search-guide] .doke-ad-card').length === n, count);
+    const cards = (count) => page.waitForFunction((n) => document.querySelectorAll('[data-search-guide] .doke-ad-card').length === n, count);
     await cards(3); // só os primeiros da busca, não a lista inteira
     assert.strictEqual(await page.locator(`${GUIDE} a[href^="resultados.html"]`).count(), 0, 'nada manda para a busca');
     assert.strictEqual(await page.evaluate(() => window.__asked[0].query), 'Eletricista');
     assert.ok((await page.textContent(GUIDE)).includes('Quer filtrar?'));
-    assert.ok((await page.locator(`${GUIDE} [data-guide-close]`).boundingBox()).y >= 0, 'o topo continua na tela');
+    assert.ok((await page.locator(ASK).boundingBox()).y >= 0, 'o campo continua na tela');
     const chip = (name) => page.locator(`${GUIDE} [data-guide-filter="${name}"]`);
     assert.ok(!(await chip('near').count()), 'sem endereço salvo não há "perto de mim"');
     await chip('rating').click();
@@ -361,70 +386,72 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
     assert.ok((await page.textContent(GUIDE)).includes('Kontrat IA'), 'a pessoa sabe que é IA');
     await page.close();
 
-    // Tela cheia, sem janela por cima: só o campo, no celular, no tablet e no computador.
+    // O campo ganha a borda roxa, no celular, no tablet e no computador.
     for (const width of [390, 820, 1280]) {
       page = await open(browser, origin, { width });
       if (width < 641) await page.click(FIELD);
       await page.click(width < 641 ? '[data-search-guide-open]' : '[data-searchbox] [data-search-guide-open]');
-      const look = await page.locator(GUIDE).evaluate((node) => {
-        const surface = node.querySelector('.doke-system-dialog__surface');
-        return { width: surface.offsetWidth, height: surface.offsetHeight, card: getComputedStyle(surface).backgroundColor, page: getComputedStyle(node).backgroundColor };
+      await page.waitForTimeout(500); // a cor troca com uma transição curta
+      const look = await page.$eval(ASK, (input) => {
+        const form = input.closest('form');
+        const painted = form.matches('[data-shell-search]') ? form : input.closest('.home-search-hero__field');
+        return [getComputedStyle(painted).backgroundColor, getComputedStyle(painted).boxShadow];
       });
-      assert.ok(width < 641 ? look.width === width : look.width < width, 'no celular na largura toda; no computador, a do campo: ' + look.width);
-      assert.ok(look.height < 500, 'no começo não cobre a tela');
-      assert.notStrictEqual(look.card, 'rgba(0, 0, 0, 0)', 'é um cartão');
-      assert.strictEqual(await page.$eval(GUIDE, (node) => getComputedStyle(node).backdropFilter), 'none', 'o site continua nítido atrás');
-      // Sem moldura no campo: o destaque é da caixa inteira.
-      await page.focus(`${GUIDE} textarea`);
-      assert.deepStrictEqual(await page.$eval(`${GUIDE} textarea`, (field) => [getComputedStyle(field).outlineStyle, getComputedStyle(field).boxShadow, getComputedStyle(field).borderTopWidth]), ['none', 'none', '0px']);
+      assert.deepStrictEqual(look, ['rgb(220, 233, 248)', 'rgb(124, 58, 237) 0px 0px 0px 2px inset'], 'a cor do campo não muda; só a borda fica roxa: ' + width);
+      assert.strictEqual(await page.$eval(GUIDE, (node) => getComputedStyle(node).boxShadow), 'none', 'a conversa não tem sombra');
+      const chat = await page.locator(GUIDE).boundingBox();
+      assert.ok(chat.x >= 0 && chat.x + chat.width <= width + 1, 'a conversa cabe na tela: ' + width);
       await page.close();
     }
 
-    // Falar em vez de digitar: o texto aparece enquanto a pessoa fala e só vai quando ela manda.
-    page = await open(browser, origin);
+    // Falar em vez de digitar: o texto aparece no campo e vai quando a pessoa termina.
+    page = await open(browser, origin, { width: 1280 });
     await page.evaluate(() => {
       window.SpeechRecognition = class {
         start() { window.__ouvindo = this; }
         stop() { this.onend(); }
-        abort() { window.__abortado = true; this.onend(); }
+        abort() { window.__abortado = true; this.onerror({ error: 'aborted' }); this.onend(); }
       };
     });
-    await page.click(FIELD);
-    await page.click('[data-search-guide-open]');
-    const mic = page.locator(`${GUIDE} [data-guide-voice]`);
+    await page.click('[data-searchbox] [data-search-guide-open]');
+    const mic = page.locator('[data-searchbox] .search-voice');
     await mic.click();
     assert.strictEqual(await mic.getAttribute('aria-pressed'), 'true');
     const say = (text) => page.evaluate((heard) => window.__ouvindo.onresult({ results: [[{ transcript: heard }]] }), text);
     await say('meu chuveiro');
-    assert.strictEqual(await page.inputValue(`${GUIDE} textarea`), 'meu chuveiro');
+    assert.strictEqual(await page.inputValue(ASK), 'meu chuveiro');
     await say('meu chuveiro parou.');
-    assert.strictEqual(await page.inputValue(`${GUIDE} textarea`), 'meu chuveiro parou');
+    assert.ok(!(await page.textContent(`${GUIDE} [data-guide-thread]`)), 'enquanto fala, nada vai');
     await mic.click();
+    await page.waitForSelector(GUIDE + ' >> text=O que acontece?');
     assert.strictEqual(await mic.getAttribute('aria-pressed'), 'false');
-    assert.ok(!(await page.textContent(`${GUIDE} [data-guide-thread]`)), 'nada é enviado sozinho');
     await mic.click();
-    await page.evaluate(() => window.__ouvindo.onerror({ error: 'not-allowed' }));
-    assert.ok((await page.textContent(GUIDE)).includes('Permita o uso do microfone'));
-    await page.evaluate(() => window.__ouvindo.onend());
-    await mic.click();
-    await page.click(`${GUIDE} [data-guide-close]`);
+    await say('outra coisa');
+    await page.click('[data-guide-close]');
     assert.strictEqual(await page.evaluate(() => window.__abortado), true, 'fechar desliga o microfone');
+    assert.match(page.url(), /inicio\.html/, 'e não busca a frase pela metade');
+    // Fora da IA, o mesmo microfone faz a busca comum.
+    await mic.click();
+    await say('pintor');
+    await mic.click();
+    await page.waitForURL(/resultados\.html\?q=pintor/);
     await page.close();
 
     // Navegador sem reconhecimento de fala: o microfone nem aparece.
-    page = await open(browser, origin);
-    await page.evaluate(() => { window.SpeechRecognition = undefined; window.webkitSpeechRecognition = undefined; });
-    await page.click(FIELD);
-    await page.click('[data-search-guide-open]');
-    assert.strictEqual(await page.locator(`${GUIDE} [data-guide-voice]`).count(), 0);
+    page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    await page.addInitScript(() => { window.SpeechRecognition = undefined; window.webkitSpeechRecognition = undefined; });
+    await page.route('**/*', (route) => (route.request().url().startsWith(origin) ? route.continue() : route.abort()));
+    await page.goto(origin + '/inicio.html', { waitUntil: 'load' });
+    await page.waitForSelector('[data-searchbox] .search-guide-open');
+    assert.strictEqual(await page.locator('.search-voice').count(), 0);
     await page.close();
 
-    const suggestIn = (current) => current.click(`${GUIDE} [data-guide-suggest]`);
+    const suggestIn = (current) => current.press(ASK, 'Enter');
     const tell = async (current, text) => {
       await current.click(FIELD);
       await current.click('[data-search-guide-open]');
-      await current.fill(`${GUIDE} textarea`, text);
-      await current.click(`${GUIDE} [data-guide-suggest]`);
+      await current.fill(ASK, text);
+      await current.click('form.is-ai .doke-mobile-shell__search-button'); // a lupa envia
     };
     const shows = (current, text) => current.waitForSelector(`${GUIDE} >> text=${text}`);
     page = await open(browser, origin, { user: ME, ai: [
@@ -469,14 +496,14 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
       ['Onde está minha carteira?', 'Abrir Carteira', 'carteira.html'], ['favoritos', 'Abrir Favoritos', 'meu-perfil.html#profile-favorites'],
       ['meus aluguéis', 'Abrir Aluguéis', 'pedidos.html?tipo=alugueis'], ['aumentar a letra', 'Abrir Letras maiores', 'configuracoes.html?tab=display']
     ]) {
-      await page.fill(`${GUIDE} textarea`, text);
+      await page.fill(ASK, text);
       await suggestIn(page);
       assert.deepStrictEqual([await link.textContent(), await link.getAttribute('href')], [label, href], text);
       assert.strictEqual(await link.evaluate((node) => node === document.activeElement), true, 'Enter já abre');
     }
     assert.strictEqual(await page.evaluate(() => window.__told.length), 0);
     for (const text of ['minha carteira de couro rasgou', 'quero abrir uma conta', 'ajuda com meu chuveiro']) {
-      await page.fill(`${GUIDE} textarea`, text);
+      await page.fill(ASK, text);
       await suggestIn(page);
       assert.strictEqual(await link.count(), 0, text);
     }
@@ -496,4 +523,4 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
     server.close();
     server.closeAllConnections();
   }
-})().catch((error) => { console.error(error.message || error); process.exit(1); });
+})().catch((error) => { console.error(error.message || error); console.error(String(error.stack).split("\n").filter((line) => line.includes("test-search-panel.js:")).join("\n")); process.exit(1); });

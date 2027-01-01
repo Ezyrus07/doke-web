@@ -143,6 +143,8 @@
         };
 
         const openSearchDropdown = () => {
+          // Com a IA ligada no campo, quem aparece embaixo dele é a conversa.
+          if (searchBox?.classList.contains('is-ai')) return;
           if (!searchDropdown || !searchInput || !shouldUseSearchDropdown()) return;
           searchDropdown.hidden = false;
           setSearchState(searchInput.value.trim().length >= 2 ? "typing" : "empty");
@@ -247,7 +249,7 @@
           searchInput.addEventListener("input", syncSearchDropdown, { signal });
 
           searchInput.addEventListener("keydown", (event) => {
-            if (!shouldUseSearchDropdown()) return;
+            if (!shouldUseSearchDropdown() || searchBox.classList.contains('is-ai')) return;
             const options = getVisibleSearchOptions();
 
             if (event.key === "ArrowDown" && options.length) {

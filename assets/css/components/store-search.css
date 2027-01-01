@@ -17,18 +17,21 @@
   body.kontrat-store-search-open .store-find.search-panel { position: fixed; inset: 0; z-index: 1300; padding: 82px var(--space-4) calc(var(--space-6, 32px) * 4); border: 0; border-radius: 0; background: var(--color-bg-page, var(--k-tint)); }
   body.kontrat-store-search-open .store-find__back { display: grid; place-items: center; flex: none; order: -2; inline-size: 36px; block-size: 56px; min-inline-size: 36px; padding: 0; border: 0; background: transparent; color: var(--color-primary); box-shadow: none; }
   body.kontrat-store-search-open .store-find__back svg { inline-size: 20px; block-size: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  body.kontrat-store-search-open .store__search-button { display: none; }
+  body.kontrat-store-search-open .store__search:not(.is-ai) .store__search-button { display: none; }
   .store-find.search-panel .search-categories__item { font-size: 0.9375rem; }
   .store-find.search-panel .search-categories__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .store-find.search-panel .search-categories__item img { inline-size: 64px; block-size: 64px; padding: 10px; background: var(--k-surface); }
 }
 
 /* Microfone e filtro dentro do campo, só no celular; lá a lupa da esquerda é o botão de buscar. */
-.store__search-tool { display: none; }
+/* No computador ficam o microfone e a estrela; o filtro é só do celular. */
+.store__search-tool { display: grid; place-items: center; flex: none; inline-size: 40px; block-size: 40px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--color-primary); box-shadow: none; cursor: pointer; }
+.store__search-tool svg { inline-size: 22px; block-size: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.store__search-tool[aria-pressed="true"] { background: var(--k-surface); }
+.store__search-guide svg { inline-size: 30px; block-size: 30px; stroke: none; }
+.store__search-filter { display: none; }
 @media (max-width: 760px) {
   .store__search-tool { display: grid; place-items: center; flex: none; order: 2; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--color-primary); box-shadow: none; cursor: pointer; }
-  .store__search-tool svg { inline-size: 22px; block-size: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .store__search-tool[aria-pressed="true"] { background: var(--k-surface); }
   /* O filtro é o mesmo botão verde do campo do Início. */
   .store__search-tool.store__search-filter { inline-size: 46px; block-size: var(--control-height-lg); border-radius: var(--radius-exact-15); background: var(--doke-mobile-chrome-secondary-bg); color: var(--doke-mobile-chrome-secondary-text); }
   /* Com filtro ligado, o verde fica cheio. */

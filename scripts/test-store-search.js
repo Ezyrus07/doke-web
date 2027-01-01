@@ -121,7 +121,7 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
     await phone.page.reload();
     await ready(phone.page);
     const names = () => phone.page.locator('[data-store-list] .profile-products__link').allInnerTexts().then((texts) => texts.map((text) => text.match(/Bolo (caro|barato)/)?.[1]));
-    const mic = phone.page.locator('[data-store-voice]');
+    const mic = phone.page.locator('.store__search-voice');
     const sliders = phone.page.locator('[data-store-filter]');
     assert.equal(await mic.isVisible() && await sliders.isVisible(), true, 'microfone e filtro no campo');
     assert.equal(await sliders.evaluate((node) => getComputedStyle(node).backgroundColor), 'rgb(220, 251, 241)', 'filtro verde, como o do Início');
@@ -169,7 +169,7 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
     await phone.context.close();
     const wide = await open('produtos.html', 1366);
     await ready(wide.page);
-    assert.equal(await wide.page.locator('[data-store-voice]').isVisible() || await wide.page.locator('[data-store-filter]').isVisible(), false, 'só no celular');
+    assert.equal(await wide.page.locator('[data-store-filter]').isVisible(), false, 'o filtro é só do celular');
     await wide.context.close();
 
     // Sem conta: recentes e categorias continuam, sem o que comprar de novo.
@@ -181,6 +181,33 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
     assert.equal(await list(visitor.page).getByText('Comprar de novo').count(), 0);
     assert.deepEqual(visitor.errors, []);
     await visitor.context.close();
+    // Kontrat IA na Loja: o campo vira a conversa; sem conta, valem as palavras conhecidas.
+    for (const width of [1366, 390]) {
+      const ai = await open('produtos.html', width, false);
+      await ready(ai.page);
+      if (width < 641) await field(ai.page).click();
+      await ai.page.locator(width < 641 ? '.search-panel__guide' : '.store__search-guide').click();
+      const chat = ai.page.locator('[data-search-guide]');
+      await chat.waitFor();
+      assert.equal(await field(ai.page).getAttribute('placeholder'), 'Preciso de uma furadeira...');
+      const ring = await ai.page.locator('.store__search').evaluate((node) => getComputedStyle(node).boxShadow);
+      assert.equal(ring, 'rgb(124, 58, 237) 0px 0px 0px 2px inset', 'só a borda fica roxa: ' + width);
+      // Encontrado: os itens aparecem na própria conversa.
+      await term(ai.page, 'quero um bolo');
+      await chat.locator('.ai-chat__ads > *').first().waitFor();
+      assert.match(await chat.innerText(), /achei de "bolo"/);
+      // Não encontrado: diz e oferece as categorias.
+      await term(ai.page, 'preciso de uma furadeira');
+      await chat.getByText('Ainda não há nada disso à venda.').waitFor();
+      await term(ai.page, 'xyz qwerty');
+      await chat.getByText('O que você procura?').waitFor();
+      assert.equal(await ai.page.locator('[data-store-title]').textContent(), 'Chegaram agora', 'a página atrás não filtra enquanto conversa');
+      await ai.page.locator(width < 641 ? '.store-find__back' : '[data-guide-close]').click();
+      await chat.waitFor({ state: 'detached' });
+      assert.equal(await field(ai.page).getAttribute('placeholder'), 'Buscar');
+      assert.deepEqual(ai.errors, []);
+      await ai.context.close();
+    }
     console.log('PASS busca de Produtos como a do Início');
   } finally {
     await browser.close();

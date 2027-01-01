@@ -1,5 +1,5 @@
-/* Guia da busca: a pessoa descreve (ou escolhe), responde poucas perguntas e recebe quem resolve.
-   As respostas seguem para o pedido de orçamento. Quem entrou na conta é atendido pela IA do servidor (search-guide-ai); visitante ou IA fora do ar
+/* Guia da busca: o próprio campo de busca vira a conversa. A pessoa descreve (ou escolhe), responde
+   poucas perguntas e recebe quem resolve, na lista que abre embaixo do campo. As respostas seguem para o pedido de orçamento. Quem entrou na conta é atendido pela IA do servidor (search-guide-ai); visitante ou IA fora do ar
    ficam nas palavras conhecidas. */
 (() => {
   if (window.KontratSearchGuide) return;
@@ -88,87 +88,38 @@
     return result.items || [];
   }
 
-  // A conversa abre a partir da busca: no computador desce do próprio campo, no celular sobe de baixo.
+  const CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>';
+  let closeOpen = null;
+
+  // No computador a conversa é a lista do campo; no celular, ocupa a tela de busca que já abre com ele.
   function open(trigger) {
-    if (document.querySelector('dialog[data-search-guide]')) return;
-    const dialog = node('dialog', 'doke-system-dialog ai-chat is-empty');
-    dialog.setAttribute('data-search-guide', '');
-    dialog.setAttribute('aria-labelledby', 'search-guide-title');
-    const surface = node('div', 'doke-system-dialog__surface ai-chat__surface');
-    const header = node('header', 'ai-chat__header');
-    const brand = node('span', 'ai-chat__brand');
+    const form = trigger?.closest('form') || document.querySelector('form[data-shell-search], form[data-store-form]');
+    if (!form || form.classList.contains('is-ai')) return;
+    closeOpen?.();
+    const input = form.querySelector('input');
+    const shop = form.matches('[data-store-form]');
+    const screen = form.matches('[data-shell-search]') || (shop && window.matchMedia('(max-width: 760px)').matches);
+    document.dispatchEvent(new CustomEvent('doke:home-search-close'));
+    if (screen) {
+      input.focus({ preventScroll: true });
+      input.click(); // a busca da Loja abre no clique, mesmo com o cursor já no campo
+      if (!document.querySelector('body > .search-panel')) window.KontratSearchPanel?.open();
+    }
+    const host = (screen && document.querySelector('body > .search-panel')) || form;
+
+    const box = node('div', `ai-chat is-empty ${host === form ? 'ai-chat--drop' : 'ai-chat--screen'}`);
+    box.setAttribute('data-search-guide', '');
+    box.setAttribute('role', 'region');
+    box.setAttribute('aria-label', 'Kontrat IA');
+    const brand = node('p', 'ai-chat__brand');
     brand.innerHTML = window.KontratAI.icon('search-guide-title-spark');
     brand.append(node('span', '', 'Kontrat IA'));
-    const x = action('doke-close-button doke-icon-btn doke-icon-btn--flat', '', () => dialog.close());
-    x.setAttribute('aria-label', 'Fechar');
-    x.setAttribute('data-guide-close', '');
-    x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>';
-    header.append(brand, x);
-
-    const title = node('h2', 'ai-chat__title', 'Do que você precisa?');
-    title.id = 'search-guide-title';
-    title.tabIndex = -1;
-    title.classList.add('sr-only');
     const thread = node('div', 'ai-chat__thread');
     thread.setAttribute('data-guide-thread', '');
     thread.setAttribute('aria-live', 'polite');
 
-    const composer = node('form', 'ai-chat__composer');
-    const field = node('textarea', 'ai-chat__field');
-    field.rows = 1;
-    field.maxLength = 500;
-    field.placeholder = 'Meu chuveiro quebrou...';
-    field.setAttribute('aria-label', 'Descreva o que precisa');
-    const send = node('button', 'ai-chat__send');
-    send.type = 'submit';
-    send.setAttribute('aria-label', 'Ver sugestão');
-    send.setAttribute('data-guide-suggest', '');
-    send.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>';
-    // Falar em vez de digitar, com o reconhecimento do próprio navegador; sem ele, o botão nem aparece.
-    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    let listening = null;
-    const mic = Recognition && node('button', 'ai-chat__voice');
-    if (mic) {
-      mic.type = 'button';
-      mic.setAttribute('aria-label', 'Falar');
-      mic.setAttribute('aria-pressed', 'false');
-      mic.setAttribute('data-guide-voice', '');
-      mic.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg>';
-      mic.addEventListener('click', () => {
-        if (listening) { listening.stop(); return; }
-        const written = field.value.trim();
-        const hint = field.placeholder;
-        const voice = new Recognition();
-        voice.lang = 'pt-BR';
-        voice.interimResults = true;
-        // O texto aparece enquanto a pessoa fala; quem envia é ela.
-        voice.onresult = (event) => {
-          const heard = Array.from(event.results, (result) => result[0].transcript).join('').replace(/[.]$/, '');
-          field.value = [written, heard].filter(Boolean).join(' ').slice(0, field.maxLength);
-        };
-        voice.onerror = (event) => {
-          if (event.error === 'aborted') return;
-          about.textContent = event.error === 'not-allowed' || event.error === 'service-not-allowed'
-            ? 'Permita o uso do microfone para falar.'
-            : 'Não entendi. Tente de novo.';
-          dialog.classList.add('is-asking');
-        };
-        voice.onend = () => {
-          listening = null;
-          field.placeholder = hint;
-          mic.setAttribute('aria-pressed', 'false');
-        };
-        dialog.classList.remove('is-asking');
-        about.textContent = intro;
-        field.placeholder = 'Pode falar...';
-        mic.setAttribute('aria-pressed', 'true');
-        listening = voice;
-        voice.start();
-      });
-    }
-    composer.append(field, ...(mic ? [mic] : []), send);
-
-    const about = node('p', 'ai-chat__about', 'Escreva do seu jeito. A inteligência artificial entende e indica quem resolve.');
+    const example = shop ? 'Preciso de uma furadeira...' : 'Meu chuveiro quebrou...';
+    const about = node('p', 'ai-chat__about', 'Escreva no campo, do seu jeito. A inteligência artificial entende e mostra o que resolve.');
     about.setAttribute('role', 'status');
     let intro = about.textContent;
     // Quem não entrou fica sabendo que a IA pede conta.
@@ -180,7 +131,7 @@
 
     // Cada pedido novo abre uma rodada; resposta atrasada de uma rodada antiga é ignorada.
     let round = 0;
-    const current = (id) => id === round && dialog.isConnected;
+    const current = (id) => id === round && box.isConnected;
     // Só a conversa rola: rolar "até o elemento" empurraria a tela inteira e levaria o topo embora.
     const reveal = (element) => { thread.append(element); thread.scrollTop = thread.scrollHeight; return element; };
     const me = (text) => reveal(node('p', 'ai-chat__me', text));
@@ -194,10 +145,10 @@
       })));
       reveal(box);
     };
-    const think = async (id, text, answers) => {
+    const think = async (id, body) => {
       const waiting = node('p', 'ai-chat__ai ai-chat__thinking', 'Pensando...');
       reveal(waiting);
-      const reply = await window.KontratAI.ask({ text, answers });
+      const reply = await window.KontratAI.ask(body);
       waiting.remove();
       if (reply?.kind !== 'limit') return reply;
       if (current(id)) say('Você chegou ao limite de uso da IA por agora. Sigo pelas opções, e mais tarde ela volta.');
@@ -225,7 +176,7 @@
       say(reply.question);
       choose(reply.options.map((label) => [label, async () => {
         const next = [...answers, { question: reply.question, answer: label }];
-        const answer = await think(id, text, next);
+        const answer = await think(id, { text, answers: next });
         if (!current(id)) return;
         if (answer && answer.kind !== 'unknown') follow(id, answer, text, next);
         // A IA parou no meio: segue por palavras ou pelas opções.
@@ -239,19 +190,19 @@
     };
     const advert = (item, summary) => {
       const id = item.remoteId || item.serviceId || item.id;
-      const box = node('div', 'ai-chat__ad');
+      const card = node('div', 'ai-chat__ad');
       const quote = node('a', 'doke-btn doke-btn--link', 'Pedir orçamento');
       quote.href = `detalhe-anuncio.html?id=${encodeURIComponent(id)}&orcamento=1`;
       quote.setAttribute('data-guide-quote', '');
-      box.append(window.Doke.publicServiceCard.create(item), quote);
+      card.append(window.Doke.publicServiceCard.create(item), quote);
       // O que foi contado segue para o orçamento do anúncio em que a pessoa tocar.
       // Antes do clique: a navegação do site pode tomar o clique antes de ele chegar aqui.
       const keep = () => {
         try { sessionStorage.setItem('kontrat.guide.request', JSON.stringify({ service: String(id), text: summary })); } catch { /* sem armazenamento, o formulário abre em branco */ }
       };
-      box.addEventListener('pointerdown', keep, true);
-      box.addEventListener('focusin', keep);
-      return box;
+      card.addEventListener('pointerdown', keep, true);
+      card.addEventListener('focusin', keep);
+      return card;
     };
     // Os anúncios aparecem na própria conversa: só os primeiros da ordem da busca, com filtros para refinar.
     const answer = (service, summary, today) => {
@@ -272,9 +223,9 @@
       ask.append(...chips);
       const retry = action('doke-btn doke-btn--link', 'Tentar de novo', () => load());
       retry.hidden = true;
-      const box = node('div', 'ai-chat__result');
-      box.append(node('p', 'ai-chat__note', 'Quer filtrar?'), ask, note, found, retry); // os filtros à vista, antes dos anúncios
-      reveal(box);
+      const result = node('div', 'ai-chat__result');
+      result.append(node('p', 'ai-chat__note', 'Quer filtrar?'), ask, note, found, retry); // os filtros à vista, antes dos anúncios
+      reveal(result);
       const paint = () => chips.forEach((chip) => chip.setAttribute('aria-pressed', String(active.has(chip.dataset.guideFilter))));
       const query = () => search(service, Object.assign({}, ...options.filter(([name]) => active.has(name)).map(([, , extra]) => extra)));
       let asked = 0;
@@ -294,7 +245,7 @@
             if (items.length) notice = 'Ninguém marcou que atende hoje. Veja quem faz o serviço:';
           }
           fallback = false;
-          if (id !== asked || !box.isConnected) return;
+          if (id !== asked || !result.isConnected) return;
           found.replaceChildren(...items.map((item) => advert(item, summary)));
           if (!items.length) notice = active.size ? 'Nenhum anúncio com esses filtros. Toque de novo para tirar.' : 'Ainda não há anúncios desse serviço por aqui.';
           note.textContent = notice;
@@ -313,19 +264,21 @@
     const start = () => {
       round += 1;
       thread.replaceChildren();
-      dialog.classList.remove('is-empty');
-      field.placeholder = 'Escreva outro pedido...';
+      box.classList.remove('is-empty', 'is-asking');
+      input.placeholder = 'Escreva outro pedido...';
       return round;
     };
-    const options = action('doke-btn doke-btn--link ai-chat__alternative', 'Prefiro escolher em opções', () => { start(); ask(START, []); });
+    const products = shop && window.KontratGuideProducts?.({ node, action, reveal, say, choose, think, current, close: () => close(), input, form });
+    const options = action('doke-btn doke-btn--link ai-chat__alternative', 'Prefiro escolher em opções', () => {
+      const id = start();
+      if (products) products.categories(id); else ask(START, []);
+    });
 
-    composer.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      listening?.abort();
-      const text = field.value.trim();
-      if (!text) { about.textContent = 'Escreva o que você precisa.'; dialog.classList.add('is-asking'); field.focus(); return; }
-      dialog.classList.remove('is-asking');
-      field.value = '';
+    const submit = async () => {
+      window.KontratVoice?.stop();
+      const text = input.value.trim();
+      if (!text) { about.textContent = 'Escreva o que você precisa.'; box.classList.add('is-asking'); input.focus(); return; }
+      input.value = '';
       const id = start();
       me(text);
       const page = pageAsked(text);
@@ -336,42 +289,95 @@
         reveal(link).focus();
         return;
       }
-      const reply = await think(id, text, []);
+      if (products) { products.find(id, text); return; }
+      const reply = await think(id, { text, answers: [] });
       if (!current(id)) return;
       if (reply?.kind === 'unknown') unknown();
       else if (reply) follow(id, reply, text, []);
       else if (!byWords(text)) unknown();
-    });
-    field.addEventListener('input', () => { dialog.classList.remove('is-asking'); about.textContent = intro; });
-    field.addEventListener('keydown', (event) => {
-      if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
-      event.preventDefault();
-      composer.requestSubmit();
-    });
+    };
 
-    surface.append(header, title, composer, about, options, thread);
-    dialog.append(surface);
-    dialog.addEventListener('click', (event) => {
-      if (event.target.closest('a[href]')) dialog.close();
-    });
-    dialog.addEventListener('close', () => {
-      listening?.abort();
-      dialog.remove();
-      document.body.classList.remove('doke-system-dialog-open');
-      if (trigger?.isConnected) trigger.focus({ preventScroll: true });
-    });
-    const anchor = trigger?.closest('form')?.getBoundingClientRect() || document.querySelector('[data-searchbox]')?.getBoundingClientRect();
-    if (anchor?.width) {
-      dialog.style.setProperty('--guide-top', `${Math.round(anchor.top)}px`);
-      dialog.style.setProperty('--guide-left', `${Math.round(anchor.left)}px`);
-      dialog.style.setProperty('--guide-width', `${Math.round(anchor.width)}px`);
+    const kept = { placeholder: input.placeholder, value: input.value, length: input.getAttribute('maxlength') };
+    const x = host === form && action('ai-chat__close', '', () => close());
+    if (x) {
+      x.setAttribute('aria-label', 'Voltar para a busca');
+      x.setAttribute('data-guide-close', '');
+      x.innerHTML = CLOSE;
+      brand.append(x); // fora do campo, que fica só com o que se usa para escrever
     }
-    document.body.append(dialog);
-    document.body.classList.add('doke-system-dialog-open');
-    dialog.showModal();
-    // No computador já dá para digitar; no celular o teclado só sobe quando a pessoa tocar.
-    (window.matchMedia('(min-width: 641px)').matches ? field : title).focus();
+    box.append(brand, about, options, thread);
+    form.classList.add('is-ai');
+    host.classList.add('is-ai');
+    host.append(box);
+    // A conversa vai até o pé da tela, sem passar dele.
+    box.style.setProperty('--ai-top', `${Math.round(box.getBoundingClientRect().top)}px`);
+    input.value = '';
+    input.placeholder = example;
+    input.maxLength = 500;
+
+    // Enquanto a IA está ligada, o que se digita é conversa: a busca comum não filtra nem sugere.
+    const listeners = [
+      [window, 'submit', (event) => {
+        if (event.target !== form) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        // Botão de dentro da conversa (favoritar, por exemplo) não envia o que está no campo.
+        if (!box.contains(event.submitter)) submit();
+      }],
+      [window, 'input', (event) => {
+        if (event.target !== input) return;
+        event.stopImmediatePropagation();
+        box.classList.remove('is-asking');
+        about.textContent = intro;
+      }],
+      [window, 'keydown', (event) => {
+        if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+        event.stopImmediatePropagation();
+        close();
+      }],
+      // No celular a seta volta para os recentes; no computador, clicar fora fecha, como a lista comum.
+      [window, 'click', (event) => {
+        // A lupa envia a mensagem; fora da IA ela busca, ou abre os filtros no tablet.
+        const send = event.target.closest?.('.home-search-hero__button, .doke-mobile-shell__search-button, .store__search-button');
+        if (send && form.contains(send)) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          submit();
+        } else if (event.target.closest?.('[data-search-panel-close], .store-find__back')) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          close();
+        } else if (host === form && event.target.isConnected && !form.contains(event.target)) close();
+      }],
+      [document, 'doke:route-ready', () => close()],
+      [document, 'doke:mobile-shell-rendered', () => close()],
+      [window, 'popstate', () => close()]
+    ];
+    listeners.forEach(([on, type, run]) => on.addEventListener(type, run, true));
+
+    function close() {
+      closeOpen = null;
+      listeners.forEach(([on, type, run]) => on.removeEventListener(type, run, true));
+      window.KontratVoice?.stop();
+      box.remove();
+      form.classList.remove('is-ai');
+      host.classList.remove('is-ai');
+      input.placeholder = kept.placeholder;
+      input.value = '';
+      if (kept.length) input.setAttribute('maxlength', kept.length); else input.removeAttribute('maxlength');
+    }
+    closeOpen = close;
+    // No computador já dá para digitar; no celular o cursor já veio com a tela de busca.
+    if (!screen) input.focus({ preventScroll: true });
   }
+
+  // Um só ouvinte para a estrela e para a linha escrita, no Início e na Loja.
+  document.addEventListener('click', (event) => {
+    const target = event.target.closest?.('[data-search-guide-open]');
+    if (!target) return;
+    event.preventDefault();
+    open(target);
+  });
 
   window.KontratSearchGuide = Object.freeze({ open });
 })();

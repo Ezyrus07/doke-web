@@ -53,4 +53,10 @@ assert.ok(asked.at(-1).output_config.format.schema.properties.neighborhood);
 assert.equal((await run({ body: { mode: 'search', text: 'pintor' }, userId: '' })).status, 401);
 assert.equal((await run({ body: { mode: 'search', text: 'x y z' }, ask: async () => reply({ service: 'Advogado', neighborhood: '', city: '', availableToday: false }) })).body.service, '');
 
+// Loja: categoria da lista e o nome a procurar; categoria inventada não passa.
+const loja = (data) => run({ body: { mode: 'products', text: 'preciso furar a parede' }, ask: async (request) => { asked.push(request); return reply(data); } });
+assert.deepEqual(await loja({ category: 'ferramentas', term: 'furadeira' }), { status: 200, body: { kind: 'products', category: 'ferramentas', term: 'furadeira' } });
+assert.match(asked.at(-1).system, /loja/);
+assert.deepEqual((await loja({ category: 'armas', term: '' })).body, { kind: 'products', category: '', term: '' });
+
 console.log('search guide ai: ok');
