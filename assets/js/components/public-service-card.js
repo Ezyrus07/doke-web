@@ -169,16 +169,15 @@
       faceImg.src = faceUrl;
       face.appendChild(faceImg);
     } else face.textContent = initial;
-    var reviews = Number(service.reviewsCount || 0), rating = Number(service.rating || 0);
+    var reviews = Number(service.reviewsCount || 0), rating = Number(service.rating || 0), rat = null;
     if (reviews > 0 && rating > 0) {
-      var rat = document.createElement('span');
+      rat = document.createElement('span');
       rat.className = 'doke-ad-card__rating';
       rat.textContent = '\u2605 ' + rating.toLocaleString('pt-BR', {
         minimumFractionDigits: 1,
         maximumFractionDigits: 1
       }) + ' (' + reviews + ')';
       rat.title = reviews + (reviews === 1 ? ' avaliação' : ' avaliações');
-      sellerCopy.appendChild(rat);
     }
     identity.append(face, sellerCopy);
     // "Serviço" sozinho não diz nada sobre o anúncio.
@@ -189,10 +188,16 @@
       media.appendChild(chip);
     }
     var place = null;
-    if (location) {
+    if (location || rat) {
+      // A nota fica ao lado da cidade.
       place = document.createElement('p');
       place.className = 'doke-ad-card__place';
-      place.textContent = location;
+      if (location) {
+        var city = document.createElement('span');
+        city.textContent = location;
+        place.appendChild(city);
+      }
+      if (rat) place.appendChild(rat);
     }
     var footer = document.createElement('div');
     footer.className = 'doke-ad-card__footer';

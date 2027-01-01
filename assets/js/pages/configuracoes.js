@@ -201,7 +201,7 @@
     copy.textContent = 'Consultando seus anúncios…';
     Promise.resolve().then(async () => {
       if (!window.Doke?.repositories?.services && !window.Doke?.services?.services) {
-        await import('../repositories/services-repository.js?v=20261224-textos-v1');
+        await import('../repositories/services-repository.js?v=20261230-inicio-128');
       }
       if (!window.Doke?.services?.services) {
         await import('../services/services-service.js?v=20261224-textos-v1');

@@ -13,7 +13,7 @@
   var CATALOG_MODULES = [
     {
       key: 'services-repository',
-      src: 'assets/js/repositories/services-repository.js?v=20261224-textos-v1',
+      src: 'assets/js/repositories/services-repository.js?v=20261230-inicio-128',
       ready: function () { return Boolean(Doke.repositories && Doke.repositories.services); }
     },
     {

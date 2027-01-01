@@ -358,18 +358,28 @@
   function attachProviders(client, services) {
     var ids = Array.from(new Set(services.map(function (service) { return service.providerId; }).filter(isUuid)));
     if (!ids.length) return Promise.resolve(services);
-    return Promise.resolve(client.from('user_profiles').select('user_id,username,avatar_url').in('user_id', ids))
-      .then(function (result) {
-        if (result.error) throw result.error;
-        var profiles = new Map((result.data || []).map(function (row) { return [row.user_id, row]; }));
+    var faces = Promise.resolve(client.from('user_profiles').select('user_id,username,avatar_url').in('user_id', ids))
+      .then(function (result) { if (result.error) throw result.error; return result.data || []; });
+    // A mesma nota que a busca mostra (o cadastro do profissional não é público). Se demorar ou falhar, fica sem estrela.
+    var search = window.Doke && window.Doke.services && window.Doke.services.search;
+    var scores = !search ? Promise.resolve([]) : Promise.race([
+      Promise.resolve().then(function () { return search.queryPage({ pageSize: 24 }); }).then(function (page) { return page && page.items || []; }),
+      new Promise(function (resolve) { setTimeout(resolve, 2500, []); })
+    ]).catch(function () { return []; });
+    return Promise.all([faces, scores])
+      .then(function (found) {
+        var profiles = new Map(found[0].map(function (row) { return [row.user_id, row]; }));
+        var ratings = new Map(found[1].filter(function (item) { return item.reviewsCount > 0; }).map(function (item) { return [item.providerId, item]; }));
         return services.map(function (service) {
           var profile = profiles.get(service.providerId);
-          return profile ? Object.assign({}, service, {
+          var score = ratings.get(service.providerId);
+          var rated = score ? { rating: Number(score.rating) || 0, reviewsCount: Number(score.reviewsCount) } : {};
+          return Object.assign({}, service, rated, profile ? {
             providerName: profile.username ? '@' + profile.username : service.providerName,
             providerHandle: profile.username || '',
             providerUsername: profile.username || '',
             providerAvatar: profile.avatar_url || ''
-          }) : service;
+          } : {});
         });
       })
       // Sem o perfil, o anúncio continua aparecendo.

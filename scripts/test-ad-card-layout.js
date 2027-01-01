@@ -92,7 +92,7 @@ const root = path.resolve(__dirname, '..');
             assert.equal(found.chip, 'Reformas');
             assert.ok(found.chipOnPhoto, 'categoria em cima da foto');
             assert.equal(found.rating, '★ 4,9 (8)');
-            assert.equal(found.place, 'Salvador, BA');
+            assert.equal(found.place, 'Salvador, BA★ 4,9 (8)', 'estrelas ao lado da localização');
             assert.equal(found.button[2], 'Ver serviço');
             assert.ok(found.button[1] >= 44, 'botão fácil de tocar');
             assert.equal(found.shadow, 'none', 'botão azul sem sombra');
