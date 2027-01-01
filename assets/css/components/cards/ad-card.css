@@ -595,7 +595,8 @@
   --doke-ad-media-height-mobile: auto;
   --doke-ad-media-width: 100%;
   --doke-ad-media-min-height: 0;
-  --doke-ad-media-max-height: none;
+  /* Numa coluna larga, como no perfil, a foto para aqui em vez de tomar a tela. */
+  --doke-ad-media-max-height: 260px;
   --doke-ad-media-margin: 0;
   --doke-ad-media-radius: inherit inherit 0 0;
 }

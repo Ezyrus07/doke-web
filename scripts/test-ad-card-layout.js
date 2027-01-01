@@ -80,6 +80,9 @@ const root = path.resolve(__dirname, '..');
               hit: ((now) => { const el = document.elementFromPoint(now.left + now.width / 2, now.top + now.height / 3); return el ? el.className || el.tagName : 'fora da tela ' + Math.round(now.top); })(q('media').getBoundingClientRect())
             };
           });
+          // Sozinho numa coluna larga, como no perfil, o cartão não vira uma foto gigante.
+          const wide = await page.evaluate(() => { const card = document.querySelector('.doke-ad-card'); const host = document.createElement('div'); host.style.cssText = 'inline-size:900px;display:grid'; document.body.append(host); host.append(card); const box = card.getBoundingClientRect(); return [Math.round(box.width), Math.round(box.height), Math.round(card.querySelector('.doke-ad-card__media').getBoundingClientRect().width)]; });
+          try { assert.ok(wide[1] <= 520 && wide[2] >= wide[0] - 2, 'altura numa coluna larga'); } catch (error) { failures.push(url + ' ' + width + ': coluna larga ' + JSON.stringify(wide)); }
           const where = url + ' ' + width;
           try {
             assert.ok(Math.abs(found.media[0] - found.card[0]) <= 2 && Math.abs(found.media[2]) <= 2, 'a foto vai de ponta a ponta, em cima');

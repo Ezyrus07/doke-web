@@ -397,13 +397,15 @@ html .doke-page-hydration-skeleton[hidden] {
 }
 
 /* Mesmo formato do cartão: foto em cima e o essencial embaixo. */
-.doke-page-hydration-skeleton--home .doke-page-hydration-skeleton__home-grid--featured .doke-page-hydration-skeleton__home-ad-media {
+.doke-page-hydration-skeleton--home .doke-page-hydration-skeleton__home-grid--ads .doke-page-hydration-skeleton__home-ad-media {
   aspect-ratio: 3 / 2;
 }
 
-.doke-page-hydration-skeleton--home .doke-page-hydration-skeleton__home-grid--featured .doke-page-hydration-skeleton__home-ad-body {
+.doke-page-hydration-skeleton--home .doke-page-hydration-skeleton__home-grid--ads .doke-page-hydration-skeleton__home-ad-body {
+  align-content: start;
   gap: 18px;
   padding: 16px;
+  min-block-size: 206px;
 }
 
 :where(.doke-page-hydration-skeleton--home) .doke-page-hydration-skeleton__home-ad-card {
