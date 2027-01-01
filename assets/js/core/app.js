@@ -1095,12 +1095,12 @@ const BASE_SHELL_STYLE_PATTERNS = [
 const INTERNAL_VIEW_STYLE_HINTS = {
   "/inicio.html": [
     "assets/css/components/search-panel.css?v=20261230-inicio-120",
-    "assets/css/components/search-ai.css?v=20261230-inicio-120"
+    "assets/css/components/search-ai.css?v=20261230-inicio-121"
   ],
   "/resultados.html": [
     "assets/css/components/search-categories.css?v=20261230-inicio-61",
     "assets/css/components/search-panel.css?v=20261230-inicio-120",
-    "assets/css/components/search-ai.css?v=20261230-inicio-120",
+    "assets/css/components/search-ai.css?v=20261230-inicio-121",
     "assets/css/components/profile-products.css?v=20261230-inicio-97",
     "assets/css/components/store-card.css?v=20261230-inicio-18",
     "assets/css/pages/home/products-row.css?v=20261230-inicio-18",
@@ -1119,7 +1119,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/notificacoes-foundation.css?v=20261230-inicio-103"
   ],
   "/ia.html": [
-    "assets/css/pages/ia-foundation.css?v=20261230-inicio-120"
+    "assets/css/pages/ia-foundation.css?v=20261230-inicio-121"
   ],
   "/novidades.html": [
     "assets/css/pages/novidades-foundation.css?v=20261230-inicio-103"
@@ -1148,7 +1148,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/comunidade-interna-foundation.css?v=20261230-inicio-103"
   ],
   "/produtos.html": [
-    "assets/css/pages/produtos-foundation.css?v=20261230-inicio-120",
+    "assets/css/pages/produtos-foundation.css?v=20261230-inicio-121",
     "assets/css/components/cart.css?v=20261230-inicio-31",
     "assets/css/components/product-orders.css?v=20261230-inicio-87",
     "assets/css/components/overlays/test-payment-dialog.css?v=20261230-uma-versao-1"

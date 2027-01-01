@@ -112,6 +112,10 @@ const fake = ({ user, ai, products }) => {
       await page.waitForSelector(`${CHAT} .doke-ad-card`);
       assert.equal(await cards(page), 4);
       assert.equal(await page.locator(`${CHAT} >> text=Para quando?`).count(), 0, 'uma pergunta só');
+      // No celular, dois anúncios por linha, dentro da tela; no computador, três.
+      const boxes = await Promise.all([0, 1, 2].map((n) => page.locator('.ai-chat__ads .doke-ad-card').nth(n).boundingBox()));
+      assert.equal(boxes.filter((box) => Math.abs(box.y - boxes[0].y) < 2).length, width < 641 ? 2 : 3, 'anúncios por linha');
+      assert.ok(boxes.every((box) => box.x >= 0 && box.x + box.width <= width), 'anúncio saindo da tela');
       assert.equal(await page.locator(`${CHAT} [data-guide-quote]`).first().getAttribute('href'), 'detalhe-anuncio.html?id=srv-1&orcamento=1');
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sem rolagem para o lado: ' + width);
       await page.click(`${CHAT} [data-guide-filter="rating"]`);
