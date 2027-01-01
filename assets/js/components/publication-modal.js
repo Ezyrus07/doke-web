@@ -98,6 +98,20 @@
       });
       tabs.append(tab);
     });
+    // No toque, arrastar a foto para o lado vale o mesmo que tocar no número.
+    let from;
+    image.addEventListener('pointerdown', event => {
+      from = event.pointerType === 'mouse' ? null : { x: event.clientX, y: event.clientY };
+    });
+    image.addEventListener('pointerup', event => {
+      if (!from) return;
+      const x = event.clientX - from.x;
+      const y = event.clientY - from.y;
+      from = null;
+      if (Math.abs(x) < 40 || Math.abs(x) < Math.abs(y)) return;
+      const current = [...tabs.children].findIndex(tab => tab.getAttribute('aria-pressed') === 'true');
+      tabs.children[current + (x < 0 ? 1 : -1)]?.click();
+    });
     return tabs;
   }
 

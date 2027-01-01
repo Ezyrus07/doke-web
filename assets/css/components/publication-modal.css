@@ -185,6 +185,11 @@
   touch-action: manipulation;
 }
 
+/* Com mais de uma foto, o arrasto para o lado troca a foto; para cima e para baixo segue rolando. */
+.doke-publication-modal__media:has(> .doke-publication-modal__photos) {
+  touch-action: pan-y pinch-zoom;
+}
+
 .doke-publication-modal__burst {
   position: absolute;
   z-index: 2;
