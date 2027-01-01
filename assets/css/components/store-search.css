@@ -44,6 +44,11 @@
   .store__search-tool { display: grid; place-items: center; flex: none; order: 2; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--color-primary); box-shadow: none; cursor: pointer; }
   .store__search-tool svg { inline-size: 22px; block-size: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .store__search-tool[aria-pressed="true"] { background: var(--k-surface); }
+  /* O filtro é o mesmo botão verde do campo do Início. */
+  .store__search-tool.store__search-filter { inline-size: 46px; block-size: var(--control-height-lg); border-radius: var(--radius-exact-15); background: var(--doke-mobile-chrome-secondary-bg); color: var(--doke-mobile-chrome-secondary-text); }
+  /* Com filtro ligado, o verde fica cheio. */
+  .store__search-tool.store__search-filter[aria-pressed="true"] { background: var(--doke-mobile-chrome-secondary-text); color: var(--k-surface); }
+  .store__search-filter svg { inline-size: 20px; block-size: 20px; stroke-width: 2.2; }
   .store.is-searching .store-tabs,
   .store.is-searching .store__categories-rail { display: none; }
 }

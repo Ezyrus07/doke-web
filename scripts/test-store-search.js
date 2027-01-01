@@ -124,6 +124,7 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
     const mic = phone.page.locator('[data-store-voice]');
     const sliders = phone.page.locator('[data-store-filter]');
     assert.equal(await mic.isVisible() && await sliders.isVisible(), true, 'microfone e filtro no campo');
+    assert.equal(await sliders.evaluate((node) => getComputedStyle(node).backgroundColor), 'rgb(220, 251, 241)', 'filtro verde, como o do Início');
     await mic.click();
     assert.equal(await field(phone.page).inputValue(), 'bolo');
     await phone.page.waitForFunction(() => document.querySelector('[data-store-title]').textContent === 'Resultados');
@@ -143,6 +144,7 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
     await dialog.getByRole('button', { name: 'Aplicar' }).click();
     await phone.page.waitForFunction(() => document.querySelector('[data-store-filter]').getAttribute('aria-pressed') === 'true');
     await phone.page.waitForTimeout(300);
+    assert.equal(await sliders.evaluate((node) => getComputedStyle(node).backgroundColor), 'rgb(8, 121, 109)', 'filtro ligado fica com o verde cheio');
     assert.deepEqual(await names(), ['barato', 'caro'], 'menor preço primeiro');
     await sliders.click();
     await dialog.locator('select[name="ways"]').selectOption('offers_delivery', { force: true });
