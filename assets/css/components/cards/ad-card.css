@@ -587,40 +587,31 @@
   --doke-ad-body-grid-template-rows: auto auto auto auto;
 }
 
-/* Cartão enxuto (início): sem as alturas reservadas para preço, local e botão. */
-/* A foto é o cartão: ela e o quadro ocupam a mesma célula. As medidas entram pelas variáveis do contrato de cartões. */
+/* Cartão do anúncio: foto em cima, quem faz sobre a borda, e o essencial embaixo. As medidas entram pelas variáveis do contrato de cartões. */
 .doke-ad-card--compact.doke-ad-card--simple {
-  --doke-ad-card-display: grid;
-  --doke-ad-card-grid-template-columns: minmax(0, 1fr);
-  --doke-ad-card-grid-template-rows: minmax(420px, auto);
+  --doke-ad-card-grid-template-rows: auto 1fr;
   --doke-ad-card-min-height: 0;
-  --doke-ad-media-height: 100%;
-  --doke-ad-media-height-mobile: 100%;
+  --doke-ad-media-height: auto;
+  --doke-ad-media-height-mobile: auto;
   --doke-ad-media-width: 100%;
   --doke-ad-media-min-height: 0;
   --doke-ad-media-max-height: none;
   --doke-ad-media-margin: 0;
-  --doke-ad-media-radius: inherit;
+  --doke-ad-media-radius: inherit inherit 0 0;
 }
 
 .doke-ad-card--compact.doke-ad-card--simple .doke-ad-card__body {
-  --doke-ad-body-grid-template-rows: auto auto auto;
+  --doke-ad-body-grid-template-rows: auto auto auto 1fr;
   --doke-ad-body-min-height: 0;
-  --doke-ad-padding: 14px 16px;
-  --doke-ad-body-padding-bottom: 14px;
-}
-
-.doke-ad-card--compact.doke-ad-card--simple .doke-ad-card__identity {
-  min-height: 0;
+  --doke-ad-padding: 0 16px 16px;
+  --doke-ad-padding-mobile: 0 16px 16px;
+  --doke-ad-body-padding-bottom: 16px;
 }
 
 /* O cartão diz só o essencial, e tocar em qualquer parte dele abre. */
 .doke-ad-card--simple {
   position: relative;
-}
-
-.doke-ad-card--simple .doke-ad-card__identity {
-  display: block;
+  padding: 0;
 }
 
 .doke-ad-card--simple .doke-ad-card__open {
@@ -636,64 +627,11 @@
   border-radius: inherit;
 }
 
-/* Sem preço, o botão ocupa a linha toda. */
-/* A foto é o cartão; o quadro branco por cima diz o essencial. */
-.doke-ad-card--simple {
-  padding: 0;
-}
-
 .doke-ad-card--simple > .doke-ad-card__media {
-  grid-area: 1 / 1;
-  aspect-ratio: auto;
+  aspect-ratio: 3 / 2;
 }
 
-.doke-ad-card--simple > .doke-ad-card__body {
-  grid-area: 1 / 1;
-  align-self: end;
-  z-index: 1;
-  margin: 10px;
-  gap: 4px;
-  border-radius: var(--doke-radius-card, 16px);
-  background: #fff;
-}
-
-.doke-ad-card--simple .doke-ad-card__seller-copy {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  column-gap: 6px;
-}
-
-.doke-ad-card--simple .doke-ad-card__place {
-  color: var(--color-text-muted);
-  font-size: .86rem;
-}
-
-.doke-ad-card--simple .doke-ad-card__rating {
-  position: absolute;
-  inset-block-start: 12px;
-  inset-inline-start: 12px;
-  z-index: 2;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--color-surface, #fff);
-  font-weight: 700;
-}
-
-/* O @ mantém o alvo de toque sem abrir buracos no quadro. */
-.doke-ad-card--simple .doke-ad-card__identity {
-  margin-block: -6px;
-}
-
-.doke-ad-card--simple .doke-ad-card__footer {
-  padding: 0;
-}
-
-.doke-ad-card--simple .doke-ad-card__price {
-  min-height: 0;
-}
-
-/* A foto preenche o cartão sem mandar na altura dele. */
+/* A foto preenche o espaço dela sem mandar na altura. */
 .doke-ad-card--simple > .doke-ad-card__media > img {
   position: absolute;
   inset: 0;
@@ -702,29 +640,128 @@
   object-fit: cover;
 }
 
-/* Sem foto, o desenho fica num fundo suave e o aviso em cima, fora do quadro. */
 .doke-ad-card--simple.is-no-photo > .doke-ad-card__media {
   background-color: var(--color-bg);
 }
 
-.doke-ad-card--simple .doke-ad-card__media-note {
-  inset-block: 64px auto;
-}
-
-/* Sem botão: tocar no cartão abre. O aviso de serviço indisponível continua à vista. */
-.doke-ad-card--simple .doke-ad-card__cta[href] {
-  --doke-ad-cta-display: none;
-}
-
-.doke-ad-card--simple .doke-ad-card__footer:not(:has(.doke-ad-card__price, .doke-ad-card__cta:not([href]))) {
-  display: none;
-}
-
-.doke-ad-card--simple .doke-ad-card__favorite {
+.doke-ad-card--simple .doke-ad-card__chip {
+  position: absolute;
+  inset-block-start: 16px;
+  inset-inline-start: 16px;
   z-index: 2;
+  max-inline-size: calc(100% - 92px);
+  overflow: hidden;
+  padding: 6px 12px;
+  border-radius: var(--doke-radius-pill, 999px);
+  background: var(--color-surface, #fff);
+  color: var(--color-heading, #0b3063);
+  font-size: .8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.doke-ad-card--simple .doke-ad-card__identity {
+  grid-row: auto;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: end;
+  gap: 10px;
+  min-height: 0;
+}
+
+/* A foto de quem faz sobe sobre a borda da imagem. */
+.doke-ad-card--simple .doke-ad-card__avatar {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  inline-size: 56px;
+  block-size: 56px;
+  margin-block-start: -24px;
+  overflow: hidden;
+  border: 3px solid var(--color-surface, #fff);
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--k-on-accent);
+  font-size: 1.1rem;
+}
+
+.doke-ad-card--simple .doke-ad-card__avatar img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.doke-ad-card--simple .doke-ad-card__seller-copy {
+  display: flex;
+  align-items: center;
+  column-gap: 8px;
+  padding-block-start: 6px;
 }
 
 /* O @ abre o perfil: alvo de toque igual em qualquer página, com ou sem a folha responsiva. */
 .doke-ad-card--simple .doke-ad-card__seller {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
   min-height: var(--doke-touch-target, 44px);
+}
+
+.doke-ad-card--simple .doke-ad-card__rating {
+  flex: none;
+}
+
+.doke-ad-card--simple .doke-ad-card__title {
+  grid-row: auto;
+}
+
+.doke-ad-card--simple .doke-ad-card__place {
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: .86rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.doke-ad-card--simple .doke-ad-card__footer {
+  grid-row: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-self: end;
+  justify-content: space-between;
+  padding-top: 6px;
+}
+
+.doke-ad-card--simple .doke-ad-card__price {
+  font-size: 1.15rem;
+}
+
+/* Sem preço, ou sem lugar ao lado dele, o botão ocupa a linha. */
+.doke-ad-card.doke-ad-card--simple .doke-ad-card__cta {
+  position: relative;
+  z-index: 2;
+  flex: 1 0 auto;
+  max-inline-size: 100%;
+  padding-inline: 18px;
+  background: var(--color-primary);
+  box-shadow: none;
+  font-size: .9rem;
+}
+
+.doke-ad-card--simple .doke-ad-card__price + .doke-ad-card__cta {
+  flex-grow: 0;
+  margin-inline-start: auto;
+}
+
+.doke-ad-card.doke-ad-card--simple .doke-ad-card__cta:is([aria-disabled="true"]) {
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+}
+
+.doke-ad-card--simple .doke-ad-card__favorite {
+  z-index: 2;
 }

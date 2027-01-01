@@ -54,13 +54,13 @@ const SERVICES = [
       const box = card.getBoundingClientRect();
       const media = card.querySelector('.doke-ad-card__media').getBoundingClientRect();
       const body = card.querySelector('.doke-ad-card__body').getBoundingClientRect();
-      return { height: Math.round(box.height), right: Math.round(box.right), overlaid: body.top > media.top && body.bottom < media.bottom + 1, media: Math.round(media.width) };
+      return { height: Math.round(box.height), right: Math.round(box.right), stacked: body.top >= media.bottom - 1, media: Math.round(media.width) };
     }), scope);
     if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/resultados-cartoes.png' });
     const cards = await measure('[data-results-grid] > article');
     assert.equal(cards.length, 3);
     for (const card of cards) {
-      assert(card.overlaid, 'o quadro fica em cima da foto, como no Início');
+      assert(card.stacked, 'a foto em cima e o texto embaixo, como no Início');
       assert(card.right <= 390, 'não passa da tela');
       assert(card.media >= 300, 'a foto ocupa a largura do cartão: ' + card.media);
     }
@@ -72,7 +72,7 @@ const SERVICES = [
     const skeleton = await measure('[data-results-hydration-skeleton] article');
     assert(skeleton.length > 0);
     for (const card of skeleton) {
-      assert(card.overlaid, 'o esqueleto tem o mesmo formato');
+      assert(card.stacked, 'o esqueleto tem o mesmo formato');
       assert(Math.abs(card.height - cards[1].height) <= 16, 'mesma altura: ' + card.height + ' x ' + cards[1].height);
     }
     console.log('PASS results mobile card');

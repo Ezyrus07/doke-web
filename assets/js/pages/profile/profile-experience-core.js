@@ -316,6 +316,8 @@
     // posição não conta como movimento; sair 1px e voltar é o que cancela o salto.
     window.scrollTo(left, top + 1);
     window.scrollTo(left, top);
+    // A folga só servia para sair 1px: sem ela, um salto atrasado não tem para onde ir.
+    page.style.minBlockSize = Math.ceil(top + window.innerHeight) + 'px';
     page.style.scrollBehavior = '';
   });
   document.addEventListener('doke:stable-route-start', function () { page.style.minBlockSize = ''; });

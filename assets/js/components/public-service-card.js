@@ -81,7 +81,7 @@
     drawing.innerHTML = cloud + art;
     return drawing;
   }
-  // Um cartão só no site inteiro: foto, nome, @, nota e o botão. O cartão todo abre o anúncio.
+  // Um cartão só no site inteiro: foto, quem faz, @ e nota, título, cidade, preço e botão. O cartão todo abre o anúncio.
   function create(service) {
     service = service || {};
     var article = document.createElement('article');
@@ -143,6 +143,9 @@
     title.title = title.textContent;
     var identity = document.createElement('div');
     identity.className = 'doke-ad-card__identity';
+    var face = document.createElement('span');
+    face.className = 'doke-ad-card__avatar';
+    face.setAttribute('aria-hidden', 'true');
     var seller = document.createElement('div');
     seller.className = 'doke-ad-card__seller';
     var handle = providerHandle(service);
@@ -155,14 +158,17 @@
     sellerName.title = handle;
     seller.appendChild(sellerName);
     sellerCopy.appendChild(seller);
-    // A cidade vem ao lado do @; a nota fica em cima da foto.
-    var city = clean(service.city) || location.split(/[,·-]/)[0].trim();
-    if (city) {
-      var place = document.createElement('span');
-      place.className = 'doke-ad-card__place';
-      place.textContent = city;
-      sellerCopy.appendChild(place);
-    }
+    // Foto de quem faz; sem foto, a primeira letra do @.
+    var initial = handle.replace('@', '').charAt(0).toUpperCase();
+    var faceUrl = clean(service.providerAvatar || service.providerAvatarUrl);
+    if (faceUrl) {
+      var faceImg = document.createElement('img');
+      faceImg.alt = '';
+      faceImg.loading = 'lazy';
+      faceImg.addEventListener('error', function () { face.textContent = initial; }, { once: true });
+      faceImg.src = faceUrl;
+      face.appendChild(faceImg);
+    } else face.textContent = initial;
     var reviews = Number(service.reviewsCount || 0), rating = Number(service.rating || 0);
     if (reviews > 0 && rating > 0) {
       var rat = document.createElement('span');
@@ -170,15 +176,28 @@
       rat.textContent = '\u2605 ' + rating.toLocaleString('pt-BR', {
         minimumFractionDigits: 1,
         maximumFractionDigits: 1
-      });
+      }) + ' (' + reviews + ')';
       rat.title = reviews + (reviews === 1 ? ' avaliação' : ' avaliações');
-      media.appendChild(rat);
+      sellerCopy.appendChild(rat);
     }
-    identity.append(sellerCopy);
+    identity.append(face, sellerCopy);
+    // "Serviço" sozinho não diz nada sobre o anúncio.
+    if (clean(service.category) && !/^servi[cç]o$/i.test(category)) {
+      var chip = document.createElement('span');
+      chip.className = 'doke-ad-card__chip';
+      chip.textContent = category;
+      media.appendChild(chip);
+    }
+    var place = null;
+    if (location) {
+      place = document.createElement('p');
+      place.className = 'doke-ad-card__place';
+      place.textContent = location;
+    }
     var footer = document.createElement('div');
     footer.className = 'doke-ad-card__footer';
     var cta = document.createElement('a');
-    cta.className = 'doke-ad-card__cta doke-btn doke-btn--soft';
+    cta.className = 'doke-ad-card__cta doke-btn doke-btn--primary';
     if (canonicalId) cta.href = 'detalhe-anuncio.html?id=' + encodeURIComponent(canonicalId);
     else {
       cta.setAttribute('aria-disabled', 'true');
@@ -203,7 +222,9 @@
       open.textContent = title.textContent;
       title.replaceChildren(open);
     }
-    body.append(title, identity, footer);
+    body.append(identity, title);
+    if (place) body.append(place);
+    body.append(footer);
     media.appendChild(favorite);
     article.append(media, body);
     return article;

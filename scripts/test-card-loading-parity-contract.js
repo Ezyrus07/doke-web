@@ -69,7 +69,8 @@ assert(
   ['doke-ad-card__media', 'doke-ad-card__body',
     'doke-ad-card__footer', 'doke-ad-card__price', 'doke-ad-card__cta',
     'doke-ad-card__media-note'].every((cls) => renderer.includes(cls)) &&
-  renderer.includes('doke-btn--soft'),
+  renderer.includes('doke-btn--primary') &&
+  renderer.includes('doke-ad-card__avatar'),
   'canonical renderer must retain media, identity, footer, CTA and empty-media note'
 );
 assert(

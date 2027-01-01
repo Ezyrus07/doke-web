@@ -396,25 +396,14 @@ html .doke-page-hydration-skeleton[hidden] {
   overflow: hidden;
 }
 
-/* Mesmo formato do cartão: a foto inteira com o quadro por cima. */
-.doke-page-hydration-skeleton--home .doke-page-hydration-skeleton__home-grid--featured .doke-page-hydration-skeleton__home-ad-card {
-  grid-template: 418px / minmax(0, 1fr);
-}
-
+/* Mesmo formato do cartão: foto em cima e o essencial embaixo. */
 .doke-page-hydration-skeleton--home .doke-page-hydration-skeleton__home-grid--featured .doke-page-hydration-skeleton__home-ad-media {
-  grid-area: 1 / 1;
-  block-size: 100%;
-  aspect-ratio: auto;
+  aspect-ratio: 3 / 2;
 }
 
 .doke-page-hydration-skeleton--home .doke-page-hydration-skeleton__home-grid--featured .doke-page-hydration-skeleton__home-ad-body {
-  grid-area: 1 / 1;
-  align-self: end;
-  z-index: 1;
-  gap: 14px;
-  margin: 10px;
-  border-radius: var(--doke-radius-card, 16px);
-  background: #fff;
+  gap: 18px;
+  padding: 16px;
 }
 
 :where(.doke-page-hydration-skeleton--home) .doke-page-hydration-skeleton__home-ad-card {
