@@ -160,11 +160,11 @@
     };
 
     const getIconSvg = (category, type = '') => {
-      if (/^support_/.test(type)) return '<svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"></path><path d="M4 14a2 2 0 0 1 2-2h1.5v6H6a2 2 0 0 1-2-2z"></path><path d="M20 14a2 2 0 0 0-2-2h-1.5v6H18a2 2 0 0 0 2-2z"></path></svg>';
+      if (/^support_/.test(type)) return '<svg viewBox="0 0 24 24"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"></path><path d="M21 16v2a4 4 0 0 1-4 4h-5"></path></svg>';
       if (category === 'payments') return '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle></svg>';
-      if (category === 'messages') return '<svg viewBox="0 0 24 24"><path d="M4 6h16v10H8l-4 4V6z"></path><path d="M8 10h8"></path><path d="M8 13h5"></path></svg>';
+      if (category === 'messages') return '<svg viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"></path><path d="M8 12h.01"></path><path d="M12 12h.01"></path><path d="M16 12h.01"></path></svg>';
       if (category === 'orders') return '<svg viewBox="0 0 24 24"><path d="M5 6.5h14"></path><path d="M5 11.5h14"></path><path d="M5 16.5h8"></path><rect x="3.5" y="4" width="17" height="16" rx="2.5"></rect></svg>';
-      return '<svg viewBox="0 0 24 24"><path d="M12 4.75a4 4 0 0 0-4 4v2.1c0 .7-.24 1.38-.68 1.92L5.9 14.5h12.2l-1.42-1.73a3 3 0 0 1-.68-1.92v-2.1a4 4 0 0 0-4-4Z"></path><path d="M10 17.2a2.3 2.3 0 0 0 4 0"></path></svg>';
+      return '<svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"></path></svg>';
     };
 
     const getBanNotificationState = (notification) => {

@@ -369,26 +369,26 @@ const SHARED_SIDEBAR_MARKUP = `
     <div class="sidebar__label">Principal</div>
     <a class="nav-link nav-link--home" href="inicio.html">
       <span class="nav-link__start">
-        <span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5.5 9.5V20h13V9.5"></path></svg></span>
+        <span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path></svg></span>
         <span>Início</span>
       </span>
     </a>
     <a class="nav-link nav-link--products" href="produtos.html">
       <span class="nav-link__start">
-        <span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"></path><path d="M9 8V6.5a3 3 0 0 1 6 0V8"></path></svg></span>
+        <span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg></span>
         <span>Produtos</span>
       </span>
     </a>
     <a class="nav-link nav-link--orders" href="pedidos.html">
       <span class="nav-link__start">
-        <span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 5.5h10"></path><path d="M7 9.5h10"></path><path d="M7 13.5h6"></path><path d="M5 4h14v16H5z"></path></svg></span>
+        <span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg></span>
         <span>Pedidos</span>
       </span>
       <span class="nav-link__count" data-sidebar-orders-count hidden>0</span>
     </a>
     <a class="nav-link nav-link--messages" href="mensagens.html">
       <span class="nav-link__start">
-        <span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16v10H8l-4 4V6z"></path><path d="M8 10h8"></path><path d="M8 13h5"></path></svg></span>
+        <span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"></path><path d="M8 12h.01"></path><path d="M12 12h.01"></path><path d="M16 12h.01"></path></svg></span>
         <span>Mensagens</span>
       </span>
       <span class="nav-link__count" data-sidebar-messages-count hidden>0</span>
@@ -402,7 +402,7 @@ const SHARED_SIDEBAR_MARKUP = `
     </a>
     <a class="nav-link nav-link--communities" href="comunidade.html">
       <span class="nav-link__start">
-        <span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="10" r="2.5"></circle><circle cx="16" cy="9" r="2.5"></circle><path d="M3.5 18c.8-2.4 2.8-3.8 5.5-3.8S13.7 15.6 14.5 18"></path><path d="M12.5 18c.6-1.9 2.1-3.1 4.3-3.1 2 0 3.6 1.1 4.2 3.1"></path></svg></span>
+        <span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"></circle><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M22 21v-2a4 4 0 0 0-3-3.9"></path><path d="M16 3.1a4 4 0 0 1 0 7.8"></path></svg></span>
         <span>Comunidade</span>
       </span>
     </a>
@@ -411,13 +411,13 @@ const SHARED_SIDEBAR_MARKUP = `
   <div class="sidebar__group sidebar__group--account">
     <div class="sidebar__label">Conta</div>
     <a class="nav-link nav-link--profile" href="meu-perfil.html">
-      <span class="nav-link__start"><span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 19c1.2-3.2 3.7-4.8 7-4.8s5.8 1.6 7 4.8"></path></svg></span><span>Meu perfil</span></span>
+      <span class="nav-link__start"><span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"></circle><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path></svg></span><span>Meu perfil</span></span>
     </a>
     <a class="nav-link nav-link--admin" href="admin.html" data-sidebar-admin-link hidden>
       <span class="nav-link__start"><span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5 18 6v5.2c0 4.4-2.6 7.3-6 9.3-3.4-2-6-4.9-6-9.3V6l6-2.5Z"></path><path d="M9 12h6"></path></svg></span><span>Admin</span></span>
     </a>
     <a class="nav-link nav-link--settings" href="configuracoes.html">
-      <span class="nav-link__start"><span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"></circle><path d="M12 3.8v2.1"></path><path d="M12 18.1v2.1"></path><path d="m18.2 5.8-1.5 1.5"></path><path d="m7.3 16.7-1.5 1.5"></path><path d="M20.2 12h-2.1"></path><path d="M5.9 12H3.8"></path><path d="m18.2 18.2-1.5-1.5"></path><path d="m7.3 7.3-1.5-1.5"></path></svg></span><span>Configurações</span></span>
+      <span class="nav-link__start"><span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg></span><span>Configurações</span></span>
     </a>
   </div>
 
@@ -1107,63 +1107,63 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/search-results.css?v=20261230-inicio-131"
   ],
   "/pedidos.html": [
-    "assets/css/pages/pedidos-foundation.css?v=20261230-inicio-131",
+    "assets/css/pages/pedidos-foundation.css?v=20261230-inicio-136",
     "assets/css/components/compare-proposals.css?v=20261230-cores-2",
     "assets/css/components/product-orders.css?v=20261230-inicio-87",
     "assets/css/components/overlays/test-payment-dialog.css?v=20261230-uma-versao-1"
   ],
   "/mensagens.html": [
-    "assets/css/pages/messaging-foundation.css?v=20261230-inicio-131"
+    "assets/css/pages/messaging-foundation.css?v=20261230-inicio-136"
   ],
   "/notificacoes.html": [
-    "assets/css/pages/notificacoes-foundation.css?v=20261230-inicio-131"
+    "assets/css/pages/notificacoes-foundation.css?v=20261230-inicio-136"
   ],
   "/ia.html": [
-    "assets/css/pages/ia-foundation.css?v=20261230-inicio-131"
+    "assets/css/pages/ia-foundation.css?v=20261230-inicio-136"
   ],
   "/novidades.html": [
-    "assets/css/pages/novidades-foundation.css?v=20261230-inicio-131"
+    "assets/css/pages/novidades-foundation.css?v=20261230-inicio-136"
   ],
   "/ajuda.html": [
-    "assets/css/pages/ajuda-foundation.css?v=20261230-inicio-131"
+    "assets/css/pages/ajuda-foundation.css?v=20261230-inicio-136"
   ],
   "/carteira.html": [
-    "assets/css/pages/carteira-foundation.css?v=20261230-inicio-131"
+    "assets/css/pages/carteira-foundation.css?v=20261230-inicio-136"
   ],
   "/admin.html": [
     "assets/css/components/profile-products.css?v=20261230-inicio-97",
     "assets/css/components/product-view.css?v=20261230-inicio-60",
-    "assets/css/pages/admin-foundation.css?v=20261230-inicio-131"
+    "assets/css/pages/admin-foundation.css?v=20261230-inicio-136"
   ],
   "/admin-pedidos-operacao.html": [
-    "assets/css/pages/admin-foundation.css?v=20261230-inicio-131",
+    "assets/css/pages/admin-foundation.css?v=20261230-inicio-136",
     "assets/css/pages/admin-order-operations.css?v=20261230-letra-1"
   ],
   "/comunidade.html": [
-    "assets/css/pages/comunidade-foundation.css?v=20261230-inicio-131",
+    "assets/css/pages/comunidade-foundation.css?v=20261230-inicio-136",
     "assets/css/pages/comunidade-ui-foundation.css?v=20261230-letra-1",
     "assets/css/pages/comunidade-post-shell-foundation.css?v=20261230-inicio-54"
   ],
   "/comunidade-interna.html": [
-    "assets/css/pages/comunidade-interna-foundation.css?v=20261230-inicio-131"
+    "assets/css/pages/comunidade-interna-foundation.css?v=20261230-inicio-136"
   ],
   "/produtos.html": [
-    "assets/css/pages/produtos-foundation.css?v=20261230-inicio-134",
+    "assets/css/pages/produtos-foundation.css?v=20261230-inicio-136",
     "assets/css/components/cart.css?v=20261230-inicio-31",
     "assets/css/components/product-orders.css?v=20261230-inicio-87",
     "assets/css/components/overlays/test-payment-dialog.css?v=20261230-uma-versao-1"
   ],
   "/perfil.html": [
-    "assets/css/pages/profile-foundation.css?v=20261230-inicio-134"
+    "assets/css/pages/profile-foundation.css?v=20261230-inicio-136"
   ],
   "/configuracoes.html": [
-    "assets/css/pages/configuracoes-foundation.css?v=20261230-inicio-131"
+    "assets/css/pages/configuracoes-foundation.css?v=20261230-inicio-136"
   ],
   "/verificacao-profissional.html": [
-    "assets/css/pages/verificacao-profissional-foundation.css?v=20261230-inicio-131"
+    "assets/css/pages/verificacao-profissional-foundation.css?v=20261230-inicio-136"
   ],
   "/detalhe-anuncio.html": [
-    "assets/css/pages/marketplace-detail-foundation.css?v=20261230-inicio-131",
+    "assets/css/pages/marketplace-detail-foundation.css?v=20261230-inicio-136",
     "assets/css/components/profile-products.css?v=20261230-inicio-97",
     "assets/css/components/store-card.css?v=20261230-inicio-18",
     "assets/css/pages/home/products-row.css?v=20261230-inicio-18"
@@ -1217,7 +1217,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/mensagens.js?v=20261230-inicio-66"
   ],
   "/notificacoes.html": [
-    "assets/js/pages/notificacoes.js?v=20261225-textos-v1"
+    "assets/js/pages/notificacoes.js?v=20261230-inicio-136"
   ],
   "/ia.html": [
     "assets/js/repositories/favorites-repository.js?v=20261224-textos-v1",
@@ -1277,7 +1277,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/components/chat-dialog.js?v=20261229-pedido-3",
     "assets/js/components/chat-audio-player.js?v=20261213-audio-button-v1",
     "assets/js/components/media-lightbox.js?v=20261230-texto-seguro-1",
-    "assets/js/components/chat-message-menu.js?v=20261219-menu-reagir-v1",
+    "assets/js/components/chat-message-menu.js?v=20261230-inicio-136",
     "assets/js/pages/comunidade.js?v=20261230-inicio-98"
   ],
   "/comunidade-interna.html": [

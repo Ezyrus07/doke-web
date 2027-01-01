@@ -110,7 +110,7 @@ body.app-shell-page .nav-link[hidden] {
   background: rgba(42, 95, 144, 0.08);
   display: grid;
   place-items: center;
-  color: var(--nav-icon-color, #4c647f);
+  color: var(--color-primary, #2a5f90);
   flex: 0 0 auto;
   font-size: 0.76rem;
   font-weight: 800;
@@ -118,39 +118,6 @@ body.app-shell-page .nav-link[hidden] {
 
 .nav-link.is-active .nav-link__icon {
   background: rgba(var(--k-surface-rgb), 0.92);
-  color: var(--nav-icon-color, #2b5f94);
-}
-
-.nav-link--home {
-  --nav-icon-color: var(--k-accent);
-}
-
-.nav-link--orders {
-  --nav-icon-color: #5078a8;
-}
-
-.nav-link--messages {
-  --nav-icon-color: #2f8f93;
-}
-
-.nav-link--notifications {
-  --nav-icon-color: #1f9d8d;
-}
-
-.nav-link--communities {
-  --nav-icon-color: #3f7cb8;
-}
-
-.nav-link--profile {
-  --nav-icon-color: #2c8b70;
-}
-
-.nav-link--settings {
-  --nav-icon-color: var(--k-ink-soft);
-}
-
-.nav-link--logout {
-  --nav-icon-color: #4c647f;
 }
 
 .nav-link__count {

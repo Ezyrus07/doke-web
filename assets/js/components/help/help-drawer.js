@@ -11,7 +11,7 @@
     close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>',
     search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="m20 20-4.2-4.2"></path></svg>',
     doc: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8h7l3 3v11.4H7z"></path><path d="M14 5v4h4"></path><path d="M9.5 12h5"></path><path d="M9.5 15h5"></path></svg>',
-    megaphone: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13.5V10l10-4v12l-10-4z"></path><path d="M15 9.5h2.2A2.8 2.8 0 0 1 20 12.3v.4a2.8 2.8 0 0 1-2.8 2.8H15"></path><path d="M7.5 14.5v2.2a1.8 1.8 0 0 0 1.8 1.8h1.2"></path></svg>',
+    megaphone: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"></path><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"></path></svg>',
     wallet: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h13.2A1.8 1.8 0 0 1 20 9.3v7.4a1.8 1.8 0 0 1-1.8 1.8H5.8A1.8 1.8 0 0 1 4 16.7V7.8A1.8 1.8 0 0 1 5.8 6H16"></path><path d="M16.5 12h2.3v2.5h-2.3a1.25 1.25 0 0 1 0-2.5Z"></path></svg>',
     shield: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 6 6.5V12c0 4.2 2.6 6.7 6 8 3.4-1.3 6-3.8 6-8V6.5L12 4Z"></path></svg>',
     users: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="10" r="2.3"></circle><circle cx="16" cy="9" r="2.3"></circle><path d="M3.8 18c.7-2.1 2.5-3.4 5-3.4 2.4 0 4.2 1.2 4.9 3.4"></path><path d="M12.8 18c.5-1.6 1.9-2.7 3.9-2.7 1.9 0 3.2 1 3.8 2.7"></path></svg>',
