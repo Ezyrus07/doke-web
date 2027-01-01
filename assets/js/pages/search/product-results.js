@@ -14,6 +14,8 @@
     first.parentElement.querySelector('.doke-tab-pill').textContent = 'Produtos';
     const sell = document.querySelector('.doke-search-cta--beside');
     if (sell) { sell.href = 'vender-produto.html'; sell.textContent = 'Anunciar item'; }
+    const explore = document.querySelector('[data-results-explore]');
+    if (explore) { explore.href = 'produtos.html'; explore.textContent = 'Explorar produtos'; }
     const params = new URLSearchParams(root.location.search);
     const set = (name, value) => { const field = form.elements[name]; if (field && value) field.value = value; };
     set('productMode', params.get('modo'));

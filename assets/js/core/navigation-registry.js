@@ -224,9 +224,18 @@
     return /[?&]aba=vendas(&|#|$)/.test(search);
   }
 
+  // A busca é uma tela só: com ?area=produtos ela pertence a Produtos.
+  function isProductSearch(path, value) {
+    if (path !== '/resultados.html') return false;
+    var search = String(value || '').split('?')[1] || '';
+    if (!search && window.location.pathname.endsWith(path)) search = window.location.search || '';
+    return /(^|[?&])area=produtos(&|#|$)/.test(search);
+  }
+
   function getActiveItem(value) {
     var path = normalizePath(value);
     if (isOtherPersonProfile(path, value)) return null;
+    if (isProductSearch(path, value)) path = '/produtos.html';
     return NAV_ITEMS.find(function (item) {
       return item.activePaths.indexOf(path) !== -1;
     }) || null;

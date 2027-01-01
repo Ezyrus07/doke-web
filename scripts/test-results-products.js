@@ -50,6 +50,10 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
       }
       await shows(['Bolo barato', 'Bolo caro', 'Bolo forma']);
       await page.evaluate(() => document.querySelector('.doke-document-preloader')?.remove());
+      // O menu marca Produtos, não Início.
+      const current = width === 390 ? '.doke-mobile-bottom-nav [aria-current="page"]' : '.sidebar .nav-link[aria-current="page"]';
+      await page.waitForFunction((selector) => document.querySelector(selector), current, { timeout: 8000 });
+      assert.deepEqual(await page.locator(current).evaluateAll((list) => [...new Set(list.map((n) => n.getAttribute('href').replace(/^.*\//, '')))]), ['produtos.html'], String(width));
       // Os cartões aparecem de verdade, sem o aviso das publicações.
       const first = page.locator('.results-grid .store-card').first();
       await first.waitFor({ state: 'visible', timeout: 8000 }).catch(async () => { throw new Error('cartão escondido: ' + await first.evaluate((node) => { const chain = []; for (let e = node; e; e = e.parentElement) { const c = getComputedStyle(e); if (c.display === 'none' || c.visibility === 'hidden' || c.opacity === '0' || e.hidden || !e.getBoundingClientRect().height) chain.push([e.tagName, String(e.className).slice(0, 70), c.display, c.visibility, c.opacity, e.hidden, Math.round(e.getBoundingClientRect().height)].join()); } return chain.join(' | '); })); });
@@ -146,6 +150,19 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
       const boxes = await Promise.all([star, mic, lens].map((selector) => tab.locator(selector).first().boundingBox()));
       assert.ok(boxes.every((box, i) => boxes.every((other, j) => i === j || box.x + box.width <= other.x + 1 || other.x + other.width <= box.x + 1)), 'um não cobre o outro: ' + JSON.stringify(boxes));
       await shell.close();
+    }
+
+    // O convite de quando nada é achado leva aos produtos.
+    {
+      const none = await browser.newContext({ viewport: { width: 390, height: 800 } });
+      await none.route('**/*', (route) => route.request().url().startsWith(base) ? route.continue() : route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+      await none.addInitScript(store, { me: ME, logged: false });
+      const tab = await none.newPage();
+      await tab.goto(base + '/resultados.html?area=produtos&q=nadadisso');
+      const explore = tab.locator('[data-results-explore]');
+      await tab.waitForFunction(() => document.querySelector('[data-results-explore]')?.textContent.includes('produtos'), null, { timeout: 15000 });
+      assert.deepEqual([(await explore.textContent()).trim(), await explore.getAttribute('href')], ['Explorar produtos', 'produtos.html']);
+      await none.close();
     }
 
     // O % digitado é procurado como texto, não como curinga.

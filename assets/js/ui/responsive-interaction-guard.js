@@ -66,6 +66,8 @@
     if (!bottomNav) return;
 
     var currentPath = window.location.pathname.split('/').pop() || 'inicio.html';
+    // A busca é uma tela só: com ?area=produtos ela pertence a Produtos.
+    if (currentPath === 'resultados.html' && new URLSearchParams(window.location.search).get('area') === 'produtos') currentPath = 'produtos.html';
     bottomNav.querySelectorAll('a[href]').forEach(function (link) {
       var href = link.getAttribute('href') || '';
       var targetPath = href.split('#')[0].split('?')[0].split('/').pop();
