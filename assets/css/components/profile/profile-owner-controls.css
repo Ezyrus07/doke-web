@@ -147,23 +147,19 @@
   gap: 8px;
 }
 
+/* Título da aba e botão, sem quadro em volta: igual em todas as abas; o esqueleto ocupa o mesmo lugar. */
 :is(body[data-profile-mode="owner-edit"], body[data-profile-mode="client-edit"]) .profile-owner-section-tools--island,
 :is(body[data-profile-mode="owner-edit"], body[data-profile-mode="client-edit"]) .profile-skel-geom-profile-owner-section-tools--island {
-  min-block-size: 82px;
-  margin-block-end: 16px;
-  padding: 18px 20px;
-  border: 1px solid var(--doke-card-border, rgba(24, 75, 118, 0.10));
-  border-radius: var(--card-radius-lg, 22px);
-  background: rgba(var(--k-surface-rgb), 0.84);
-  box-shadow: 0 10px 26px rgba(24, 75, 118, 0.06);
+  min-block-size: var(--control-height-sm, 40px);
+  margin-block-end: 12px;
 }
 
 :is(body[data-profile-mode="owner-edit"], body[data-profile-mode="client-edit"]) .profile-owner-section-tools--island > span,
 :is(body[data-profile-mode="owner-edit"], body[data-profile-mode="client-edit"]) .profile-skel-geom-profile-owner-section-tools--island > span {
   color: var(--color-text, #102d4b);
-  font-size: 1rem;
+  font-size: 1.08rem;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 
 :is(body[data-profile-mode="owner-edit"], body[data-profile-mode="client-edit"]) .profile-owner-section-tools--island .doke-btn--primary,
@@ -177,34 +173,15 @@
   line-height: 1;
 }
 
-/* "Meus anúncios" é só o título e o botão, sem quadro; o esqueleto ocupa o mesmo lugar. */
-:is(body[data-profile-mode="owner-edit"], body[data-profile-mode="client-edit"]) .profile-skel-geom-profile-owner-section-tools--island.profile-loading-tools--management {
-  flex-direction: row;
-  align-items: center;
-  min-block-size: var(--control-height-sm, 40px);
-  margin-block-end: 12px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
 @media (max-width: 760px) {
   :is(body[data-profile-mode="owner-edit"], body[data-profile-mode="client-edit"]) .profile-owner-section-tools,
 :is(body[data-profile-mode="owner-edit"], body[data-profile-mode="client-edit"]) .profile-skel-geom-profile-owner-section-tools {
-    align-items: flex-start;
-    flex-direction: column;
+    flex-wrap: wrap;
   }
 
   :is(body[data-profile-mode="owner-edit"], body[data-profile-mode="client-edit"]) .profile-owner-section-tools > div,
 :is(body[data-profile-mode="owner-edit"], body[data-profile-mode="client-edit"]) .profile-skel-geom-profile-owner-section-tools > div {
     justify-content: flex-start;
-  }
-
-  :is(body[data-profile-mode="owner-edit"], body[data-profile-mode="client-edit"]) .profile-owner-section-tools--island,
-:is(body[data-profile-mode="owner-edit"], body[data-profile-mode="client-edit"]) .profile-skel-geom-profile-owner-section-tools--island {
-    min-block-size: 0;
-    padding: 16px;
   }
 }
 

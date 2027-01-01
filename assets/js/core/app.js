@@ -1099,7 +1099,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
   "/resultados.html": [
     "assets/css/components/search-categories.css?v=20261230-inicio-61",
     "assets/css/components/search-panel.css?v=20261230-inicio-61",
-    "assets/css/components/profile-products.css?v=20261230-perfil-3",
+    "assets/css/components/profile-products.css?v=20261230-inicio-97",
     "assets/css/components/store-card.css?v=20261230-inicio-18",
     "assets/css/pages/home/products-row.css?v=20261230-inicio-18",
     "assets/css/pages/search-results.css?v=20261230-inicio-94"
@@ -1126,7 +1126,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/carteira-foundation.css?v=20261230-inicio-95"
   ],
   "/admin.html": [
-    "assets/css/components/profile-products.css?v=20261230-perfil-3",
+    "assets/css/components/profile-products.css?v=20261230-inicio-97",
     "assets/css/components/product-view.css?v=20261230-inicio-60",
     "assets/css/pages/admin-foundation.css?v=20261230-inicio-95"
   ],
@@ -1143,13 +1143,13 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/comunidade-interna-foundation.css?v=20261230-inicio-95"
   ],
   "/produtos.html": [
-    "assets/css/pages/produtos-foundation.css?v=20261230-inicio-95",
+    "assets/css/pages/produtos-foundation.css?v=20261230-inicio-97",
     "assets/css/components/cart.css?v=20261230-inicio-31",
     "assets/css/components/product-orders.css?v=20261230-inicio-87",
     "assets/css/components/overlays/test-payment-dialog.css?v=20261230-uma-versao-1"
   ],
   "/perfil.html": [
-    "assets/css/pages/profile-foundation.css?v=20261230-inicio-95"
+    "assets/css/pages/profile-foundation.css?v=20261230-inicio-97"
   ],
   "/configuracoes.html": [
     "assets/css/pages/configuracoes-foundation.css?v=20261230-inicio-95"
@@ -1159,7 +1159,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
   ],
   "/detalhe-anuncio.html": [
     "assets/css/pages/marketplace-detail-foundation.css?v=20261230-inicio-95",
-    "assets/css/components/profile-products.css?v=20261230-perfil-3",
+    "assets/css/components/profile-products.css?v=20261230-inicio-97",
     "assets/css/components/store-card.css?v=20261230-inicio-18",
     "assets/css/pages/home/products-row.css?v=20261230-inicio-18"
   ]

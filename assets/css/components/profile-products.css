@@ -24,6 +24,10 @@
   .profile-owner-section-tools > .profile-products__sides { order: 1; margin-inline: 8px auto; }
   .profile-owner-section-tools > div:has(> [data-product-add]) { order: 2; }
 }
+/* No celular: título e anunciar na mesma linha, filtros embaixo. */
+@media (max-width: 760px) {
+  .profile-owner-section-tools > .profile-products__sides { order: 1; flex: 1 0 100%; }
+}
 .profile-products__sides[hidden], .profile-products__item[hidden] { display: none; }
 .profile-products__rental { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; color: var(--color-heading); font-weight: 600; }
 .profile-products__rental > a { color: var(--color-primary); font-weight: 700; }
