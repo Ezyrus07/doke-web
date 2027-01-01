@@ -255,8 +255,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
 
     // Como no Início: as categorias saem enquanto a pessoa digita. Tocar no campo já preenchido traz de volta.
     if (els.resultsCategoriesSection) {
-      // São categorias de serviço: na busca de Produtos não entram.
-      els.resultsCategoriesSection.hidden = searchData.inProducts?.() || (typing && hasQuery);
+      els.resultsCategoriesSection.hidden = typing && hasQuery;
     }
 
     if (els.resultsHistorySection) {

@@ -35,6 +35,8 @@
   // O cabeçalho é refeito a cada página: os botões entram de novo quando faltam.
   function controls() {
     const form = document.querySelector('form[data-shell-search]');
+    // O exemplo do campo do cabeçalho fala do que se procura ali.
+    if (inShop()) form?.querySelector(FIELD)?.setAttribute('placeholder', 'Ex: bolo, furadeira...');
     if (form && !form.querySelector('[data-search-panel-close]')) {
       form.prepend(button('search-panel__back', 'Fechar a busca', ICON.back, 'data-search-panel-close'));
     }
@@ -97,11 +99,11 @@
     again.setAttribute('data-search-again', '');
     again.hidden = true;
     // As categorias são as mesmas da lista do computador: uma só fonte, no Início.
-    const categories = inShop() ? null : document.querySelector('[data-search-categories]')?.cloneNode(true);
+    const categories = document.querySelector('[data-search-categories]')?.cloneNode(true);
     if (categories) {
       categories.className = 'search-panel__section search-categories';
       categories.hidden = false;
-      categories.querySelector('.search-dropdown__section-header').replaceWith(...section('Serviços').childNodes);
+      categories.querySelector('.search-dropdown__section-header').replaceWith(...section(categories.querySelector('strong').textContent).childNodes);
     }
     renderRecent(recent);
     root.append(...(window.KontratAI ? [guideRow('search-guide-panel')] : []), complete, recent, again, ...(categories ? [categories] : []));
@@ -166,7 +168,8 @@
   // site trata o clique no link antes de ele chegar aqui embaixo.
   document.addEventListener('click', (event) => {
     const item = event.target.closest?.('[data-search-panel] .search-categories__item');
-    if (item) window.DokeSearchData?.addSearchHistory(item.textContent.trim());
+    // Na loja a categoria não é um termo de busca: não vira recente.
+    if (item && !inShop()) window.DokeSearchData?.addSearchHistory(item.textContent.trim());
   }, true);
 
   document.addEventListener('submit', (event) => {

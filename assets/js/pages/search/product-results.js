@@ -6,6 +6,24 @@
 
   const active = () => new URLSearchParams(root.location.search).get('area') === 'produtos';
 
+  // Na busca aberta, as categorias são as da loja, no lugar das de serviço.
+  const categoriesBox = () => document.querySelector('[data-results-search-dropdown] [data-search-categories]');
+  function drawCategories(list) {
+    const box = categoriesBox();
+    if (!box) return;
+    box.querySelector('strong').textContent = 'Categorias';
+    box.querySelector('.search-categories__grid').replaceChildren(...list.map(({ id, name }) => {
+      const link = document.createElement('a');
+      link.className = 'search-categories__item';
+      link.href = 'resultados.html?area=produtos&categoria=' + encodeURIComponent(id);
+      const image = document.createElement('img');
+      Object.assign(image, { alt: '', width: 64, height: 64, src: root.KontratStoreCard.categoryImage(id) });
+      link.append(image, document.createTextNode(name.split(' ')[0]));
+      link.setAttribute('aria-label', name);
+      return link;
+    }));
+  }
+
   // A tela é a mesma; em Produtos a primeira aba, o botão de anunciar e os filtros mudam.
   function adapt(form) {
     if (!active()) return;
@@ -14,6 +32,8 @@
     first.parentElement.querySelector('.doke-tab-pill').textContent = 'Produtos';
     const sell = document.querySelector('.doke-search-cta--beside');
     if (sell) { sell.href = 'vender-produto.html'; sell.textContent = 'Anunciar item'; }
+    // As de serviço saem já; as de produto entram quando o banco responder.
+    categoriesBox()?.querySelector('.search-categories__grid').replaceChildren();
     const field = document.querySelector('[data-results-search-input]');
     if (field) { field.placeholder = 'Ex: bolo, furadeira...'; field.setAttribute('aria-label', 'Buscar produto'); }
     const explore = document.querySelector('[data-results-explore]');
@@ -60,6 +80,7 @@
         api.from('products').select('state,city').eq('review_status', 'approved').eq('paused', false)
       ]);
       if (stale()) return;
+      drawCategories(categories.data || []);
       const unique = (key) => [...new Set((places.data || []).map((row) => row[key]).filter(Boolean))].sort((a, b) => a.localeCompare(b)).map((value) => [value, value]);
       options(form.elements.productCategory, (categories.data || []).map((row) => [row.id, row.name]), params.get('categoria'), refresh);
       options(form.elements.productState, unique('state'), params.get('uf'), refresh);

@@ -1181,7 +1181,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/components/voice-search.js?v=20261230-inicio-117",
     "assets/js/components/search-guide.js?v=20261230-inicio-126",
     "assets/js/components/search-sections.js?v=20261230-inicio-122",
-    "assets/js/pages/home/search-panel.js?v=20261230-inicio-157",
+    "assets/js/pages/home/search-panel.js?v=20261230-inicio-158",
     "assets/js/components/cep-dialog.js?v=20261214-cep-v1",
     "assets/js/pages/home.js?v=20261230-inicio-115"
   ],
@@ -1195,12 +1195,12 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/search/results-match.js?v=20261228-match-v1",
     "assets/js/pages/search/results-skeleton-shape.js?v=20261230-inicio-154",
     "assets/js/pages/search/ai-search.js?v=20261230-inicio-148",
-    "assets/js/pages/search/product-results.js?v=20261230-inicio-157",
-    "assets/js/pages/search-results.js?v=20261230-inicio-157",
+    "assets/js/pages/search/product-results.js?v=20261230-inicio-158",
+    "assets/js/pages/search-results.js?v=20261230-inicio-158",
     "assets/js/components/voice-search.js?v=20261230-inicio-117",
     "assets/js/components/search-guide.js?v=20261230-inicio-126",
     "assets/js/components/search-sections.js?v=20261230-inicio-122",
-    "assets/js/pages/home/search-panel.js?v=20261230-inicio-157"
+    "assets/js/pages/home/search-panel.js?v=20261230-inicio-158"
   ],
   "/pedidos.html": [
     "assets/js/components/load-failed.js?v=20261230-tentar-1",
@@ -1231,7 +1231,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/search/ai-search.js?v=20261230-inicio-148",
     "assets/js/components/voice-search.js?v=20261230-inicio-117",
     "assets/js/components/profile-products.js?v=20261230-inicio-153",
-    "assets/js/components/store-card.js?v=20261230-inicio-155",
+    "assets/js/components/store-card.js?v=20261230-inicio-158",
     "assets/js/components/search-guide.js?v=20261230-inicio-126",
     "assets/js/components/search-guide-products.js?v=20261230-inicio-120",
     "assets/js/pages/ia.js?v=20261230-inicio-150"
@@ -1289,7 +1289,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
   ],
   "/detalhe-anuncio.html": [
     "assets/js/components/profile-products.js?v=20261230-inicio-153",
-    "assets/js/components/store-card.js?v=20261230-inicio-155",
+    "assets/js/components/store-card.js?v=20261230-inicio-158",
     "assets/js/pages/home/products-row.js?v=20261230-inicio-1",
     "assets/js/pages/detalhe-anuncio.js?v=20261230-inicio-29"
   ],

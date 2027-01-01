@@ -28,8 +28,6 @@
     const title = document.querySelector('[data-store-title]');
     const empty = document.querySelector('[data-store-empty]');
     const names = new Map();
-    // Desenho 3D de cada categoria; '' é o "Tudo". Categoria nova, ainda sem desenho, usa o de "Outros".
-    const DRAWINGS = ['comidas', 'beleza', 'limpeza', 'casa', 'moda', 'artesanato', 'ferramentas', 'eletronicos', 'outros'];
     // Loja mostra o que se compra; a aba Aluguel, o que se aluga.
     const renting = new URLSearchParams(root.location.search).get('ver') === 'aluguel';
     const mode = renting ? 'rent' : 'sale';
@@ -124,7 +122,7 @@
       const icon = node('span', 'store__category-icon');
       const image = document.createElement('img');
       image.alt = '';
-      image.src = 'assets/images/categorias/produtos/' + (!id ? 'tudo' : DRAWINGS.includes(id) ? id : 'outros') + '.webp';
+      image.src = root.KontratStoreCard.categoryImage(id);
       icon.append(image);
       // O nome curto cabe embaixo do quadrado; o completo fica no título da lista.
       button.append(icon, node('span', 'store__category-label', label.split(' ')[0]));

@@ -181,8 +181,24 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
       const rows = width === 390 ? '[data-search-panel] [data-search-complete] [data-search-term] span' : '[data-results-search-dropdown] .search-suggestion__label:visible';
       await tab.locator(rows, { hasText: 'Bolo caro' }).waitFor({ timeout: 8000 });
       assert.deepEqual(await tab.locator(rows).allTextContents(), ['Bolo caro'], String(width));
-      // Categorias de serviço não aparecem aqui.
-      assert.equal(await tab.locator('[data-search-panel] .search-categories, [data-results-search-dropdown] [data-search-categories]').filter({ visible: true }).count(), 0);
+      assert.match(await field.getAttribute('placeholder'), /bolo/, String(width));
+      // Com o campo vazio aparecem as categorias de produto, com o desenho da loja; serviço, nenhum.
+      await field.fill('');
+      await field.click();
+      const drawings = tab.locator(width === 390 ? '[data-search-panel] .search-categories__item' : '[data-results-search-dropdown] .search-categories__item').filter({ visible: true });
+      await drawings.first().waitFor({ timeout: 8000 });
+      assert.deepEqual((await drawings.allTextContents()).map((text) => text.trim()), ['comidas', 'beleza'], String(width));
+      assert.match(await drawings.first().locator('img').getAttribute('src'), /categorias\/produtos\/comidas\.webp/);
+      await drawings.nth(1).click();
+      await tab.waitForURL((url) => url.searchParams.get('categoria') === 'beleza' && url.searchParams.get('area') === 'produtos', { timeout: 8000 });
+      await tab.waitForFunction(() => document.querySelector('[name="productCategory"]')?.value === 'beleza', null, { timeout: 12000 });
+      await tab.goto(base + '/resultados.html?area=produtos&q=forma');
+      await tab.waitForSelector('.results-grid .store-card', { timeout: 15000 });
+      await tab.evaluate(() => document.querySelector('.doke-document-preloader')?.remove());
+      await field.click();
+      await field.fill('');
+      await field.pressSequentially('bolo ca');
+      await tab.locator(rows, { hasText: 'Bolo caro' }).waitFor({ timeout: 8000 });
       await tab.locator(rows).first().click();
       await tab.waitForURL((url) => url.searchParams.get('q') === 'Bolo caro', { timeout: 8000 });
       assert.equal(new URL(tab.url()).searchParams.get('area'), 'produtos', String(width));

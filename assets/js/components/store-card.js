@@ -41,5 +41,9 @@
   // Só o que está à venda, do mais novo para o mais antigo.
   const onSale = (api) => api.from('products').select(products.columns).eq('review_status', 'approved').eq('paused', false);
 
-  root.KontratStoreCard = { create, onSale };
+  // Desenho 3D de cada categoria; '' é o "Tudo". Categoria nova, ainda sem desenho, usa o de "Outros".
+  const DRAWINGS = ['comidas', 'beleza', 'limpeza', 'casa', 'moda', 'artesanato', 'ferramentas', 'eletronicos', 'outros'];
+  const categoryImage = (id) => 'assets/images/categorias/produtos/' + (!id ? 'tudo' : DRAWINGS.includes(id) ? id : 'outros') + '.webp';
+
+  root.KontratStoreCard = { create, onSale, categoryImage };
 })(window);
