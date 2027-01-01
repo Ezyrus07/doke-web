@@ -9,7 +9,7 @@ assert.match(html, /orders-head__actions[\s\S]*?data-kind="agenda"[\s\S]*?data-o
 assert.doesNotMatch(page, /data-context-action|closePopover|filterCountNodes/);
 assert.match(page, /if \(secondary\) \{/);
 assert.match(read('assets/js/components/operational-event-toast.js'), /dataset\.page === 'pedidos'\) return null/);
-assert.match(read('assets/js/core/navigation-registry.js'), /'pedidos\.html': [^\n]*actions: \['search'\]/);
+assert.match(read('assets/js/core/navigation-registry.js'), /'pedidos\.html': [^\n]*actions: \['search', 'agenda'\]/);
 assert.doesNotMatch(read('assets/js/pages/pedidos/orders-action-panels.js'), /filtersPanel|openFilters/);
 assert.match(read('assets/js/pages/pedidos/orders-intelligence.js'), /Aguardando o cliente pagar/);
 console.log('PASS pedidos less clutter');

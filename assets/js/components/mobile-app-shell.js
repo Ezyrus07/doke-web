@@ -40,7 +40,7 @@
 
   /* Fallback-only presentation map. The navigation registry is the canonical runtime owner. */
   var FALLBACK_SHELL_PRESENTATION = {
-    pedidos: { leading: 'profile', actions: ['search'], inlineSearch: 'orders' },
+    pedidos: { leading: 'profile', actions: ['search', 'agenda'], inlineSearch: 'orders' },
     mensagens: { leading: 'profile', actions: ['search', 'notifications'] },
     notificacoes: { leading: 'profile', actions: ['search', 'filters'], inlineSearch: 'notifications' },
     comunidade: { leading: 'profile', actions: ['search', 'community-code', 'community-create'] },
@@ -422,6 +422,7 @@
     var renting = new URLSearchParams(window.location.search).get('ver') === 'aluguel';
     if (name === 'store-cart') return renting ? '' : '<a class="doke-mobile-shell__quick-action" href="produtos.html?ver=carrinho" aria-label="Carrinho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6"></path><circle cx="9.5" cy="19.5" r="1.3"></circle><circle cx="17" cy="19.5" r="1.3"></circle></svg></a>';
     if (name === 'store-sell') return '<a class="doke-mobile-shell__sell doke-btn doke-btn--success" href="vender-produto.html' + (renting ? '?tipo=aluguel' : '') + '">Anunciar</a>';
+    if (name === 'agenda') return '<button class="doke-mobile-shell__quick-action" type="button" data-shell-agenda aria-label="Agenda">' + ICONS.calendar + '</button>';
     if (name === 'wallet-search') return '<button class="doke-mobile-shell__quick-action" type="button" data-wallet-shell-search aria-label="Buscar no extrato">' + ICONS.search + '</button>';
     if (name === 'wallet-withdraw') return '<button class="doke-mobile-shell__quick-action" type="button" data-wallet-shell-withdraw aria-label="Sacar saldo">' + ICONS.withdraw + '</button>';
     return '';
@@ -803,6 +804,7 @@
     var agendaButton = shell.querySelector('[data-shell-agenda]');
     if (agendaButton) {
       agendaButton.addEventListener('click', function () {
+        if (clickFirst('.orders-head button[data-kind="agenda"]')) return;
         if (document.body && document.body.dataset.page === 'pedidos' && window.DokeOrdersAgenda && typeof window.DokeOrdersAgenda.toggle === 'function') {
           window.DokeOrdersAgenda.toggle();
           return;

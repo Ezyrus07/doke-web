@@ -80,7 +80,9 @@ function fake({ data, fail, hang }) {
     const agenda = tab.locator('[data-orders-agenda]');
     const chip = tab.getByRole('button', { name: 'Agenda' });
     assert.strictEqual(await agenda.isVisible(), false);
-    await chip.click();
+    // No celular a entrada é o ícone do cabeçalho, que aciona este botão.
+    assert.strictEqual(await tab.locator('.orders-head button[data-kind="agenda"]').isVisible(), false);
+    await tab.locator('.orders-head button[data-kind="agenda"]').dispatchEvent('click');
     // Dentro da agenda o mesmo botão é a saída, e os tipos de pedido saem da frente.
     const back = tab.getByRole('button', { name: 'Voltar aos pedidos' });
     await back.waitFor();
@@ -149,6 +151,8 @@ function fake({ data, fail, hang }) {
       await tab.waitForTimeout(300);
       await tab.screenshot({ path: process.env.SHOTS + '/agenda-' + name + '.png', fullPage: true });
     }
+    // Daqui em diante no computador, onde o botão Agenda fica na própria tela.
+    await tab.setViewportSize({ width: 1280, height: 900 });
     await back.click();
     assert.strictEqual(await agenda.isVisible(), false);
     assert.strictEqual(await chip.isVisible(), true);

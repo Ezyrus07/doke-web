@@ -69,8 +69,13 @@ const fake = ({ me, tables }) => {
       await page.locator('.orders-list .order-card:visible').first().waitFor({ timeout: 15000 });
       await page.waitForTimeout(800);
       if (width < 600) {
-        const edges = await page.evaluate(() => ['.orders-kind > *', '.orders-head .orders-filter > :first-child:not([hidden])', '.orders-list > .order-card'].map((q) => Math.round([...document.querySelectorAll(q)].find((n) => n.offsetWidth).getBoundingClientRect().left)));
-        assert.equal(new Set(edges).size, 1, 'abas, filtro e cartões começam na mesma margem: ' + edges);
+        // As abas começam na margem dos cartões e o filtro, na mesma linha, termina nela.
+        const edges = await page.evaluate(() => {
+          const box = (q) => document.querySelector(q).getBoundingClientRect();
+          const card = box('.orders-list > .order-card');
+          return [Math.round(box('.orders-kind > *').left - card.left), Math.round(box('.orders-head [data-orders-quick-filters]').right - card.right)];
+        });
+        assert.ok(edges.every((gap) => Math.abs(gap) <= 1), 'abas e filtro na margem dos cartões: ' + edges);
       }
       if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `pedidos_${size}.png`) });
       const state = await page.evaluate(() => {

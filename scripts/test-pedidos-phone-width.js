@@ -40,7 +40,10 @@ const root = path.resolve(__dirname, '..');
         const right = (node) => Math.round(node.getBoundingClientRect().right);
         const buttons = [...head.querySelectorAll('.orders-head__actions > *')];
         const select = head.querySelector('.orders-filter').lastElementChild;
+        const tops = [...head.querySelectorAll('.orders-side, .orders-head__actions > *, .orders-kind, .orders-filter')].filter((node) => node.getClientRects().length).map((node) => node.getBoundingClientRect().top + node.getBoundingClientRect().height / 2).sort((a, b) => a - b);
         return {
+          rows: tops.filter((top, index) => !index || top - tops[index - 1] > 20).length,
+          agendaInHead: head.querySelector('button[data-kind="agenda"]').getClientRects().length,
           past: [...head.querySelectorAll('.orders-side, .orders-kind, .orders-filter, .orders-head__actions > *')].filter((node) => right(node) > innerWidth - 8).map((node) => node.className.split(' ')[0] + ' ' + right(node)),
           heights: buttons.map((node) => Math.round(node.getBoundingClientRect().height)),
           select: Math.round(select.getBoundingClientRect().width),
@@ -53,6 +56,16 @@ const root = path.resolve(__dirname, '..');
         assert.ok(found.select >= 170, 'o filtro cabe o texto "Aguardando você"');
         assert.ok(found.sideScroll <= 0, 'sem rolagem para o lado');
       } catch (error) { failures.push(width + ': ' + error.message.split('\n')[0] + ' ' + JSON.stringify(found)); }
+      try {
+        assert.ok(found.rows <= (width >= 390 ? 2 : 3), 'no máximo duas linhas de controles');
+        assert.equal(found.agendaInHead, 0, 'a Agenda fica no topo, não ocupa uma linha');
+        const agenda = page.getByRole('button', { name: 'Agenda', exact: true });
+        assert.equal(await agenda.count(), 1, 'um botão de Agenda no cabeçalho');
+        await agenda.click({ timeout: 3000 });
+        // Sem os scripts da página, o conteúdo fica invisível aqui: vale o que mudou no botão.
+        const opened = await page.evaluate(() => { const button = document.querySelector('.orders-head button[data-kind="agenda"]'); return [button.textContent, getComputedStyle(button).display]; });
+        assert.ok(opened[0] === 'Voltar aos pedidos' && opened[1] !== 'none', 'dentro da agenda há como voltar: ' + opened);
+      } catch (error) { failures.push(width + ': ' + error.message.split('\n')[0] + ' ' + found.rows); }
       await context.close();
     }
   } finally { await browser.close(); server.close(); }

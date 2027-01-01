@@ -75,12 +75,22 @@
 @media (max-width: 760px) {
   .orders-title { display: none; }
   .orders-products { padding-inline: 16px; }
-  /* Sem o título, o botão da carteira divide a linha com as abas. */
-  /* Uma coisa por linha: filtro e botões lado a lado não cabiam e empurravam a página. */
-  .orders-head { grid-template-columns: minmax(0, 1fr); grid-template-areas: "side" "tabs" "filter" "actions"; padding-inline: 18px; }
-  .orders-head .orders-filter, .orders-head__actions { justify-self: stretch; }
+  /* Duas linhas: os lados com a carteira; o tipo com o filtro. A Agenda fica no cabeçalho. */
+  .orders-head { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; padding-inline: 18px; }
+  .orders-head .orders-side { order: -1; flex: 1 1 180px; }
+  /* Sem caixa em volta: botão escondido não deixa um vão na linha. */
+  .orders-head__actions { display: contents; }
+  .orders-head__actions > * { white-space: nowrap; }
+  /* Dentro da agenda, o botão de voltar aparece, na linha dele. */
+  .orders-head button[data-kind="agenda"] { display: none; }
+  .orders-page[data-kind="agenda"] .orders-head button[data-kind="agenda"] { display: inline-flex; }
+  .orders-head .orders-kind { flex: 0 0 auto; }
+  /* Fora da vista, mas no nome do botão para quem usa leitor de tela. */
+  .orders-kind__more { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .orders-head .orders-filter { position: relative; flex: 1 1 140px; min-inline-size: 0; }
   .orders-head .orders-filter .doke-select { flex: 1; min-inline-size: 0; }
-  .orders-head__actions > * { flex: 1; white-space: nowrap; }
+  /* Quantos esperam você, no canto do filtro, sem tomar largura. */
+  .orders-filter__waiting:not([hidden]) { position: absolute; inset-block-start: -6px; inset-inline-end: -4px; z-index: 1; }
 }
 .orders-page[data-kind="items"] :is(.orders-list, [data-orders-empty-state], [data-compare-proposals], [data-orders-hydration-skeleton="list"], [data-state-region]) { display: none; }
 .orders-page:not([data-active-filter="action"], [data-active-filter="cancelled"]) .orders-products .orders-product__card--cancelled,

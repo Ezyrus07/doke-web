@@ -141,7 +141,7 @@
     'inicio.html': { key: 'home', search: true, title: 'Início' },
     'resultados.html': { key: 'resultados', search: true, title: 'Resultados' },
     'detalhe-anuncio.html': { key: 'detalhe-anuncio', search: false, title: 'Anúncio', compactSearchButton: true, hideSearchBar: true, hideLocation: true, mobileShell: { leading: 'back', backHref: 'resultados.html', actions: [] } },
-    'pedidos.html': { key: 'pedidos', search: false, title: 'Pedidos', hideSearchBar: true, mobileShell: { leading: 'profile', actions: ['search'], inlineSearch: 'orders' } },
+    'pedidos.html': { key: 'pedidos', search: false, title: 'Pedidos', hideSearchBar: true, mobileShell: { leading: 'profile', actions: ['search', 'agenda'], inlineSearch: 'orders' } },
     'orcamento.html': { key: 'orcamento', search: false, title: 'Orçamento', mobileShell: { leading: 'back', backHref: 'pedidos.html', actions: [] } },
     'pagamento-profissional.html': { key: 'pagamento-profissional', search: false, title: 'Pagamento', compactSearchButton: true, hideSearchBar: true, hideLocation: true, mobileShell: { leading: 'back', backHref: 'pedidos.html', actions: [] } },
     'mensagens.html': { key: 'mensagens', search: false, title: 'Mensagens', mobileShell: { leading: 'profile', actions: ['search', 'notifications'] } },
@@ -414,7 +414,8 @@
       else link.removeAttribute('aria-current');
     });
     var label = scope.querySelector('[data-orders-kind-label]');
-    if (label) label.textContent = sales ? 'Vendas e aluguéis' : 'Compras e aluguéis';
+    // No celular só a primeira palavra aparece; o resto do nome continua no texto.
+    if (label) label.firstChild.nodeValue = sales ? 'Vendas' : 'Compras';
   }
 
   window.DokeNavigationRegistry = {
