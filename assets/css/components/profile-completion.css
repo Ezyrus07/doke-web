@@ -1,0 +1,4 @@
+/* Quanto falta no próprio perfil: a barra dos formulários guiados e um botão, numa linha só. */
+.profile-completion:not([hidden]) { display: flex; align-items: center; gap: var(--space-3, 12px); max-width: 560px; }
+.profile-completion .doke-guided-progress { flex: 1; padding: 0; }
+.profile-completion .doke-guided-progress__meta { justify-content: flex-start; }

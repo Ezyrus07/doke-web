@@ -97,6 +97,14 @@
     professionalEditorState.avatarUrl = clean(userProfile.avatarUrl);
     professionalEditorState.coverUrl = clean(userProfile.coverUrl);
     window.Doke.profilePresentation?.showCategory?.(fields, payload.services);
+    window.KontratProfileCompletion?.render(document.querySelector('[data-profile-completion]'), {
+      photo: userProfile.avatarUrl,
+      cover: userProfile.coverUrl,
+      about: clean(fields.shortBio || userProfile.bio),
+      category: clean(fields.mainCategory || fields.otherCategory),
+      city: city,
+      ads: (payload.services || []).some(function (service) { return service.status === 'active'; })
+    });
     // Mesma linha e mesma cor de borda que os visitantes veem.
     // A tela só aparece com ela, para o anel da foto não surgir depois.
     var trustReady = window.KontratTrustLine?.show(document.querySelector('[data-trust-line]'), userProfile.id || professionalProfile.userId || sessionUser.id, ['rating', 'since']);
