@@ -1123,7 +1123,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/ajuda-foundation.css?v=20261230-inicio-85"
   ],
   "/carteira.html": [
-    "assets/css/pages/carteira-foundation.css?v=20261230-inicio-85"
+    "assets/css/pages/carteira-foundation.css?v=20261230-inicio-90"
   ],
   "/admin.html": [
     "assets/css/components/profile-products.css?v=20261230-perfil-3",
@@ -1135,7 +1135,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/admin-order-operations.css?v=20261230-letra-1"
   ],
   "/comunidade.html": [
-    "assets/css/pages/comunidade-foundation.css?v=20261230-inicio-85",
+    "assets/css/pages/comunidade-foundation.css?v=20261230-inicio-90",
     "assets/css/pages/comunidade-ui-foundation.css?v=20261230-letra-1",
     "assets/css/pages/comunidade-post-shell-foundation.css?v=20261230-inicio-54"
   ],

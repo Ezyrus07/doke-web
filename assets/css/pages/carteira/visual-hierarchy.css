@@ -235,9 +235,9 @@ body[data-page="carteira"] .wallet-layout .wallet-empty-state {
   gap: 8px;
   padding: 20px 16px;
   min-height: 0;
-  border: 1px solid var(--doke-visual-border);
-  border-radius: var(--radius-base);
-  background: var(--wallet-muted-bg);
+  /* Já está dentro do cartão: sem uma segunda caixa em volta do aviso. */
+  border: 0;
+  background: transparent;
   box-shadow: none;
 }
 
