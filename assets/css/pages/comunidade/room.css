@@ -1697,20 +1697,46 @@ body[data-page="comunidade"] .community-room-skeleton {
     gap: 14px;
   }
 
-  body[data-page="comunidade"] .community-room-skeleton .community-room-skeleton__cover {
-    aspect-ratio: 3 / 1;
+  /* A entrada: capa reta de ponta a ponta, nome com foto e as salas, como a tela real. */
+  body[data-page="comunidade"] .community-room-skeleton .community-room-skeleton__home {
+    padding-block-start: env(safe-area-inset-top, 0px);
   }
 
-  body[data-page="comunidade"] .community-room-skeleton .community-room-skeleton__name {
-    inline-size: 60%;
-    block-size: 40px;
-    margin-inline: var(--doke-mobile-gutter, 14px);
-    border-radius: 12px;
+  body[data-page="comunidade"] .community-room-skeleton .community-room-skeleton__cover {
+    aspect-ratio: 3 / 1;
+    border-radius: 0;
+  }
+
+  body[data-page="comunidade"] .community-room-skeleton .community-room-skeleton__cover[hidden] {
+    display: none;
+  }
+
+  body[data-page="comunidade"] .community-room-skeleton .community-room-skeleton__head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-inline: var(--doke-mobile-gutter, 14px);
+  }
+
+  body[data-page="comunidade"] .community-room-skeleton .community-room-skeleton__head .community-room-skeleton__avatar {
+    inline-size: 42px;
+    block-size: 42px;
+  }
+
+  body[data-page="comunidade"] .community-room-skeleton .community-room-skeleton__rooms {
+    display: grid;
+    gap: 4px;
+    padding-inline: var(--doke-mobile-gutter, 14px);
+  }
+
+  body[data-page="comunidade"] .community-room-skeleton .community-room-skeleton__label {
+    inline-size: 56px;
+    block-size: 14px;
+    margin-block: 4px 8px;
   }
 
   body[data-page="comunidade"] .community-room-skeleton .community-room-skeleton__row {
     block-size: 52px;
-    margin-inline: var(--doke-mobile-gutter, 14px);
     border-radius: 16px;
   }
 

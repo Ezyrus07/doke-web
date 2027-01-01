@@ -514,7 +514,12 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const showRoomSkeleton = (visible, id) => {
     if (!roomSkeleton) return;
     // Membro no celular vai cair na entrada (capa e chats): o carregamento tem o mesmo formato.
-    if (visible) roomSkeleton.dataset.shape = phoneView.matches && !linkedChannel() && state.mine.some((item) => item.id === id) ? 'home' : 'chat';
+    if (visible) {
+      const mine = state.mine.find((item) => item.id === id);
+      roomSkeleton.dataset.shape = phoneView.matches && !linkedChannel() && mine ? 'home' : 'chat';
+      const cover = roomSkeleton.querySelector('.community-room-skeleton__cover');
+      if (cover) cover.hidden = !mine?.cover_url;
+    }
     roomSkeleton.hidden = !visible;
   };
 
