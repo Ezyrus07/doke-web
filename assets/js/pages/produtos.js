@@ -74,8 +74,12 @@
     function submit(api) {
       const term = search.value.trim();
       if (!term) { load(api); return; }
-      const next = new URLSearchParams({ area: 'produtos', q: term });
-      const carry = { modo: renting ? 'rent' : 'sale', categoria: filters.category || category, uf: filters.state, cidade: filters.city, ordem: filters.order };
+      openResults({ q: term }, filters.category || category);
+    }
+
+    function openResults(query, chosen) {
+      const next = new URLSearchParams({ area: 'produtos', ...query });
+      const carry = { modo: mode, categoria: chosen, uf: filters.state, cidade: filters.city, ordem: filters.order };
       Object.entries(carry).forEach(([key, value]) => { if (value) next.set(key, value); });
       if (filters.ways) next.set(filters.ways === 'offers_delivery' ? 'entrega' : 'retirada', '1');
       const url = 'resultados.html?' + next;
@@ -105,13 +109,20 @@
       if (renting) { offer.href = 'vender-produto.html?tipo=aluguel'; offer.textContent = 'Anunciar para alugar'; }
     }
 
-    function bind(api, button, id) {
-      button.addEventListener('click', () => {
-        category = id;
-        filters.category = '';
-        chips.querySelectorAll('button').forEach((other) => { other.setAttribute('aria-pressed', String(other === button)); other.classList.toggle('is-active', other === button); });
-        load(api);
+    // O filtro escolhe a categoria aqui na loja.
+    function select(api, id) {
+      category = id;
+      filters.category = '';
+      chips.querySelectorAll('button').forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.dataset.category === id));
+        button.classList.toggle('is-active', button.dataset.category === id);
       });
+      load(api);
+    }
+
+    // Tocar numa categoria abre os resultados dela, como no Início; "Tudo" é a própria loja.
+    function bind(api, button, id) {
+      button.addEventListener('click', () => (id ? openResults({}, id) : select(api, '')));
     }
 
     function chip(api, id, label) {
@@ -202,7 +213,8 @@
         filters,
         places: () => api.from('products').select('name,state,city,district').eq('review_status', 'approved').eq('paused', false).eq('mode', mode),
         search: () => submit(api),
-        pick: (id) => chips.querySelector('[data-category="' + id + '"]')?.click(),
+        pick: (id) => select(api, id),
+        show: (id) => openResults({}, id),
         categories: () => [...chips.querySelectorAll('[data-category]')].filter((button) => button.dataset.category)
           .map((button) => ({ id: button.dataset.category, name: button.textContent, on: button.getAttribute('aria-pressed') === 'true', image: button.querySelector('img').getAttribute('src') }))
       });

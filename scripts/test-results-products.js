@@ -192,6 +192,8 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
       await drawings.nth(1).click();
       await tab.waitForURL((url) => url.searchParams.get('categoria') === 'beleza' && url.searchParams.get('area') === 'produtos', { timeout: 8000 });
       await tab.waitForFunction(() => document.querySelector('[name="productCategory"]')?.value === 'beleza', null, { timeout: 12000 });
+      // Sem texto digitado, o título diz a categoria.
+      await tab.waitForFunction(() => [...document.querySelectorAll('h1, h2')].some((node) => node.textContent === 'beleza'), null, { timeout: 12000 });
       await tab.goto(base + '/resultados.html?area=produtos&q=forma');
       await tab.waitForSelector('.results-grid .store-card', { timeout: 15000 });
       await tab.evaluate(() => document.querySelector('.doke-document-preloader')?.remove());

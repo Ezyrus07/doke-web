@@ -65,7 +65,9 @@
     // A tela compartilhada escreve os textos dela; os de produtos vêm por cima.
     const show = (state, found, text) => {
       if (!present?.(found)) setResultsState(state);
-      title.textContent = query ? 'Resultados para “' + query + '”' : 'Produtos em destaque';
+      // Sem texto, o título diz a categoria escolhida.
+      const chosen = form.elements.productCategory;
+      title.textContent = query ? 'Resultados para “' + query + '”' : chosen.value ? chosen.selectedOptions[0].textContent : 'Produtos em destaque';
       description.textContent = text;
       count.textContent = String(found);
     };

@@ -101,9 +101,9 @@
     });
   }
 
-  /* form e input são o campo da Loja; categories() devolve [{ id, name, image }]; pick(id) filtra a lista;
+  /* form e input são o campo da Loja; categories() devolve [{ id, name, image }]; pick(id) filtra a lista, show(id) abre os resultados;
      search(termo) refaz a busca; filters guarda o que a janela de filtros escolheu e places lista onde há anúncios; api só vem quando há o que comprar de novo. */
-  function attach({ form, input, categories, pick, search, filters, places, api }) {
+  function attach({ form, input, categories, pick, show, search, filters, places, api }) {
     const parts = window.KontratSearchSections;
     let panel = null;
     let turn = 0;
@@ -216,7 +216,7 @@
         }
         if (target.dataset.category !== undefined) {
           input.value = '';
-          pick(target.dataset.category);
+          show(target.dataset.category);
         } else if (target.dataset.searchTerm) {
           input.value = target.dataset.searchTerm;
           remember(input.value);

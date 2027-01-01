@@ -68,8 +68,9 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
       assert.ok(drawings.every(([w, h, bottom]) => w === h && bottom <= b.y + b.height), JSON.stringify(drawings));
       if (shots && arrive === 'direto') await page.screenshot({ path: shots + '/busca-loja-1366.png' });
       await list(page).locator('.search-categories__item').nth(1).click();
-      await list(page).waitFor({ state: 'detached' });
-      assert.equal(await pressed(page), 'beleza');
+      await page.waitForURL(/resultados\.html\?area=produtos&modo=sale&categoria=beleza/);
+      await page.goto(base + '/produtos.html');
+      await ready(page);
       await field(page).click();
       // Escrevendo, as sugestões completam com o que há à venda; sem nada parecido, a lista sai da frente.
       const rows = list(page).locator('[data-search-complete] button');
@@ -79,8 +80,9 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
       assert.equal(await list(page).locator('.search-categories').isVisible(), false);
       await field(page).fill('bel');
       await rows.filter({ hasText: 'beleza' }).click();
-      await list(page).waitFor({ state: 'detached' });
-      assert.equal(await pressed(page), 'beleza');
+      await page.waitForURL(/resultados\.html\?area=produtos&modo=sale&categoria=beleza/);
+      await page.goto(base + '/produtos.html');
+      await ready(page);
       await field(page).click();
       await field(page).fill('xyz');
       await list(page).waitFor({ state: 'detached' });
@@ -131,8 +133,9 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
     assert.equal(await page.locator('.store-find__back').isVisible(), false);
     await field(page).click();
     await list(page).locator('.search-categories__item').first().click();
-    await list(page).waitFor({ state: 'detached' });
-    assert.equal(await pressed(page), 'comidas');
+    await page.waitForURL(/resultados\.html\?area=produtos&modo=sale&categoria=comidas/);
+    await page.goto(base + '/produtos.html');
+    await ready(page);
     await field(page).click();
     await field(page).fill('bolo ba');
     await list(page).locator('[data-search-complete] button').filter({ hasText: 'Bolo barato' }).click();
