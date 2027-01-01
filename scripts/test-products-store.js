@@ -114,7 +114,25 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
     await tab.locator('.store-card').first().waitFor();
     assert.deepStrictEqual(await tab.locator('.store-card strong').allTextContents(), ['Bolo']);
     assert.strictEqual(await tab.locator('.store-card a').getAttribute('href'), 'produto.html?id=Bolo');
-    assert.match(await tab.locator('.store-card').textContent(), /9,00.*10,00-10%.*Bolo.*Retirada ou entrega · Salvador/s);
+    // Cartão curto: retira e entrega é o comum, então embaixo vai só a cidade.
+    assert.match(await tab.locator('.store-card').textContent(), /9,00.*10,00-10%.*Bolo.*Salvador/s);
+    assert.doesNotMatch(await tab.locator('.store-card').textContent(), /Retirada/);
+    // No celular estreito: preço e preço antigo na mesma linha, desconto sobre a foto, cidade numa linha.
+    const phone = await open('/produtos.html', { viewer: null }, ['components/profile-products.js', 'components/store-card.js', 'pages/produtos.js'], 360);
+    await phone.locator('.store-card').first().waitFor();
+    const card = await phone.locator('.store-card').first().evaluate((node) => {
+      const box = (selector) => node.querySelector(selector).getBoundingClientRect();
+      const price = node.querySelector('.profile-products__link > span:not(.store-card__media)');
+      // Com um preço só: o "A partir de" de quem tem vários pode usar a segunda linha.
+      if (price.firstChild.textContent.startsWith('A partir')) price.firstChild.textContent = price.firstChild.textContent.replace('A partir de ', '');
+      return { lines: price.getBoundingClientRect().height / parseFloat(getComputedStyle(price).lineHeight),
+        off: box('.product-price__off').bottom <= box('.store-card__media').bottom && box('.product-price__off').top >= box('.store-card__media').top,
+        white: node.getBoundingClientRect().bottom - box('.store-card__media').bottom };
+    });
+    assert.ok(card.lines < 1.5, 'preço numa linha: ' + card.lines);
+    assert.ok(card.off, 'desconto sobre a foto');
+    assert.ok(card.white < 110, 'parte branca curta: ' + card.white);
+    await phone.close();
     if (shots) await tab.screenshot({ path: shots + '/loja.png' });
     // Aluguel tem aba própria: a loja não mistura, e lá só aparece o que se aluga.
     assert.strictEqual(await tab.getByRole('link', { name: 'Aluguel', exact: true }).getAttribute('href'), 'produtos.html?ver=aluguel');

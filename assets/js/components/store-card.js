@@ -32,7 +32,8 @@
     if (row.mode === 'rent') media.append(rentTag());
     else if (stock <= 1) media.append(node('small', 'store-card__tag', stock ? 'Última unidade' : 'Esgotado'));
     link.prepend(media);
-    link.append(node('small', '', [products.waysOf(row, ' ou '), row.city].filter(Boolean).join(' · ')));
+    // Retirar e receber é o comum: só se avisa quando há um jeito só.
+    link.append(node('small', '', [row.offers_pickup !== row.offers_delivery && products.waysOf(row, ' ou '), row.city].filter(Boolean).join(' · ')));
     item.append(link);
     return item;
   }
