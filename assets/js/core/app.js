@@ -1143,7 +1143,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/comunidade-interna-foundation.css?v=20261230-inicio-103"
   ],
   "/produtos.html": [
-    "assets/css/pages/produtos-foundation.css?v=20261230-inicio-107",
+    "assets/css/pages/produtos-foundation.css?v=20261230-inicio-109",
     "assets/css/components/cart.css?v=20261230-inicio-31",
     "assets/css/components/product-orders.css?v=20261230-inicio-87",
     "assets/css/components/overlays/test-payment-dialog.css?v=20261230-uma-versao-1"

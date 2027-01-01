@@ -23,9 +23,10 @@
   const MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a2.8 2.8 0 0 0-2.8 2.8v4.2a2.8 2.8 0 1 0 5.6 0V7.8A2.8 2.8 0 0 0 12 5Z"/><path d="M7.8 11.4a4.2 4.2 0 1 0 8.4 0"/><path d="M12 17v2.2"/><path d="M9.6 19.2h4.8"/></svg>';
   const SLIDERS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h14M5 12h14M5 17.5h14"/><circle cx="9" cy="6.5" r="1.75"/><circle cx="15" cy="12" r="1.75"/><circle cx="11" cy="17.5" r="1.75"/></svg>';
   const FILTERS = [
-    ['order', 'Ordenar por', [['', 'Mais novos'], ['low', 'Menor preço'], ['high', 'Maior preço']]],
-    ['ways', 'Como receber', [['', 'Tanto faz'], ['offers_delivery', 'Entrega'], ['offers_pickup', 'Retirada']]]
+    ['order', [['', 'Mais novos'], ['low', 'Menor preço'], ['high', 'Maior preço']]],
+    ['ways', [['', 'Tanto faz'], ['offers_delivery', 'Entrega'], ['offers_pickup', 'Retirada']]]
   ];
+  const NAMES = ['state', 'city', 'district', 'order', 'ways'];
 
   function tool(parts, className, label, attribute, icon) {
     const button = parts.node('button', 'store__search-tool doke-icon-btn doke-icon-btn--flat ' + className);
@@ -64,53 +65,98 @@
     form.append(button);
   }
 
-  // Janela de filtros: filters é o que está valendo; apply refaz a lista.
-  function filtering(parts, form, filters, apply) {
+  // Janela de filtros no desenho da de Resultados. filters é o que está valendo; places lista onde há anúncios.
+  function filtering(parts, form, { filters, categories, pick, places, apply }) {
     const button = tool(parts, 'store__search-filter', 'Filtrar produtos', 'data-store-filter', SLIDERS);
     form.append(button);
+    const input = form.querySelector('input');
     let dialog = null;
+    let rows = [];
+
+    const options = (select, first, values, chosen) => {
+      select.replaceChildren(new Option(first, ''), ...values.map(([value, label]) => new Option(label, value)));
+      select.value = values.some(([value]) => value === chosen) ? chosen : '';
+    };
+    // Cidade depende do estado, e bairro depende da cidade.
+    function fill(chosen) {
+      const fields = dialog.querySelector('form').elements;
+      const unique = (list, key) => [...new Set(list.map((row) => row[key]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR')).map((value) => [value, value]);
+      options(fields.state, 'Qualquer estado', unique(rows, 'state'), chosen.state);
+      const inState = rows.filter((row) => !fields.state.value || row.state === fields.state.value);
+      options(fields.city, 'Qualquer cidade', unique(inState, 'city'), chosen.city);
+      const inCity = inState.filter((row) => !fields.city.value || row.city === fields.city.value);
+      options(fields.district, 'Qualquer bairro', unique(inCity, 'district'), chosen.district);
+      window.DokeUiSelect?.refresh(dialog);
+    }
 
     function build() {
-      dialog = parts.node('dialog', 'doke-system-dialog');
+      const field = (name, label) => '<label class="store-filters__field"><span>' + label + '</span><select name="' + name + '" data-ui-select></select></label>';
+      dialog = parts.node('dialog', 'doke-system-dialog store-filters');
       dialog.setAttribute('data-store-filters', '');
       dialog.setAttribute('aria-labelledby', 'kontrat-store-filters');
       dialog.innerHTML = '<form class="doke-system-dialog__surface" method="dialog">'
-        + '<header class="doke-system-dialog__header"><h2 class="doke-system-dialog__title" id="kontrat-store-filters">Filtros</h2>'
+        + '<header class="doke-system-dialog__header"><h2 class="doke-system-dialog__title" id="kontrat-store-filters">Refinar busca</h2>'
         + '<button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" aria-label="Fechar" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></header>'
-        + FILTERS.map(([name, label, options]) => '<label class="store-filters__field"><span>' + label + '</span><select class="doke-input" name="' + name + '" data-doke-select>'
-          + options.map(([value, text]) => '<option value="' + value + '">' + text + '</option>').join('') + '</select></label>').join('')
-        + '<footer class="doke-system-dialog__actions"><button class="doke-btn doke-btn--tonal doke-btn--pill" type="button" data-clear>Limpar</button>'
-        + '<button class="doke-btn doke-btn--primary doke-btn--pill" type="submit">Ver resultados</button></footer></form>';
+        + '<fieldset class="store-filters__categories"><legend>Categorias</legend><div data-chips></div></fieldset>'
+        + '<div class="store-filters__place">' + field('state', 'Estado') + field('city', 'Cidade') + field('district', 'Bairro') + '</div>'
+        + field('order', 'Ordenar por') + field('ways', 'Como receber')
+        + '<footer class="store-filters__actions"><button class="doke-btn doke-btn--primary" type="submit">Aplicar</button>'
+        + '<button class="doke-btn doke-btn--tonal" type="button" data-clear>Limpar</button></footer></form>';
       const fields = dialog.querySelector('form');
+      FILTERS.forEach(([name, choices]) => fields.elements[name].append(...choices.map(([value, label]) => new Option(label, value))));
+      const chosenPlace = () => ({ state: fields.elements.state.value, city: fields.elements.city.value, district: fields.elements.district.value });
+      ['state', 'city'].forEach((name) => fields.elements[name].addEventListener('change', () => fill(chosenPlace())));
+      // Tocar de novo na categoria marcada desmarca.
+      fields.querySelector('[data-chips]').addEventListener('click', (event) => {
+        const chip = event.target.closest('button');
+        if (!chip) return;
+        const on = chip.getAttribute('aria-pressed') !== 'true';
+        fields.querySelectorAll('[data-chips] button').forEach((other) => other.setAttribute('aria-pressed', String(on && other === chip)));
+      });
       const done = () => {
-        FILTERS.forEach(([name]) => { filters[name] = fields.elements[name].value; });
-        button.setAttribute('aria-pressed', String(FILTERS.some(([name]) => filters[name])));
+        NAMES.forEach((name) => { filters[name] = fields.elements[name].value; });
+        const category = fields.querySelector('[data-chips] [aria-pressed="true"]')?.value || '';
+        const was = categories().find((item) => item.on)?.id || '';
         dialog.close();
+        if (category !== was) pick(category);
+        filters.category = category;
+        button.setAttribute('aria-pressed', String(Boolean(category) || NAMES.some((name) => filters[name])));
         apply();
       };
       fields.addEventListener('submit', (event) => { event.preventDefault(); done(); });
       fields.querySelector('[data-close]').addEventListener('click', () => dialog.close());
-      fields.querySelector('[data-clear]').addEventListener('click', () => { FILTERS.forEach(([name]) => { fields.elements[name].value = ''; }); done(); });
+      fields.querySelector('[data-clear]').addEventListener('click', () => {
+        NAMES.forEach((name) => { fields.elements[name].value = ''; });
+        fields.querySelectorAll('[data-chips] button').forEach((chip) => chip.setAttribute('aria-pressed', 'false'));
+        done();
+      });
     }
 
-    button.addEventListener('click', () => {
+    button.addEventListener('click', async () => {
       if (!dialog) build();
+      const fields = dialog.querySelector('form').elements;
       // A janela mora na página: trocar de página leva junto.
       form.closest('[data-store]').append(dialog);
-      FILTERS.forEach(([name]) => {
-        const select = dialog.querySelector('[name="' + name + '"]');
-        select.value = filters[name] || '';
-        select.dispatchEvent(new Event('change', { bubbles: true }));
-      });
+      dialog.querySelector('[data-chips]').replaceChildren(...categories().map((item) => {
+        const chip = parts.node('button', 'store-filters__chip', item.name);
+        chip.type = 'button';
+        chip.value = item.id;
+        chip.setAttribute('aria-pressed', String(Boolean(item.on)));
+        return chip;
+      }));
+      FILTERS.forEach(([name]) => { fields[name].value = filters[name] || ''; });
+      fill(filters);
       input.blur();
       dialog.showModal();
+      if (rows.length) return;
+      const { data } = await places();
+      if (data?.length) { rows = data; fill(filters); }
     });
-    const input = form.querySelector('input');
   }
 
   /* form e input são o campo da Loja; categories() devolve [{ id, name, image }]; pick(id) filtra a lista;
-     search(termo) refaz a busca; filters guarda a ordem e a entrega escolhidas; api só vem quando há o que comprar de novo. */
-  function attach({ form, input, categories, pick, search, filters, api }) {
+     search(termo) refaz a busca; filters guarda o que a janela de filtros escolheu e places lista onde há anúncios; api só vem quando há o que comprar de novo. */
+  function attach({ form, input, categories, pick, search, filters, places, api }) {
     const parts = window.KontratSearchSections;
     let panel = null;
     let turn = 0;
@@ -121,7 +167,7 @@
     back.innerHTML = BACK;
     form.prepend(back);
     voice(parts, form, input);
-    filtering(parts, form, filters, () => { close(); search(); });
+    filtering(parts, form, { filters, categories, pick, places, apply: () => { close(); search(); } });
 
     function close() {
       turn += 1;

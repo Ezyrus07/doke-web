@@ -34,7 +34,7 @@
     const renting = new URLSearchParams(root.location.search).get('ver') === 'aluguel';
     const mode = renting ? 'rent' : 'sale';
     let category = '';
-    const filters = { order: '', ways: '' };
+    const filters = { category: '', state: '', city: '', district: '', order: '', ways: '' };
     // Preço que se paga: a diária no aluguel, a opção mais barata na Loja.
     const priceOf = (row) => renting ? row.rental_day_cents
       : products.withDiscount(Math.min(...(row.product_variants || []).map((variant) => variant.price_cents)), row.discount_percent);
@@ -54,8 +54,9 @@
       // No celular as categorias saem durante a busca, então a procura é em tudo.
       const wholeStore = typed && root.matchMedia('(max-width: 760px)').matches;
       list.closest('[data-store]')?.classList.toggle('is-searching', Boolean(typed));
-      if (category && !wholeStore) query = query.eq('category_id', category);
+      if (category && (!wholeStore || filters.category)) query = query.eq('category_id', category);
       if (filters.ways) query = query.eq(filters.ways, true);
+      ['state', 'city', 'district'].forEach((key) => { if (filters[key]) query = query.eq(key, filters[key]); });
       // % e _ são curingas na busca: quem digita quer o texto mesmo.
       const term = search.value.trim().replace(/[\\%_]/g, '\\$&');
       if (term) query = query.ilike('name', '%' + term + '%');
@@ -74,7 +75,7 @@
       list.removeAttribute('aria-busy');
       status.textContent = '';
       title.textContent = term ? 'Resultados' : names.get(category) || (renting ? 'Para alugar' : 'Chegaram agora');
-      showEmpty(data.length ? '' : term || filters.ways ? 'search' : category ? 'category' : 'store');
+      showEmpty(data.length ? '' : term || filters.ways || filters.state ? 'search' : category ? 'category' : 'store');
     }
 
     // Sem resposta, o desenho de carregamento sai junto.
@@ -102,6 +103,7 @@
     function bind(api, button, id) {
       button.addEventListener('click', () => {
         category = id;
+        filters.category = '';
         chips.querySelectorAll('button').forEach((other) => { other.setAttribute('aria-pressed', String(other === button)); other.classList.toggle('is-active', other === button); });
         load(api);
       });
@@ -193,10 +195,11 @@
         input: search,
         api: renting ? null : api,
         filters,
+        places: () => api.from('products').select('state,city,district').eq('review_status', 'approved').eq('paused', false).eq('mode', mode),
         search: () => load(api),
         pick: (id) => chips.querySelector('[data-category="' + id + '"]')?.click(),
         categories: () => [...chips.querySelectorAll('[data-category]')].filter((button) => button.dataset.category)
-          .map((button) => ({ id: button.dataset.category, name: button.textContent, image: button.querySelector('img').getAttribute('src') }))
+          .map((button) => ({ id: button.dataset.category, name: button.textContent, on: button.getAttribute('aria-pressed') === 'true', image: button.querySelector('img').getAttribute('src') }))
       });
       let timer = 0;
       search.addEventListener('input', () => { root.clearTimeout(timer); timer = root.setTimeout(() => load(api), 300); });
