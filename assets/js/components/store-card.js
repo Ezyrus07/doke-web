@@ -12,6 +12,14 @@
     return element;
   }
 
+  // Aluguel precisa saltar aos olhos: senão parece preço de venda.
+  function rentTag() {
+    const tag = node('small', 'store-card__tag store-card__tag--rent');
+    tag.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"></rect><path d="M8 2v4M16 2v4M3 10h18"></path></svg>';
+    tag.append('Aluguel');
+    return tag;
+  }
+
   // Quem vende aparece na página do produto.
   function create(row, urls) {
     const item = node('article', 'store-card');
@@ -21,7 +29,7 @@
     const image = link.querySelector('img');
     if (image) media.append(image);
     const stock = products.stockOf(row);
-    if (row.mode === 'rent') media.append(node('small', 'store-card__tag', 'Aluguel'));
+    if (row.mode === 'rent') media.append(rentTag());
     else if (stock <= 1) media.append(node('small', 'store-card__tag', stock ? 'Última unidade' : 'Esgotado'));
     link.prepend(media);
     link.append(node('small', '', [products.waysOf(row, ' ou '), row.city].filter(Boolean).join(' · ')));

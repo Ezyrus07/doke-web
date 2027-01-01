@@ -1102,7 +1102,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/components/search-panel.css?v=20261230-inicio-122",
     "assets/css/components/search-ai.css?v=20261230-inicio-125",
     "assets/css/components/profile-products.css?v=20261230-inicio-97",
-    "assets/css/components/store-card.css?v=20261230-inicio-18",
+    "assets/css/components/store-card.css?v=20261230-inicio-137",
     "assets/css/pages/home/products-row.css?v=20261230-inicio-18",
     "assets/css/pages/search-results.css?v=20261230-inicio-131"
   ],
@@ -1119,7 +1119,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/notificacoes-foundation.css?v=20261230-inicio-136"
   ],
   "/ia.html": [
-    "assets/css/pages/ia-foundation.css?v=20261230-inicio-136"
+    "assets/css/pages/ia-foundation.css?v=20261230-inicio-137"
   ],
   "/novidades.html": [
     "assets/css/pages/novidades-foundation.css?v=20261230-inicio-136"
@@ -1148,7 +1148,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/comunidade-interna-foundation.css?v=20261230-inicio-136"
   ],
   "/produtos.html": [
-    "assets/css/pages/produtos-foundation.css?v=20261230-inicio-136",
+    "assets/css/pages/produtos-foundation.css?v=20261230-inicio-137",
     "assets/css/components/cart.css?v=20261230-inicio-31",
     "assets/css/components/product-orders.css?v=20261230-inicio-87",
     "assets/css/components/overlays/test-payment-dialog.css?v=20261230-uma-versao-1"
@@ -1165,7 +1165,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
   "/detalhe-anuncio.html": [
     "assets/css/pages/marketplace-detail-foundation.css?v=20261230-inicio-136",
     "assets/css/components/profile-products.css?v=20261230-inicio-97",
-    "assets/css/components/store-card.css?v=20261230-inicio-18",
+    "assets/css/components/store-card.css?v=20261230-inicio-137",
     "assets/css/pages/home/products-row.css?v=20261230-inicio-18"
   ]
 };
@@ -1230,7 +1230,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/search/ai-search.js?v=20261230-ia-1",
     "assets/js/components/voice-search.js?v=20261230-inicio-117",
     "assets/js/components/profile-products.js?v=20261230-perfil-2",
-    "assets/js/components/store-card.js?v=20261229-aluguel-v1",
+    "assets/js/components/store-card.js?v=20261230-inicio-137",
     "assets/js/components/search-guide.js?v=20261230-inicio-126",
     "assets/js/components/search-guide-products.js?v=20261230-inicio-120",
     "assets/js/pages/ia.js?v=20261230-inicio-127"
@@ -1288,7 +1288,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
   ],
   "/detalhe-anuncio.html": [
     "assets/js/components/profile-products.js?v=20261230-perfil-2",
-    "assets/js/components/store-card.js?v=20261229-aluguel-v1",
+    "assets/js/components/store-card.js?v=20261230-inicio-137",
     "assets/js/pages/home/products-row.js?v=20261230-inicio-1",
     "assets/js/pages/detalhe-anuncio.js?v=20261230-inicio-29"
   ],

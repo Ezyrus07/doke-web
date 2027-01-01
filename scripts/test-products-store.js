@@ -121,6 +121,10 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
     const rent = await open('/produtos.html?ver=aluguel', { viewer: null }, ['components/profile-products.js', 'components/store-card.js', 'pages/produtos.js'], 390);
     await rent.locator('.store-card').first().waitFor();
     assert.deepStrictEqual(await rent.locator('.store-card strong').allTextContents(), ['Furadeira']);
+    // A etiqueta de aluguel salta: calendário e fundo verde, diferente das outras.
+    const tag = rent.locator('.store-card__tag').first();
+    assert.strictEqual(await tag.locator('svg').count(), 1);
+    assert.strictEqual(await tag.evaluate((node) => getComputedStyle(node).backgroundColor), 'rgb(15, 111, 100)');
     assert.strictEqual(await rent.locator('[data-store-title]').textContent(), 'Para alugar');
     assert.strictEqual(await rent.locator('.store-tabs [aria-current="page"]').textContent(), 'Aluguel');
     assert.strictEqual(await rent.locator('.store__sell').getAttribute('href'), 'vender-produto.html?tipo=aluguel');
