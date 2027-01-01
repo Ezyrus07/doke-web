@@ -256,6 +256,20 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
     assert.strictEqual((await page.textContent('[data-results-title]')).trim(), 'Usuários para "limpeza"');
     await page.close();
 
+    // Quadrados das categorias grandes o bastante para tocar com folga.
+    for (const [width, size] of [[390, 64], [1280, 90]]) {
+      page = await open(browser, origin, { width });
+      assert.strictEqual(await page.$eval('.home-catégory__icon', (node) => Math.round(node.getBoundingClientRect().width)), size, 'categoria em ' + width);
+      await page.close();
+    }
+
+    // A etiqueta da categoria escolhida leva o desenho dela.
+    page = await open(browser, origin, { width: 1280 });
+    await page.goto(`${origin}/resultados.html?category=${encodeURIComponent('Elétrica')}`, { waitUntil: 'load' });
+    await page.waitForSelector('.results-active-chip[data-filter-key="categories"] img', { state: 'attached', timeout: 20000 });
+    assert.ok((await page.getAttribute('.results-active-chip[data-filter-key="categories"] img', 'src')).includes('categorias/eletrica.webp'));
+    await page.close();
+
     // A lista do computador só tem o que serve: sem etiqueta em cada linha nem botões soltos.
     page = await open(browser, origin, { width: 1280 });
     await page.click('#main-site-search');

@@ -19,7 +19,7 @@
 .store .profile-products__list:empty { display: none; }
 /* Mesmo formato das categorias do Início: quadrado com o desenho e o nome embaixo. */
 .store__category { display: grid; flex: 0 0 auto; justify-items: center; align-content: start; gap: 7px; width: 94px; padding: 0; border: 0; background: none; color: var(--color-text-muted); font: inherit; font-size: .75rem; font-weight: var(--k-semibold); line-height: 1.15; cursor: pointer; }
-.store__category-icon { display: grid; place-items: center; width: 70px; height: 70px; border: 0; border-radius: 16px; background: var(--k-surface); box-shadow: 0 3px 12px rgba(24, 75, 118, .067); }
+.store__category-icon { display: grid; place-items: center; width: 90px; height: 90px; border: 0; border-radius: 16px; background: var(--k-surface); box-shadow: 0 3px 12px rgba(24, 75, 118, .067); }
 .store__category-icon img { width: 66%; height: 66%; object-fit: contain; }
 .store__category.is-active { color: var(--color-primary, #2a5f90); }
 .store__category.is-active .store__category-icon { border-color: transparent; background: var(--color-search-bg, #dce9f8); }
@@ -52,7 +52,7 @@
 .product-skeleton__text { --doke-skeleton-line-height: 13px; }
 .product-view__related { display: grid; gap: 16px; min-width: 0; }
 @media (max-width: 760px) {
-  .store { gap: 16px; }
+  .store { gap: 16px; padding-bottom: 32px; }
   /* No celular a busca segue o campo do Início, e carrinho e anunciar ficam na mesma linha. */
   .store__top { gap: 8px; }
   .store__search { gap: 6px; min-height: 0; padding: 0 8px 0 6px; border-radius: var(--radius-md); }
@@ -69,8 +69,8 @@
   .store__categories-rail { display: block; }
   .store__arrow { display: none; }
   .store__categories { gap: 14px; }
-  .store__category { width: 58px; }
-  .store__category-icon { width: 52px; height: 52px; border: 1px solid rgba(36, 88, 135, .094); border-radius: 17px; box-shadow: none; }
+  .store__category { width: 70px; }
+  .store__category-icon { width: 64px; height: 64px; border: 1px solid rgba(36, 88, 135, .094); border-radius: 17px; box-shadow: none; }
   .store .profile-products__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; }
 }
 /* No celular, carrinho e anunciar vão para o topo, ao lado do título. */

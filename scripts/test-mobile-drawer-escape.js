@@ -42,6 +42,16 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
       };
     });
     assert.deepStrictEqual(menu, { injected: 0, name: '<img/src=x>', initials: '<b>' });
+
+    // Quem tem foto aparece com ela nos dois círculos: o do topo e o do menu.
+    const photo = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/>';
+    await page.evaluate((url) => {
+      window.Doke.session.getCurrentUser = () => ({ id: 'u1', role: 'client', name: 'Ana Silva', avatarUrl: url });
+      document.dispatchEvent(new CustomEvent('doke:auth-session-change'));
+    }, photo);
+    for (const circle of ['.doke-mobile-shell__avatar', '[data-mobile-drawer-authority="canonical"] .home-mobile-drawer__avatar']) {
+      assert.strictEqual(await page.evaluate((selector) => document.querySelector(selector)?.querySelector('img')?.getAttribute('src'), circle), photo, circle);
+    }
   } finally {
     await browser.close();
     server.close();

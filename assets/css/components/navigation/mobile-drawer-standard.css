@@ -184,6 +184,7 @@ body.doke-mobile-drawer-open {
 
 .home-mobile-drawer.doke-global-mobile-drawer[data-mobile-drawer-authority="canonical"] .home-mobile-drawer__avatar {
   width: 42px;
+  overflow: hidden;
   height: 42px;
   min-width: 42px;
   border-radius: 50%;
@@ -196,6 +197,12 @@ body.doke-mobile-drawer-open {
   letter-spacing: -0.04em;
   background: linear-gradient(135deg, #1678d7 0%, #2fbea6 100%);
   box-shadow: 0 8px 18px rgba(31, 147, 184, 0.20);
+}
+
+.home-mobile-drawer.doke-global-mobile-drawer[data-mobile-drawer-authority="canonical"] .home-mobile-drawer__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .home-mobile-drawer.doke-global-mobile-drawer[data-mobile-drawer-authority="canonical"] .home-mobile-drawer__profile-copy {

@@ -245,6 +245,15 @@
     icon.setAttribute('aria-hidden', 'true');
     icon.textContent = '×';
 
+    // A categoria leva o mesmo desenho do Início; sem desenho (Montagem), fica só o nome.
+    if (chip.key === 'categories') {
+      var drawing = root.document.createElement('img');
+      drawing.className = 'results-active-chip__drawing';
+      drawing.alt = '';
+      drawing.addEventListener('error', function () { drawing.remove(); }, { once: true });
+      drawing.src = 'assets/images/categorias/' + chip.value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase() + '.webp';
+      button.appendChild(drawing);
+    }
     button.appendChild(label);
     button.appendChild(icon);
     groupItems.appendChild(button);

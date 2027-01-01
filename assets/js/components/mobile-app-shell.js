@@ -156,8 +156,19 @@
     return {
       logged: logged,
       firstName: logged ? firstName(displayName || 'Usuário Kontrat') : 'Entrar',
-      initials: logged ? truncateText(user.initials || user.avatarInitials || getInitials(displayName), 3) : 'K'
+      initials: logged ? truncateText(user.initials || user.avatarInitials || getInitials(displayName), 3) : 'K',
+      photo: logged ? (user.profile && user.profile.avatarUrl) || user.avatarUrl || user.avatar || '' : ''
     };
+  }
+
+  function paintAvatar(node, account) {
+    node.textContent = account.initials;
+    if (!account.photo) return;
+    var image = document.createElement('img');
+    image.alt = '';
+    image.addEventListener('error', function () { node.textContent = account.initials; }, { once: true });
+    image.src = account.photo;
+    node.replaceChildren(image);
   }
 
   function shellProfileTitle(cfg) {
@@ -523,7 +534,7 @@
       var account = accountState();
       var avatar = shell.querySelector('.doke-mobile-shell__avatar');
       var hello = shell.querySelector('.doke-mobile-shell__hello');
-      if (avatar) avatar.textContent = account.initials;
+      if (avatar) paintAvatar(avatar, account);
       if (hello) hello.textContent = shellProfileTitle(cfg);
     }
 

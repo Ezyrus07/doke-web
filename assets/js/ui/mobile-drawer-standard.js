@@ -157,6 +157,7 @@
     var user = currentUser();
     var logged = Boolean(user && user.id);
     var fullName = logged ? normalizeText(user.name || user.fullName || user.email || 'Usuário Kontrat') : 'Entrar na Kontrat';
+    var photo = logged ? (user.profile && user.profile.avatarUrl) || user.avatarUrl || user.avatar || '' : '';
     var registry = window.DokeNavigationRegistry;
     var profileHref = logged && registry && typeof registry.getOwnerProfileUrl === 'function'
       ? registry.getOwnerProfileUrl(user)
@@ -167,10 +168,11 @@
       name: logged ? firstName(fullName) : 'Entrar',
       role: logged ? (ROLE_LABELS[user.role] || user.roleLabel || 'Conta') : 'Conta Kontrat',
       initials: logged ? truncateText(user.initials || user.avatarInitials || getInitials(fullName), 3) : 'K',
+      photo: photo,
       profileHref: profileHref,
       actionHref: logged ? '' : 'auth/login.html',
       actionLabel: logged ? 'Sair' : 'Entrar',
-      signature: [logged ? '1' : '0', fullName, user && user.role || '', user && (user.initials || user.avatarInitials) || ''].join('|')
+      signature: [logged ? '1' : '0', fullName, user && user.role || '', user && (user.initials || user.avatarInitials) || '', photo].join('|')
     };
   }
 
@@ -353,6 +355,17 @@
     });
   }
 
+  function paintPhoto(drawer) {
+    var account = accountState();
+    var node = drawer.querySelector('.home-mobile-drawer__avatar');
+    if (!node || !account.photo) return;
+    var image = document.createElement('img');
+    image.alt = '';
+    image.addEventListener('error', function () { node.textContent = account.initials; }, { once: true });
+    image.src = account.photo;
+    node.replaceChildren(image);
+  }
+
   function ensureDrawer() {
     var drawer = document.querySelector('[data-mobile-drawer-authority="canonical"]');
     if (!drawer) {
@@ -371,6 +384,7 @@
       drawer.setAttribute('hidden', '');
     }
     drawer.innerHTML = markup();
+    paintPhoto(drawer);
     syncActive(drawer);
     return drawer;
   }
@@ -395,6 +409,7 @@
     if (!drawer) return null;
     var wasOpen = drawer.classList.contains('is-open');
     drawer.innerHTML = markup();
+    paintPhoto(drawer);
     drawer.className = 'home-mobile-drawer doke-global-mobile-drawer' + (wasOpen ? ' is-open' : '');
     drawer.hidden = !wasOpen;
     if (wasOpen) drawer.removeAttribute('hidden');
