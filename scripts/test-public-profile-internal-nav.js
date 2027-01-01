@@ -17,7 +17,7 @@ const tables = {
   user_profiles: [{ user_id: CLIENT, username: 'ana', display_name: 'Ana Souza' }, ...people.map(([user_id, k]) => ({ user_id, username: 'pessoa' + k, display_name: 'Pessoa ' + k, bio: 'Apresentação de ' + k, city: 'Santos', state: 'SP' }))],
   public_profile_role_projection: [{ user_id: CLIENT, role: 'client' }, ...people.map(([user_id]) => ({ user_id, role: 'professional' }))],
   public_professional_profile_projection: people.map(([user_id, k]) => ({ user_id, status: 'active', setup_status: 'active', verification_status: 'verified', short_bio: 'Apresentação de ' + k, completed_orders_count: 3 })),
-  services: people.map(([user_id, k], n) => ({ id: id(5 + n), external_id: id(5 + n), professional_id: user_id, provider_id: user_id, title: 'Anúncio de ' + k, status: 'active', category: 'Pintura', metadata: {}, created_at: '2026-12-01T12:00:00Z' }))
+  services: people.map(([user_id, k], n) => ({ id: id(5 + n), external_id: id(5 + n), professional_id: user_id, provider_id: user_id, title: 'Anúncio de ' + k, status: 'active', category: 'Pintura', metadata: { category: 'Pintura' }, created_at: '2026-12-01T12:00:00Z' }))
 };
 
 const fake = ({ me, tables }) => {
@@ -114,6 +114,10 @@ const settle = async (page) => {
       direct[who] = await visibleText(fresh);
       if (process.env.VERBOSE) console.log(direct[who]);
       assert(direct[who].includes('@pessoa' + who) && direct[who].includes('Anúncio de ' + who), 'aberto direto mostra o perfil ' + who + ': ' + direct[who].slice(0, 200));
+      // Ao lado do nome vai a área da pessoa, com o desenho; o selo de verificação saiu.
+      assert.equal((await fresh.locator('[data-profile-category]').innerText()).trim(), 'Pintura', 'categoria ao lado do nome');
+      assert((await fresh.getAttribute('[data-profile-category] img', 'src')).includes('categorias/pintura.webp'), 'desenho da categoria');
+      assert(!direct[who].includes('Identidade verificada'), 'sem o selo de verificação no topo');
       directCalls[who] = await askedAbout(fresh, who);
       if (process.env.VERBOSE) console.log(directCalls[who]);
       directLayout[who] = await layout(fresh);

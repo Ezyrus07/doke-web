@@ -257,7 +257,7 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
     await page.close();
 
     // Quadrados das categorias grandes o bastante para tocar com folga.
-    for (const [width, size] of [[390, 64], [1280, 90]]) {
+    for (const [width, size] of [[390, 64], [1280, 82]]) {
       page = await open(browser, origin, { width });
       assert.strictEqual(await page.$eval('.home-catégory__icon', (node) => Math.round(node.getBoundingClientRect().width)), size, 'categoria em ' + width);
       await page.close();

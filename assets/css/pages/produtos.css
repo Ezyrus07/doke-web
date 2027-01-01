@@ -18,8 +18,8 @@
 /* Lista vazia não soma um espaço embaixo do aviso. */
 .store .profile-products__list:empty { display: none; }
 /* Mesmo formato das categorias do Início: quadrado com o desenho e o nome embaixo. */
-.store__category { display: grid; flex: 0 0 auto; justify-items: center; align-content: start; gap: 7px; width: 94px; padding: 0; border: 0; background: none; color: var(--color-text-muted); font: inherit; font-size: .75rem; font-weight: var(--k-semibold); line-height: 1.15; cursor: pointer; }
-.store__category-icon { display: grid; place-items: center; width: 90px; height: 90px; border: 0; border-radius: 16px; background: var(--k-surface); box-shadow: 0 3px 12px rgba(24, 75, 118, .067); }
+.store__category { display: grid; flex: 0 0 auto; justify-items: center; align-content: start; gap: 7px; width: 86px; padding: 0; border: 0; background: none; color: var(--color-text-muted); font: inherit; font-size: .75rem; font-weight: var(--k-semibold); line-height: 1.15; cursor: pointer; }
+.store__category-icon { display: grid; place-items: center; width: 82px; height: 82px; border: 0; border-radius: 16px; background: var(--k-surface); box-shadow: 0 3px 12px rgba(24, 75, 118, .067); }
 .store__category-icon img { width: 66%; height: 66%; object-fit: contain; }
 .store__category.is-active { color: var(--color-primary, #2a5f90); }
 .store__category.is-active .store__category-icon { border-color: transparent; background: var(--color-search-bg, #dce9f8); }

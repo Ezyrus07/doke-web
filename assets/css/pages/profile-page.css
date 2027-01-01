@@ -218,6 +218,25 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-pro
   margin: 0;
 }
 
+body.profile-page-shell[data-profile-contract="clean-v1"] .profile-category:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 36px;
+  padding: 2px 14px 2px 8px;
+  border-radius: 999px;
+  background: var(--color-search-bg, #dce9f8);
+  color: var(--color-heading, #10233a);
+  font-size: 0.85rem;
+  font-weight: var(--doke-type-weight-emphasis, 700);
+}
+
+body.profile-page-shell[data-profile-contract="clean-v1"] .profile-category img {
+  inline-size: 28px;
+  block-size: 28px;
+  object-fit: contain;
+}
+
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-actions,
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-actions {
   display: flex;

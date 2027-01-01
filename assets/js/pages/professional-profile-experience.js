@@ -96,8 +96,7 @@
       : Promise.resolve();
     professionalEditorState.avatarUrl = clean(userProfile.avatarUrl);
     professionalEditorState.coverUrl = clean(userProfile.coverUrl);
-    var verifiedBadge = document.querySelector('[data-professional-verified-badge]');
-    if (verifiedBadge) verifiedBadge.hidden = professionalProfile.verificationStatus !== 'verified';
+    window.Doke.profilePresentation?.showCategory?.(fields, payload.services);
     // Mesma linha e mesma cor de borda que os visitantes veem.
     // A tela só aparece com ela, para o anel da foto não surgir depois.
     var trustReady = window.KontratTrustLine?.show(document.querySelector('[data-trust-line]'), userProfile.id || professionalProfile.userId || sessionUser.id, ['rating', 'since']);

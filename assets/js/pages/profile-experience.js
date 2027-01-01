@@ -134,9 +134,8 @@
     }
     var mediaReady = renderMedia(profile, name, prepared);
 
-    var verified = document.querySelector('[data-public-professional-verified-badge]');
-    if (verified) verified.hidden = professionalProfile.verificationStatus !== 'verified';
-    // Selo e trabalhos já estão na tela; faltam a nota e desde quando.
+    Doke.profilePresentation?.showCategory?.(fields, payload.services);
+    // Categoria e trabalhos já estão na tela; faltam a nota e desde quando.
     // A tela só aparece com ela, para o anel da foto não surgir depois.
     var trustReady = window.KontratTrustLine?.show(document.querySelector('[data-trust-line]'), ownerId, ['rating', 'since']);
 
