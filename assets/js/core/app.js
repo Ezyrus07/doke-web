@@ -1177,7 +1177,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/components/search-sections.js?v=20261230-inicio-59",
     "assets/js/pages/home/search-panel.js?v=20261230-inicio-113",
     "assets/js/components/cep-dialog.js?v=20261214-cep-v1",
-    "assets/js/pages/home.js?v=20261230-inicio-47"
+    "assets/js/pages/home.js?v=20261230-inicio-115"
   ],
   "/resultados.html": [
     "assets/js/services/postal-code-service.js?v=20261230-inicio-47",
@@ -2350,7 +2350,8 @@ document.addEventListener("click", (event) => {
   const locationTrigger = event.target.closest("[data-location-trigger]");
   if (locationTrigger) {
     event.preventDefault();
-    const modalButton = document.querySelector("[data-address-open]");
+    // Em Resultados não há janela de endereço: a localização é escolhida nos filtros.
+    const modalButton = document.querySelector("[data-address-open]") || document.querySelector("[data-results-filters-open]");
     modalButton?.click();
     return;
   }

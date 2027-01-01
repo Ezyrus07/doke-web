@@ -612,7 +612,9 @@ const renderLocationMenu = () => {
 
 const positionLocationMenu = (trigger) => {
   if (!locationMenu || !trigger) return;
-  const rect = trigger.getBoundingClientRect();
+  // No celular quem recebe o toque é o botão do topo do aparelho; o do computador está escondido.
+  const anchor = trigger.getClientRects().length ? trigger : document.querySelector("[data-shell-location]") || trigger;
+  const rect = anchor.getBoundingClientRect();
   const viewportWidth = window.innerWidth;
   const menuWidth = Math.min(360, Math.max(280, rect.width));
   const left = Math.min(
@@ -813,7 +815,7 @@ addressForm?.addEventListener("submit", (event) => {
 
 document.addEventListener("click", (event) => {
   if (event.target.closest(".home-side-meta__profile-wrap")) return;
-  if (event.target.closest(".home-side-meta__location, .mobile-header-location, [data-home-location-menu]")) return;
+  if (event.target.closest(".home-side-meta__location, .mobile-header-location, [data-shell-location], [data-home-location-menu]")) return;
   closeLocationMenu();
   closeHomeProfileMenus();
 }, { signal });
