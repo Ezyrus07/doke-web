@@ -255,7 +255,8 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
 
     // Como no Início: as categorias saem enquanto a pessoa digita. Tocar no campo já preenchido traz de volta.
     if (els.resultsCategoriesSection) {
-      els.resultsCategoriesSection.hidden = typing && hasQuery;
+      // São categorias de serviço: na busca de Produtos não entram.
+      els.resultsCategoriesSection.hidden = searchData.inProducts?.() || (typing && hasQuery);
     }
 
     if (els.resultsHistorySection) {
@@ -293,6 +294,10 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
   const syncResultsSearchDropdown = (event) => {
     if (!els.resultsSearchDropdown || !els.resultsSearchInput) return;
 
+    // Nomes dos itens à venda: chegando depois, a lista é refeita se a pessoa ainda está no campo.
+    if (searchData.inProducts?.() && els.resultsSearchInput.value.trim().length >= 2) {
+      searchData.loadTitles(() => { if (document.activeElement === els.resultsSearchInput) syncResultsSearchDropdown({ type: 'input' }); });
+    }
     renderResultsHistory();
     renderResultsSuggestions(els.resultsSearchInput.value);
     syncResultsSearchSections(els.resultsSearchInput.value, event?.type === 'input');

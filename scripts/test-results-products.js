@@ -165,6 +165,30 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
       await none.close();
     }
 
+    // Escrevendo, a busca de Produtos sugere itens à venda e continua em Produtos.
+    for (const width of [390, 1366]) {
+      const typing = await browser.newContext({ viewport: { width, height: 800 } });
+      await typing.route('**/*', (route) => route.request().url().startsWith(base) ? route.continue() : route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+      await typing.addInitScript(store, { me: ME, logged: false });
+      const tab = await typing.newPage();
+      await tab.goto(base + '/resultados.html?area=produtos&q=forma');
+      await tab.waitForSelector('.results-grid .store-card', { timeout: 15000 });
+      await tab.evaluate(() => document.querySelector('.doke-document-preloader')?.remove());
+      const field = tab.locator(width === 390 ? '#doke-shell-search-input' : '[data-results-search-form] input:not([type="hidden"])').first();
+      await field.click();
+      await field.fill('');
+      await field.pressSequentially('bolo ca');
+      const rows = width === 390 ? '[data-search-panel] [data-search-complete] [data-search-term] span' : '[data-results-search-dropdown] .search-suggestion__label:visible';
+      await tab.locator(rows, { hasText: 'Bolo caro' }).waitFor({ timeout: 8000 });
+      assert.deepEqual(await tab.locator(rows).allTextContents(), ['Bolo caro'], String(width));
+      // Categorias de serviço não aparecem aqui.
+      assert.equal(await tab.locator('[data-search-panel] .search-categories, [data-results-search-dropdown] [data-search-categories]').filter({ visible: true }).count(), 0);
+      await tab.locator(rows).first().click();
+      await tab.waitForURL((url) => url.searchParams.get('q') === 'Bolo caro', { timeout: 8000 });
+      assert.equal(new URL(tab.url()).searchParams.get('area'), 'produtos', String(width));
+      await typing.close();
+    }
+
     // O % digitado é procurado como texto, não como curinga.
     const context = await browser.newContext();
     await context.route('**/*', (route) => route.request().url().startsWith(base) ? route.continue() : route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));

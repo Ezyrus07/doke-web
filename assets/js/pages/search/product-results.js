@@ -14,6 +14,8 @@
     first.parentElement.querySelector('.doke-tab-pill').textContent = 'Produtos';
     const sell = document.querySelector('.doke-search-cta--beside');
     if (sell) { sell.href = 'vender-produto.html'; sell.textContent = 'Anunciar item'; }
+    const field = document.querySelector('[data-results-search-input]');
+    if (field) { field.placeholder = 'Ex: bolo, furadeira...'; field.setAttribute('aria-label', 'Buscar produto'); }
     const explore = document.querySelector('[data-results-explore]');
     if (explore) { explore.href = 'produtos.html'; explore.textContent = 'Explorar produtos'; }
     const params = new URLSearchParams(root.location.search);

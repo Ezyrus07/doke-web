@@ -298,17 +298,36 @@ window.DokeSearchData = (() => {
     return row;
   };
 
-  // Os títulos dos serviços publicados mais novos, lidos uma vez, quando a pessoa começa a escrever.
-  let titles = [];
-  let reading = false;
+  // Na tela de resultados com ?area=produtos a busca é da loja.
+  const inProducts = () => Boolean(window.location?.pathname.endsWith("/resultados.html"))
+    && new URLSearchParams(window.location.search).get("area") === "produtos";
+
+  // Os nomes publicados mais novos (serviços ou itens à venda), lidos uma vez, quando a pessoa começa a escrever.
+  const published = { services: [], products: [] };
+  const reading = {};
+  const readers = {
+    services: () => {
+      const search = window.Doke?.services?.search;
+      return search && Promise.resolve(search.queryPage({ pageSize: 24 })).then((found) => (found?.items || []).map((item) => item.title));
+    },
+    products: () => {
+      const api = window.DokeSupabase?.getClient();
+      return api && Promise.resolve(api.from("products").select("name").eq("review_status", "approved").eq("paused", false)
+        .order("created_at", { ascending: false }).limit(200)).then(({ data, error }) => {
+        if (error) throw error;
+        return data.map((item) => item.name);
+      });
+    }
+  };
   const loadTitles = (ready) => {
-    const search = window.Doke?.services?.search;
-    if (reading || !search) return;
-    reading = true;
-    Promise.resolve(search.queryPage({ pageSize: 24 })).then((found) => {
-      titles = [...new Set((found?.items || []).map((item) => item.title).filter(Boolean))];
+    const area = inProducts() ? "products" : "services";
+    const found = !reading[area] && readers[area]();
+    if (!found) return;
+    reading[area] = true;
+    found.then((names) => {
+      published[area] = [...new Set(names.filter(Boolean))];
       ready?.();
-    }).catch((error) => { reading = false; console.warn("[DokeSearchData]", error); });
+    }).catch((error) => { reading[area] = false; console.warn("[DokeSearchData]", error); });
   };
 
   const getSuggestionMatches = (query = "") => {
@@ -318,11 +337,13 @@ window.DokeSearchData = (() => {
     // Completa pelo começo das palavras; o que a pessoa já procurou vem primeiro.
     const completes = (text) => ` ${normalize(text)}`.includes(` ${normalizedQuery}`);
     const mine = getSearchHistory().filter(completes).slice(0, 2).map((term) => ({ label: term, value: term, type: "history" }));
-    const known = suggestionPool.filter((item) => completes(`${item.label} ${item.meta}`)
+    const shop = inProducts();
+    const known = shop ? [] : suggestionPool.filter((item) => completes(`${item.label} ${item.meta}`)
       && !mine.some((past) => normalize(past.value) === normalize(item.value)));
-    const published = titles.filter((title) => completes(title) && ![...mine, ...known].some((item) => normalize(item.value) === normalize(title)))
+    const names = published[shop ? "products" : "services"]
+      .filter((title) => completes(title) && ![...mine, ...known].some((item) => normalize(item.value) === normalize(title)))
       .map((title) => ({ label: title, value: title }));
-    return [...mine, ...known, ...published].slice(0, 4);
+    return [...mine, ...known, ...names].slice(0, 4);
   };
 
   const getShortVideoMatches = (query = "") => {
@@ -427,6 +448,7 @@ window.DokeSearchData = (() => {
     recentRow,
     getSuggestionMatches,
     loadTitles,
+    inProducts,
     getServiceMatches,
     getShortVideoMatches,
     getBeforeAfterMatches,

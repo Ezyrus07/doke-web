@@ -29,6 +29,7 @@
     row.append(node('span', '', 'Não sabe o nome? Conte o problema'));
     return row;
   };
+  const inShop = () => Boolean(window.DokeSearchData?.inProducts?.());
   const go = (url) => (window.DokeNavigate ? window.DokeNavigate(url) : window.location.assign(url));
 
   // O cabeçalho é refeito a cada página: os botões entram de novo quando faltam.
@@ -73,10 +74,10 @@
     const me = api && (await api.auth.getSession()).data?.session?.user?.id;
     if (!me) return;
     // Uma leitura que falhe não esconde a outra.
-    const found = await Promise.allSettled([hired(api, me), bought(api, me)]);
+    const found = await Promise.allSettled(inShop() ? [bought(api, me)] : [hired(api, me), bought(api, me)]);
     if (turn !== run || !box.isConnected) return;
     found.filter((result) => result.status === 'rejected').forEach((result) => console.warn('[KontratSearchPanel]', result.reason));
-    parts.renderAgain(box, 'Pedir de novo', found.flatMap((result) => result.value || []));
+    parts.renderAgain(box, inShop() ? 'Comprar de novo' : 'Pedir de novo', found.flatMap((result) => result.value || []));
   }
 
   function open() {
@@ -96,7 +97,7 @@
     again.setAttribute('data-search-again', '');
     again.hidden = true;
     // As categorias são as mesmas da lista do computador: uma só fonte, no Início.
-    const categories = document.querySelector('[data-search-categories]')?.cloneNode(true);
+    const categories = inShop() ? null : document.querySelector('[data-search-categories]')?.cloneNode(true);
     if (categories) {
       categories.className = 'search-panel__section search-categories';
       categories.hidden = false;
@@ -157,7 +158,7 @@
       const term = target.dataset.searchTerm;
       window.DokeSearchData?.addSearchHistory(term);
       close();
-      go(`resultados.html?q=${encodeURIComponent(term)}`);
+      go(`resultados.html?${inShop() ? 'area=produtos&' : ''}q=${encodeURIComponent(term)}`);
     }
   });
 
