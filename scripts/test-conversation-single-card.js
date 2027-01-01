@@ -150,9 +150,10 @@ const fake = ({ me, tables, slow, itemRead }) => {
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(`${base}/mensagens.html?conversation=${CONV}`);
-    await page.locator('.messages-order-card').waitFor({ timeout: 15000 }).catch(() => {});
-    await page.waitForFunction(() => !/Carregando/.test(document.querySelector('[data-thread-body]')?.innerText || 'Carregando'), null, { timeout: 8000 }).catch(() => {});
-    await page.waitForTimeout(700);
+    const thread = page.locator('[data-thread-body]');
+    const ready = phase === 'direta' ? thread.getByText('Oi! Consegue vir na sexta?', { exact: true }) : page.locator('.messages-order-card');
+    await ready.waitFor({ timeout: 15000 });
+    await page.waitForFunction(() => !/Carregando/.test(document.querySelector('[data-thread-body]')?.innerText || 'Carregando'), null, { timeout: 8000 });
     if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `chat_${phase}_${role}.png`) });
     // O balão é o próprio cartão: os cantos dos dois têm de bater, senão sobra uma ponta atrás.
     const corners = await page.evaluate(() => [...document.querySelectorAll('[data-thread-body] .message-bubble__charge')]

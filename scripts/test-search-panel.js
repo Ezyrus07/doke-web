@@ -202,7 +202,17 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
     assert.strictEqual(await page.locator(`${GUIDE} a[href^="resultados.html"]`).count(), 0, 'nada manda para a busca');
     assert.strictEqual(await page.evaluate(() => window.__asked[0].query), 'Eletricista');
     assert.ok((await page.textContent(GUIDE)).includes('Quer filtrar?'));
-    assert.ok((await page.locator(`${GUIDE} [data-guide-close]`).boundingBox()).y >= 0, 'o topo continua na tela');
+    const closePosition = await page.locator(`${GUIDE} [data-guide-close]`).evaluate((button) => {
+      const dialog = button.closest('dialog');
+      return {
+        top: button.getBoundingClientRect().top,
+        dialogTop: dialog.getBoundingClientRect().top,
+        dialogScroll: dialog.scrollTop,
+        surfaceScroll: button.closest('.ai-chat__surface').scrollTop,
+        active: document.activeElement?.className
+      };
+    });
+    assert.ok(closePosition.top >= 0, 'o topo continua na tela: ' + JSON.stringify(closePosition));
     const chip = (name) => page.locator(`${GUIDE} [data-guide-filter="${name}"]`);
     assert.ok(!(await chip('near').count()), 'sem endereço salvo não há "perto de mim"');
     await chip('rating').click();

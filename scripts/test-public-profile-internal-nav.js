@@ -52,8 +52,8 @@ const fake = ({ me, tables }) => {
 const settle = async (page) => {
   let last = null;
   let same = 0;
-  for (let turn = 0; turn < 60 && same < 3; turn += 1) {
-    await page.waitForTimeout(250);
+  for (let turn = 0; turn < 150 && same < 3; turn += 1) {
+    await page.waitForTimeout(100);
     const now = await page.evaluate(() => {
       const busy = [...document.querySelectorAll('[class*="skeleton"], [data-profile-hydration-skeleton]')].some((node) => node.getClientRects().length && getComputedStyle(node).visibility !== 'hidden');
       return busy ? null : document.body.innerText + location.href;
