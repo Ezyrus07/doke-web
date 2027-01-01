@@ -682,9 +682,13 @@
   overflow: hidden;
   border: 3px solid var(--color-surface, #fff);
   border-radius: 50%;
-  background: var(--color-primary);
   color: var(--k-on-accent);
   font-size: 1.1rem;
+}
+
+/* Esperando a foto, a bola fica no tom do esqueleto, não no azul de quem não tem foto. */
+.doke-ad-card--simple .doke-ad-card__avatar:not(:where(.doke-skeleton-line)) {
+  background: var(--color-primary);
 }
 
 .doke-ad-card--simple .doke-ad-card__avatar img {

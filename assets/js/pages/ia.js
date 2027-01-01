@@ -199,6 +199,9 @@
       keep({ service, summary });
       reveal(node('p', 'ai-chat__ai ai-chat__verdict', `Você precisa de ${SERVICES[service]}.`));
       const note = node('p', 'ai-chat__note');
+      const others = node('a', 'doke-btn doke-btn--primary ai-chat__page', 'Ver outros serviços');
+      others.href = 'resultados.html';
+      others.hidden = true;
       const found = node('div', 'ai-chat__ads');
       const ask = node('div', 'ai-chat__options');
       const options = filters();
@@ -215,7 +218,7 @@
       const retry = action('doke-btn doke-btn--link', 'Tentar de novo', () => load());
       retry.hidden = true;
       const result = node('div', 'ai-chat__result');
-      result.append(ask, note, found, retry); // os filtros à vista, antes dos anúncios
+      result.append(ask, note, found, retry, others); // os filtros à vista, antes dos anúncios
       reveal(result);
       const paint = () => chips.forEach((chip) => chip.setAttribute('aria-pressed', String(active.has(chip.dataset.guideFilter))));
       const query = () => search(service, { pageSize: 12, ...Object.assign({}, ...options.filter(([name]) => active.has(name)).map(([, , extra]) => extra)) });
@@ -230,6 +233,7 @@
           if (id !== asked || !result.isConnected) return;
           found.replaceChildren(...items.map((item) => advert(item, summary)));
           note.textContent = items.length ? '' : active.size ? 'Nenhum anúncio com esses filtros. Toque de novo para tirar.' : 'Ainda não há anúncios desse serviço por aqui.';
+          others.hidden = Boolean(items.length || active.size); // sem anúncio, a pessoa não fica sem saída
         } catch (error) {
           if (id !== asked) return;
           console.warn('[KontratAiPage]', error);

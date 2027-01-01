@@ -22,4 +22,12 @@ const other = { localStorage: { getItem: (key) => saved[key] || null, setItem: (
 vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'assets/js/pages/search-data.js'), 'utf8'), { window: other });
 other.DokeSearchData.addSearchHistory('pintor de portão');
 assert.deepEqual(Array.from(other.DokeSearchData.getSuggestionMatches('pin'), (item) => `${item.type || 'service'}:${item.value}`), ['history:pintor de portão', 'service:pintor']);
-console.log('PASS search suggestions');
+// Os títulos publicados também completam o que se escreve, depois dos nomes de serviço.
+const published = { localStorage: {}, Doke: { services: { search: { queryPage: async () => ({ items: [{ title: 'Pintura de apartamento' }, { title: 'Troca de chuveiro' }] }) } } } };
+vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'assets/js/pages/search-data.js'), 'utf8'), { window: published });
+published.DokeSearchData.loadTitles(() => {
+  const found = (query) => Array.from(published.DokeSearchData.getSuggestionMatches(query), (item) => item.value);
+  assert.deepEqual(found('pin'), ['pintor', 'Pintura de apartamento']);
+  assert.deepEqual(found('chuve'), ['Troca de chuveiro']);
+  console.log('PASS search suggestions');
+});

@@ -20,7 +20,7 @@
       '  <div class="doke-ad-card__media results-query-skeleton__media"></div>',
       '  <div class="doke-ad-card__body">',
       '    <div class="doke-ad-card__identity">',
-      '      <span class="doke-ad-card__avatar"></span>',
+      '      <span class="doke-ad-card__avatar doke-skeleton-line"></span>',
       '      <div class="doke-ad-card__seller-copy">',
       '        <div class="doke-ad-card__seller"><span class="results-query-skeleton__seller-name doke-skeleton-line"></span></div>',
       '        <span class="results-query-skeleton__rating doke-skeleton-line"></span>',

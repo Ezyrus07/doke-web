@@ -126,6 +126,7 @@ const fake = ({ user, ai, products }) => {
       await page.click(`${CHAT} >> text=Parou de funcionar`);
       await shows(page, 'Você precisa de um eletricista');
       await page.waitForSelector(`${CHAT} .doke-ad-card`);
+      assert.equal(await page.locator(`${CHAT} a >> text=Ver outros serviços`).isVisible(), false, 'com anúncios, o botão não aparece');
       assert.equal(await cards(page), 4);
       assert.equal(await page.locator(`${CHAT} >> text=Para quando?`).count(), 0, 'uma pergunta só');
       // No celular, dois anúncios por linha, dentro da tela; no computador, três.
@@ -174,6 +175,15 @@ const fake = ({ user, ai, products }) => {
     await tab.page.click(`${CHAT} >> text=Tentar de novo`);
     await tab.page.waitForSelector(`${CHAT} .doke-ad-card`);
     assert.deepEqual(tab.errors, []);
+    await tab.page.close();
+
+    // Sem anúncio desse serviço, a pessoa não fica sem saída.
+    tab = await open('ia.html');
+    await tab.page.evaluate(() => { window.Doke.services.search.queryPage = async () => ({ items: [] }); });
+    await tell(tab.page, 'Meu chuveiro quebrou');
+    await tab.page.click(`${CHAT} >> text=Parou de funcionar`);
+    await shows(tab.page, 'Ainda não há anúncios desse serviço');
+    assert.equal(await tab.page.locator(`${CHAT} a >> text=Ver outros serviços`).getAttribute('href'), 'resultados.html');
     await tab.page.close();
 
     // Quem entrou é atendido pela IA; o limite avisa e segue pelas palavras conhecidas.

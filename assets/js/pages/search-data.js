@@ -298,6 +298,19 @@ window.DokeSearchData = (() => {
     return row;
   };
 
+  // Os títulos dos serviços publicados mais novos, lidos uma vez, quando a pessoa começa a escrever.
+  let titles = [];
+  let reading = false;
+  const loadTitles = (ready) => {
+    const search = window.Doke?.services?.search;
+    if (reading || !search) return;
+    reading = true;
+    Promise.resolve(search.queryPage({ pageSize: 24 })).then((found) => {
+      titles = [...new Set((found?.items || []).map((item) => item.title).filter(Boolean))];
+      ready?.();
+    }).catch((error) => { reading = false; console.warn("[DokeSearchData]", error); });
+  };
+
   const getSuggestionMatches = (query = "") => {
     const normalizedQuery = normalize(query.trim());
     if (!normalizedQuery) return [];
@@ -307,7 +320,9 @@ window.DokeSearchData = (() => {
     const mine = getSearchHistory().filter(completes).slice(0, 2).map((term) => ({ label: term, value: term, type: "history" }));
     const known = suggestionPool.filter((item) => completes(`${item.label} ${item.meta}`)
       && !mine.some((past) => normalize(past.value) === normalize(item.value)));
-    return [...mine, ...known].slice(0, 4);
+    const published = titles.filter((title) => completes(title) && ![...mine, ...known].some((item) => normalize(item.value) === normalize(title)))
+      .map((title) => ({ label: title, value: title }));
+    return [...mine, ...known, ...published].slice(0, 4);
   };
 
   const getShortVideoMatches = (query = "") => {
@@ -411,6 +426,7 @@ window.DokeSearchData = (() => {
     addSearchHistory,
     recentRow,
     getSuggestionMatches,
+    loadTitles,
     getServiceMatches,
     getShortVideoMatches,
     getBeforeAfterMatches,

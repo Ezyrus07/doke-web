@@ -115,6 +115,7 @@
     const box = panel()?.querySelector('[data-search-complete]');
     if (!box) return;
     const typed = document.querySelector(FIELD)?.value.trim() || '';
+    if (typed.length >= 2) window.DokeSearchData?.loadTitles?.(suggest);
     parts.renderComplete(box, typed.length < 2 ? [] : window.DokeSearchData?.getSuggestionMatches(typed) || []);
     panel().classList.toggle('is-typing', !box.hidden);
   }

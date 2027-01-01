@@ -35,5 +35,21 @@
     return article;
   }
 
-  root.DokeProfessionalCard = Object.freeze({ create });
+  // O desenho do cartão enquanto os perfis carregam.
+  function skeleton() {
+    const article = document.createElement('article');
+    article.className = 'professional-showcase-card professional-showcase-card--results results-user-card';
+    article.setAttribute('aria-hidden', 'true');
+    article.innerHTML = `
+      <div class="professional-showcase-card__avatar-wrap"><span class="professional-showcase-card__avatar doke-skeleton-line"></span></div>
+      <div class="professional-showcase-card__identity">
+        <h3 class="professional-showcase-card__name"><span class="doke-skeleton-line"></span></h3>
+        <p class="professional-showcase-card__role"><span class="doke-skeleton-line"></span></p>
+      </div>
+      <div class="professional-showcase-card__actions"><span class="professional-showcase-card__cta doke-skeleton-line"></span></div>
+    `;
+    return article;
+  }
+
+  root.DokeProfessionalCard = Object.freeze({ create, skeleton });
 })(window);

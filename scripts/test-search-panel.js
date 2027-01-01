@@ -244,6 +244,26 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
     await page.waitForURL(/ia\.html/);
     await page.close();
 
+    // Enquanto os usuários carregam: título da aba certa e o desenho dos cartões no lugar.
+    page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    await page.route('**/*', (route) => (route.request().url().startsWith(origin) ? route.continue() : route.abort()));
+    await page.addInitScript(() => Object.defineProperty(window, 'DokeFollowsRepository', { get: () => ({ searchProfessionals: () => new Promise(() => {}) }), set: () => {} }));
+    await page.goto(`${origin}/resultados.html?q=limpeza`, { waitUntil: 'load' });
+    await page.click('label:has(input[name="searchType"][value="users"])', { timeout: 20000 });
+    // Sem banco no teste, os anúncios terminam em erro; a área fica aberta como quando eles carregam.
+    await page.evaluate(() => { document.querySelector('[data-results-layout]').hidden = false; });
+    await page.waitForSelector('[data-results-grid] .professional-showcase-card[aria-hidden="true"]', { timeout: 10000 });
+    assert.strictEqual((await page.textContent('[data-results-title]')).trim(), 'Usuários para "limpeza"');
+    await page.close();
+
+    // A lista do computador só tem o que serve: sem etiqueta em cada linha nem botões soltos.
+    page = await open(browser, origin, { width: 1280 });
+    await page.click('#main-site-search');
+    await page.fill('#main-site-search', 'pin');
+    await page.waitForSelector('#main-search-dropdown [data-search-results-list] .search-suggestion');
+    assert.strictEqual(await page.locator('#main-search-dropdown :is(.search-refine-chip, .search-suggestion__badge)').count(), 0);
+    await page.close();
+
     // Fora da IA, o microfone do computador faz a busca comum.
     page = await open(browser, origin, { width: 1280 });
     await page.evaluate(() => {

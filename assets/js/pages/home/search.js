@@ -10,11 +10,9 @@
         const searchResultsList = document.querySelector("[data-search-results-list]");
         const searchResultsSection = document.querySelector("[data-search-results-section]");
         const searchHistorySection = document.querySelector("[data-search-history-section]");
-        const searchRefineSection = document.querySelector("[data-search-refine-section]");
         const searchClearButton = document.querySelector("[data-search-clear]");
         const searchEmptyState = document.querySelector("[data-search-empty]");
         const searchPrimaryCta = document.querySelector(".home-search-hero__cta--primary");
-        const searchRefineChips = [...document.querySelectorAll(".search-refine-chip")];
         const searchField = document.querySelector(".home-search-hero__field");
 
         const getSearchHistory = searchData.getSearchHistory || (() => []);
@@ -42,7 +40,7 @@
           document.body.classList.toggle("home-search-has-query", hasQuery && window.innerWidth > 760);
         };
 
-        const createSuggestionButton = ({ label, meta, badge, value, type = "search" }) => {
+        const createSuggestionButton = ({ label, meta, value, type = "search" }) => {
           const button = document.createElement("button");
           button.type = "button";
           button.className = "search-suggestion";
@@ -55,14 +53,10 @@
                 <span class="search-suggestion__meta"></span>
               </span>
             </span>
-            <span class="search-suggestion__badge"></span>
           `;
           // O termo pode vir de um link: entra como texto, nunca como código.
           button.querySelector(".search-suggestion__label").textContent = label;
           button.querySelector(".search-suggestion__meta").textContent = meta || "";
-          button.querySelector(".search-suggestion__badge").textContent = badge || "";
-          // Uma busca antiga não tem etiqueta: sem isto sobrava uma bolinha vazia.
-          if (!badge) button.querySelector(".search-suggestion__badge").remove();
           return button;
         };
 
@@ -79,10 +73,6 @@
 
           if (searchHistorySection) {
             searchHistorySection.hidden = !hasHistory || hasQuery;
-          }
-
-          if (searchRefineSection) {
-            searchRefineSection.hidden = !hasQuery;
           }
 
           if (searchResultsSection) {
@@ -222,6 +212,8 @@
             }
 
             const query = searchInput.value.trim();
+            // Chegando os títulos publicados, a lista se refaz se a pessoa ainda estiver no campo.
+            if (query.length >= 2) searchData.loadTitles?.(() => { if (document.activeElement === searchInput) syncSearchDropdown(); });
             renderSearchHistory();
             renderSearchSuggestions(query);
             syncDropdownSections(query);
@@ -286,16 +278,6 @@
             if (!suggestion) return;
             goToSearchResults(suggestion.dataset.value || suggestion.textContent);
           }, { signal });
-
-          searchRefineChips.forEach((chip) => {
-            chip.addEventListener("click", () => {
-              const label = chip.textContent?.trim();
-              if (!label) return;
-              searchInput.value = label;
-              syncSearchDropdown();
-              goToSearchResults(label);
-            }, { signal });
-          });
 
           const closeSearchDropdownOnOutsidePointer = (event) => {
             if (!event.target.closest("[data-searchbox]")) {

@@ -47,10 +47,10 @@
   min-block-size: 34px;
   max-inline-size: 100%;
   padding: 7px 10px 7px 12px;
-  border: 1px solid var(--doke-border-subtle, rgba(42, 95, 144, 0.18));
+  border: 0;
   border-radius: 999px;
-  background: var(--doke-surface-soft, var(--k-surface-soft));
-  color: var(--doke-text, #17324a);
+  background: var(--color-primary-soft, var(--k-surface-soft));
+  color: var(--color-primary-strong, #17324a);
   font: inherit;
   font-size: 0.78rem;
   font-weight: 600;
@@ -59,8 +59,7 @@
 }
 
 .results-active-chip--removable:hover {
-  border-color: var(--doke-primary, #2a5f90);
-  background: var(--doke-surface, var(--k-surface));
+  background: var(--doke-flat-hover-bg, var(--k-surface));
 }
 
 .results-active-chip--removable:focus-visible {

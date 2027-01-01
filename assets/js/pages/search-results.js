@@ -196,7 +196,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     return '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"></circle><path d="m20 20-4.2-4.2"></path></svg>';
   };
 
-  const createSuggestionButton = ({ label, meta, badge, value, type = 'search' }) => {
+  const createSuggestionButton = ({ label, meta, value, type = 'search' }) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'search-suggestion';
@@ -209,13 +209,10 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
           <span class="search-suggestion__meta"></span>
         </span>
       </span>
-      <span class="search-suggestion__badge"></span>
     `;
     // O termo pode vir de um link: entra como texto, nunca como código.
     button.querySelector('.search-suggestion__label').textContent = label;
     button.querySelector('.search-suggestion__meta').textContent = meta || '';
-    button.querySelector('.search-suggestion__badge').textContent = badge || '';
-    if (!badge) button.querySelector('.search-suggestion__badge').remove();
     return button;
   };
 
@@ -682,6 +679,9 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     const request = ++publicationsRequest;
     const publications = window.KontratPublications;
     const stale = () => request !== publicationsRequest || getSearchMode() !== 'before-after' || !els.resultsGrid.isConnected;
+    if (els.resultsTitle) els.resultsTitle.textContent = query ? `Publicações para "${query}"` : 'Publicações em destaque';
+    if (els.resultsDescription) els.resultsDescription.textContent = 'Trabalhos publicados por profissionais.';
+    if (els.resultsCount) els.resultsCount.textContent = '…'; // o número da aba anterior não vale aqui
     els.resultsGrid.replaceChildren(...Array.from({ length: 4 }, window.DokeProfessionalPortfolio.renderSkeleton));
     setResultsState('loading');
     let posts = [];
@@ -726,6 +726,9 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
   const renderWorkers = async (query, filters) => {
     const request = ++publicationsRequest;
     const stale = () => request !== publicationsRequest || getSearchMode() !== 'workers' || !els.resultsGrid.isConnected;
+    if (els.resultsTitle) els.resultsTitle.textContent = query ? `Workers para "${query}"` : 'Workers em destaque';
+    if (els.resultsDescription) els.resultsDescription.textContent = 'Vídeos curtos publicados por profissionais.';
+    if (els.resultsCount) els.resultsCount.textContent = '…'; // o número da aba anterior não vale aqui
     els.resultsGrid.replaceChildren(...Array.from({ length: 4 }, window.DokeHomeWorkers.skeleton));
     setResultsState('loading');
     let posts = [];
@@ -767,7 +770,11 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
   const renderUsers = async (query, filters) => {
     const request = ++publicationsRequest;
     const stale = () => request !== publicationsRequest || getSearchMode() !== 'users' || !els.resultsGrid.isConnected;
-    els.resultsGrid.replaceChildren();
+    // O título já é o da aba escolhida, em vez de ficar o da aba anterior enquanto carrega.
+    if (els.resultsTitle) els.resultsTitle.textContent = query ? `Usuários para "${query}"` : 'Usuários em destaque';
+    if (els.resultsDescription) els.resultsDescription.textContent = 'Profissionais da Kontrat.';
+    if (els.resultsCount) els.resultsCount.textContent = '…'; // o número da aba anterior não vale aqui
+    els.resultsGrid.replaceChildren(...Array.from({ length: 4 }, window.DokeProfessionalCard.skeleton));
     setResultsState('loading');
     let people = [];
     let failed = false;
