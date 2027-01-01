@@ -209,8 +209,14 @@ for (const name of fs.readdirSync(root).filter((file) => file.endsWith('.html'))
     await start.click();
     assert.strictEqual(await start.isVisible(), false);
     // O calendário mostra o que está ocupado e não deixa tocar; o passado também não.
+    const yesterday = box.locator('[data-day="' + isoDay(-1) + '"]');
+    if (isoDay(-1).slice(0, 7) === isoDay(0).slice(0, 7)) {
+      assert.strictEqual(await yesterday.isDisabled(), true);
+    } else {
+      assert.strictEqual(await yesterday.count(), 0);
+      assert.strictEqual(await box.getByRole('button', { name: 'Mês anterior' }).isDisabled(), true);
+    }
     assert.strictEqual(await (await day(box, 21)).isDisabled(), true);
-    assert.strictEqual(await (await day(box, -1)).count() ? await box.locator('[data-day="' + isoDay(-1) + '"]').isDisabled() : true, true);
     assert.match(await (await day(box, 21)).getAttribute('aria-label'), /ocupado/);
     assert.match(await tab.locator('#avaliacoes').textContent(), /Só quem alugou e devolveu pode avaliar/);
     await ask.click();
