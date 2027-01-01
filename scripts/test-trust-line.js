@@ -50,16 +50,6 @@ const row = { verification_status: 'verified', completed_orders_count: 12, revie
   const retry = node(); await show(retry, id.replace(/^a/, 'b'), ['jobs']);
   assert.match(retry.innerHTML, /12 serviços concluídos/, 'depois de uma falha, lê de novo');
 
-  // No topo do perfil a nota fica embaixo do nome, e abre as avaliações.
-  answer = { data: row, error: null };
-  const stat = { dataset: { trustStat: '' }, hidden: true, innerHTML: '' };
-  await show(stat, id.replace(/^a/, 'e'), ['rating']);
-  assert.equal(stat.hidden, false);
-  assert.match(stat.innerHTML, /<a [^>]*href="#profile-reviews" data-profile-area>.*<b>4,9<\/b> · 8 avaliações<\/a>/);
-  answer = { data: { ...row, reviews_count: 0 }, error: null };
-  const none = { dataset: { trustStat: '' }, hidden: false, innerHTML: 'x' };
-  await show(none, id.replace(/^a/, 'f'), ['rating']);
-  assert.deepEqual([none.hidden, none.innerHTML], [true, ''], 'sem avaliação não mostra nota');
   const reads = [];
   window.setTimeout = setTimeout;
   window.DokeSupabase = { getClient: () => ({ from: () => ({ select: () => ({ in: async (column, ids) => {
@@ -75,12 +65,6 @@ const row = { verification_status: 'verified', completed_orders_count: 12, revie
   assert.equal(JSON.stringify(reads), '[["um","dois","três"]]', 'uma leitura para todos os cartões');
   assert.deepEqual([first.dataset.reputation, first.alt], ['5', 'Reputação: Ótima']);
   assert.deepEqual([second.dataset.reputation, third.dataset.reputation], [undefined, undefined], 'poucas avaliações ou sem linha: borda branca');
-
-  for (const file of ['perfil.html', 'perfil-profissional.html']) {
-    const html = fs.readFileSync(path.join(root, file), 'utf8');
-    assert.match(html, /data-trust-stat/, file + ': nota embaixo do nome');
-    assert.match(html, /id="profile-reviews"[^>]*>\s*<p class="kontrat-trust-line"/, file + ': reputação e data dentro das avaliações');
-  }
 
   for (const file of ['perfil.html', 'perfil-profissional.html', 'detalhe-anuncio.html']) {
     const html = fs.readFileSync(path.join(root, file), 'utf8');

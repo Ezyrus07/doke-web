@@ -100,9 +100,7 @@
     if (verifiedBadge) verifiedBadge.hidden = professionalProfile.verificationStatus !== 'verified';
     // Mesma linha e mesma cor de borda que os visitantes veem.
     // A tela só aparece com ela, para o anel da foto não surgir depois.
-    var trustReady = Promise.all(Array.from(document.querySelectorAll('[data-trust-line]'), function (node) {
-      return window.KontratTrustLine?.show(node, userProfile.id || professionalProfile.userId || sessionUser.id, ['rating', 'since']);
-    }));
+    var trustReady = window.KontratTrustLine?.show(document.querySelector('[data-trust-line]'), userProfile.id || professionalProfile.userId || sessionUser.id, ['rating', 'since']);
 
     if (Doke.professionalServicesSection && typeof Doke.professionalServicesSection.render === 'function') {
       Doke.professionalServicesSection.render({

@@ -49,12 +49,11 @@ const fake = ({ me, tables, slow }) => {
 const client = { id: CLIENT, name: 'Ana Souza', role: 'client' };
 // parte: [esqueleto, tela carregada, folga na altura]
 const hero = ['.profile-skel-geom-profile-hero', '.profile-hero', 8];
-// Nome, nome completo, nota e números: cada linha no lugar em que vai aparecer.
+// Nome, nome completo e reputação: cada linha no lugar em que vai aparecer.
 const lines = {
   nome: ['.profile-skel-geom-profile-heading .profile-loading-heading-title', '.profile-heading h1', 8],
   dados: ['.profile-skel-geom-profile-heading__meta', '.profile-heading__meta', 8],
   confianca: ['.profile-skel-geom-profile-heading .kontrat-trust-line', '.profile-heading [data-trust-line]', 8],
-  numeros: ['.profile-skel-geom-profile-reputation', '.profile-reputation', 8],
   abas: ['.profile-skel-geom-profile-tabs', '.profile-tabs', 8]
 };
 const profiles = [

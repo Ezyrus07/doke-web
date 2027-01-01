@@ -303,7 +303,7 @@
   // inclusive depois, quando o conteúdo termina de carregar: por isso a altura fica reservada antes.
   var page = document.documentElement;
   document.addEventListener('click', function (event) {
-    var link = event.target && event.target.closest && event.target.closest('a.profile-tabs__item[href^="#"], a[data-profile-area]');
+    var link = event.target && event.target.closest && event.target.closest('a.profile-tabs__item[href^="#"]');
     if (!link || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
     var left = window.scrollX;
@@ -321,26 +321,6 @@
     page.style.scrollBehavior = '';
   });
   document.addEventListener('doke:stable-route-start', function () { page.style.minBlockSize = ''; });
-
-  // No celular, "Mais" abre as outras abas; escolhida uma delas, o botão passa a ter o nome dela.
-  function openTabs(tabs, open) {
-    tabs.classList.toggle('is-open', open);
-    tabs.querySelector('[data-profile-tabs-more]').setAttribute('aria-expanded', String(open));
-  }
-  function nameMore() {
-    document.querySelectorAll('[data-profile-tabs-more]').forEach(function (more) {
-      var current = window.location.hash && more.parentElement.querySelector('.profile-tabs__item--extra[href="' + window.location.hash + '"]');
-      more.textContent = current ? current.textContent.trim() : 'Mais';
-      more.classList.toggle('is-current', Boolean(current));
-      openTabs(more.parentElement, false);
-    });
-  }
-  document.addEventListener('click', function (event) {
-    var more = event.target && event.target.closest && event.target.closest('[data-profile-tabs-more]');
-    if (more) openTabs(more.parentElement, !more.parentElement.classList.contains('is-open'));
-  });
-  window.addEventListener('hashchange', nameMore);
-  nameMore();
 
   Doke.profileExperienceCore = Object.freeze({
     createSurface: createSurface,

@@ -30,8 +30,6 @@ const root = path.resolve(__dirname, '..');
       open(document.querySelector('.profile-hero'));
       open(section);
       document.querySelectorAll('[data-profile-hydration-skeleton], [data-professional-profile-hydration-skeleton]').forEach((node) => node.remove());
-      const badge = document.querySelector('.profile-badges .doke-badge');
-      badge.hidden = false;
       const tools = section.querySelector('.profile-owner-section-tools');
       const title = tools.firstElementChild;
       const sides = document.createElement('div');
@@ -50,26 +48,6 @@ const root = path.resolve(__dirname, '..');
         size: parseFloat(getComputedStyle(title).fontSize)
       };
     });
-    // Onde o branco do "certo" cai dentro do selo, medido na imagem.
-    const shot = (await page.locator('.profile-badges .doke-badge').first().screenshot()).toString('base64');
-    const tick = await page.evaluate(async (data) => {
-      const image = new Image();
-      image.src = 'data:image/png;base64,' + data;
-      await image.decode();
-      const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height });
-      const context = canvas.getContext('2d');
-      context.drawImage(image, 0, 0);
-      const pixels = context.getImageData(0, 0, image.width, image.height).data;
-      const half = image.width / 2;
-      let top = image.height, bottom = 0;
-      for (let y = 0; y < image.height; y += 1) for (let x = 0; x < image.width; x += 1) {
-        const i = (y * image.width + x) * 4;
-        // Só dentro do círculo: os cantos da imagem mostram o fundo claro da página.
-        if (Math.hypot(x - half, y - half) < half * 0.8 && pixels[i] > 220 && pixels[i + 1] > 220 && pixels[i + 2] > 220) { top = Math.min(top, y); bottom = Math.max(bottom, y); }
-      }
-      return ((top + bottom) / 2) / image.height;
-    }, shot);
-    assert(tick > 0.38 && tick < 0.62, 'o "certo" fica no meio do selo: ' + tick.toFixed(2));
     assert.deepEqual(found.frame, ['0px', 'rgba(0, 0, 0, 0)', 'none', '0px'], 'título sem quadro em volta');
     assert(found.sameLine <= 2, 'título e botão na mesma linha: ' + found.sameLine);
     assert(Math.abs(found.rightEdge) <= 2, 'botão na ponta direita: ' + found.rightEdge);

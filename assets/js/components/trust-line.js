@@ -50,12 +50,6 @@
     return list.join('');
   }
 
-  // No topo do perfil a nota fica embaixo do nome; tocar abre as avaliações.
-  function stat(row) {
-    const [score, count] = (describe(row, ['rating'])[0] || '').split(' · ');
-    return score ? `<a class="kontrat-trust-score" href="#profile-reviews" data-profile-area><span aria-hidden="true">★</span><b>${score}</b> · ${count}</a>` : '';
-  }
-
   // Uma leitura por profissional; falha ou linha que não se pode ver não ficam guardadas.
   const reads = new Map();
   function load(userId) {
@@ -85,7 +79,7 @@
     const row = await load(id);
     // A página pode ter trocado de profissional enquanto a leitura vinha.
     if (node.dataset.trustUser !== id) return;
-    node.innerHTML = row ? (node.dataset.trustStat === undefined ? tags(row, parts) : stat(row)) : '';
+    node.innerHTML = row ? tags(row, parts) : '';
     node.hidden = !node.innerHTML;
     // A linha diz qual é a foto da pessoa; sem cor quando não há o que mostrar.
     const photo = node.dataset.trustPhoto && root.document?.querySelector(node.dataset.trustPhoto);

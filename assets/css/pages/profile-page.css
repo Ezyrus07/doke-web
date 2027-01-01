@@ -47,7 +47,18 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-pro
   block-size: clamp(120px, 16vw, 188px);
   min-block-size: clamp(120px, 16vw, 188px);
   overflow: hidden;
-  background: linear-gradient(135deg, #cfe0f2, #e9f2fb);
+  background:
+    radial-gradient(circle at 18% 18%, rgba(255, 255, 255, 0.42), transparent 28%),
+    linear-gradient(135deg, rgba(42, 95, 144, 0.98) 0%, rgba(22, 140, 125, 0.92) 100%);
+}
+
+body.profile-page-shell[data-profile-contract="clean-v1"] .profile-hero__cover::after,
+body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-hero__cover::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 54%;
+  background: linear-gradient(180deg, transparent 0%, rgba(14, 44, 72, 0.22) 100%);
 }
 
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-hero__cover-image {
@@ -67,14 +78,25 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-hero__cover-i
   display: none;
 }
 
+body.profile-page-shell[data-profile-contract="clean-v1"] .profile-hero__cover-mark {
+  position: absolute;
+  right: clamp(20px, 3vw, 34px);
+  bottom: clamp(18px, 2.4vw, 28px);
+  z-index: 1;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: clamp(1.8rem, 4vw, 3.6rem);
+  font-weight: var(--doke-type-weight-display, 800);
+  letter-spacing: var(--doke-type-tracking-display, -0.04em);
+}
+
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-hero__identity,
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-hero__identity {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  column-gap: clamp(14px, 2vw, 22px);
-  padding: 0 clamp(18px, 3vw, 34px) 14px;
-  margin-top: -56px;
+  grid-template-columns: auto minmax(0, 1fr) fit-content(420px);
+  gap: clamp(12px, 1.8vw, 22px);
+  align-items: end;
+  padding: 0 clamp(18px, 3vw, 34px) clamp(16px, 2.2vw, 26px);
+  margin-top: clamp(-46px, -4vw, -32px);
 }
 
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-avatar,
@@ -83,7 +105,7 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-pro
   z-index: 1;
   display: grid;
   place-items: center;
-  width: clamp(104px, 10vw, 124px);
+  width: clamp(84px, 9vw, 116px);
   aspect-ratio: 1;
   border: 5px solid var(--reputation-color, var(--color-surface, #ffffff));
   border-radius: var(--radius-full, 999px);
@@ -124,12 +146,11 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-pro
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  align-content: start;
-  gap: 4px 8px;
+  gap: 4px 10px;
   min-width: 0;
   max-inline-size: 100%;
   overflow: hidden;
-  padding-top: 64px;
+  padding-top: clamp(42px, 4.5vw, 56px);
 }
 
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-heading__meta,
@@ -193,43 +214,8 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-badges,
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-badges {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: 7px;
   margin: 0;
-}
-
-body.profile-page-shell[data-profile-contract="clean-v1"] .profile-badges .doke-badge--verified,
-body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-badges .doke-badge--verified {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0;
-  inline-size: 24px;
-  min-inline-size: 0;
-  block-size: 24px;
-  min-block-size: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--color-primary, #235f95);
-  color: #fff;
-  font-size: 0;
-}
-
-body.profile-page-shell[data-profile-contract="clean-v1"] .profile-badges .doke-badge--verified::after,
-body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-badges .doke-badge--verified::after {
-  content: "";
-  inline-size: 5px;
-  block-size: 10px;
-  margin-block-start: -2px;
-  border: solid #fff;
-  border-width: 0 2.5px 2.5px 0;
-  transform: rotate(45deg);
-}
-
-body.profile-page-shell[data-profile-contract="clean-v1"] .profile-badges .doke-badge--verified[hidden],
-body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-badges .doke-badge--verified[hidden] {
-  display: none;
 }
 
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-actions,
@@ -237,16 +223,13 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-pro
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 10px;
-  inline-size: min(calc(100% - 2 * clamp(18px, 3vw, 34px)), 420px);
-  box-sizing: border-box;
-  padding: 0 0 8px;
-  margin-inline: clamp(18px, 3vw, 34px);
+  padding-top: clamp(42px, 4.5vw, 56px);
 }
 
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-action,
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-action {
-  flex: 1 1 0;
   white-space: nowrap;
 }
 
@@ -257,10 +240,11 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-pro
 }
 
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-reputation,
+body.profile-page-shell[data-profile-contract="clean-v1"] .profile-reputation,
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-reputation {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px clamp(18px, 3vw, 32px);
+  gap: 6px 22px;
   margin: 0;
   padding: 0 clamp(18px, 3vw, 34px) clamp(12px, 1.6vw, 16px);
 }
@@ -271,10 +255,6 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-pro
   flex-direction: row-reverse;
   align-items: baseline;
   gap: 5px;
-}
-
-body.profile-page-shell[data-profile-contract="clean-v1"] .profile-reputation__item[hidden] {
-  display: none;
 }
 
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-reputation dt,
@@ -288,18 +268,16 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-reputation dd
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-reputation dd {
   margin: 0;
   color: var(--color-heading, #10233a);
-  font-size: 1.1rem;
+  font-size: 0.95rem;
   font-weight: var(--doke-type-weight-display, 800);
 }
 
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-tabs,
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-tabs {
   display: flex;
-  gap: 18px;
+  gap: 8px;
   overflow-x: auto;
-  margin-inline: clamp(18px, 3vw, 34px);
-  padding: 0;
-  border-block-end: 1px solid var(--doke-card-border, rgba(24, 75, 118, 0.10));
+  padding: 0 clamp(18px, 3vw, 34px) clamp(16px, 2.2vw, 24px);
   scrollbar-width: none;
 }
 
@@ -313,12 +291,11 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-pro
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  padding: 0 2px;
-  border: 0;
-  border-block-end: 3px solid transparent;
-  border-radius: 0;
-  background: transparent;
+  min-height: 38px;
+  padding: 0 16px;
+  border: 1px solid var(--doke-card-border, rgba(24, 75, 118, 0.10));
+  border-radius: var(--radius-pill, 999px);
+  background: var(--color-surface, var(--k-surface));
   color: var(--color-text-soft, #34465c);
   font-size: 0.88rem;
   font-weight: 800;
@@ -346,20 +323,37 @@ body.profile-page-shell[data-profile-contract="clean-v1"]:has(#profile-achieveme
 body.profile-page-shell[data-profile-contract="clean-v1"]:has(#profile-products:target) .profile-skel-geom-profile-tabs__item[href="#profile-products"],
 body.profile-page-shell[data-profile-contract="clean-v1"]:has(#profile-certificates:target) .profile-skel-geom-profile-tabs__item[href="#profile-certificates"],
 body.profile-page-shell[data-profile-contract="clean-v1"]:has(#profile-questions:target) .profile-skel-geom-profile-tabs__item[href="#profile-questions"] {
-  border-color: var(--color-primary, #235f95);
+  border-color: var(--color-primary-border, rgba(36, 95, 150, 0.20));
+  background: var(--color-primary-soft, var(--k-skeleton));
   color: var(--color-primary-strong, #184a76);
 }
 
 body.profile-page-shell[data-profile-contract="clean-v1"]:has(.profile-area:target) .profile-tabs__item[href="#profile-ads"],
 body.profile-page-shell[data-profile-contract="clean-v1"]:has(.profile-area:target) .profile-skel-geom-profile-tabs__item[href="#profile-ads"] {
-  border-color: transparent;
+  border-color: var(--doke-card-border, rgba(24, 75, 118, 0.10));
+  background: var(--color-surface, var(--k-surface));
   color: var(--color-text-soft, #34465c);
 }
 
 body.profile-page-shell[data-profile-contract="clean-v1"]:has(#profile-ads:target) .profile-tabs__item[href="#profile-ads"],
 body.profile-page-shell[data-profile-contract="clean-v1"]:has(#profile-ads:target) .profile-skel-geom-profile-tabs__item[href="#profile-ads"] {
-  border-color: var(--color-primary, #235f95);
+  border-color: var(--color-primary-border, rgba(36, 95, 150, 0.20));
+  background: var(--color-primary-soft, var(--k-skeleton));
   color: var(--color-primary-strong, #184a76);
+}
+
+@media (max-width: 1240px) {
+  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-hero__identity,
+body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-hero__identity {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-actions,
+body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-actions {
+    grid-column: 2 / -1;
+    justify-content: flex-start;
+    padding-top: 0;
+  }
 }
 
 @media (max-width: 760px) {
@@ -377,39 +371,41 @@ body.profile-page-shell[data-profile-contract="clean-v1"]:has(#profile-ads:targe
     padding-block: 10px var(--doke-page-end, 88px);
   }
 
-  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-avatar,
-body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-avatar {
-    width: 88px;
-    border-width: 4px;
+  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-hero__identity,
+body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-hero__identity {
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 10px;
+    margin-top: -40px;
   }
 
-}
-
-@media (max-width: 560px) {
-  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-heading h1,
-body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-heading .profile-loading-heading-title {
-    font-size: 1.35rem;
-  }
-
-  /* No celular: colunas iguais, número em cima e nome embaixo. */
-  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-reputation,
-body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-reputation {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-    gap: 8px;
-  }
-
-  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-reputation__item,
-body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-reputation__item {
-    flex-direction: column-reverse;
-    align-items: center;
-    gap: 2px;
+  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-heading,
+body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-heading {
+    padding-top: 0;
   }
 
   body.profile-page-shell[data-profile-contract="clean-v1"] .profile-actions,
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-actions {
-    inline-size: calc(100% - 2 * clamp(18px, 3vw, 34px));
+    grid-column: auto;
+  }
+
+  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-avatar,
+body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-avatar {
+    width: 86px;
+    border-width: 4px;
+  }
+
+  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-actions,
+body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    width: 100%;
+  }
+
+  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-action,
+body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-action {
+    min-width: 0;
+    padding-inline: 12px;
   }
 }
 
@@ -434,6 +430,16 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-pro
     min-block-size: 118px;
   }
 
+  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-hero__cover-mark {
+    right: 18px;
+    bottom: 18px;
+    font-size: 1.7rem;
+  }
+
+  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-actions,
+body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-actions {
+    grid-template-columns: 1fr auto;
+  }
 }
 
 @media (max-width: 420px) {
@@ -448,8 +454,15 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-pro
   }
 
   body.profile-page-shell[data-profile-contract="clean-v1"] .profile-hero__identity,
-body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-hero__identity {
+  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-tabs,
+body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-hero__identity,
+body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-tabs {
     padding-inline: 16px;
+  }
+
+  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-avatar,
+body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-avatar {
+    width: 82px;
   }
 
   body.profile-page-shell[data-profile-contract="clean-v1"] .profile-badges,
@@ -1097,65 +1110,28 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-faq-card p {
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-tabs {
     display: flex;
     flex-wrap: nowrap;
-    gap: 16px;
-    margin: 0 16px;
+    gap: 8px;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    margin: 0;
+    padding: 0 16px 14px;
     overflow-x: auto;
     overflow-y: hidden;
     overscroll-behavior-x: contain;
+    scroll-padding-inline: 16px;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
+  }
 
-}
+  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-tabs::after,
+body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-tabs::after {
+    content: "";
+    flex: 0 0 8px;
+  }
 
   body.profile-page-shell[data-profile-contract="clean-v1"] .profile-tabs__item,
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-tabs__item {
     flex: 0 0 auto;
-  }
-
-  /* Três abas e "Mais". Aberto, o resto aparece embaixo, tudo à vista, sem puxar para o lado. */
-  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-tabs:has(.profile-tabs__more),
-body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-tabs:has(.profile-tabs__more) {
-    display: grid;
-    grid-template-columns: repeat(4, auto);
-    justify-content: space-between;
-    gap: 0 8px;
-    overflow: visible;
-  }
-
-  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-tabs__item--extra,
-body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-tabs__item.profile-tabs__item--extra {
-    display: none;
-    order: 1;
-  }
-
-  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-tabs.is-open .profile-tabs__item--extra {
-    display: inline-flex;
-  }
-
-  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-tabs__more {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    min-block-size: 44px;
-    cursor: pointer;
-  }
-
-  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-tabs__more::after {
-    content: "";
-    inline-size: 6px;
-    block-size: 6px;
-    border-inline-end: 2px solid currentColor;
-    border-block-end: 2px solid currentColor;
-    transform: translateY(-2px) rotate(45deg);
-  }
-
-  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-tabs__more[aria-expanded="true"]::after {
-    transform: translateY(1px) rotate(225deg);
-  }
-
-  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-tabs__more.is-current {
-    border-block-end-color: var(--color-primary, #1f5d92);
-    color: var(--color-primary-strong, #17466f);
   }
 }
 
@@ -1619,10 +1595,4 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-service-card-
   --doke-ad-seller-name-size: 0.82rem;
   --doke-ad-seller-avatar-size-mobile: 30px;
   --doke-ad-seller-name-size-mobile: 0.76rem;
-}
-
-@media (min-width: 561px) {
-  body.profile-page-shell[data-profile-contract="clean-v1"] .profile-tabs__more {
-    display: none;
-  }
 }
