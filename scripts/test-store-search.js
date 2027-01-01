@@ -134,12 +134,12 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
     await phone.page.locator('.store-tabs').waitFor();
     if (await list(phone.page).count()) await phone.page.locator('.store-find__back').click();
     await sliders.click();
-    const dialog = phone.page.locator('dialog[data-store-filters]');
+    const dialog = phone.page.locator('dialog[data-filter-sheet]');
     const order = dialog.locator('.ui-select').filter({ has: phone.page.locator('select[name="order"]') });
     await order.locator('.ui-select__trigger').click();
     await order.getByRole('button', { name: 'Menor preço' }).click();
     assert.equal(await dialog.locator('.ui-select__trigger').count(), 5, 'listas do mesmo tipo das de Resultados');
-    assert.deepEqual(await dialog.locator('.store-filters__chip').allInnerTexts(), ['comidas', 'beleza']);
+    assert.deepEqual(await dialog.locator('.filter-sheet__chip').allInnerTexts(), ['comidas', 'beleza']);
     assert.deepEqual(await dialog.locator('select[name="city"] option').allInnerTexts(), ['Qualquer cidade', 'Salvador']);
     await dialog.getByRole('button', { name: 'Aplicar' }).click();
     await phone.page.waitForFunction(() => document.querySelector('[data-store-filter]').getAttribute('aria-pressed') === 'true');
@@ -156,7 +156,7 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
     await phone.page.waitForTimeout(300);
     assert.equal((await names()).length, 2);
     await sliders.click();
-    await dialog.locator('.store-filters__chip', { hasText: 'beleza' }).click();
+    await dialog.locator('.filter-sheet__chip', { hasText: 'beleza' }).click();
     await dialog.getByRole('button', { name: 'Aplicar' }).click();
     await phone.page.waitForTimeout(300);
     assert.equal((await names()).length, 0, 'categoria escolhida no filtro');

@@ -143,17 +143,37 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
       await page.close();
     }
 
-    // Celular: o botão de filtros do Início abre o mesmo painel da busca.
-    page = await browser.newPage({ viewport: { width: 390, height: 800 } });
-    await page.route('**/*', (route) => (route.request().url().startsWith(origin) ? route.continue() : route.abort()));
-    await page.goto(origin + '/inicio.html', { waitUntil: 'load' });
-    await page.waitForFunction(() => window.DokeNavigate && window.KontratSearchPanel);
-    await page.evaluate(() => document.querySelectorAll('[data-doke-document-preloader]').forEach((node) => node.remove()));
-    await page.click('[data-shell-filter]');
-    await page.waitForURL(/resultados\.html/);
-    await page.waitForSelector('body.results-filters-open [data-results-pane="filters"]', { state: 'visible' });
-    assert.ok(!new URL(page.url()).searchParams.has('filtros'), 'o aviso de abrir não fica no endereço');
-    await page.close();
+    // Celular: o filtro do Início abre a janela na própria tela; Aplicar leva a Resultados já filtrado.
+    for (const way of ['direto', 'navegando']) {
+      page = await browser.newPage({ viewport: { width: 390, height: 800 } });
+      await page.route('**/*', (route) => (route.request().url().startsWith(origin) ? route.continue() : route.abort()));
+      await page.goto(origin + (way === 'direto' ? '/inicio.html' : '/resultados.html'), { waitUntil: 'load' });
+      await page.waitForFunction(() => window.DokeNavigate);
+      if (way === 'navegando') await page.evaluate(() => window.DokeNavigate('inicio.html'));
+      await page.waitForURL(/inicio\.html/);
+      await page.waitForFunction(() => window.KontratHomeFilterWindow);
+      await page.evaluate(() => document.querySelectorAll('[data-doke-document-preloader]').forEach((node) => node.remove()));
+      await page.click('[data-shell-filter]:visible');
+      const sheet = page.locator('dialog[data-filter-sheet]');
+      await sheet.waitFor({ state: 'visible' });
+      assert.match(page.url(), /inicio\.html/, way + ': a janela abre sem trocar de página');
+      assert.strictEqual(await sheet.locator('.filter-sheet__chip').count(), await page.evaluate(() => (window.DokeSearchData.categories || window.DokeSearchData['catégories']).length));
+      assert.strictEqual(await sheet.locator('.ui-select__trigger').first().evaluate((node) => getComputedStyle(node).borderTopWidth), '0px', 'a lista tem o mesmo desenho da Loja');
+      await sheet.getByRole('button', { name: 'Pintura' }).click();
+      await sheet.getByRole('button', { name: 'Limpar' }).click();
+      assert.strictEqual(await sheet.isVisible(), true, 'limpar no Início não sai da tela');
+      assert.strictEqual(await sheet.locator('[aria-pressed="true"]').count(), 0);
+      assert.strictEqual(await sheet.locator('.ui-select__trigger').first().evaluate((node) => getComputedStyle(node).borderTopWidth), '0px', 'a lista tem o mesmo desenho da Loja');
+      await sheet.getByRole('button', { name: 'Pintura' }).click();
+      await sheet.getByRole('button', { name: 'Frete' }).click();
+      await sheet.getByText('Com garantia').click();
+      await sheet.getByRole('button', { name: 'Aplicar' }).click();
+      await page.waitForURL(/resultados\.html/);
+      const params = new URL(page.url()).searchParams;
+      assert.deepStrictEqual([params.getAll('categories'), params.get('guaranteed')], [['Pintura', 'Frete'], '1'], way);
+      await page.waitForFunction(() => document.querySelectorAll('[data-results-category-list] input:checked').length === 2);
+      await page.close();
+    }
 
     // Pedir de novo: só o que a própria pessoa contratou e foi concluído.
     const tables = { orders: [

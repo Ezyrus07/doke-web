@@ -597,11 +597,7 @@
     function triggerPageFilters() {
       var pageCfg = config();
 
-      // Um painel de filtros só: o da busca.
-      if (pageCfg.key === 'home') {
-        navigateTo('resultados.html?filtros=1');
-        return true;
-      }
+      if (pageCfg.key === 'home') return Boolean(window.KontratHomeFilterWindow?.open());
 
       if (pageCfg.key === 'resultados') {
         if (clickFirst('[data-results-filters-open]')) return true;

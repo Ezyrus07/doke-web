@@ -25,21 +25,6 @@
 
 /* Microfone e filtro dentro do campo, só no celular; lá a lupa da esquerda é o botão de buscar. */
 .store__search-tool { display: none; }
-/* Janela de filtros no desenho da de Resultados: sobe de baixo, com Aplicar e Limpar sempre à vista. */
-.doke-system-dialog.store-filters { place-items: end center; padding: 0; }
-.store-filters .doke-system-dialog__surface { grid-auto-rows: max-content; align-content: start; inline-size: min(100%, 520px); max-block-size: calc(var(--doke-visible-height, 100dvh) * 0.75); padding-block-end: 0; border-radius: 26px 26px 0 0; }
-.store-filters__categories { margin: 0; padding: 0; border: 0; min-width: 0; }
-.store-filters__categories legend { padding: 0; }
-.store-filters__categories > div { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 10px; }
-.store-filters__chip { min-block-size: 34px; padding: 0 12px; border: 0; border-radius: var(--radius-pill); background: var(--k-surface-soft); color: var(--color-primary); font: inherit; font-size: var(--k-text-small); font-weight: 700; cursor: pointer; }
-.store-filters__chip[aria-pressed="true"] { background: var(--color-primary); color: var(--color-on-primary, #fff); }
-.store-filters__place { display: grid; gap: var(--space-3); }
-.store-filters__field { display: grid; gap: 6px; text-align: start; }
-.store-filters__field > span, .store-filters__categories legend { font-size: var(--k-text-label); font-weight: 600; color: var(--color-heading); }
-.store-filters .ui-select__trigger { min-height: 44px; box-shadow: none; }
-.store-filters__actions { position: sticky; inset-block-end: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 0 max(14px, env(safe-area-inset-bottom)); background: var(--k-surface); }
-.store-filters__actions .doke-btn { min-block-size: 52px; border-radius: var(--radius-md); }
-
 @media (max-width: 760px) {
   .store__search-tool { display: grid; place-items: center; flex: none; order: 2; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--color-primary); box-shadow: none; cursor: pointer; }
   .store__search-tool svg { inline-size: 22px; block-size: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }

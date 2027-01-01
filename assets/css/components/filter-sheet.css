@@ -1,0 +1,15 @@
+/* Janela de filtros no desenho da de Resultados: sobe de baixo, com Aplicar e Limpar sempre à vista. */
+.doke-system-dialog.filter-sheet { place-items: end center; padding: 0; }
+.filter-sheet .doke-system-dialog__surface { grid-auto-rows: max-content; align-content: start; inline-size: min(100%, 520px); max-block-size: calc(var(--doke-visible-height, 100dvh) * 0.75); padding-block-end: 0; border-radius: 26px 26px 0 0; }
+.filter-sheet__categories { margin: 0; padding: 0; border: 0; min-width: 0; }
+.filter-sheet__categories legend { padding: 0; }
+.filter-sheet__categories > div { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 10px; }
+.filter-sheet__chip { min-block-size: 34px; padding: 0 12px; border: 0; border-radius: var(--radius-pill); background: var(--k-surface-soft); color: var(--color-primary); font: inherit; font-size: var(--k-text-small); font-weight: 700; cursor: pointer; }
+.filter-sheet__chip[aria-pressed="true"] { background: var(--color-primary); color: var(--color-on-primary, #fff); }
+.filter-sheet [data-selects], .filter-sheet [data-checks] { display: grid; gap: var(--space-3); }
+.filter-sheet__check { display: flex; align-items: center; gap: 10px; min-block-size: 32px; color: var(--color-heading); }
+.filter-sheet__field { display: grid; gap: 6px; text-align: start; }
+.filter-sheet__field > span, .filter-sheet__categories legend { font-size: var(--k-text-label); font-weight: 600; color: var(--color-heading); }
+.filter-sheet .ui-select__trigger { min-height: 44px; box-shadow: none; }
+.filter-sheet__actions { position: sticky; inset-block-end: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 0 max(14px, env(safe-area-inset-bottom)); background: var(--k-surface); }
+.filter-sheet__actions .doke-btn { min-block-size: 52px; border-radius: var(--radius-md); }
