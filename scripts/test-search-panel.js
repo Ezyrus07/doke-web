@@ -115,6 +115,7 @@ const open = async (browser, origin, { width = 390, user = null, tables = {}, br
     assert.ok(!(await page.textContent(PANEL)).includes('Pintura de sala'), 'limpar apaga os recentes');
     await page.click(`${PANEL} a[href$="category=Elétrica"]`);
     await page.waitForURL(/resultados\.html\?category=El/);
+    assert.deepStrictEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('doke.search.history'))), ['Eletricista'], 'tocar num desenho de serviço também fica nos recentes');
     await page.close();
 
     // Celular, Resultados: o mesmo campo e a mesma tela, direto e vindo do Início. A página atrás fica parada.

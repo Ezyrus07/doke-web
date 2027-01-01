@@ -135,6 +135,13 @@
     }
   });
 
+  // Quem procura tocando no desenho também quer achar de novo depois. Na captura, porque o roteador do
+  // site trata o clique no link antes de ele chegar aqui embaixo.
+  document.addEventListener('click', (event) => {
+    const item = event.target.closest?.('[data-search-panel] .search-categories__item');
+    if (item) window.DokeSearchData?.addSearchHistory(item.textContent.trim());
+  }, true);
+
   document.addEventListener('submit', (event) => {
     if (!event.target.matches?.('form[data-shell-search]')) return;
     const term = event.target.querySelector(FIELD)?.value.trim();
