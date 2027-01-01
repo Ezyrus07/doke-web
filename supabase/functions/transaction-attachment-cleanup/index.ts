@@ -57,6 +57,22 @@ Deno.serve(async (req: Request) => {
     else failed += 1;
   }
 
+  const { data: rentalDrafts, error: rentalError } = await serviceClient.rpc(
+    "claim_rental_photo_cleanup", { p_limit: 100 },
+  );
+  if (rentalError) failed += 1;
+  for (const draft of Array.isArray(rentalDrafts) ? rentalDrafts : []) {
+    const path = draft.object_path;
+    const { error: removeError } = await serviceClient.storage.from("rental-photos").remove([path]);
+    if (removeError) {
+      failed += 1;
+      continue;
+    }
+    const { error: finishError } = await serviceClient.rpc("finish_rental_photo_cleanup", { p_path: path });
+    if (finishError) failed += 1;
+    else removed += 1;
+  }
+
   console.info(JSON.stringify({
     function: "transaction-attachment-cleanup",
     removed,

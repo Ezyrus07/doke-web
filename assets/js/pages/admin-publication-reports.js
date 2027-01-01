@@ -303,15 +303,27 @@
       if (done) await renderProductCases();
     });
     const paths = (item.photo_paths || []).filter(Boolean);
-    if (paths.length) add('Ver fotos', 'ghost', async () => {
-      const signed = await Promise.all(paths.map((path) => client.storage.from('rental-photos').createSignedUrl(path, 3600)));
-      const body = node('div', 'admin-list-item__actions');
-      signed.forEach((photo, index) => {
-        const link = node('a', 'doke-btn doke-btn--ghost doke-btn--sm', 'Abrir foto ' + (index + 1));
-        Object.assign(link, { href: photo.data?.signedUrl || '#', target: '_blank', rel: 'noopener' });
-        body.append(link);
+    paths.forEach((path, index) => {
+      const label = paths.length === 1 ? 'Ver foto' : 'Ver foto ' + (index + 1);
+      add(label, 'ghost', async () => {
+        const { data, error } = await client.storage.from('rental-photos')
+          .download(path, {}, { cache: 'no-store' });
+        if (!card.isConnected) return;
+        if (error || !data) {
+          await root.DokeDialog?.alert?.('Não foi possível abrir a foto. Confira se a disputa ainda está em análise.', { title: 'Foto do aluguel' });
+          return;
+        }
+        const url = URL.createObjectURL(data);
+        try {
+          await root.DokeChatDialog.open({
+            title: 'Foto do aluguel',
+            bodyHtml: '<img alt="Foto enviada no aluguel">',
+            onMount: (dialog) => { dialog.querySelector('img').src = url; }
+          });
+        } finally {
+          URL.revokeObjectURL(url);
+        }
       });
-      root.DokeChatDialog.open({ title: 'Fotos do aluguel', bodyHtml: body.outerHTML, confirmText: 'Fechar', cancelText: '' });
     });
     card.append(actions);
     return card;

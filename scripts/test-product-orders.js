@@ -286,14 +286,23 @@ function fake({ viewer, fail = false, empty = false }) {
       await page.evaluate((isAdmin) => {
         document.body.innerHTML = '<strong data-admin-stat="disputes">2</strong><div data-admin-kind hidden><button data-admin-kind-tab="services">Serviços<strong data-admin-stat="dispute-services">2</strong></button><button data-admin-kind-tab="products">Produtos<strong data-admin-stat="product-cases" hidden></strong></button><button data-admin-kind-tab="sellers">Vendedores<strong data-admin-stat="sellers" hidden></strong></button></div><div data-admin-disputes>serviço</div><div data-admin-product-cases hidden></div><div data-admin-sellers hidden></div>';
         window.log = [];
+        window.rentalPhotoReads = [];
+        window.photoAlerts = [];
         let open = true;
-        window.DokeDialog = { confirm: async () => true, alert: () => window.log.push('alerta') };
+        window.DokeDialog = { confirm: async () => true, alert: (message) => window.photoAlerts.push(message) };
         window.KontratSupportTickets = { open: async (id) => window.log.push(['ticket', id]) };
-        window.DokeSupabase = { getClient: () => ({ rpc: async (name, args) => {
+        const storage = { from: (bucket) => ({
+          download: async (path, _options, request) => {
+            window.rentalPhotoReads.push([bucket, path, request?.cache]);
+            if (window.rentalCaseClosed) return { error: { statusCode: 403 } };
+            return { data: await new Promise((resolve) => document.createElement('canvas').toBlob(resolve)) };
+          }
+        }) };
+        window.DokeSupabase = { getClient: () => ({ storage, rpc: async (name, args) => {
           if (name === 'sync_product_refunds') return { error: null };
           if (name === 'list_product_refund_cases') return !isAdmin ? { data: null, error: { code: '42501' } } : { data: open ? [{ order_id: 'o1', buyer_username: 'ana', seller_username: 'bia', items: '1 × Bolo', total_cents: 1600, reason: 'Chegou quebrado', declined_reason: 'Saiu inteiro', received: false }] : [], error: null };
           if (name === 'decide_product_refund_case' && !args.p_accept && !args.p_reason) return { data: null, error: new Error('DOKE_REASON_REQUIRED') };
-          if (name === 'list_rental_cases') return !isAdmin ? { data: null, error: { code: '42501' } } : { data: window.judged ? [] : [{ rental_id: 'r1', item_name: 'Furadeira', renter_username: 'ana', owner_username: 'bia', rent_cents: 3500, deposit_cents: 15000, opened_by_owner: true, asked_cents: 5000, reason: 'Voltou quebrada', answer: 'Já veio assim', received: true, returned: true, photo_paths: [null, null, null] }], error: null };
+          if (name === 'list_rental_cases') return !isAdmin ? { data: null, error: { code: '42501' } } : { data: window.judged ? [] : [{ rental_id: 'r1', item_name: 'Furadeira', renter_username: 'ana', owner_username: 'bia', rent_cents: 3500, deposit_cents: 15000, opened_by_owner: true, asked_cents: 5000, reason: 'Voltou quebrada', answer: 'Já veio assim', received: true, returned: true, photo_paths: [null, 'ana/devolucao', 'bia/problema'] }], error: null };
           if (name === 'decide_rental_case') window.judged = true;
           if (name === 'list_seller_penalties') return !isAdmin ? { data: null, error: { code: '42501' } } : { data: [
             { user_id: 'u1', username: 'bia', warnings: 3, suspended_at: window.lifted ? null : '2026-12-27T12:00:00Z' }, { user_id: 'u2', username: 'caio', warnings: 1, suspended_at: null }], error: null };
@@ -330,7 +339,25 @@ function fake({ viewer, fail = false, empty = false }) {
         // Problema de aluguel na mesma fila: a equipe escolhe os valores e diz por quê.
         const rental = box.locator('article');
         assert.match(await rental.textContent(), /Furadeira.*@ana.*@bia.*O dono informou: Voltou quebrada.*R\$\s50,00.*Resposta: Já veio assim/s);
-        assert.strictEqual(await rental.getByRole('button', { name: 'Ver fotos' }).count(), 0);
+        const photoButton = rental.getByRole('button', { name: 'Ver foto 2', exact: true });
+        const preview = page.getByRole('dialog', { name: 'Foto do aluguel' });
+        await photoButton.click();
+        const localUrl = await preview.getByRole('img').evaluate(async (image) => {
+          await image.decode();
+          return image.src;
+        });
+        assert.match(localUrl, /^blob:/);
+        await preview.locator('.doke-close-button').click();
+        await preview.waitFor({ state: 'hidden' });
+        assert.equal(await page.evaluate((url) => fetch(url).then(() => true, () => false), localUrl), false);
+        await page.evaluate(() => { window.rentalCaseClosed = true; });
+        await photoButton.click();
+        await page.waitForFunction(() => window.photoAlerts.length === 1);
+        assert.equal(await preview.count(), 0);
+        assert.deepEqual(await page.evaluate(() => window.rentalPhotoReads), [
+          ['rental-photos', 'bia/problema', 'no-store'],
+          ['rental-photos', 'bia/problema', 'no-store']
+        ]);
         await rental.getByRole('button', { name: 'Decidir' }).click();
         await page.getByLabel('Caução para o dono').fill('30,00');
         await page.getByLabel('Diárias devolvidas').fill('0');
