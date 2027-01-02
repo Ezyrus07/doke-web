@@ -56,6 +56,11 @@ const file = (name) => path.join(__dirname, '..', name);
     await toasts.first().waitFor();
     assert.equal(await toasts.count(), 1, 'vários viram um só');
     assert.match(await toasts.first().innerText(), /avisos novos[\s\S]*mais 1 aviso/);
+    // Pedido novo espera a pessoa: fica até abrir ou fechar. Os outros somem sozinhos.
+    await open();
+    await page.evaluate(() => { for (const [id, type] of [['p1', 'order_requested'], ['p2', 'product_review']]) document.dispatchEvent(new CustomEvent('doke:notifications-synced', { detail: { source: 'remote-list', accountId: 'eu', items: [{ id, userId: 'eu', type, category: 'orders', title: id, body: 'x', targetUrl: 'pedidos.html', createdAt: new Date().toISOString() }] } })); });
+    await page.waitForTimeout(7500);
+    assert.deepEqual(await toasts.locator('strong').allInnerTexts(), ['p1'], 'só o pedido novo continua na tela');
     console.log('Missed notices: PASS');
   } finally {
     await browser.close();

@@ -583,12 +583,17 @@
     toast.append(main, close);
     bindSwipeToClose(toast);
 
-    // Resposta do suporte fica até a pessoa abrir ou fechar; os outros somem sozinhos, contando
-    // a partir de quando aparecem.
-    if (!support) toast.addEventListener('doke:toast-visible', function () { scheduleDismiss(toast); }, { once: true });
+    // Pedido novo e resposta do suporte ficam até a pessoa abrir ou fechar; os outros somem sozinhos,
+    // contando a partir de quando aparecem.
+    if (!support && !awaitsAnswer(event)) toast.addEventListener('doke:toast-visible', function () { scheduleDismiss(toast); }, { once: true });
     region.prepend(toast);
     arrangeRegion(region);
     return toast;
+  }
+
+  // Alguém está esperando resposta de quem vende: em poucos segundos o aviso passaria sem ser visto.
+  function awaitsAnswer(event) {
+    return /^(order_requested|rental_request|product_order)$/.test(String(event && event.type || ''));
   }
 
   function isSupportEvent(event) {
