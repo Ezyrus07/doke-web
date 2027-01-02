@@ -85,6 +85,12 @@ const root = path.resolve(__dirname, '..');
           try { assert.ok(wide[1] <= 520 && wide[2] >= wide[0] - 2, 'altura numa coluna larga'); } catch (error) { failures.push(url + ' ' + width + ': coluna larga ' + JSON.stringify(wide)); }
           const where = url + ' ' + width;
           try {
+            if (url === 'resultados.html' && width <= 760) {
+              assert.ok(found.media[0] < found.card[0] / 2 && found.card[1] <= 180, 'cartão deitado');
+              assert.equal(found.hit, 'doke-ad-card__open', 'o cartão inteiro abre');
+              await context.close();
+              continue;
+            }
             assert.ok(Math.abs(found.media[0] - found.card[0]) <= 2 && Math.abs(found.media[2]) <= 2, 'a foto vai de ponta a ponta, em cima');
             assert.ok(found.ratio >= 55 && found.ratio <= 75, 'proporção da foto');
             assert.ok(found.card[1] >= 330 && found.card[1] <= 520, 'altura do cartão');

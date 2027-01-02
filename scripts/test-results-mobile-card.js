@@ -1,5 +1,5 @@
 'use strict';
-// Resultados no celular: o mesmo cartão do Início, sem passar da tela, e esqueleto do mesmo tamanho.
+// Resultados no celular: cartão deitado, sem passar da tela, e esqueleto do mesmo formato.
 // Cartões de exemplo na página real; nada sai deste computador. SHOTS=<pasta> guarda as imagens.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -60,9 +60,9 @@ const SERVICES = [
     const cards = await measure('[data-results-grid] > article');
     assert.equal(cards.length, 3);
     for (const card of cards) {
-      assert(card.stacked, 'a foto em cima e o texto embaixo, como no Início');
+      assert(!card.stacked, 'o texto fica ao lado da foto');
       assert(card.right <= 390, 'não passa da tela');
-      assert(card.media >= 300, 'a foto ocupa a largura do cartão: ' + card.media);
+      assert(card.media >= 110 && card.media <= 140, 'a foto fica numa coluna ao lado: ' + card.media);
     }
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
 
@@ -72,7 +72,7 @@ const SERVICES = [
     const skeleton = await measure('[data-results-hydration-skeleton] article');
     assert(skeleton.length > 0);
     for (const card of skeleton) {
-      assert(card.stacked, 'o esqueleto tem o mesmo formato');
+      assert(!card.stacked, 'o esqueleto tem o mesmo formato');
       assert(Math.abs(card.height - cards[1].height) <= 16, 'mesma altura: ' + card.height + ' x ' + cards[1].height);
     }
     console.log('PASS results mobile card');
