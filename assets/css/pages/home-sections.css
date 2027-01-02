@@ -8,12 +8,18 @@ body.home-index-shell {
   --home-feed-section-gap: clamp(24px, 3vw, 36px);
   --home-feed-section-gap-tight: clamp(16px, 1.55vw, 24px);
   --doke-section-gap: var(--home-feed-section-gap-tight);
-  --doke-page-block-gap: var(--home-feed-section-gap);
+  --doke-page-block-gap: var(--space-3);
+}
+
+/* No celular o título já tem altura de toque: o conteúdo vem logo abaixo. */
+@media (max-width: 760px) {
+  body.home-index-shell :is(.home-publications, .home-products) { gap: 0; }
 }
 
 @media (min-width: 761px) {
   body.home-index-shell {
     --doke-section-gap: var(--home-feed-section-gap);
+    --doke-page-block-gap: var(--home-feed-section-gap);
   }
 }
 

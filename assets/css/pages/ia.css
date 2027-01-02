@@ -31,5 +31,5 @@
   .ai-page { position: fixed; inset: 0; z-index: 1300; box-sizing: border-box; overflow-y: auto; padding: 16px 16px calc(32px + env(safe-area-inset-bottom)); background: var(--color-bg-page, var(--k-tint)); }
   .ai-page > * { flex: none; }
   body.doke-mobile-shell-mounted[data-page="ia"] :is(.doke-mobile-shell, .doke-mobile-bottom-nav, .bottom-nav, .public-footer) { display: none; }
-  body.doke-mobile-shell-mounted[data-page="ia"] { padding-block: 0; }
+  body.doke-mobile-shell-mounted[data-page="ia"] { min-block-size: 100dvh; padding-block: 0; }
 }

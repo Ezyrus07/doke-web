@@ -28,7 +28,7 @@
 /* No computador ficam o microfone e a estrela; o filtro é só do celular. */
 .store__search-tool { display: grid; place-items: center; flex: none; inline-size: 40px; block-size: 40px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--color-primary); box-shadow: none; cursor: pointer; }
 .store__search-tool svg { inline-size: 22px; block-size: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.store__search-tool[aria-pressed="true"] { background: var(--k-surface); }
+.store__search-tool[aria-pressed="true"]:not(.store__search-guide) { background: var(--k-surface); }
 .store__search-guide svg { inline-size: 30px; block-size: 30px; stroke: none; }
 .store__search-filter { display: none; }
 @media (max-width: 760px) {

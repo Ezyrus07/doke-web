@@ -34,7 +34,8 @@
   .store-skeleton__card > :not(.store-skeleton__photo) { margin-inline: var(--space-2); }
 }
 
-.store-skeleton__photo { --doke-skeleton-line-height: auto; aspect-ratio: 1; border-radius: 0; }
+/* A foto é reta mesmo quando a regra geral das linhas entra por último: vale a variável daqui. */
+.store-skeleton__photo { --doke-skeleton-line-height: auto; --radius-pill: 0; --state-skeleton-radius: 0; aspect-ratio: 1; border-radius: 0; }
 .store-skeleton__price { --doke-skeleton-line-width: 45%; --doke-skeleton-line-height: calc(var(--store-card-price-size) * var(--store-card-line-height)); }
 .store-skeleton__name { --doke-skeleton-line-width: 75%; --doke-skeleton-line-height: calc(var(--store-card-name-size) * var(--store-card-line-height)); }
 .store-skeleton__way { --doke-skeleton-line-width: 60%; --doke-skeleton-line-height: calc(var(--k-text-small) * var(--store-card-line-height)); }
