@@ -625,6 +625,8 @@
     var note = ensureDisclosure();
     if (note) {
       note.textContent = descriptor.label;
+      // Quem procura um serviço não precisa saber de onde vêm os anúncios reais.
+      note.hidden = Boolean(descriptor.canonical);
       note.dataset.searchAuthority = descriptor.authority;
       note.dataset.searchCoverage = descriptor.coverage;
     }

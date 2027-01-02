@@ -230,6 +230,15 @@ function createRuntime(options = {}) {
     assert.strictEqual(parts['[data-results-empty-reset]'].hidden, true);
   }
 
+  // Nos anúncios reais não aparece aviso técnico no topo.
+  {
+    const real = createRuntime();
+    const note = element('note');
+    real.context.document.querySelector = (selector) => (selector === '[data-search-authority-note]' ? note : null);
+    await real.context.Doke.searchResultsServerSurface.render(real.resultContext);
+    assert.strictEqual(note.hidden, true);
+  }
+
   const failure = createRuntime({ fail: true });
   await assert.rejects(
     () => failure.context.Doke.searchResultsServerSurface.render(failure.resultContext),
