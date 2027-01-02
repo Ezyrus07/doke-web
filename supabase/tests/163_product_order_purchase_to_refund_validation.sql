@@ -44,6 +44,8 @@ begin
     true, 500, 'approved') returning id into v_product;
   insert into public.product_variants (product_id, price_cents, stock)
   values (v_product, 900, 5) returning id into v_variant;
+  -- Incluir a variação devolve o anúncio para análise; aprova de novo para a jornada.
+  update public.products set review_status = 'approved' where id = v_product;
 
   -- Histórico não consome a cota. Uma disputa aberta conta mesmo após o recebimento.
   insert into public.product_orders (buyer_id, seller_id, method, status, items_cents, received_at)
