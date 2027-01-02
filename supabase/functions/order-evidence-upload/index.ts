@@ -133,7 +133,21 @@ Deno.serve({ hostname: localMode ? "127.0.0.1" : "0.0.0.0" }, async (req) => {
       fingerprint,
       (byte) => byte.toString(16).padStart(2, "0"),
     ).join("");
-    const path = orderId + "/" + user.id + "/" + token + "." + image.extension;
+    const { data: path, error: reservationError } = await service.rpc("reserve_service_evidence_draft", {
+      p_order_id: orderId,
+      p_actor_id: user.id,
+      p_fingerprint: token,
+      p_extension: image.extension,
+    });
+    if (reservationError?.message === "DOKE_EVIDENCE_DRAFT_LIMIT") {
+      return jsonResponse(req, 409, { error: "EVIDENCE_DRAFT_LIMIT" });
+    }
+    if (reservationError?.code === "42501") {
+      return jsonResponse(req, 403, { error: "EVIDENCE_UPLOAD_FORBIDDEN" });
+    }
+    if (reservationError || typeof path !== "string") {
+      return jsonResponse(req, 503, { error: "EVIDENCE_STORAGE_UNAVAILABLE" });
+    }
     const bucket = service.storage.from(bucketName);
     const { error } = await bucket.upload(path, image.bytes, {
       contentType: image.contentType,

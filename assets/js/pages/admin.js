@@ -343,23 +343,26 @@
   async function openDisputeEvidence(button) {
     if (!canUseAdmin()) return;
     var finance = Doke.financeRepository;
-    if (!finance?.getOrderEvidenceUrl) {
+    if (!finance?.downloadOrderEvidence) {
       showToast('Não foi possível abrir o anexo.');
       return;
     }
-    var preview = window.open('about:blank', '_blank');
-    if (!preview) {
-      showToast('Permita abrir uma nova aba para ver o anexo.');
-      return;
-    }
-    preview.opener = null;
+    button.disabled = true;
+    var url;
     try {
-      var url = await finance.getOrderEvidenceUrl(button.dataset.adminDisputeEvidence);
-      if (!url) throw new Error('Anexo indisponível');
-      preview.location.replace(url);
+      var photo = await finance.downloadOrderEvidence(button.dataset.adminDisputeEvidence);
+      if (!button.isConnected) return;
+      url = URL.createObjectURL(photo);
+      await window.DokeChatDialog.open({
+        title: 'Foto da disputa',
+        bodyHtml: '<img alt="Foto enviada na disputa">',
+        onMount: function (dialog) { dialog.querySelector('img').src = url; }
+      });
     } catch (error) {
-      preview.close();
       showToast('Não foi possível abrir o anexo.');
+    } finally {
+      if (url) URL.revokeObjectURL(url);
+      button.disabled = false;
     }
   }
 
