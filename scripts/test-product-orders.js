@@ -30,6 +30,7 @@ function fake({ viewer, fail = false, empty = false }) {
   if (window.declined) Object.assign(db.product_orders[0], { refund_declined_at: '2026-12-27T11:00:00Z', refund_declined_reason: 'Saiu inteiro' });
   if (window.asked) Object.assign(db.product_orders[0], { refund_requested_at: '2026-12-27T10:00:00Z', refund_reason: 'Comprei por engano' });
   window.log = [];
+  window.photoWrites = [];
   window.reviewReads = [];
   window.DokeDialog = { confirm: async () => true };
   window.DokeDeclineReasonDialog = { SKIP: 'Prefiro não explicar', request: async (o) => { window.confirmed = o.message; window.kind = o.kind; return window.reason ?? 'Imprevisto'; } };
@@ -45,6 +46,10 @@ function fake({ viewer, fail = false, empty = false }) {
   // Como o Supabase de verdade: a chamada só tem then, não tem catch.
   const thenable = (promise) => ({ then: (ok, fail) => promise.then(ok, fail) });
   window.api = { auth: { getSession: async () => ({ data: { session: viewer ? { user: { id: viewer } } : null } }) }, from: query,
+    storage: { from: (bucket) => ({
+      remove: async (paths) => { window.photoWrites.push(['remove', bucket, paths]); return { error: null }; },
+      upload: async (pathname, _file, options) => { window.photoWrites.push(['upload', bucket, pathname, options.contentType]); return { error: null }; }
+    }) },
     rpc: (name, args) => thenable((async () => {
       if (name === 'list_my_product_order_reviews') {
         window.reviewReads.push(args.p_order_ids);
@@ -229,6 +234,23 @@ function fake({ viewer, fail = false, empty = false }) {
       await tab.getByRole('heading', { name: 'Problema enviado' }).waitFor();
       assert.strictEqual(await tab.locator('dialog .doke-success-check').count(), 1);
       await tab.getByRole('link', { name: 'Entendi' }).click();
+      await show('ana');
+      await tab.evaluate(() => { window.DokePortfolioComposer = { shrink: async (file) => file }; });
+      await tab.getByRole('button', { name: 'Tive um problema' }).click();
+      await tab.getByRole('button', { name: 'Chegou quebrado ou estragado' }).click();
+      await tab.getByLabel('Motivo').fill('Chegou com avaria');
+      await tab.locator('[data-doke-chat-dialog] input[type="file"]').setInputFiles({
+        name: 'foto.png', mimeType: 'image/png', buffer: Buffer.from('foto sintética')
+      });
+      await tab.locator('[data-dialog-confirm]').click();
+      await tab.getByRole('heading', { name: 'Problema enviado' }).waitFor();
+      assert.deepStrictEqual(await tab.evaluate(() => window.photoWrites), [
+        ['remove', 'product-problem-media', ['ana/o1']],
+        ['upload', 'product-problem-media', 'ana/o1', 'image/png']
+      ]);
+      assert.deepStrictEqual(await tab.evaluate(() => window.log[0]), ['request_product_refund',
+        { p_order_id: 'o1', p_reason: 'Chegou quebrado ou estragado. Chegou com avaria', p_photo: 'o1' }]);
+      await tab.getByRole('link', { name: 'Entendi' }).click();
       await tab.evaluate(() => { window.asked = true; });
       // Conversar leva para Mensagens; quem não pode recebe o aviso.
       await show('ana');
@@ -287,20 +309,30 @@ function fake({ viewer, fail = false, empty = false }) {
         document.body.innerHTML = '<strong data-admin-stat="disputes">2</strong><div data-admin-kind hidden><button data-admin-kind-tab="services">Serviços<strong data-admin-stat="dispute-services">2</strong></button><button data-admin-kind-tab="products">Produtos<strong data-admin-stat="product-cases" hidden></strong></button><button data-admin-kind-tab="sellers">Vendedores<strong data-admin-stat="sellers" hidden></strong></button></div><div data-admin-disputes>serviço</div><div data-admin-product-cases hidden></div><div data-admin-sellers hidden></div>';
         window.log = [];
         window.rentalPhotoReads = [];
+        window.photoRequests = [];
         window.photoAlerts = [];
         let open = true;
         window.DokeDialog = { confirm: async () => true, alert: (message) => window.photoAlerts.push(message) };
         window.KontratSupportTickets = { open: async (id) => window.log.push(['ticket', id]) };
         const storage = { from: (bucket) => ({
           download: async (path, _options, request) => {
-            window.rentalPhotoReads.push([bucket, path, request?.cache]);
-            if (window.rentalCaseClosed) return { error: { statusCode: 403 } };
-            return { data: await new Promise((resolve) => document.createElement('canvas').toBlob(resolve)) };
+            if (bucket === 'rental-photos') {
+              window.rentalPhotoReads.push([bucket, path, request?.cache]);
+              if (window.rentalCaseClosed) return { error: { statusCode: 403 } };
+            } else {
+              window.photoRequests.push(['download', bucket, path, request?.cache]);
+              if (!isAdmin || window.disputeClosed) return { data: null, error: { statusCode: 403 } };
+            }
+            return { data: await new Promise((resolve) => document.createElement('canvas').toBlob(resolve)), error: null };
+          },
+          createSignedUrl: () => {
+            window.photoRequests.push(['signed', bucket]);
+            throw new Error('O painel não deve assinar a foto da disputa');
           }
         }) };
         window.DokeSupabase = { getClient: () => ({ storage, rpc: async (name, args) => {
           if (name === 'sync_product_refunds') return { error: null };
-          if (name === 'list_product_refund_cases') return !isAdmin ? { data: null, error: { code: '42501' } } : { data: open ? [{ order_id: 'o1', buyer_username: 'ana', seller_username: 'bia', items: '1 × Bolo', total_cents: 1600, reason: 'Chegou quebrado', declined_reason: 'Saiu inteiro', received: false }] : [], error: null };
+          if (name === 'list_product_refund_cases') return !isAdmin ? { data: null, error: { code: '42501' } } : { data: open ? [{ order_id: 'o1', buyer_username: 'ana', seller_username: 'bia', items: '1 × Bolo', total_cents: 1600, reason: 'Chegou quebrado', declined_reason: 'Saiu inteiro', received: false, photo_path: 'ana/foto-o1' }] : [], error: null };
           if (name === 'decide_product_refund_case' && !args.p_accept && !args.p_reason) return { data: null, error: new Error('DOKE_REASON_REQUIRED') };
           if (name === 'list_rental_cases') return !isAdmin ? { data: null, error: { code: '42501' } } : { data: window.judged ? [] : [{ rental_id: 'r1', item_name: 'Furadeira', renter_username: 'ana', owner_username: 'bia', rent_cents: 3500, deposit_cents: 15000, opened_by_owner: true, asked_cents: 5000, reason: 'Voltou quebrada', answer: 'Já veio assim', received: true, returned: true, photo_paths: [null, 'ana/devolucao', 'bia/problema'] }], error: null };
           if (name === 'decide_rental_case') window.judged = true;
@@ -319,12 +351,35 @@ function fake({ viewer, fail = false, empty = false }) {
         assert.strictEqual(await box.innerHTML(), '');
         assert.strictEqual(await page.locator('[data-admin-sellers]').innerHTML(), '');
         assert.strictEqual(await page.locator('[data-admin-kind]').isHidden(), true);
+        assert.deepStrictEqual(await page.evaluate(() => window.photoRequests), []);
       } else {
         // Um tipo por vez, cada um com o seu número; a aba soma os dois.
         await page.locator('[data-admin-kind-tab="products"]').click();
         assert.strictEqual(await page.locator('[data-admin-disputes]').isHidden(), true);
         assert.strictEqual(await page.locator('[data-admin-stat="product-cases"]').textContent(), '2');
         assert.strictEqual(await page.locator('[data-admin-stat="disputes"]').textContent(), '4');
+        const photoButton = box.getByRole('button', { name: 'Ver foto', exact: true });
+        const photoDialog = page.getByRole('dialog', { name: 'Foto da disputa' });
+        await photoButton.click();
+        const photo = photoDialog.getByRole('img', { name: 'Foto enviada na disputa' });
+        const photoUrl = await photo.evaluate(async (image) => {
+          await image.decode();
+          return image.src;
+        });
+        assert.match(photoUrl, /^blob:/);
+        await photoDialog.locator('.doke-close-button').click();
+        await photoDialog.waitFor({ state: 'hidden' });
+        assert.strictEqual(await page.evaluate((url) => fetch(url).then(() => true, () => false), photoUrl), false);
+
+        // A fila ainda tem o cartão, mas o banco já encerrou a análise.
+        await page.evaluate(() => { window.disputeClosed = true; });
+        await photoButton.click();
+        await page.waitForFunction(() => window.photoAlerts.length === 1);
+        assert.strictEqual(await photoDialog.count(), 0);
+        assert.deepStrictEqual(await page.evaluate(() => window.photoRequests), [
+          ['download', 'product-problem-media', 'ana/foto-o1', 'no-store'],
+          ['download', 'product-problem-media', 'ana/foto-o1', 'no-store']
+        ]);
         await page.getByRole('button', { name: 'Contatar vendedor' }).click();
         await page.waitForFunction(() => window.log.length === 2);
         await page.getByRole('button', { name: 'Manter recusa' }).click();
@@ -339,9 +394,9 @@ function fake({ viewer, fail = false, empty = false }) {
         // Problema de aluguel na mesma fila: a equipe escolhe os valores e diz por quê.
         const rental = box.locator('article');
         assert.match(await rental.textContent(), /Furadeira.*@ana.*@bia.*O dono informou: Voltou quebrada.*R\$\s50,00.*Resposta: Já veio assim/s);
-        const photoButton = rental.getByRole('button', { name: 'Ver foto 2', exact: true });
+        const rentalPhotoButton = rental.getByRole('button', { name: 'Ver foto 2', exact: true });
         const preview = page.getByRole('dialog', { name: 'Foto do aluguel' });
-        await photoButton.click();
+        await rentalPhotoButton.click();
         const localUrl = await preview.getByRole('img').evaluate(async (image) => {
           await image.decode();
           return image.src;
@@ -350,8 +405,8 @@ function fake({ viewer, fail = false, empty = false }) {
         await preview.locator('.doke-close-button').click();
         await preview.waitFor({ state: 'hidden' });
         assert.equal(await page.evaluate((url) => fetch(url).then(() => true, () => false), localUrl), false);
-        await page.evaluate(() => { window.rentalCaseClosed = true; });
-        await photoButton.click();
+        await page.evaluate(() => { window.rentalCaseClosed = true; window.photoAlerts = []; });
+        await rentalPhotoButton.click();
         await page.waitForFunction(() => window.photoAlerts.length === 1);
         assert.equal(await preview.count(), 0);
         assert.deepEqual(await page.evaluate(() => window.rentalPhotoReads), [

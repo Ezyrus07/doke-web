@@ -1,7 +1,7 @@
 -- Foto do problema e conversa do pedido: quem envia, quem vê, quando a equipe entra. Termina em rollback.
 begin;
 do $$
-declare v_seller uuid; v_buyer uuid; v_staff uuid; v_product uuid; v_variant uuid; v_order uuid; v_photo uuid := gen_random_uuid(); v_name text; v_chat uuid; n int;
+declare v_seller uuid; v_buyer uuid; v_staff uuid; v_product uuid; v_variant uuid; v_order uuid; v_photo uuid; v_name text; v_chat uuid; n int;
 begin
   select u.id into v_seller from public.users u join public.professional_profiles pp on pp.user_id = u.id
    where u.status = 'active' and pp.setup_status = 'active' and u.role <> 'admin' limit 1;
@@ -30,6 +30,7 @@ begin
   select id into v_order from public.product_orders where buyer_id = v_buyer and items_cents = 1800 and status = 'awaiting_payment' order by created_at desc limit 1;
 
   perform public.pay_product_order_test(v_order, 3300, 'pix');
+  v_photo := v_order;
   v_name := v_buyer::text || '/' || v_photo::text;
   begin
     perform public.open_product_order_conversation(v_order);

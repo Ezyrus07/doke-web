@@ -234,9 +234,23 @@
       if (done) await renderProductCases();
     });
     if (item.photo_path) add('Ver foto', 'ghost', async () => {
-      const { data, error } = await client.storage.from('product-problem-media').createSignedUrl(item.photo_path, 3600);
-      if (error) throw error;
-      root.open(data.signedUrl, '_blank', 'noopener');
+      const { data, error } = await client.storage.from('product-problem-media')
+        .download(item.photo_path, {}, { cache: 'no-store' });
+      if (!card.isConnected) return;
+      if (error || !data) {
+        await root.DokeDialog?.alert?.('Não foi possível abrir a foto. Confira se a disputa ainda está em análise.', { title: 'Foto da disputa' });
+        return;
+      }
+      const url = URL.createObjectURL(data);
+      try {
+        await root.DokeChatDialog.open({
+          title: 'Foto da disputa',
+          bodyHtml: '<img alt="Foto enviada na disputa">',
+          onMount: (dialog) => { dialog.querySelector('img').src = url; }
+        });
+      } finally {
+        URL.revokeObjectURL(url);
+      }
     });
     add('Ver conversa', 'ghost', async () => {
       const { data, error } = await client.rpc('list_product_order_messages', { p_order_id: item.order_id });
