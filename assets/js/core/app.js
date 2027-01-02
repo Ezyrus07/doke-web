@@ -1174,7 +1174,7 @@ const preloadedStyleHrefs = new Set();
 
 const INTERNAL_VIEW_SCRIPT_HINTS = {
   "/inicio.html": [
-    "assets/js/pages/search-data.js?v=20261230-inicio-161",
+    "assets/js/pages/search-data.js?v=20261230-inicio-166",
     "assets/js/pages/home/filters.js?v=20261214-cep-v1",
     "assets/js/pages/home/search.js",
     "assets/js/pages/search/ai-search.js?v=20261230-inicio-148",
@@ -1188,7 +1188,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
   "/resultados.html": [
     "assets/js/services/postal-code-service.js?v=20261230-inicio-47",
     "assets/js/services/search-demand-service.js?v=20261225-registro-v1",
-    "assets/js/pages/search-data.js?v=20261230-inicio-161",
+    "assets/js/pages/search-data.js?v=20261230-inicio-166",
     "assets/js/components/publication-viewer.js?v=20261215-modal-v1",
     "assets/js/pages/home/workers.js?v=20261230-inicio-152",
     "assets/js/components/cep-dialog.js?v=20261214-cep-v1",
@@ -1227,7 +1227,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/core/service-price.js?v=20261230-preco-1",
     "assets/js/components/public-service-card.js?v=20261230-inicio-128",
     "assets/js/repositories/search-repository.js?v=20261230-inicio-150",
-    "assets/js/pages/search-data.js?v=20261230-inicio-161",
+    "assets/js/pages/search-data.js?v=20261230-inicio-166",
     "assets/js/pages/search/ai-search.js?v=20261230-inicio-148",
     "assets/js/components/voice-search.js?v=20261230-inicio-117",
     "assets/js/components/profile-products.js?v=20261230-inicio-153",

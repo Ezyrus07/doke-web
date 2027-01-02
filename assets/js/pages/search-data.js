@@ -481,7 +481,7 @@ window.DokeSearchData = (() => {
   var SEARCH_SUGGESTION_SELECTOR = '.search-suggestion, .search-chip';
   var SEARCH_TYPES = Object.freeze(['services', 'users', 'workers', 'before-after']);
   var BOOLEAN_KEYS = Object.freeze(['guaranteed', 'emergency', 'online', 'availableToday']);
-  var SCALAR_KEYS = Object.freeze(['state', 'city', 'neighborhood', 'minRating']);
+  var SCALAR_KEYS = Object.freeze(['state', 'city', 'neighborhood', 'minRating', 'product']);
   var ALL_FILTER_KEYS = Object.freeze([
     'searchType',
     'categories',
@@ -492,7 +492,8 @@ window.DokeSearchData = (() => {
     'guaranteed',
     'emergency',
     'online',
-    'availableToday'
+    'availableToday',
+    'product'
   ]);
 
   function cleanText(value) {
@@ -530,7 +531,8 @@ window.DokeSearchData = (() => {
       guaranteed: Boolean(value.guaranteed),
       emergency: Boolean(value.emergency),
       online: Boolean(value.online),
-      availableToday: Boolean(value.availableToday)
+      availableToday: Boolean(value.availableToday),
+      product: cleanText(value.product)
     });
   }
 
@@ -546,7 +548,8 @@ window.DokeSearchData = (() => {
       guaranteed: snapshot.guaranteed,
       emergency: snapshot.emergency,
       online: snapshot.online,
-      availableToday: snapshot.availableToday
+      availableToday: snapshot.availableToday,
+      product: snapshot.product
     });
   }
 
@@ -777,6 +780,31 @@ window.DokeSearchData = (() => {
     return checked && checked.value || 'services';
   }
 
+  // Os campos de produto valem juntos: só os preenchidos, numa linha.
+  function productFields(form) {
+    return Array.prototype.slice.call(form.querySelectorAll('[name^="product"]'));
+  }
+
+  function productValue(form) {
+    var picked = new root.URLSearchParams();
+    productFields(form).forEach(function (field) {
+      var off = field.type === 'checkbox' && !field.checked;
+      if (!off && field.value) picked.append(field.name, field.value);
+    });
+    return picked.toString();
+  }
+
+  function writeProducts(form, value) {
+    var picked = new root.URLSearchParams(value);
+    productFields(form).forEach(function (field) {
+      if (field.type === 'checkbox') field.checked = picked.getAll(field.name).indexOf(field.value) >= 0;
+      else {
+        field.value = picked.get(field.name) || '';
+        root.DokeUiSelect && root.DokeUiSelect.refresh && root.DokeUiSelect.refresh(field);
+      }
+    });
+  }
+
   function snapshotFromForm(form) {
     if (!form) return freezeSnapshot({ searchType: currentSearchType() });
     var categories = Array.prototype.map.call(
@@ -801,7 +829,8 @@ window.DokeSearchData = (() => {
       guaranteed: checked('guaranteed'),
       emergency: checked('emergency'),
       online: checked('online'),
-      availableToday: checked('availableToday')
+      availableToday: checked('availableToday'),
+      product: productValue(form)
     });
   }
 
@@ -832,6 +861,8 @@ window.DokeSearchData = (() => {
       minRating.value = snapshot.minRating ? String(snapshot.minRating) : '';
       root.DokeUiSelect && root.DokeUiSelect.refresh && root.DokeUiSelect.refresh(minRating);
     }
+
+    writeProducts(form, snapshot.product);
 
     BOOLEAN_KEYS.forEach(function (key) {
       var input = form.querySelector('[name="' + key + '"]');
