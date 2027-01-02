@@ -72,16 +72,18 @@
 
   // Sem nada e sem filtro escolhido, o texto não fala em filtros.
   function explainEmpty(form, query) {
-    const filtered = [...new FormData(form).entries()].some(([name, value]) => name.startsWith('product') && name !== 'productOrder' && value);
-    const plain = !filtered && Boolean(query);
-    [['[data-results-empty-title]', 'Nenhum item com essas palavras.'], ['[data-results-empty-text]', 'Tente o nome do item, como bolo ou furadeira.']].forEach(([selector, text]) => {
+    const chosen = [...new FormData(form).entries()].filter(([name, value]) => name.startsWith('product') && name !== 'productOrder' && value);
+    const only = !query && chosen.length === 1 && chosen[0][0] === 'productCategory' ? chosenBox(form).nextElementSibling.textContent : '';
+    const texts = only ? ['Ainda não há itens de ' + only + '.', 'Veja outros produtos.']
+      : !chosen.length && query ? ['Nenhum item com essas palavras.', 'Tente o nome do item, como bolo ou furadeira.'] : [];
+    ['[data-results-empty-title]', '[data-results-empty-text]'].forEach((selector, index) => {
       const node = document.querySelector(selector);
       if (!node) return;
       node.dataset.defaultText ??= node.textContent;
-      node.textContent = plain ? text : node.dataset.defaultText;
+      node.textContent = texts[index] || node.dataset.defaultText;
     });
     const reset = document.querySelector('[data-results-empty-reset]');
-    if (reset) reset.hidden = !filtered;
+    if (reset) reset.hidden = Boolean(only) || !chosen.length;
   }
 
   // A tela é a mesma; em Produtos a primeira aba, o botão de anunciar e os filtros mudam.
@@ -95,7 +97,7 @@
     // As de serviço saem já; as de produto entram quando o banco responder.
     categoriesBox()?.querySelector('.search-categories__grid').replaceChildren();
     const field = document.querySelector('[data-results-search-input]');
-    if (field) { field.placeholder = 'Ex: bolo, furadeira...'; field.setAttribute('aria-label', 'Buscar produto'); }
+    if (field) { field.placeholder = 'Ex: bolo'; field.setAttribute('aria-label', 'Buscar produto'); }
     const explore = document.querySelector('[data-results-explore]');
     if (explore) { explore.href = 'produtos.html'; explore.textContent = 'Explorar produtos'; }
     const params = new URLSearchParams(root.location.search);
@@ -172,7 +174,7 @@
       list.className = 'profile-products__list results-products';
       list.replaceChildren(...sorted.map((row) => store.create(row, urls)));
       grid.replaceChildren(list);
-      show(data.length ? 'results' : 'empty', data.length, data.length ? 'Itens à venda e para alugar.' : 'Não encontramos itens com esse termo.');
+      show(data.length ? 'results' : 'empty', data.length, data.length ? 'Itens à venda e para alugar.' : query ? 'Não encontramos itens com esse termo.' : '');
       grid.hidden = false;
     } catch (error) {
       if (stale()) return;

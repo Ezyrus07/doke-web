@@ -519,7 +519,7 @@
         '<form class="doke-mobile-shell__search" action="resultados.html" role="search" data-shell-search autocomplete="off">',
         '  <button class="doke-mobile-shell__search-button" type="submit" aria-label="Buscar serviço">' + ICONS.search + '</button>',
         '  <label class="doke-mobile-shell__field" for="doke-shell-search-input">',
-        '    <input id="doke-shell-search-input" class="doke-mobile-shell__input" type="search" name="q" aria-label="Buscar serviços" placeholder="Ex: Pintor, Encanador..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">',
+        '    <input id="doke-shell-search-input" class="doke-mobile-shell__input" type="search" name="q" aria-label="Buscar serviços" placeholder="Ex: pintor" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">',
         '  </label>',
         (speechRecognition() ? '  <button class="doke-mobile-shell__voice" type="button" data-shell-voice aria-label="Buscar por voz" aria-pressed="false">' + ICONS.mic + '</button>' : ''),
         '  <button class="doke-mobile-shell__filter" type="button" data-shell-filter aria-label="Abrir filtros">' + ICONS.sliders + '</button>',

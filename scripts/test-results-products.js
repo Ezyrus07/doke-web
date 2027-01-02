@@ -140,6 +140,13 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
       await tab.evaluate(() => { window.KontratStoreCard.onSale = () => { const q = { eq: () => q, ilike: () => q, order: () => q, limit: async () => ({ data: [], error: null }) }; return q; }; document.querySelector('[data-results-filters-form]').requestSubmit(); });
       await tab.waitForFunction(() => document.querySelector('[data-results-empty-title]')?.textContent.trim() === 'Nenhum item com essas palavras.', null, { timeout: 12000 });
       assert.equal(await tab.locator('[data-results-empty-reset]').evaluate((node) => node.hidden), true);
+      // Categoria sem nenhum item: diz qual, sem falar em filtros.
+      await tab.goto(base + '/resultados.html?area=produtos&categoria=beleza&semnada=1');
+      await tab.waitForFunction(() => document.querySelector('[data-results-count]')?.textContent.trim() !== '', null, { timeout: 12000 });
+      await tab.evaluate(() => { window.KontratStoreCard.onSale = () => { const q = { eq: () => q, ilike: () => q, order: () => q, limit: async () => ({ data: [], error: null }) }; return q; }; document.querySelector('[data-results-filters-form]').requestSubmit(); });
+      await tab.waitForFunction(() => document.querySelector('[data-results-empty-title]')?.textContent.trim() === 'Ainda não há itens de beleza.', null, { timeout: 12000 });
+      assert.equal((await tab.locator('[data-results-description]').textContent()).trim(), '');
+      assert.equal(await tab.locator('[data-results-empty-reset]').evaluate((node) => node.hidden), true);
       await empty.close();
     }
 

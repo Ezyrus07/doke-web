@@ -216,6 +216,20 @@ function createRuntime(options = {}) {
     }
   }
 
+  // Só a categoria escolhida e nada publicado: o aviso diz isso, sem falar em filtros.
+  {
+    const empty = createRuntime({ responses: [nothing, nothing, nothing] });
+    const parts = { '[data-results-explore]': element('explore'), '[data-results-empty-title]': element('title'), '[data-results-empty-text]': element('text'), '[data-results-empty-reset]': element('reset') };
+    empty.resultContext.query = '';
+    empty.resultContext.filters = { searchType: 'services', categories: ['Elétrica'], minRating: 0, online: false };
+    empty.resultContext.inlineEmpty.querySelector = (selector) => parts[selector] || null;
+    empty.context.DokeSearchData = { categoryLabel: () => 'Eletricista', problemCategory: () => '' };
+    await empty.context.Doke.searchResultsServerSurface.render(empty.resultContext);
+    assert.strictEqual(parts['[data-results-empty-title]'].textContent, 'Ainda não há anúncios de Eletricista.');
+    assert.strictEqual(parts['[data-results-empty-text]'].textContent, 'Registre o que procura ou veja outros serviços.');
+    assert.strictEqual(parts['[data-results-empty-reset]'].hidden, true);
+  }
+
   const failure = createRuntime({ fail: true });
   await assert.rejects(
     () => failure.context.Doke.searchResultsServerSurface.render(failure.resultContext),

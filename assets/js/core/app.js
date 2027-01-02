@@ -1181,7 +1181,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/components/voice-search.js?v=20261230-inicio-117",
     "assets/js/components/search-guide.js?v=20261230-inicio-126",
     "assets/js/components/search-sections.js?v=20261230-inicio-122",
-    "assets/js/pages/home/search-panel.js?v=20261230-inicio-158",
+    "assets/js/pages/home/search-panel.js?v=20261230-inicio-162",
     "assets/js/components/cep-dialog.js?v=20261214-cep-v1",
     "assets/js/pages/home.js?v=20261230-inicio-115"
   ],
@@ -1195,12 +1195,12 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/search/results-match.js?v=20261228-match-v1",
     "assets/js/pages/search/results-skeleton-shape.js?v=20261230-inicio-154",
     "assets/js/pages/search/ai-search.js?v=20261230-inicio-148",
-    "assets/js/pages/search/product-results.js?v=20261230-inicio-161",
+    "assets/js/pages/search/product-results.js?v=20261230-inicio-162",
     "assets/js/pages/search-results.js?v=20261230-inicio-161",
     "assets/js/components/voice-search.js?v=20261230-inicio-117",
     "assets/js/components/search-guide.js?v=20261230-inicio-126",
     "assets/js/components/search-sections.js?v=20261230-inicio-122",
-    "assets/js/pages/home/search-panel.js?v=20261230-inicio-158"
+    "assets/js/pages/home/search-panel.js?v=20261230-inicio-162"
   ],
   "/pedidos.html": [
     "assets/js/components/load-failed.js?v=20261230-tentar-1",

@@ -175,7 +175,7 @@
       emptyByMode[MODES.BEFORE_AFTER] = 'Não encontramos publicações com este termo.';
       return freeze({
         title: 'Nenhum resultado encontrado',
-        description: emptyByMode[mode],
+        description: mode === MODES.SERVICES && !query ? '' : emptyByMode[mode],
         tone: 'empty'
       });
     }

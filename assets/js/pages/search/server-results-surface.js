@@ -922,8 +922,11 @@
   function explainProblem(context, category) {
     var box = context.inlineEmpty;
     var plainQuery = !hasFilters(context) && Boolean(context.query);
-    var help = category ? 'Parece um serviço de ' + category + '.' : plainQuery ? 'Tente o nome do serviço, como pintura ou limpeza.' : '';
-    [['[data-results-empty-title]', category || plainQuery ? 'Nenhum anúncio com essas palavras.' : ''],
+    // Só a categoria escolhida: ainda não há anúncios dela, e filtro não é o problema.
+    var only = onlyCategory(context);
+    var title = only ? 'Ainda não há anúncios de ' + (window.DokeSearchData?.categoryLabel?.(only) || only) + '.' : category || plainQuery ? 'Nenhum anúncio com essas palavras.' : '';
+    var help = only ? 'Registre o que procura ou veja outros serviços.' : category ? 'Parece um serviço de ' + category + '.' : plainQuery ? 'Tente o nome do serviço, como pintura ou limpeza.' : '';
+    [['[data-results-empty-title]', title],
       ['[data-results-empty-text]', help]].forEach(function (pair) {
       var node = box.querySelector(pair[0]);
       if (!node) return;
@@ -932,8 +935,14 @@
     });
     var reset = box.querySelector('[data-results-empty-reset]');
     if (reset) {
-      reset.hidden = !hasFilters(context);
+      reset.hidden = Boolean(only) || !hasFilters(context);
     }
+  }
+
+  function onlyCategory(context) {
+    var filters = context.filters || {};
+    var others = hasFilters({ filters: Object.assign({}, filters, { categories: [] }) });
+    return !context.query && !others && filters.categories?.length === 1 ? filters.categories[0] : '';
   }
 
   // searchType é a aba escolhida, não um filtro.

@@ -36,7 +36,7 @@
   function controls() {
     const form = document.querySelector('form[data-shell-search]');
     // O exemplo do campo do cabeçalho fala do que se procura ali.
-    if (inShop()) form?.querySelector(FIELD)?.setAttribute('placeholder', 'Ex: bolo, furadeira...');
+    if (inShop()) form?.querySelector(FIELD)?.setAttribute('placeholder', 'Ex: bolo');
     if (form && !form.querySelector('[data-search-panel-close]')) {
       form.prepend(button('search-panel__back', 'Fechar a busca', ICON.back, 'data-search-panel-close'));
     }
