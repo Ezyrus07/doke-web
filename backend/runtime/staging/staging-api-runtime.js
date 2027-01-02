@@ -3,8 +3,19 @@
 const { listRoutes } = require('../../shared/http/route-registry');
 const { getHandler } = require('../../shared/http/module-route-loader');
 const { resolveSupabaseActor, toGuestActor } = require('../../shared/auth/supabase-actor-resolver');
+const { assertRoutePermission } = require('../../shared/security/backend-permission-contract');
 const { errorResponse, jsonResponse } = require('../../shared/http/http-response');
 const { createStagingRuntimeConfig, assertStagingRuntimeConfig } = require('./staging-runtime-config');
+
+const DISPUTE_SERVICE_ROUTES = new Map([
+  ['disputes.open', ['client']],
+  ['disputes.respond', ['professional']],
+  ['disputes.release', ['admin']],
+  ['disputes.refund', ['admin']],
+  ['disputes.list', ['support', 'admin']],
+  ['wallet.transactions', ['support', 'admin']],
+  ['auditEvents.list', ['support', 'admin']]
+]);
 
 function createStagingApiRuntime(options) {
   const safeOptions = options && typeof options === 'object' ? options : {};
@@ -23,8 +34,33 @@ function createStagingApiRuntime(options) {
     });
   }
 
-  function createServiceSupabaseClient() {
-    if (!config.hasServiceClientConfig) return null;
+  function createServiceSupabaseClient(route, actor) {
+    const orderCreateAllowed = config.hasOrderCreateServiceClientConfig
+      && route && route.name === 'orders.create'
+      // Conta profissional também contrata; o banco recusa o pedido no próprio anúncio.
+      && actor && actor.authenticated === true && ['client', 'professional'].includes(actor.role) && actor.status === 'active';
+    // Accept and quote only need the service client for idempotency and audit;
+    // the order itself still changes through the user's own session.
+    const orderDecisionAllowed = config.hasOrderDecisionServiceClientConfig
+      && route && ['orders.accept', 'orders.quote'].includes(route.name)
+      && actor && actor.authenticated === true && actor.role === 'professional' && actor.status === 'active';
+    // Recusar/cancelar e tirar da própria lista: mesma regra, para os dois participantes.
+    const orderRemovalAllowed = config.hasOrderDecisionServiceClientConfig
+      && route && ['orders.decline', 'orders.removeFromList'].includes(route.name)
+      && actor && actor.authenticated === true && ['client', 'professional'].includes(actor.role) && actor.status === 'active';
+    const proposalApprovalAllowed = config.hasOrderDecisionServiceClientConfig
+      && route && route.name === 'orders.approveProposal'
+      && actor && actor.authenticated === true && actor.role === 'client' && actor.status === 'active';
+    // Same rule for text messaging: conversations and messages are written with
+    // the user's session, so row-level security still decides who may do it.
+    const messagingAllowed = config.hasMessagingServiceClientConfig
+      && route && ['conversations.createForOrder', 'messages.send', 'messages.markRead'].includes(route.name)
+      && actor && actor.authenticated === true && ['client', 'professional'].includes(actor.role) && actor.status === 'active';
+    const disputeAllowed = config.hasDisputeServiceClientConfig
+      && actor && actor.authenticated === true && actor.status === 'active'
+      && DISPUTE_SERVICE_ROUTES.get(route?.name)?.includes(actor.role);
+    if (!config.hasServiceClientConfig && !orderCreateAllowed && !orderDecisionAllowed && !orderRemovalAllowed &&
+        !proposalApprovalAllowed && !messagingAllowed && !disputeAllowed) return null;
     return createClient(config.supabaseUrl, config.serviceApiKey || config.serviceRoleKey, {
       auth: { persistSession: false, autoRefreshToken: false }
     });
@@ -39,11 +75,17 @@ function createStagingApiRuntime(options) {
       if (!match) throw notFound(request.method, request.path);
       const authorizationHeader = readHeader(request.headers, 'authorization');
       const supabase = createUserSupabaseClient(authorizationHeader);
-      const serviceSupabase = createServiceSupabaseClient();
+      const actor = await resolveActorForRoute(match.route, supabase, request.headers);
+      if (DISPUTE_SERVICE_ROUTES.has(match.route.name)) {
+        assertRoutePermission(match.route, actor, request);
+        if (routeRequiresServiceStore(match.route) && actor.status !== 'active') {
+          throw Object.assign(new Error('An active account is required.'), { code: 'DOKE_FORBIDDEN', status: 403 });
+        }
+      }
+      const serviceSupabase = createServiceSupabaseClient(match.route, actor);
       if (routeRequiresServiceStore(match.route) && !serviceSupabase) {
         throw serviceRoleUnavailable(match.route.name);
       }
-      const actor = await resolveActorForRoute(match.route, supabase, request.headers);
       const handler = getHandler(match.route.module, match.route.handler);
       if (typeof handler !== 'function') throw notFoundHandler(match.route.name);
 
@@ -60,7 +102,7 @@ function createStagingApiRuntime(options) {
         now: request.now
       });
 
-      return jsonResponse(statusForRoute(match.route), result && Object.prototype.hasOwnProperty.call(result, 'data') ? result.data : result);
+      return jsonResponse(statusForRoute(match.route), serializeRuntimeResult(result));
     } catch (error) {
       return errorResponse(error, requestId);
     }
@@ -148,6 +190,14 @@ function matchPath(routePath, requestPath) {
   }, {});
 }
 
+function serializeRuntimeResult(result) {
+  if (!result || typeof result !== 'object' || !Object.prototype.hasOwnProperty.call(result, 'data')) return result;
+  const data = result.data;
+  const acknowledgement = result.acknowledgement;
+  if (!acknowledgement || !data || typeof data !== 'object' || Array.isArray(data)) return data;
+  return Object.freeze({ ...data, acknowledgement });
+}
+
 function statusForRoute(route) {
   if (route.method === 'POST' && (route.name.endsWith('.create') || route.name === 'auth.register')) return 201;
   return 200;
@@ -183,5 +233,6 @@ module.exports = Object.freeze({
   matchRoute,
   matchPath,
   normalizeRuntimeRequest,
+  serializeRuntimeResult,
   routeRequiresServiceStore
 });

@@ -1,0 +1,45 @@
+/* Setas das fileiras. No toque a fileira já arrasta, então só existem no computador. */
+.doke-rail-arrows {
+  display: none;
+}
+
+@media (min-width: 1025px) {
+  .section-heading > :first-child {
+    margin-inline-end: auto;
+  }
+
+  .doke-rail-arrows:not([hidden]) {
+    display: flex;
+    flex: none;
+    gap: 8px;
+    margin-inline-start: 12px;
+  }
+
+  .doke-rail-arrows__button {
+    display: grid;
+    place-items: center;
+    inline-size: 40px;
+    block-size: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: rgba(var(--k-surface-rgb), 0.9);
+    color: #1d4f7c;
+    cursor: pointer;
+  }
+
+  .doke-rail-arrows__button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  .doke-rail-arrows__button svg {
+    inline-size: 20px;
+    block-size: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}

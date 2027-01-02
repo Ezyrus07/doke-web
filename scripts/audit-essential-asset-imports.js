@@ -5,7 +5,7 @@ const path = require('path');
 const ROOT = process.cwd();
 const REPORT_PATH = path.join(ROOT, 'docs/validation/global-cycle-143-essential-asset-imports-report.json');
 const pages = [
-  'index.html', 'resultados.html', 'perfil.html', 'detalhe-anuncio.html', 'pedidos.html', 'carteira.html',
+  'inicio.html', 'resultados.html', 'perfil.html', 'detalhe-anuncio.html', 'pedidos.html', 'carteira.html',
   'pagamento-profissional.html', 'configuracoes.html',
   'notificacoes.html', 'mensagens.html', 'comunidade.html', 'comunidade.html'
 ];

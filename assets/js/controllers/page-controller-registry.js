@@ -6,7 +6,7 @@
 
   function register(pageName, controller) {
     if (!pageName || !controller || typeof controller.init !== 'function') {
-      throw new Error('Doke page controllers must provide a pageName and init() function.');
+      throw new Error('Kontrat page controllers must provide a pageName and init() function.');
     }
     registry[pageName] = controller;
   }
@@ -14,7 +14,7 @@
   function getPageName() {
     var fromBody = document.body && document.body.getAttribute('data-page');
     if (fromBody) return fromBody;
-    return (window.location.pathname.split('/').pop() || 'index.html').replace('.html', '') || 'index';
+    return (window.location.pathname.split('/').pop() || 'inicio.html').replace('.html', '') || 'index';
   }
 
   function initCurrentPage(context) {

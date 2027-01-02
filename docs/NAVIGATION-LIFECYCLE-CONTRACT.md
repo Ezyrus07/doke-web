@@ -47,9 +47,14 @@ APIs públicas:
 
 Precedência dos adapters:
 
-1. `stable-shell` — prioridade 100;
-2. `legacy-shell` — prioridade 20;
-3. navegação de documento — fallback quando nenhum adapter pode tratar a URL.
+1. `orders-detail-view` — prioridade 200, exclusivamente para a apresentação local de detalhes e retorno à lista em `pedidos.html` já hidratado;
+2. `stable-shell` — prioridade 100 para as demais transições de rota;
+3. `legacy-shell` — prioridade 20;
+4. navegação de documento — fallback quando nenhum adapter pode tratar a URL.
+
+O adapter de apresentação de Pedidos usa `pedidos.html?order=<id>&view=details`, sem criar outro HTML ou uma autoridade de dados. Ele só resolve um identificador inequívoco na lista autorizada da conta atual, respeita loading/empty/error e não seleciona outro pedido como fallback. Reutiliza o renderer e as ações existentes. Fora desse contexto, delega ao router de shell.
+
+A integração entra por `DokeNavigate`, recebe `skipHistory`/`restoreScroll`, publica commit/ready na fachada e reutiliza sua captura/restauração de scroll. Não instala outra escuta de `popstate`. A listagem permanece no DOM durante essa apresentação local, preservando filtro, busca e foco. Essa extensão não certifica permissões de backend nem autoriza mutações remotas.
 
 A Etapa 2 não remove os routers existentes. Ela os transforma em adapters atrás de uma única entrada pública e impede que `app.js` e `stable-shell-router.js` instalem listeners concorrentes de `popstate` quando a fachada está presente.
 

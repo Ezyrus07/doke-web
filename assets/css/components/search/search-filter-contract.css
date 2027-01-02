@@ -6,7 +6,7 @@
 :root {
   --doke-search-control-height: 56px;
   --doke-search-control-radius: var(--radius-pill, 999px);
-  --doke-search-control-bg: var(--doke-surface, #fff);
+  --doke-search-control-bg: var(--doke-surface, var(--k-surface));
   --doke-search-control-border: var(--doke-border-soft, rgba(24, 75, 118, 0.12));
   --doke-search-control-shadow: var(--doke-elevation-surface);
   --doke-search-icon-color: var(--doke-accent, #2a5f90);
@@ -175,10 +175,10 @@
 
   .results-filters {
     position: fixed;
-    inset: auto 10px calc(10px + env(safe-area-inset-bottom, 0px)) 10px;
+    inset: auto 0 0 0;
     z-index: 180;
     max-height: min(74dvh, 640px);
-    border-radius: var(--radius-exact-26);
+    border-radius: var(--radius-exact-26) var(--radius-exact-26) 0 0;
     overflow: hidden;
     transform: translateY(calc(100% + 24px));
     opacity: 0;

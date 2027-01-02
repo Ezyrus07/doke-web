@@ -45,7 +45,7 @@
   padding: 0 var(--doke-control-pill-padding-x, 16px);
   border: var(--doke-control-pill-border, var(--border-muted));
   border-radius: var(--doke-control-pill-radius, var(--radius-pill));
-  background: var(--doke-control-pill-bg, rgba(255, 255, 255, 0.92));
+  background: var(--doke-control-pill-bg, rgba(var(--k-surface-rgb), 0.92));
   color: var(--doke-control-pill-text, #21598f);
   box-shadow: none;
   font: inherit;
@@ -84,7 +84,7 @@
   padding: 0 18px;
   border: 0;
   border-radius: var(--doke-control-pill-radius, var(--radius-pill));
-  background: var(--doke-control-pill-bg, rgba(255, 255, 255, 0.94));
+  background: var(--doke-control-pill-bg, rgba(var(--k-surface-rgb), 0.94));
   color: var(--doke-control-pill-text, #15598f);
   box-shadow: none;
   font: inherit;
@@ -141,7 +141,7 @@
 
   .doke-tab-pill,
   .search-scope__option span {
-    min-height: 36px;
+    min-height: 40px;
     padding: 0 13px;
     font-size: 0.78rem;
   }

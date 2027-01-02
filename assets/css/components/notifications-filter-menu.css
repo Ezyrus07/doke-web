@@ -1,0 +1,29 @@
+/* Filtro das notificações: o mesmo menu das mensagens, com a contagem à direita. */
+body.notifications-page-shell .notifications-filters-popover {
+  box-sizing: border-box;
+  display: flex;
+  inline-size: 248px;
+  max-inline-size: calc(100vw - 24px);
+  flex-direction: column;
+}
+
+body.notifications-page-shell .notifications-filters-popover[hidden] {
+  display: none;
+}
+
+.notifications-filter-list {
+  display: grid;
+  gap: 2px;
+}
+
+.notifications-filter-list em {
+  margin-inline-start: auto;
+  color: var(--color-text-muted);
+  font-style: normal;
+  font-size: var(--k-text-caption);
+}
+
+.notifications-filter-list .doke-chat-menu__item.is-active {
+  background: var(--dropdown-item-hover-bg);
+  color: var(--color-primary);
+}

@@ -20,7 +20,7 @@ const sandbox = {
   window: {
     location: {
       origin: 'https://doke.local',
-      pathname: '/index.html'
+      pathname: '/inicio.html'
     }
   }
 };

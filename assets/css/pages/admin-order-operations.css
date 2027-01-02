@@ -17,10 +17,6 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
   align-items: flex-start;
   justify-content: space-between;
   gap: 18px;
-  padding: 20px;
-  border-radius: var(--doke-visual-radius-lg);
-  background: var(--admin-surface);
-  box-shadow: var(--admin-shadow-surface);
 }
 
 .admin-ops-hero__copy {
@@ -29,27 +25,11 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
   min-width: 0;
 }
 
-.admin-ops-hero__eyebrow {
-  color: #58708b;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.admin-ops-hero__title {
-  margin: 0;
-  color: #0f4778;
-  font-size: clamp(1.25rem, 2.6vw, 1.75rem);
-  line-height: 1.15;
-  letter-spacing: -0.03em;
-}
-
 .admin-ops-hero__description,
 .admin-ops-hero__updated {
   margin: 0;
-  color: #6f8197;
-  font-size: 0.74rem;
+  color: var(--color-text-muted);
+  font-size: var(--k-text-small);
   line-height: 1.5;
 }
 
@@ -63,7 +43,7 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
   border-radius: var(--doke-radius-pill);
   color: var(--admin-ops-health);
   background: var(--admin-ops-health-soft);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 800;
 }
 
@@ -72,7 +52,6 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
   height: 9px;
   border-radius: 50%;
   background: currentColor;
-  box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 14%, transparent);
 }
 
 .admin-ops-health[data-status="healthy"] {
@@ -97,15 +76,36 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
 
 .admin-ops-health[data-status="idle"] {
   --admin-ops-health: #657a91;
-  --admin-ops-health-soft: #eef3f8;
+  --admin-ops-health-soft: var(--k-tint);
 }
 
-.admin-ops-grid {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+.admin-ops-hero__actions,
+.admin-ops-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
-.admin-ops-layout {
-  grid-template-columns: minmax(0, 1.65fr) minmax(285px, 0.85fr);
+.admin-ops-stats {
+  margin-block-end: 16px;
+  gap: 8px 24px;
+  color: var(--color-text-muted);
+}
+
+.admin-ops-stats strong {
+  color: var(--color-text);
+}
+
+.admin-ops-views,
+.admin-ops-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.admin-ops-view[hidden] {
+  display: none;
 }
 
 .admin-ops-panel-actions,
@@ -138,18 +138,18 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
   border: 0;
   border-radius: var(--doke-radius-pill);
   color: #536b84;
-  background: #f1f6fa;
+  background: var(--k-tint);
   font: inherit;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
   transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
 }
 
 .admin-ops-filter[aria-pressed="true"] {
-  color: #fff;
+  color: var(--k-on-accent);
   background: #2a5f90;
-  box-shadow: 0 7px 18px rgba(42, 95, 144, 0.17);
+  box-shadow: none;
 }
 
 .admin-ops-search {
@@ -172,7 +172,7 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
   overflow: hidden;
   color: #123f6b;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -183,7 +183,7 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
   gap: 2px;
   margin-top: 3px;
   color: #71839a;
-  font-size: 0.64rem;
+  font-size: 0.75rem;
 }
 
 .admin-ops-event-actions {
@@ -192,9 +192,8 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
 }
 
 .admin-ops-event-actions .doke-btn {
-  min-height: 34px;
   padding: 7px 10px;
-  font-size: 0.66rem;
+  font-size: 0.75rem;
 }
 
 .admin-ops-summary-list,
@@ -254,7 +253,7 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
   border-radius: var(--doke-radius-pill);
   color: #9a5b00;
   background: rgba(245, 158, 11, 0.14);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   font-weight: 800;
 }
 
@@ -266,7 +265,7 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
 .admin-ops-alert-item__body {
   margin: 0;
   color: #4f657d;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   line-height: 1.5;
 }
 
@@ -276,7 +275,7 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
 
 .admin-ops-alert-item__meta span {
   color: #71839a;
-  font-size: 0.61rem;
+  font-size: 0.75rem;
 }
 
 .admin-ops-summary-row {
@@ -291,7 +290,7 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
 .admin-ops-action-item p {
   margin: 0;
   color: #6f8197;
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   line-height: 1.45;
 }
 
@@ -302,7 +301,7 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
   min-width: 0;
   overflow-wrap: anywhere;
   color: #123f6b;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
 }
 
 .admin-ops-error-item__top,
@@ -353,19 +352,19 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
   margin-bottom: 12px;
   padding: 11px 12px;
   border-radius: var(--doke-radius-control-sm);
-  background: #f4f8fb;
+  background: var(--k-surface-soft);
 }
 
 .admin-ops-dialog__event span {
   color: #6f8197;
-  font-size: 0.67rem;
+  font-size: 0.75rem;
 }
 
 .admin-ops-dialog__event strong {
   overflow-wrap: anywhere;
   color: #123f6b;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
 }
 
 .admin-ops-realtime-note {
@@ -373,7 +372,7 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
   align-items: center;
   gap: 7px;
   color: #71839a;
-  font-size: 0.65rem;
+  font-size: 0.75rem;
 }
 
 .admin-ops-realtime-note::before {
@@ -382,12 +381,6 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
   height: 7px;
   border-radius: 50%;
   background: #298f7f;
-}
-
-@media (max-width: 1120px) {
-  .admin-ops-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }
 
 
@@ -418,7 +411,7 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
 .admin-ops-change-summary p {
   margin: 0;
   color: #647b92;
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   line-height: 1.5;
 }
 
@@ -451,7 +444,7 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
 .admin-ops-change-item strong,
 .admin-ops-change-decision strong {
   color: #123f6b;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
 }
 
 .admin-ops-budget-window span,
@@ -461,7 +454,7 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
 .admin-ops-change-decision p {
   margin: 0;
   color: #647b92;
-  font-size: 0.63rem;
+  font-size: 0.75rem;
   line-height: 1.5;
 }
 
@@ -507,9 +500,8 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
 }
 
 .admin-ops-change-item__actions .doke-btn {
-  min-height: 32px;
   padding: 6px 9px;
-  font-size: 0.62rem;
+  font-size: 0.75rem;
 }
 
 .admin-ops-change-badge {
@@ -520,8 +512,8 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
   padding: 4px 8px;
   border-radius: var(--doke-radius-pill);
   color: #536b84;
-  background: #eaf1f7;
-  font-size: 0.58rem;
+  background: var(--k-tint);
+  font-size: 0.75rem;
   font-weight: 800;
 }
 
@@ -579,34 +571,22 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
 
 .admin-ops-change-action-state span {
   color: #647b92;
-  font-size: 0.64rem;
+  font-size: 0.75rem;
   line-height: 1.5;
 }
 
-@media (max-width: 900px) {
-  .admin-ops-layout {
-    grid-template-columns: 1fr;
-  }
+@media (max-width: 1199px) {}
 
-  .admin-ops-side {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
+@media (max-width: 900px) {}
 
 @media (max-width: 760px) {
   .admin-ops-hero {
     align-items: stretch;
     flex-direction: column;
-    padding: 16px;
   }
 
   .admin-ops-health {
     width: fit-content;
-  }
-
-  .admin-ops-grid,
-  .admin-ops-side {
-    grid-template-columns: 1fr;
   }
 
   .admin-ops-filter-bar {
@@ -649,12 +629,12 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
   justify-content: space-between;
   padding: 8px 9px;
   border-radius: var(--admin-radius-list-item);
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(var(--k-surface-rgb), 0.72);
 }
 
 .admin-ops-alert-item__ownership strong {
   color: #123f6b;
-  font-size: 0.66rem;
+  font-size: 0.75rem;
 }
 
 .admin-ops-alert-item__workflow {
@@ -664,8 +644,8 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
   padding: 4px 8px;
   border-radius: var(--doke-radius-pill);
   color: #536b84;
-  background: #eaf1f7;
-  font-size: 0.61rem;
+  background: var(--k-tint);
+  font-size: 0.75rem;
   font-weight: 800;
 }
 
@@ -685,9 +665,8 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
 }
 
 .admin-ops-alert-item__actions .doke-btn {
-  min-height: 32px;
   padding: 6px 9px;
-  font-size: 0.63rem;
+  font-size: 0.75rem;
 }
 
 [data-admin-ops-incident-assignee-wrap] {
@@ -725,12 +704,12 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
 
 .admin-ops-alert-item__runbook strong {
   color: #164d7d;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
 }
 
 .admin-ops-alert-item__runbook span {
   color: #647b92;
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   line-height: 1.45;
 }
 
@@ -763,8 +742,8 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
   padding: 10px 12px;
   border-radius: var(--doke-radius-control-sm);
   color: #526a83;
-  background: #edf3f8;
-  font-size: 0.68rem;
+  background: var(--k-tint);
+  font-size: 0.75rem;
   line-height: 1.5;
 }
 
@@ -816,7 +795,7 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
 .admin-ops-runbook-heading p {
   margin: 0;
   color: #657b91;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   line-height: 1.5;
 }
 
@@ -829,7 +808,7 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
   border-radius: var(--doke-radius-pill);
   color: #1f6f63;
   background: rgba(41, 143, 127, 0.11);
-  font-size: 0.61rem;
+  font-size: 0.75rem;
   font-weight: 800;
 }
 
@@ -849,7 +828,7 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
   margin: 0;
   padding: 0 0 0 22px;
   color: #50677f;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   line-height: 1.5;
 }
 
@@ -864,18 +843,18 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
   gap: 3px;
   padding: 10px 11px;
   border-radius: var(--admin-radius-list-item);
-  background: #f3f7fa;
+  background: var(--k-surface-soft);
 }
 
 .admin-ops-runbook-impact__item span {
   color: #71839a;
-  font-size: 0.61rem;
+  font-size: 0.75rem;
 }
 
 .admin-ops-runbook-impact__item strong {
   overflow-wrap: anywhere;
   color: #123f6b;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .admin-ops-runbook-confirmation {
@@ -888,13 +867,13 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
 
 .admin-ops-runbook-confirmation span {
   color: #657b91;
-  font-size: 0.62rem;
+  font-size: 0.75rem;
 }
 
 .admin-ops-runbook-confirmation code {
   overflow-wrap: anywhere;
   color: #123f6b;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 800;
 }
 
@@ -962,7 +941,7 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
 .admin-ops-prevention-item p {
   margin: 0;
   color: #647b92;
-  font-size: 0.64rem;
+  font-size: 0.75rem;
   line-height: 1.5;
 }
 
@@ -982,8 +961,8 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
   padding: 4px 8px;
   border-radius: var(--doke-radius-pill);
   color: #536b84;
-  background: #eaf1f7;
-  font-size: 0.58rem;
+  background: var(--k-tint);
+  font-size: 0.75rem;
   font-weight: 800;
 }
 
@@ -1032,19 +1011,19 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
   gap: 2px;
   padding: 8px 9px;
   border-radius: var(--doke-radius-control-sm);
-  background: rgba(255, 255, 255, 0.7);
+  background: rgba(var(--k-surface-rgb), 0.7);
 }
 
 .admin-ops-post-incident-metrics span,
 .admin-ops-post-incident-item__metrics span {
   color: #71839a;
-  font-size: 0.58rem;
+  font-size: 0.75rem;
 }
 
 .admin-ops-post-incident-metrics strong,
 .admin-ops-post-incident-item__metrics strong {
   color: #123f6b;
-  font-size: 0.69rem;
+  font-size: 0.75rem;
 }
 
 .admin-ops-post-incident-item__actions,
@@ -1057,9 +1036,8 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
 
 .admin-ops-post-incident-item__actions .doke-btn,
 .admin-ops-prevention-item__actions .doke-btn {
-  min-height: 32px;
   padding: 6px 9px;
-  font-size: 0.62rem;
+  font-size: 0.75rem;
 }
 
 .admin-ops-post-incident-dialog .doke-modal-surface {
@@ -1091,7 +1069,7 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
 
 .admin-ops-prevention-editor__header span {
   color: #647b92;
-  font-size: 0.62rem;
+  font-size: 0.75rem;
 }
 
 .admin-ops-prevention-editor__form {
@@ -1107,7 +1085,7 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
   border-radius: var(--doke-radius-control-sm);
   color: #9f2525;
   background: rgba(220, 38, 38, 0.08);
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   line-height: 1.5;
 }
 

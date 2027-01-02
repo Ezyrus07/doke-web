@@ -1,5 +1,5 @@
 .app-shell {
-  min-height: 100vh;
+  min-height: var(--doke-shell-min-height, 100vh);
   background:
     radial-gradient(circle at top left, rgba(42, 95, 144, 0.08), transparent 24%),
     radial-gradient(circle at top right, rgba(41, 143, 127, 0.08), transparent 20%);
@@ -10,7 +10,7 @@
   inset: 0 auto 0 0;
   width: var(--sidebar-width);
   padding: 18px 16px;
-  background: linear-gradient(180deg, #fbfdff 0%, #f4f8fc 100%);
+  background: linear-gradient(180deg, var(--k-surface-soft) 0%, var(--k-surface-soft) 100%);
   border-right: 0;
   box-shadow: 12px 0 30px rgba(19, 34, 56, 0.04);
   display: flex;
@@ -59,7 +59,7 @@
 
 .sidebar__label {
   padding: 0 10px;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -75,9 +75,8 @@
   border-radius: var(--radius-base);
   border: 1px solid transparent;
   color: var(--color-text-soft);
-  transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
 }
-
 
 .nav-link[hidden],
 body.app-shell-page .nav-link[hidden] {
@@ -85,18 +84,17 @@ body.app-shell-page .nav-link[hidden] {
 }
 
 .nav-link:hover {
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(var(--k-surface-rgb), 0.92);
   border-color: var(--border-color-soft);
   color: var(--color-heading);
   transform: translateX(2px);
-  box-shadow: var(--shadow-xs);
 }
 
 .nav-link.is-active {
-  color: #fff;
+  color: var(--k-on-accent);
   background: var(--gradient-button-primary);
   border-color: transparent;
-  box-shadow: 0 12px 24px var(--border-color-interactive);
+  box-shadow: none;
 }
 
 .nav-link__start {
@@ -112,47 +110,14 @@ body.app-shell-page .nav-link[hidden] {
   background: rgba(42, 95, 144, 0.08);
   display: grid;
   place-items: center;
-  color: var(--nav-icon-color, #4c647f);
+  color: var(--color-primary, #2a5f90);
   flex: 0 0 auto;
   font-size: 0.76rem;
   font-weight: 800;
 }
 
 .nav-link.is-active .nav-link__icon {
-  background: rgba(255, 255, 255, 0.92);
-  color: var(--nav-icon-color, #2b5f94);
-}
-
-.nav-link--home {
-  --nav-icon-color: #2b5f94;
-}
-
-.nav-link--orders {
-  --nav-icon-color: #5078a8;
-}
-
-.nav-link--messages {
-  --nav-icon-color: #2f8f93;
-}
-
-.nav-link--notifications {
-  --nav-icon-color: #1f9d8d;
-}
-
-.nav-link--communities {
-  --nav-icon-color: #3f7cb8;
-}
-
-.nav-link--profile {
-  --nav-icon-color: #2c8b70;
-}
-
-.nav-link--settings {
-  --nav-icon-color: #6a86a6;
-}
-
-.nav-link--logout {
-  --nav-icon-color: #4c647f;
+  background: rgba(var(--k-surface-rgb), 0.92);
 }
 
 .nav-link__count {
@@ -180,7 +145,7 @@ body.app-shell-page .nav-link[hidden] {
 
 .nav-link--utility {
   justify-content: flex-start;
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(var(--k-surface-rgb), 0.88);
   border-color: var(--border-color-soft);
 }
 
@@ -292,10 +257,9 @@ body.sidebar-collapsed .nav-link--icononly {
 
 .theme-switch__option.is-active {
   background: var(--gradient-button-primary);
-  color: #fff;
+  color: var(--k-on-accent);
   box-shadow: 0 10px 20px var(--border-color-interactive);
 }
-
 
 body.sidebar-collapsed {
   --sidebar-width: 92px;
@@ -398,14 +362,13 @@ body.theme-dark .page {
   width: calc(100% - var(--sidebar-width));
   max-width: calc(100% - var(--sidebar-width));
   min-width: 0;
-  min-height: 100vh;
+  min-height: var(--doke-shell-min-height, 100vh);
 }
-
 
 /* 2026-03-26 ensure mobile header icons stay visible */
 .mobile-toggle,
 .topbar-search-icon,
 .topbar-search-close,
 .topbar-action {
-  color: #2b5f94;
+  color: var(--k-accent);
 }

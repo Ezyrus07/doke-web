@@ -16,7 +16,7 @@ const requiredViewports = new Map([
 ]);
 
 const requiredPages = new Map([
-  ['index.html', 'home'],
+  ['inicio.html', 'home'],
   ['perfil.html', 'perfil'],
   ['pedidos.html', 'pedidos'],
   ['mensagens.html', 'mensagens'],

@@ -91,7 +91,7 @@
     padding: 6px 8px 6px 16px;
     border-radius: var(--doke-desktop-radius-panel);
     border: 1px solid var(--doke-desktop-border);
-    background: #fff;
+    background: var(--k-surface);
     box-shadow: var(--doke-elevation-surface-hover);
   }
 
@@ -131,11 +131,11 @@
     height: 48px;
     border: 0;
     border-radius: var(--doke-desktop-radius-control);
-    background: linear-gradient(135deg, #2c79b8, #1e5c94);
-    color: #fff;
+    background: var(--color-primary, #1f5d92);
+    color: var(--k-on-accent);
     font: 800 0.92rem/1 Poppins, system-ui, sans-serif;
     cursor: pointer;
-    box-shadow: 0 14px 28px rgba(31, 111, 174, 0.18);
+    box-shadow: none;
   }
 }
 

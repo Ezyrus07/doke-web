@@ -1,6 +1,6 @@
 'use strict';
 
-const NOTIFICATION_SELECT = 'id,user_id,type,title,body,data,read_at,created_at';
+const NOTIFICATION_SELECT = 'id,user_id,actor_id,type,category,title,body,data,target_url,action_label,event_key,order_id,conversation_id,read_at,dismissed_at,created_at,updated_at';
 const PUBLIC_NOTIFICATION_TYPES = Object.freeze(['system', 'order', 'orders', 'message', 'messages', 'wallet', 'payment', 'support', 'admin', 'security']);
 
 function isInternal(actor) {
@@ -35,43 +35,46 @@ function normalizeNotification(row) {
   const data = normalizeData(source.data);
   const createdAt = source.created_at || source.createdAt || '';
   const readAt = source.read_at || source.readAt || data.readAt || '';
-  const dismissedAt = data.dismissedAt || data.dismissed_at || '';
+  const dismissedAt = source.dismissed_at || data.dismissedAt || data.dismissed_at || '';
   const type = normalizeType(source.type || data.type || 'system');
+  const orderId = source.order_id || data.orderId || data.order_id || '';
+  const conversationId = source.conversation_id || data.conversationId || data.conversation_id || '';
 
   return Object.freeze({
     id: source.id || '',
     type,
-    category: data.category || inferCategory(type),
+    category: source.category || data.category || inferCategory(type),
     userId: source.user_id || source.userId || source.recipientId || '',
     recipientId: source.user_id || source.userId || source.recipientId || '',
-    actorId: data.actorId || data.actor_id || '',
+    actorId: source.actor_id || data.actorId || data.actor_id || '',
     actorName: data.actorName || data.actor_name || '',
-    orderId: data.orderId || data.order_id || '',
-    conversationId: data.conversationId || data.conversation_id || '',
+    orderId,
+    conversationId,
     messageId: data.messageId || data.message_id || '',
     serviceId: data.serviceId || data.service_id || '',
     title: sanitizeText(source.title || data.title || 'Nova notificação', 180),
     body: sanitizeText(source.body || data.body || data.description || '', 1200),
     data,
-    targetUrl: data.targetUrl || data.target_url || inferTargetUrl(data),
-    actionLabel: data.actionLabel || data.action_label || inferActionLabel(type),
-    eventKey: data.eventKey || data.event_key || '',
+    targetUrl: source.target_url || data.targetUrl || data.target_url || inferTargetUrl({ ...data, orderId, conversationId }),
+    actionLabel: source.action_label || data.actionLabel || data.action_label || inferActionLabel(type),
+    eventKey: source.event_key || data.eventKey || data.event_key || '',
     read: Boolean(readAt),
     readAt,
     dismissed: data.dismissed === true || Boolean(dismissedAt),
     dismissedAt,
     createdAt,
-    updatedAt: data.updatedAt || data.updated_at || readAt || dismissedAt || createdAt
+    updatedAt: source.updated_at || data.updatedAt || data.updated_at || readAt || dismissedAt || createdAt
   });
 }
 
 async function listNotifications(context, actor) {
   const safeActor = requireActor(actor);
-  const supabase = chooseNotificationsSupabase(context, safeActor);
+  const operatorRead = isInternal(safeActor) && context.query?.currentUser === 'false' && context.serviceSupabase;
+  const supabase = operatorRead ? context.serviceSupabase : requireSupabase(context);
   let query = supabase.from('notifications').select(NOTIFICATION_SELECT);
 
   const targetUserId = sanitizeNullableUuid(context.query && (context.query.userId || context.query.user_id || context.query.recipientId));
-  if (!isInternal(safeActor)) {
+  if (!operatorRead) {
     query = query.eq('user_id', safeActor.id);
   } else if (targetUserId) {
     query = query.eq('user_id', targetUserId);
@@ -107,7 +110,7 @@ async function listNotifications(context, actor) {
 
 async function getNotification(context, actor, notificationId) {
   const safeActor = requireActor(actor);
-  const supabase = chooseNotificationsSupabase(context, safeActor);
+  const supabase = requireSupabase(context);
   const row = await readNotificationRow(supabase, notificationId);
   assertNotificationAccess(row, safeActor);
   return { notification: normalizeNotification(row) };
@@ -170,7 +173,7 @@ async function updateNotification(context, actor, notificationId) {
 
 async function markNotificationRead(context, actor, notificationId) {
   const safeActor = requireActor(actor);
-  const supabase = chooseNotificationsSupabase(context, safeActor);
+  const supabase = requireSupabase(context);
   const row = await readNotificationRow(supabase, notificationId);
   assertNotificationAccess(row, safeActor);
   const now = context.now || new Date().toISOString();
@@ -186,19 +189,13 @@ async function markNotificationRead(context, actor, notificationId) {
 
 async function dismissNotification(context, actor, notificationId) {
   const safeActor = requireActor(actor);
-  const supabase = chooseNotificationsSupabase(context, safeActor);
+  const supabase = requireSupabase(context);
   const row = await readNotificationRow(supabase, notificationId);
   assertNotificationAccess(row, safeActor);
   const now = context.now || new Date().toISOString();
-  const data = Object.assign({}, normalizeData(row.data), {
-    dismissed: true,
-    dismissedAt: now,
-    dismissedBy: safeActor.id,
-    updatedAt: now
-  });
   const response = await supabase
     .from('notifications')
-    .update({ data, read_at: row.read_at || now })
+    .update({ dismissed_at: row.dismissed_at || now, read_at: row.read_at || now, updated_at: now })
     .eq('id', row.id)
     .select(NOTIFICATION_SELECT)
     .maybeSingle();
@@ -208,8 +205,8 @@ async function dismissNotification(context, actor, notificationId) {
 
 async function markAllNotificationsRead(context, actor) {
   const safeActor = requireActor(actor);
-  const supabase = chooseNotificationsSupabase(context, safeActor);
-  const targetUserId = resolveTargetUserIdForBulkAction(context, safeActor);
+  const supabase = requireSupabase(context);
+  const targetUserId = safeActor.id;
   const now = context.now || new Date().toISOString();
   let query = supabase
     .from('notifications')
@@ -222,12 +219,14 @@ async function markAllNotificationsRead(context, actor) {
 }
 
 async function readNotificationRow(supabase, notificationId) {
-  const id = sanitizeNullableUuid(notificationId);
-  if (!id) throw badRequest('Notification id is required.');
+  const reference = String(notificationId || '').trim();
+  const id = sanitizeNullableUuid(reference);
+  const externalId = /^notif_[a-z0-9_-]{1,154}$/i.test(reference) ? reference : '';
+  if (!id && !externalId) throw badRequest('Notification id is required.');
   const response = await supabase
     .from('notifications')
     .select(NOTIFICATION_SELECT)
-    .eq('id', id)
+    .eq(id ? 'id' : 'external_id', id || externalId)
     .maybeSingle();
   if (response && response.error) throw response.error;
   if (!response || !response.data) throw notFound('Notification not found.');
@@ -235,17 +234,8 @@ async function readNotificationRow(supabase, notificationId) {
 }
 
 function assertNotificationAccess(notification, actor) {
-  const safeActor = requireActor(actor);
-  if (isInternal(safeActor)) return true;
-  if (notification && notification.user_id === safeActor.id) return true;
+  if (notification && notification.user_id === actor.id) return true;
   throw forbidden('Notification is outside the current user scope.');
-}
-
-function resolveTargetUserIdForBulkAction(context, actor) {
-  if (!isInternal(actor)) return actor.id;
-  const explicit = sanitizeNullableUuid(context.body && (context.body.userId || context.body.user_id || context.body.recipientId)
-    || context.query && (context.query.userId || context.query.user_id || context.query.recipientId));
-  return explicit || actor.id;
 }
 
 function buildNotificationData(body, data, actor, now) {

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kontrat · Protótipo de card de anúncio</title>
+  <link rel="stylesheet" href="../../assets/css/core/tokens.css">
+  <link rel="stylesheet" href="padrao.css">
+  <link rel="stylesheet" href="card-anuncio-prototipo.css">
+</head>
+<body>
+  <main class="service-showcase">
+    <header class="service-showcase__header">
+      <a href="index.html">Laboratório Kontrat</a>
+      <h1>Uma vitrine maior para os serviços</h1>
+      <p class="note">Protótipo com anúncios ilustrativos.</p>
+    </header>
+    <section aria-labelledby="showcase-title">
+      <h2 id="showcase-title">Destaques para você</h2>
+      <div class="service-showcase__grid">
+        <article class="card showcase-ad">
+          <img src="../../assets/img/community/covers/renovation-photo.jpg" alt="Ambiente residencial em reforma">
+          <div class="showcase-ad__body">
+            <p class="t-label showcase-ad__category">Pintura</p>
+            <h3>Pintura residencial com acabamento fino</h3>
+            <p class="t-small">Renato Acabamentos · Salvador, BA</p>
+            <details class="showcase-ad__details">
+              <summary><strong>Sob orçamento</strong><span>Ver serviço</span></summary>
+              <p>Pintura de salas, quartos e corredores com preparação das paredes e proteção do ambiente.</p>
+            </details>
+          </div>
+        </article>
+        <article class="card showcase-ad">
+          <img src="../../assets/img/community/covers/cleaning-photo.jpg" alt="Materiais preparados para limpeza">
+          <div class="showcase-ad__body">
+            <p class="t-label showcase-ad__category">Limpeza</p>
+            <h3>Limpeza completa para casas e apartamentos</h3>
+            <p class="t-small">Casa em Ordem · Salvador, BA</p>
+            <details class="showcase-ad__details">
+              <summary><strong>A partir de R$ 180</strong><span>Ver serviço</span></summary>
+              <p>Limpeza de cozinhas, banheiros e áreas sociais com materiais inclusos.</p>
+            </details>
+          </div>
+        </article>
+        <article class="card showcase-ad">
+          <img src="../../assets/img/community/covers/repairs-photo.jpg" alt="Ferramentas utilizadas em reparos">
+          <div class="showcase-ad__body">
+            <p class="t-label showcase-ad__category">Reparos</p>
+            <h3>Instalações e pequenos reparos residenciais</h3>
+            <p class="t-small">Oficina do Bairro · Salvador, BA</p>
+            <details class="showcase-ad__details">
+              <summary><strong>Sob orçamento</strong><span>Ver serviço</span></summary>
+              <p>Ajustes, instalações e manutenção para os reparos do dia a dia.</p>
+            </details>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section data-publication-demo aria-labelledby="publication-demo-title" hidden>
+      <h2 id="publication-demo-title">Trabalhos publicados</h2>
+      <div class="service-showcase__grid">
+        <article class="portfolio-tile">
+          <img src="../../assets/img/community/covers/renovation-photo.jpg" alt="" loading="lazy">
+          <div class="portfolio-tile__info">
+            <span class="avatar" aria-hidden="true">RA</span>
+            <div>
+              <h3>Renovação da pintura de sala e corredor</h3>
+              <p class="t-small">@renatoacabamentos</p>
+            </div>
+          </div>
+        </article>
+        <article class="portfolio-tile">
+          <img src="../../assets/img/community/covers/cleaning-photo.jpg" alt="" loading="lazy">
+          <div class="portfolio-tile__info">
+            <span class="avatar" aria-hidden="true">CO</span>
+            <div>
+              <h3>Limpeza pós-mudança em apartamento</h3>
+              <p class="t-small">@casaemordem</p>
+            </div>
+          </div>
+        </article>
+        <article class="portfolio-tile">
+          <img src="../../assets/img/community/covers/repairs-photo.jpg" alt="" loading="lazy">
+          <div class="portfolio-tile__info">
+            <span class="avatar" aria-hidden="true">OB</span>
+            <div>
+              <h3>Pequenos reparos para entregar o imóvel</h3>
+              <p class="t-small">@oficinadobairro</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+    <nav class="showcase-switch" aria-label="Opções da vitrine">
+      <a class="chip" href="?variant=vitrine" data-variant="vitrine">Vitrine</a>
+      <a class="chip" href="?variant=destaque" data-variant="destaque">Destaque</a>
+      <a class="chip" href="?variant=publicacoes" data-variant="publicacoes">Publicações</a>
+    </nav>
+  </main>
+  <script>
+    const requested = new URLSearchParams(location.search).get('variant');
+    const variant = ['destaque', 'publicacoes'].includes(requested) ? requested : 'vitrine';
+    document.body.dataset.variant = variant;
+    document.querySelector('[data-variant="' + variant + '"]').setAttribute('aria-current', 'true');
+    document.querySelector('#showcase-title').closest('section').hidden = variant === 'publicacoes';
+    document.querySelector('[data-publication-demo]').hidden = variant !== 'publicacoes';
+    if (variant === 'publicacoes') document.querySelector('h1').textContent = 'Do anúncio ao portfólio';
+  </script>
+</body>
+</html>

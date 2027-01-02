@@ -26,7 +26,7 @@ const forbiddenRuntimeTargets = [
   'assets/js/core/stable-shell-router.js',
   'assets/js/core/',
   'assets/css/',
-  'index.html',
+  'inicio.html',
   'mensagens.html',
   'detalhe-anuncio.html',
   'perfil.html',

@@ -4,7 +4,7 @@
   --surface-radius-lg: 28px;
   --surface-radius-md: 22px;
   --surface-border-soft: var(--surface-outline-color);
-  --surface-bg-strong: rgba(255, 255, 255, 0.98);
+  --surface-bg-strong: rgba(var(--k-surface-rgb), 0.98);
   --surface-bg-soft: rgba(247, 251, 255, 0.98);
   --surface-shadow-soft: var(--doke-elevation-surface-hover);
   --surface-shadow-xs: var(--doke-elevation-surface);
@@ -148,7 +148,6 @@
 .notifications-filter-button:hover,
 .notifications-mark-all-button:hover {
   transform: translateY(-1px);
-  box-shadow: var(--shadow-sm);
 }
 
 .action-button--ghost,
@@ -160,7 +159,7 @@
 .orders-agenda-toggle,
 .notifications-filter-button,
 .notifications-mark-all-button {
-  background: #fff;
+  background: var(--k-surface);
   color: var(--page-text);
   border-color: var(--border-color-soft);
 }
@@ -168,9 +167,9 @@
 .action-button--primary,
 .page-header-card__button--primary,
 .quote-button--primary {
-  background: linear-gradient(135deg, var(--page-accent) 0%, var(--page-accent-deep) 100%);
-  color: #fff;
-  box-shadow: 0 14px 28px rgba(31, 71, 110, 0.14);
+  background: var(--page-accent);
+  color: var(--k-on-accent);
+  box-shadow: none;
 }
 
 .chip-row,
@@ -189,7 +188,7 @@
   padding: 0 14px;
   border-radius: var(--radius-pill);
   border: var(--border-soft);
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(var(--k-surface-rgb), 0.94);
   color: var(--page-text);
   font-size: 0.9rem;
   font-weight: 600;
@@ -213,7 +212,7 @@
   padding: 16px 18px;
   border: 1px solid rgba(31, 111, 229, 0.09);
   border-radius: var(--radius-exact-20);
-  background: rgba(255, 255, 255, 0.8);
+  background: rgba(var(--k-surface-rgb), 0.8);
   display: grid;
   gap: 6px;
 }
@@ -275,8 +274,6 @@
 .short-video-card {
   scroll-snap-align: start;
 }
-
-
 
 .payment-saved-card.is-active {
   box-shadow: 0 0 0 3px rgba(43, 95, 148, 0.12), var(--surface-shadow-xs);

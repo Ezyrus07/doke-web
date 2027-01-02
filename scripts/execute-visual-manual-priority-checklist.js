@@ -70,7 +70,7 @@ function buildFallbackRows(manifest) {
   return rows;
 }
 function priorityFor(row) {
-  if (row.tier === 'baseline' || row.page === 'index' || row.path === 'index.html') return 'P0';
+  if (row.tier === 'baseline' || row.page === 'index' || row.path === 'inicio.html') return 'P0';
   if (String(row.viewport || '').includes('mobile') || Number(row.width) <= 608) return 'P1';
   return 'P2';
 }

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /*
  * Result card density contract guard.
- * resultados.html may control grid columns and expose density tokens, but it must
- * not redefine doke-ad-card media/body/footer/CTA anatomy directly in page CSS.
+ * Resultados usa o mesmo cartão do resto do site: pode mandar nas colunas, mas não
+ * cria um formato próprio nem redefine as partes do doke-ad-card no CSS da página.
  */
 const fs = require('fs');
 const path = require('path');
@@ -13,7 +13,7 @@ const reportJson = path.join(reportsDir, 'results-card-density-contract-report.j
 const reportMd = path.join(reportsDir, 'results-card-density-contract-report.md');
 
 const files = {
-  renderer: 'assets/js/pages/search-results.js',
+  renderer: 'assets/js/components/public-service-card.js',
   component: 'assets/css/components/cards/ad-card.css',
   pageDensity: 'assets/css/pages/search-results/filter-toggle-density.css',
 };
@@ -29,29 +29,21 @@ function stripComments(css) {
 const failures = [];
 
 const renderer = read(files.renderer);
-if (!renderer.includes('doke-ad-card--results')) {
+if (!renderer.includes('doke-ad-card--simple') || renderer.includes('doke-ad-card--results')) {
   failures.push({
     file: files.renderer,
-    contract: 'results renderer card modifier',
-    message: 'Rendered result advertisement cards must include doke-ad-card--results.',
+    contract: 'one public card',
+    message: 'Results must render the same doke-ad-card--simple card as the rest of the site.',
   });
 }
 
 const component = stripComments(read(files.component));
-const requiredComponentSelectors = [
-  '.doke-ad-card--results .doke-ad-card__media',
-  '.doke-ad-card--results .doke-ad-card__body',
-  '.doke-ad-card--results .doke-ad-card__footer',
-  '.doke-ad-card--results .doke-ad-card__cta',
-];
-for (const selector of requiredComponentSelectors) {
-  if (!component.includes(selector)) {
-    failures.push({
-      file: files.component,
-      contract: 'component-owned results card anatomy',
-      message: `Missing selector ${selector}.`,
-    });
-  }
+if (component.includes('doke-ad-card--results')) {
+  failures.push({
+    file: files.component,
+    contract: 'one public card',
+    message: 'The card component must not keep a results-only variant.',
+  });
 }
 
 const pageDensity = stripComments(read(files.pageDensity));
@@ -71,29 +63,10 @@ for (const selector of forbiddenPageAnatomy) {
   }
 }
 
-const requiredTokens = [
-  '--doke-ad-results-media-height',
-  '--doke-ad-results-media-min-height',
-  '--doke-ad-results-body-padding',
-  '--doke-ad-results-footer-gap',
-  '--doke-ad-results-cta-min-width',
-];
-for (const token of requiredTokens) {
-  if (!pageDensity.includes(token) || !component.includes(token)) {
-    failures.push({
-      file: `${files.pageDensity} / ${files.component}`,
-      contract: 'results card density token bridge',
-      message: `Token ${token} must be defined by page composition and consumed by the card component.`,
-    });
-  }
-}
-
 const report = {
   generatedAt: new Date().toISOString(),
   status: failures.length ? 'FAIL' : 'PASS',
   files,
-  requiredComponentSelectors,
-  requiredTokens,
   forbiddenPageAnatomy,
   failures,
 };
@@ -115,9 +88,9 @@ const lines = [
   '',
   '## Contract',
   '',
-  '- Rendered result ad cards must opt into `doke-ad-card--results`.',
-  '- `assets/css/components/cards/ad-card.css` owns result card media/body/footer/CTA anatomy.',
-  '- `assets/css/pages/search-results/filter-toggle-density.css` may set `--doke-ad-results-*` tokens and grid columns, but must not target card anatomy selectors directly.',
+  '- Result ad cards are the same shared card used everywhere.',
+  '- `assets/css/components/cards/ad-card.css` owns the card anatomy.',
+  '- Page CSS controls grid columns only.',
   '',
   '## Failures',
   '',

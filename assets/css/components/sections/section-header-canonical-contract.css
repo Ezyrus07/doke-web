@@ -10,11 +10,11 @@
   --doke-section-title-line: 1.16;
   --doke-section-title-weight: var(--doke-type-weight-strong, 700);
   --doke-section-title-letter: 0;
-  --doke-section-action-height: 2.125rem;
+  --doke-section-action-height: var(--k-touch);
   --doke-section-action-padding-inline: 0.625rem;
-  --doke-section-action-radius: var(--radius-compact, 12px);
+  --doke-section-action-radius: var(--k-radius-control);
   --doke-section-action-size: 0.875rem;
-  --doke-section-eyebrow-size: 0.76rem;
+  --doke-section-eyebrow-size: var(--k-text-small);
 }
 
 @media (max-width: 760px) {
@@ -23,9 +23,7 @@
     --doke-section-header-margin-after: 0.75rem;
     --doke-section-title-size: 0.96rem;
     --doke-section-title-letter: 0;
-    --doke-section-action-height: 1.875rem;
     --doke-section-action-padding-inline: 0.625rem;
-    --doke-section-action-size: 0.78rem;
   }
 }
 

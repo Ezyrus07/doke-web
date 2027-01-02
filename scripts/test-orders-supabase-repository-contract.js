@@ -10,7 +10,8 @@ const config = fs.readFileSync('assets/js/core/supabase-config.js', 'utf8');
 assert(repository.includes("REMOTE_TABLE = 'orders'"), 'Orders repository must target the orders table.');
 assert(repository.includes("data-doke-orders-provider"), 'Orders provider marker is required.');
 assert(repository.includes('external_id'), 'Stable frontend IDs must map to external_id.');
-assert(repository.includes('metadata: sanitizeMetadata'), 'Order snapshot must be persisted in metadata.');
+// Pedidos só são gravados pelo servidor.
+assert(!/\.(insert|upsert)\(/.test(repository), 'The browser must not write orders.');
 assert(repository.includes("syncStatus: 'synced'"), 'Remote rows must expose synced state.');
 assert(repository.includes('synchronizePending'), 'Pending local orders must support later synchronization.');
 assert(config.includes('ordersEnabled: true'), 'Supabase orders feature flag must be enabled.');

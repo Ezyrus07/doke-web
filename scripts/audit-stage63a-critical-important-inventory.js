@@ -101,10 +101,10 @@ function getStrategy(rel, domain, risk) {
 
 function affectedPages(domain) {
   const map = {
-    'shell-global': ['todas as paginas internas', 'index.html'],
+    'shell-global': ['todas as paginas internas', 'inicio.html'],
     'navigation-global': ['todas as paginas com header/sidebar/bottom-nav'],
     'core-css': ['todo o site'],
-    'home': ['index.html'],
+    'home': ['inicio.html'],
     'search-results': ['resultados.html', 'resultado/resultados.html', 'detalhe-anuncio.html', 'perfil.html', 'mensagens.html'],
     'mensagens-chat': ['mensagens.html', 'comunidade-interna.html'],
     'perfil': ['perfil.html'],
@@ -113,8 +113,8 @@ function affectedPages(domain) {
     'carteira': ['carteira.html'],
     'comunidade': ['comunidade.html', 'comunidade-interna.html'],
     'notificacoes': ['notificacoes.html'],
-    'workers-publications-viewer': ['index.html', 'perfil.html', 'detalhe-anuncio.html'],
-    'cards-components': ['index.html', 'resultados.html', 'perfil.html', 'detalhe-anuncio.html'],
+    'workers-publications-viewer': ['inicio.html', 'perfil.html', 'detalhe-anuncio.html'],
+    'cards-components': ['inicio.html', 'resultados.html', 'perfil.html', 'detalhe-anuncio.html'],
     'internal-shared-components': ['pedidos.html', 'notificacoes.html', 'mensagens.html'],
     'patterns': ['paginas que usam composicoes compartilhadas'],
     'overlays-modals': ['paginas com modal/lightbox'],

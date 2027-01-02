@@ -61,7 +61,7 @@ Pages may style their own field anatomy and content-specific inner blocks, but t
 
 To reduce top-level noise on form-led pages, follow this shared structure:
 
-- title: uppercase, compact primary action of the flow;
+- title: sentence case, compact primary action of the flow;
 - description: one concise sentence;
 - no eyebrow;
 - no chips/meta in the top block.

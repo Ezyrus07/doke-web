@@ -103,7 +103,7 @@
 .home-catégory__label {
   color: #6b6b70;
   font-size: 0.85rem;
-  font-weight: 800;
+  font-weight: var(--k-semibold);
 }
 
 .home-catégories__arrow,
@@ -296,7 +296,7 @@
 }
 
 .more-filters--section .filter-field__label {
-  color: #7b8ea8;
+  color: var(--color-text-soft);
   padding-inline: 6px;
 }
 
@@ -647,7 +647,6 @@
 
   .home-search-hero__dropdown {
     border-radius: var(--radius-exact-20);
-    box-shadow: var(--doke-elevation-surface-hover);
   }
 
   .home-search-hero__actions {

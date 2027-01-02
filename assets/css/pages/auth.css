@@ -1,10 +1,11 @@
+@import url("../components/auth/password-strength.css?v=20261219-forca-v1");
 :root {
-  --auth-card-bg: rgba(255, 255, 255, 0.96);
+  --auth-card-bg: rgba(var(--k-surface-rgb), 0.96);
   --auth-card-shadow: 0 28px 80px rgba(15, 23, 42, 0.18);
   --auth-text-strong: #111827;
   --auth-text: #5f6c7b;
   --auth-line: rgba(15, 23, 42, 0.1);
-  --auth-input-bg: rgba(248, 250, 252, 0.96);
+  --auth-input-bg: var(--color-bg);
   --auth-success-bg: #ecfdf3;
   --auth-success-text: #166534;
   --auth-error-bg: #fef2f2;
@@ -152,10 +153,8 @@ body.auth-page--signup .auth-card {
   border: 0;
   border-radius: var(--radius-sm);
   background: var(--auth-input-bg);
-  box-shadow: var(--doke-white-control-shadow);
   overflow: hidden;
 }
-
 
 .auth-input .doke-input,
 .auth-password .doke-input {
@@ -265,10 +264,21 @@ body.auth-page--signup .auth-card {
 }
 
 .auth-check .doke-checkbox {
+  --doke-choice-border: var(--auth-accent-strong);
   flex: 0 0 auto;
 }
 
-.auth-link,
+.auth-link {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.auth-confirmation {
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
 .auth-switch-link {
   color: var(--auth-accent-strong);
   text-decoration: none;
@@ -306,14 +316,23 @@ body.auth-page--signup .auth-card {
   display: none;
 }
 
+/* Recovery visibility follows the authority-owned HTML state. */
+body.auth-page .auth-shell [hidden] {
+  display: none;
+}
+
+[data-auth-reset-fields]:not([hidden]) {
+  display: grid;
+  gap: 16px;
+}
+
 .auth-button {
   width: 100%;
   min-height: 54px;
 }
 
-.auth-button:disabled {
+.auth-button[aria-busy="true"] {
   cursor: wait;
-  opacity: 0.8;
 }
 
 .auth-divider {
@@ -349,7 +368,7 @@ body.auth-page--signup .auth-card {
   padding: 0;
   border-radius: var(--radius-base);
   border: 0;
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(var(--k-surface-rgb), 0.94);
   box-shadow: var(--doke-white-control-shadow);
   display: grid;
   place-items: center;
@@ -358,8 +377,7 @@ body.auth-page--signup .auth-card {
 }
 
 .auth-social-btn:hover {
-  background: #fff;
-  box-shadow: var(--doke-white-control-shadow-hover);
+  background: var(--k-surface);
   transform: translateY(-1px);
 }
 
@@ -399,34 +417,6 @@ body.auth-page--signup .auth-card {
   font-size: 0.95rem;
 }
 
-.auth-password-strength {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  margin-top: -2px;
-}
-
-.auth-password-strength span {
-  height: 6px;
-  border-radius: var(--radius-pill);
-  background: rgba(148, 163, 184, 0.22);
-}
-
-.auth-password-strength span.is-on {
-  background: var(--auth-accent);
-}
-
-.auth-strength-label {
-  min-height: 20px;
-  margin: -6px 0 0;
-  color: var(--auth-text);
-  font-size: 0.85rem;
-}
-
-.auth-strength-label.is-empty {
-  min-height: 0;
-}
-
 .auth-recovery-options {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -448,7 +438,7 @@ body.auth-page--signup .auth-card {
   padding: 14px;
   border-radius: var(--radius-sm);
   border: 0;
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: 0 3px 10px rgba(24, 75, 118, 0.055);
   display: grid;
   gap: 6px;

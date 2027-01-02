@@ -1,25 +1,11 @@
 /*
   Doke Card System — Prompt 06
   Shared card tokens and contracts for service, order, message and profile cards.
-  This layer is intentionally loaded after page CSS while the legacy page styles are being absorbed.
+  Core defines the shared border, radius and elevation aliases.
 */
 
 :root {
-  --doke-card-bg: var(--color-surface);
-  --doke-card-bg-soft: var(--color-surface-muted);
-  --doke-card-border: var(--card-border-color);
-  --doke-card-border-line: var(--card-border-transparent);
-  --doke-card-border-line-subtle: var(--card-border-subtle);
-  --doke-card-border-line-same-surface: var(--card-border-same-surface);
   --doke-card-border-strong: var(--card-border-color);
-  --doke-card-shadow: var(--card-shadow);
-  --doke-card-shadow-hover: var(--card-shadow-hover);
-  --doke-card-radius-sm: var(--card-radius-sm);
-  --doke-card-radius: var(--card-radius);
-  --doke-card-radius-lg: var(--card-radius-lg);
-  --doke-card-padding-sm: var(--space-3);
-  --doke-card-padding: var(--space-4);
-  --doke-card-padding-lg: var(--space-5);
   --doke-card-gap-xs: 6px;
   --doke-card-gap-sm: var(--space-2);
   --doke-card-gap: var(--space-3);
@@ -63,15 +49,11 @@
 .wallet-bank-card,
 .notification-card,
 .settings-card,
-.help-topic-card,
 .help-faq,
 .help-support-card,
-.help-status-card,
 .news-feature,
 .news-side-card,
-.news-card,
-.orders-command-summary__card,
-.orders-command-insight {
+.news-card {
   background: var(--doke-card-bg);
   border: var(--doke-card-border-line);
   border-radius: var(--doke-card-radius-lg);
@@ -100,15 +82,11 @@
 .wallet-bank-card,
 .notification-card,
 .settings-card,
-.help-topic-card,
 .help-faq,
 .help-support-card,
-.help-status-card,
 .news-feature,
 .news-side-card,
-.news-card,
-.orders-command-summary__card,
-.orders-command-insight {
+.news-card {
   overflow: hidden;
 }
 
@@ -133,7 +111,6 @@
 .community-member-card:hover,
 .notification-card:hover {
   border-color: transparent;
-  box-shadow: var(--doke-interaction-shadow-card);
   transform: var(--doke-interaction-lift-control);
 }
 
@@ -241,7 +218,7 @@
   padding: 0 10px;
   background: var(--doke-card-primary-soft);
   color: var(--doke-card-primary);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 700;
   line-height: 1;
 }
@@ -271,11 +248,11 @@
 .pro-card__cta,
 .order-card__button--primary {
   background: var(--doke-card-primary);
-  color: #ffffff;
+  color: var(--k-on-accent);
 }
 
 .order-card__button--secondary {
-  background: #ffffff;
+  background: var(--k-surface);
   border-color: var(--doke-card-border-strong);
   color: var(--doke-card-title);
 }
@@ -388,7 +365,7 @@
 .message-item[aria-current="true"],
 .message-item[aria-pressed="true"] {
   border-color: rgba(var(--color-primary-rgb), 0.28);
-  background: linear-gradient(180deg, #ffffff 0%, rgba(var(--color-primary-rgb), 0.05) 100%);
+  background: linear-gradient(180deg, var(--k-surface) 0%, rgba(var(--color-primary-rgb), 0.05) 100%);
 }
 
 .message-item__avatar,
@@ -437,8 +414,8 @@
   border-radius: var(--radius-pill);
   padding: 0 7px;
   background: var(--doke-card-primary);
-  color: #ffffff;
-  font-size: 0.74rem;
+  color: var(--k-on-accent);
+  font-size: 0.75rem;
   font-weight: 800;
 }
 
@@ -599,7 +576,6 @@
   }
 }
 
-
 /* Stage 5 — global card visual contract.
    Shared by index, resultados, perfil and detalhe without page-local duplicates. */
 :root {
@@ -611,7 +587,7 @@
 :is(.service-card, .worker-card, .media-card, .profile-card, .result-card, .community-card, .recommendation-card, .comparison-card, .video-card) {
   border: var(--doke-card-border-line, var(--card-border-transparent));
   border-radius: var(--doke-card-radius-lg, var(--card-radius-lg, var(--radius-md)));
-  background: var(--doke-card-bg, #fff);
+  background: var(--doke-card-bg, var(--k-surface));
   box-shadow: var(--doke-card-shadow, var(--card-shadow, 0 8px 24px rgba(15, 45, 75, .045)));
 }
 

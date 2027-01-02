@@ -2,7 +2,7 @@
 /* -------------------------------------------------------------------------
    Overlay/root behavior
 ------------------------------------------------------------------------- */
-html:has(:is(dialog[open], .wallet-modal:not([hidden]), .ui-modal:not([hidden]), .community-request-modal:not([hidden]), .community-action-modal:not([hidden]), .payment-overlay:not([hidden]), .detail-modal:not([hidden]), .orders-sidepanel:not([hidden]), .doke-media-lightbox.is-open, .before-after-preview:not([hidden]), .worker-preview:not([hidden]))) {
+html:has(:is(dialog[open]:not(.doke-system-dialog:modal), .wallet-modal:not([hidden]), .ui-modal:not([hidden]), .community-request-modal:not([hidden]), .community-action-modal:not([hidden]), .payment-overlay:not([hidden]), .detail-modal:not([hidden]), .orders-sidepanel:not([hidden]), .doke-media-lightbox.is-open, .before-after-preview:not([hidden]), .worker-preview:not([hidden]))) {
   overflow: hidden;
 }
 
@@ -13,7 +13,6 @@ html:has(:is(dialog[open], .wallet-modal:not([hidden]), .ui-modal:not([hidden]),
   .community-action-modal,
   .payment-overlay,
   .detail-modal,
-  .home-address-modal,
   .address-modal,
   .profile-followers-modal,
   .profile-edit-modal,
@@ -35,7 +34,6 @@ html:has(:is(dialog[open], .wallet-modal:not([hidden]), .ui-modal:not([hidden]),
   .community-action-modal,
   .payment-overlay,
   .detail-modal,
-  .home-address-modal,
   .address-modal,
   .profile-followers-modal,
   .profile-edit-modal,
@@ -60,14 +58,13 @@ html:has(:is(dialog[open], .wallet-modal:not([hidden]), .ui-modal:not([hidden]),
   .community-action-modal__backdrop,
   .payment-overlay__backdrop,
   .detail-modal__scrim,
-  .doke-media-lightbox,
   .detail-lightbox,
   .before-after-preview,
   .worker-preview,
   .orders-panel-scrim,
   .results-filters-backdrop
 ),
-:is(.home-address-modal, .address-modal, .profile-followers-modal, .profile-edit-modal, .detail-budget-modal, .profile-budget-modal, .image-lightbox, .charge-modal)::backdrop {
+:is( .address-modal, .profile-followers-modal, .profile-edit-modal, .detail-budget-modal, .profile-budget-modal, .image-lightbox, .charge-modal)::backdrop {
   background: var(--doke-overlay-bg);
   backdrop-filter: blur(var(--doke-overlay-blur));
   -webkit-backdrop-filter: blur(var(--doke-overlay-blur));
@@ -83,7 +80,7 @@ html:has(:is(dialog[open], .wallet-modal:not([hidden]), .ui-modal:not([hidden]),
   overflow: hidden;
 }
 
-:is(dialog.address-modal, dialog.home-address-modal, dialog.profile-followers-modal, dialog.profile-edit-modal, dialog.detail-budget-modal, dialog.profile-budget-modal, dialog.image-lightbox, dialog.charge-modal) {
+:is(dialog.address-modal, dialog.profile-followers-modal, dialog.profile-edit-modal, dialog.detail-budget-modal, dialog.profile-budget-modal, dialog.image-lightbox, dialog.charge-modal) {
   max-width: none;
   max-height: none;
   width: auto;
@@ -96,14 +93,15 @@ html:has(:is(dialog[open], .wallet-modal:not([hidden]), .ui-modal:not([hidden]),
   overflow: visible;
 }
 
-:is(dialog.address-modal, dialog.home-address-modal, dialog.profile-followers-modal, dialog.profile-edit-modal, dialog.detail-budget-modal, dialog.profile-budget-modal, dialog.image-lightbox, dialog.charge-modal)[open] {
+:is(dialog.address-modal, dialog.profile-followers-modal, dialog.profile-edit-modal, dialog.detail-budget-modal, dialog.profile-budget-modal, dialog.image-lightbox, dialog.charge-modal)[open] {
   position: fixed;
-  inset: 0;
+  /* Com o teclado aberto, a janela fica na parte visível. */
+  inset: var(--doke-visible-top, 0px) 0 auto;
   z-index: 1200;
   width: 100vw;
-  height: 100dvh;
+  height: var(--doke-visible-height, 100dvh);
   max-width: 100vw;
-  max-height: 100dvh;
+  max-height: var(--doke-visible-height, 100dvh);
   display: grid;
   place-items: center;
   padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));

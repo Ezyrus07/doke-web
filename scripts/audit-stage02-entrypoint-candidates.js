@@ -11,7 +11,7 @@ const path = require('path');
 const ROOT = process.cwd();
 const REPORT_DIR = path.join(ROOT, 'reports', 'generated', 'stage02-entrypoint-reduction');
 const CRITICAL_PAGES = [
-  'index.html',
+  'inicio.html',
   'pedidos.html',
   'perfil.html',
   'mensagens.html',
@@ -26,7 +26,7 @@ const TARGET_PAGES = [
   'pedidos.html',
   'perfil.html',
   'mensagens.html',
-  'index.html',
+  'inicio.html',
 ];
 
 const CSS_IMPORT_RE = /@import\s+(?:url\()?\s*["']?([^"')\s;]+)["']?\s*\)?/g;

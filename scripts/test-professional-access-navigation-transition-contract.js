@@ -41,7 +41,7 @@ assert(/doke-page-hydration-skeleton/.test(announceHtml), 'skeleton deve reutili
 assert(!/setTimeout\([^)]*redirect|setTimeout\([^)]*location/i.test(announceJs + accessService), 'guard nao pode usar delay artificial para redirecionar.');
 assert(/['"]\/anunciar-servico\.html['"]:\s*\[['"]DokeInitPostService['"]\]/.test(stableRouter), 'router deve reinicializar a pagina somente depois do commit.');
 assert(/fallbackTimer = window\.setTimeout\(finishReset,\s*120\)/.test(stableRouter), 'reset de scroll nao pode depender indefinidamente de animation frame.');
-assert(/restoreScrollWithFallback/.test(stableRouter) && /await restoreScrollWithFallback\(url\.href\)/.test(stableRouter), 'historico deve possuir settlement mesmo sem animation frame.');
+assert(/restoreScrollWithFallback/.test(stableRouter) && /await restoreScrollWithFallback\(url\.href,\s*id\)/.test(stableRouter), 'historico deve possuir settlement mesmo sem animation frame.');
 
 if (failures.length) {
   console.error('Professional access navigation transition contract: FAIL');

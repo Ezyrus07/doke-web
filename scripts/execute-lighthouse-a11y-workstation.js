@@ -10,7 +10,7 @@ const dryRun = args.has('--dry-run');
 const checkEnv = args.has('--check-env');
 const writeReport = args.has('--write-report');
 const reportPath = process.env.DOKE_LIGHTHOUSE_A11Y_WORKSTATION_REPORT_PATH || 'reports/generated/lighthouse-a11y-workstation-report.json';
-const targetUrl = process.env.DOKE_LIGHTHOUSE_TARGET_URL || 'http://127.0.0.1:4173/index.html';
+const targetUrl = process.env.DOKE_LIGHTHOUSE_TARGET_URL || 'http://127.0.0.1:4173/inicio.html';
 const lighthouseOutput = process.env.DOKE_LIGHTHOUSE_JSON_PATH || 'reports/generated/lighthouse-report.json';
 
 const report = {

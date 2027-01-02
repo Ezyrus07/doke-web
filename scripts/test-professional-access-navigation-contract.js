@@ -22,7 +22,6 @@ const verificationHtml = read('verificacao-profissional.html');
 const verificationPage = read('assets/js/pages/verificacao-profissional.js');
 const hydrationCore = read('assets/js/core/page-hydration.js');
 const stableRouter = read('assets/js/core/stable-shell-router.js');
-const legacyRouter = read('assets/js/core/app.js');
 
 const scriptIndex = (html, fragment) => html.indexOf(fragment);
 
@@ -39,26 +38,25 @@ check(/data-post-service-guard-retry[^>]*data-page-hydration-retry/i.test(announ
 check(scriptIndex(announceHtml, 'assets/js/core/page-hydration.js') > -1
   && scriptIndex(announceHtml, 'assets/js/core/page-hydration.js') < scriptIndex(announceHtml, 'assets/js/core/stable-shell-router.js'),
   'page-hydration deve carregar antes do stable-shell-router em anunciar-servico.');
-check(!/professional-access-state[^}]+visibility\s*:\s*hidden/is.test(announceCss),
-  'CSS não pode ocultar a tela inteira enquanto o guard resolve.');
+check(/html:not\(\[data-professional-access-state="allowed"\]\)\s+body:is\([^)]+\)\s+\[data-post-service-guard-ready\]\s*\{[^}]+visibility:\s*hidden/.test(announceCss),
+  'CSS deve ocultar especificamente o conteúdo protegido até a autorização.');
 check(/DokePageHydration\?\.create|DokePageHydration\.create/.test(announcePage),
   'anunciar-servico deve delegar skeleton/ready/error ao page-hydration compartilhado.');
-check(/skeletonMode:\s*['"]always['"]/.test(announcePage),
-  'guard de anunciar-servico deve manter skeleton também em navegação interna direta.');
-check(/hardRedirect:\s*false/.test(announcePage),
+check(/pendingSelectors:\s*['"]\[data-post-service-guard-hydration-skeleton\]['"]/.test(announcePage)
+  && /skeletonMode:\s*['"]never['"]/.test(announcePage),
+  'guard de anunciar-servico deve registrar o indicador de espera da rota sem forçar um skeleton genérico.');
+check(/navigate\(target,\s*\{\s*replace:\s*true,\s*forceDocument:\s*false/.test(announcePage),
   'fluxo obrigatório deve preservar shell e usar guard replace interno.');
-check(/hydration\.ready\(\{\s*hasItems:\s*true\s*\}\)/.test(announcePage),
+check(/mountPostService\(\);\s*const terminalState = await settleHydration\(hydration,\s*'ready',\s*\{\s*hasItems:\s*true\s*\}\)/.test(announcePage),
   'conteúdo só deve ser liberado após montagem e hydration.ready.');
-check(/hydration\.error\(/.test(announcePage),
+check(/settleHydration\(hydration,\s*'error',\s*error\)/.test(announcePage),
   'falha do guard deve publicar erro recuperável pelo lifecycle compartilhado.');
-check(/Doke\.navigation\s*&&\s*typeof Doke\.navigation\.guard/.test(accessService),
-  'professional-access-service deve delegar orquestração ao guard canônico.');
-check(/replace:\s*true/.test(accessService) && /forceDocument:\s*options\.hard\s*===\s*true/.test(accessService),
-  'fallback de navegação profissional deve manter replace e document navigation explícita.');
+check(/lifecycleApi\.guard\.begin/.test(accessService) && /lifecycleApi\.guard\.redirect/.test(accessService),
+  'professional-access-service deve publicar o guard no ciclo de navegação canônico.');
 check(/['"]\/anunciar-servico\.html['"]:\s*Object\.freeze/.test(hydrationCore),
   'page-hydration deve registrar contrato estrutural de anunciar-servico.');
-check(/internalNavigation\s*&&\s*routeVisualMode\s*===\s*['"]direct['"]\)\s*return\s+skeletonMode\s*===\s*['"]always['"]/.test(hydrationCore),
-  'skeletonMode=always deve prevalecer em navegação interna direta.');
+check(/internalNavigation\s*&&\s*routeVisualMode\s*===\s*['"]direct['"]\)\s*return\s+false/.test(hydrationCore),
+  'navegação interna direta deve dispensar skeleton genérico.');
 check(/HYDRATION_BARRIER_ROUTES[\s\S]*['"]\/anunciar-servico\.html['"]/.test(stableRouter),
   'stable-shell deve aguardar settlement do guard de anunciar-servico.');
 check(/['"]\/anunciar-servico\.html['"]:\s*\[['"]DokeInitPostService['"]\]/.test(stableRouter),
@@ -69,10 +67,8 @@ check(/var settlement = await waitForRouteSettlement\(path\);\s*if \(id !== navi
   'rota supersedida não pode publicar settlement obsoleto.');
 check(/finally \{[\s\S]*if \(id === navigationId\) \{[\s\S]*navigating = false;/.test(stableRouter),
   'somente a navegação mais recente pode liberar o estado busy do shell.');
-check(/runViewInitializer\(['"]post-service['"],\s*window\.DokeInitPostService\)/.test(legacyRouter),
-  'legacy-shell fallback deve reinicializar anunciar-servico.');
-check(/runViewInitializer\(['"]professional-verification['"],\s*window\.DokeInitProfessionalVerification\)/.test(legacyRouter),
-  'legacy-shell fallback deve reinicializar verificacao-profissional.');
+check(/['"]\/verificacao-profissional\.html['"]:\s*\[['"]DokeInitProfessionalVerification['"]\]/.test(stableRouter),
+  'stable-shell deve reinicializar verificacao-profissional.');
 check(/data-professional-verification-hydration-pending/.test(verificationHtml),
   'verificacao-profissional deve expor pending explícito de conta/contexto.');
 check(!/data-professional-verification-hydration-skeleton/.test(verificationHtml),
@@ -87,6 +83,8 @@ check(verificationPage.indexOf('renderStatus(currentVerification);') < verificat
 async function runtimeServiceContract() {
   let decision = { allowed: true, reason: 'allowed' };
   const guardCalls = [];
+  const navigationCalls = [];
+  let guardId = 0;
   const events = [];
   const document = {
     documentElement: { dataset: {} },
@@ -123,19 +121,23 @@ async function runtimeServiceContract() {
       professionalProfiles: { getByUserId: async () => ({ userId: 'user-1', status: 'active' }) },
       professionalIdentityVerifications: { getByUserId: async () => ({ userId: 'user-1', status: 'approved' }) }
     },
+    navigationLifecycle: {
+      guard: {
+        begin(options) {
+          guardId += 1;
+          guardCalls.push({ state: 'pending', id: guardId, options });
+          return guardId;
+        },
+        allow(id) { guardCalls.push({ state: 'allowed', id }); },
+        redirect(id, target) { guardCalls.push({ state: 'redirecting', id, target }); },
+        fail(id, error) { guardCalls.push({ state: 'error', id, error }); }
+      }
+    },
     navigation: {
-      async guard(options) {
-        guardCalls.push(options);
-        const result = await options.check();
-        if (options.allowed(result)) return { allowed: true, result, guardId: guardCalls.length };
-        return {
-          allowed: false,
-          result,
-          guardId: guardCalls.length,
-          redirect: new URL(options.redirect(result), context.location.href).href
-        };
-      },
-      async go() { return true; }
+      async go(target, options) {
+        navigationCalls.push({ target, options });
+        return true;
+      }
     }
   };
 
@@ -147,7 +149,8 @@ async function runtimeServiceContract() {
     source: 'contract-test'
   });
   assert.strictEqual(allowed.allowed, true, 'conta aprovada deve ser permitida');
-  assert.strictEqual(guardCalls[0].forceDocument, false, 'fluxo interno não deve forçar documento');
+  assert.deepStrictEqual(guardCalls.slice(0, 2).map(({ state, id }) => [state, id]), [['pending', 1], ['allowed', 1]]);
+  assert.strictEqual(navigationCalls.length, 0, 'conta aprovada deve continuar na rota');
 
   decision = { allowed: false, reason: 'professional_verification_required' };
   const denied = await service.guardPage(service.ACTIONS.PUBLISH_SERVICE, {
@@ -155,21 +158,22 @@ async function runtimeServiceContract() {
     source: 'contract-test'
   });
   assert.strictEqual(denied.allowed, false, 'conta sem verificação deve ser negada');
-  assert.ok(denied.redirect.endsWith('/verificacao-profissional.html'), 'negação deve apontar para verificação profissional');
-  assert.strictEqual(guardCalls[1].fallback, 'meu-perfil.html', 'guard deve possuir destino seguro');
-  assert.strictEqual(guardCalls[1].forceDocument, false, 'negação interna deve preservar shell');
+  assert.strictEqual(denied.redirect, 'verificacao-profissional.html', 'negação deve apontar para verificação profissional');
+  assert.deepStrictEqual(guardCalls.slice(2, 4).map(({ state, id }) => [state, id]), [['pending', 2], ['redirecting', 2]]);
+  assert.strictEqual(guardCalls[3].target, denied.redirect);
+  assert.strictEqual(navigationCalls[0].target, denied.redirect);
+  assert.strictEqual(navigationCalls[0].options.replace, true, 'guard deve substituir a rota bloqueada');
+  assert.strictEqual(navigationCalls[0].options.forceDocument, false, 'negação interna deve preservar shell');
+  assert.strictEqual(service.redirectFor({ reason: 'professional_access_denied' }), 'meu-perfil.html', 'guard deve possuir destino seguro');
 
-  context.Doke.repositories.professionalIdentityVerifications.getByUserId = async () => {
-    throw new Error('repository unavailable');
-  };
-  const unavailable = await service.guardPage(service.ACTIONS.PUBLISH_SERVICE, {
-    hardRedirect: false,
-    source: 'contract-test'
-  });
-  assert.strictEqual(unavailable.allowed, false, 'falha de repository deve ser fail-closed');
-  assert.strictEqual(unavailable.reason, 'professional_access_context_unavailable', 'falha deve manter motivo recuperável explícito');
-  assert.ok(events.some((event) => event.type === 'doke:professional-access-pending'), 'guard deve publicar pending');
-  assert.ok(events.some((event) => event.type === 'doke:professional-access-resolved'), 'guard deve publicar resolução');
+  const readError = new Error('repository unavailable');
+  context.Doke.repositories.professionalIdentityVerifications.getByUserId = async () => { throw readError; };
+  await assert.rejects(service.guardPage(service.ACTIONS.PUBLISH_SERVICE, { hardRedirect: false }), (error) => error === readError);
+  assert.strictEqual(navigationCalls.length, 1, 'falha do repositório deve preservar a rota atual');
+  assert.strictEqual(guardCalls[4].state, 'pending');
+  assert.ok(guardCalls.slice(5).some(({ state, id, error }) => state === 'error' && id === 3 && error === readError));
+  assert.ok(events.some((event) => event.type === 'doke:professional-access-resolved'
+    && event.detail.reason === 'professional_access_context_unavailable'), 'falha deve publicar motivo recuperável explícito');
 }
 
 runtimeServiceContract().then(() => {
@@ -181,7 +185,7 @@ runtimeServiceContract().then(() => {
   console.log('[test:professional-access-navigation-contract] ok');
   console.log('- origem: skeleton estrutural + conteúdo fail-closed + erro recuperável');
   console.log('- guard: facade canônica + replace + fallback seguro');
-  console.log('- destino: skeleton sempre + zero duração mínima artificial');
+  console.log('- destino: indicador de espera + zero duração mínima artificial');
 }).catch((error) => {
   console.error('[test:professional-access-navigation-contract] falhou');
   console.error(error && error.stack ? error.stack : error);

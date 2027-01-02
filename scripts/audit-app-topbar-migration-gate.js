@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const ROOT = process.cwd();
-const TARGETS = ['index.html','resultados.html','perfil.html','pedidos.html','carteira.html','pagamento-profissional.html','configuracoes.html','notificacoes.html','comunidade.html','comunidade.html'];
+const TARGETS = ['inicio.html','resultados.html','perfil.html','pedidos.html','carteira.html','pagamento-profissional.html','configuracoes.html','notificacoes.html','comunidade.html','comunidade.html'];
 const failures = [];
 const pages = [];
 for (const page of TARGETS) {

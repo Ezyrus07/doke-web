@@ -4,7 +4,7 @@ const path = require('path');
 
 const root = process.cwd();
 const pages = [
-  'index.html',
+  'inicio.html',
   'resultados.html',
   'pedidos.html',
   'mensagens.html',

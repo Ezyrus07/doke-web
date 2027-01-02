@@ -1,0 +1,162 @@
+{
+  "schemaVersion": "1.2.1",
+  "domain": "SEARCH-001",
+  "sublot": "SEARCH-A07",
+  "status": "COMPLETE_STAGING_INFRASTRUCTURE_INACTIVE",
+  "title": "Immutable bounded ranking v1 and deterministic rollback contract",
+  "recordedAt": "2026-07-28T21:34:00-03:00",
+  "validatedCandidateHead": "f9801335cf76867f8beea3c02b4cfae3a173b709",
+  "ranking": {
+    "configurationAuthority": "private.service_search_ranking_versions",
+    "stateAuthority": "private.service_search_ranking_state",
+    "eventAuthority": "private.service_search_ranking_state_events",
+    "activeVersionAfterValidation": "search-rank-v0",
+    "candidateVersion": "search-rank-v1",
+    "candidateStrategy": "bounded_quality_v1",
+    "publicRpcChanged": false,
+    "scoreBreakdownPublic": false,
+    "scoreInterval": "0_to_1",
+    "scorePrecision": 8,
+    "weights": {
+      "textRelevance": 0.68,
+      "publishedOrderBackedReviewQuality": 0.2,
+      "futureAvailabilityPresence": 0.07,
+      "boundedApprovedVersionRecency": 0.05
+    },
+    "reviewSmoothing": {
+      "method": "bayesian_prior",
+      "priorMean": 4.2,
+      "priorWeight": 5
+    },
+    "availability": {
+      "mode": "binary_presence_only",
+      "windowDays": 14,
+      "maximumContribution": 0.07
+    },
+    "recency": {
+      "source": "approved_version_timestamp",
+      "fullCreditDays": 14,
+      "zeroCreditDays": 120,
+      "maximumContribution": 0.05
+    }
+  },
+  "staging": {
+    "project": "doke-web-staging",
+    "projectId": "zwkczgewzbsorbrjuzpb",
+    "baseMigration": {
+      "version": "20260729000300",
+      "name": "service_search_ranking_v1",
+      "source": "supabase/migrations/160_service_search_ranking_v1.sql"
+    },
+    "reconciliationMigration": {
+      "version": "20260729000859",
+      "name": "service_search_ranking_v1_staging_reconciliation",
+      "source": "supabase/migrations/161_service_search_ranking_v1_staging_reconciliation.sql",
+      "reason": "Migration 160 reached staging from an intermediate pre-activation candidate while search-rank-v0 remained active and no activation event existed.",
+      "canonicalContractReconciled": true
+    },
+    "observedIntermediateContract": {
+      "weights": {
+        "textRelevance": 0.65,
+        "publishedOrderBackedReviewQuality": 0.2,
+        "futureAvailabilityPresence": 0.05,
+        "boundedApprovedVersionRecency": 0.1
+      },
+      "priorMean": 4,
+      "recencyZeroDays": 90
+    },
+    "transactionalValidation": {
+      "sql024Passed": true,
+      "sql025Passed": true,
+      "rollbackUsed": true,
+      "activeVersionAfterTests": "search-rank-v0",
+      "persistentActivationEvents": 0,
+      "versionCount": 2,
+      "immutableTriggerRestored": true,
+      "legacyPublicOrderPreserved": true
+    },
+    "permissions": {
+      "anonCanActivate": false,
+      "authenticatedCanActivate": false,
+      "serviceRoleCanActivate": true
+    },
+    "advisors": {
+      "rankingPrivateExposureDetected": false,
+      "rankingForeignKeysWithoutCoveringIndex": 3,
+      "rankingForeignKeyFindingLevel": "INFO",
+      "deferredTo": "SEARCH-B03 observability and scale hardening"
+    }
+  },
+  "antiManipulation": {
+    "behavioralMetricsInScore": false,
+    "rawViewsInScore": false,
+    "contactsInScore": false,
+    "budgetRequestsInScore": false,
+    "messagesInScore": false,
+    "availabilityCountInScore": false,
+    "ownerActivityInScore": false,
+    "paidBoostInScore": false,
+    "rankingVersionImmutable": true,
+    "invalidWeightsRejected": true
+  },
+  "rollback": {
+    "authority": "private.activate_service_search_ranking_version(text,text,text)",
+    "serviceRoleOnly": true,
+    "compareAndSwap": true,
+    "activationEventsAppendOnly": true,
+    "validatedPath": "search-rank-v0_to_search-rank-v1_to_search-rank-v0",
+    "transactionalSqlTests": [
+      "supabase/tests/024_service_search_ranking_v1_validation.sql",
+      "supabase/tests/025_service_search_ranking_v1_reconciliation_validation.sql"
+    ]
+  },
+  "implementation": {
+    "migration": "supabase/migrations/160_service_search_ranking_v1.sql",
+    "reconciliationMigration": "supabase/migrations/161_service_search_ranking_v1_staging_reconciliation.sql",
+    "audit": "scripts/audit-search-ranking-v1.js",
+    "runtime": "scripts/test-search-ranking-v1-runtime.js",
+    "workflow": ".github/workflows/search-ranking-v1.yml",
+    "temporaryApplicatorRemaining": false,
+    "temporaryWorkflowRemaining": false,
+    "duplicateMigrationNumberRemaining": false
+  },
+  "activationBoundary": {
+    "rankingInfrastructureAppliedToStaging": true,
+    "canonicalContractReconciledInStaging": true,
+    "rankingV1Activated": false,
+    "publicSearchRpcIntegrated": false,
+    "rankCursorIntegrated": false,
+    "productionActivation": false,
+    "nextRequiredSublot": "SEARCH-A08"
+  },
+  "matrix": {
+    "maturityPreserved": 3,
+    "userFacingAuthorityPreserved": "hybrid",
+    "serverAuthorityPreserved": "partial",
+    "stagingEvidencePreserved": "staging_canary",
+    "securityGatePreserved": "blocked",
+    "productionGatePreserved": "blocked",
+    "searchB03": "preserved"
+  },
+  "safety": {
+    "stagingSchemaChanged": true,
+    "productionChanged": false,
+    "realAccountsChanged": false,
+    "realServicesChanged": false,
+    "reviewsChanged": false,
+    "availabilityChanged": false,
+    "metricsChanged": false,
+    "activeRankingChanged": false,
+    "persistentSyntheticRowsCreated": false,
+    "prMerged": false,
+    "prReadyForReview": false
+  },
+  "remaining": [
+    "Integrate the active ranking-version pointer into a new versioned public search RPC without activating search-rank-v1.",
+    "Bind pagination cursors to rankingVersion and asOf so a page sequence cannot mix ranking states.",
+    "Add server-authoritative impression and conversion telemetry before behavioral signals can be evaluated.",
+    "Add covering indexes for ranking-state foreign keys before activation history or observability volume becomes material.",
+    "Keep SEARCH-B03 open until ranking activation, monitoring and rollback are proven together on one clean head."
+  ],
+  "nextControlledStep": "SEARCH-A08 — integrate the inactive ranking authority into a new public RPC and version-bound cursor in staging, while preserving search-rank-v0 and the blocked production gate."
+}

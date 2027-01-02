@@ -49,7 +49,7 @@ body.doke-submission-feedback-open {
   overflow: hidden;
   border: 1px solid var(--doke-submission-feedback-border);
   border-radius: inherit;
-  background: #fff;
+  background: var(--k-surface);
   color: var(--doke-submission-feedback-ink);
   box-shadow:
     var(--doke-financial-shadow, 0 28px 80px rgba(18, 39, 62, 0.24)),
@@ -66,7 +66,7 @@ body.doke-submission-feedback-open {
   border-radius: inherit;
   background:
     radial-gradient(circle at 0% 0%, rgba(42, 95, 144, 0.08), transparent 36%),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.72), transparent 44%);
+    linear-gradient(135deg, rgba(var(--k-surface-rgb), 0.72), transparent 44%);
 }
 
 .doke-submission-feedback__surface > * {
@@ -101,7 +101,7 @@ body.doke-submission-feedback-open {
   border: 2px solid rgba(42, 95, 144, 0.13);
   border-top-color: var(--doke-submission-feedback-primary);
   border-right-color: rgba(41, 143, 127, 0.65);
-  animation: doke-submission-feedback-spin 0.95s linear infinite;
+  animation: doke-loading-ring-spin 0.95s linear infinite;
 }
 
 .doke-submission-feedback__mark::after {
@@ -117,7 +117,7 @@ body.doke-submission-feedback-open {
   z-index: 1;
   width: 20px;
   height: 20px;
-  stroke: #fff;
+  stroke: var(--k-on-accent);
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -191,10 +191,6 @@ body.doke-submission-feedback-open {
   width: 42%;
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.62), transparent);
   animation: doke-submission-feedback-sheen 1.28s cubic-bezier(0.45, 0, 0.2, 1) infinite;
-}
-
-@keyframes doke-submission-feedback-spin {
-  to { transform: rotate(360deg); }
 }
 
 @keyframes doke-submission-feedback-fill {

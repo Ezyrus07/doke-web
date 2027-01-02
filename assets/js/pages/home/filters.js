@@ -154,6 +154,7 @@
 
       document.addEventListener('click', (event) => {
         if (panel.hidden) return;
+        if (event.target.closest('dialog.doke-system-dialog')) return;
         if (event.target.closest('[data-more-filters-panel]')) return;
         if (event.target.closest('[data-more-filters-toggle]')) return;
 
@@ -161,7 +162,7 @@
       }, { signal });
 
       document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') close();
+        if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('dialog.doke-system-dialog[open]')) close();
       }, { signal });
 
       mobileMedia?.addEventListener('change', () => {

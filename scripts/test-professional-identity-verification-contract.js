@@ -16,26 +16,16 @@ function createStorage() {
   const storage = createStorage();
   const sessionStorage = createStorage();
   const events = [];
-  const users = new Map();
+  let provider = 'mock';
   let sessionUser = { id: 'client_verification', name: 'Cliente Verificação', role: 'client', type: 'client', profile: { city: 'Salvador', state: 'BA' } };
-  users.set(sessionUser.id, { ...sessionUser });
 
   const window = {
     Doke: {
-      repositories: {
-        users: {
-          updateCurrentUser: async (userId, patch) => {
-            const current = users.get(userId) || { id: userId };
-            const next = { ...current, ...patch };
-            users.set(userId, next);
-            return next;
-          }
-        }
-      },
+      repositories: {},
       services: {},
       session: {
         getCurrentUser: () => sessionUser,
-        getSession: () => ({ provider: 'mock', token: 'mock-token', remember: true, sessionStatus: 'active' }),
+        getSession: () => ({ provider, token: 'mock-token', remember: true, sessionStatus: 'active' }),
         setCurrentUser: (user) => { sessionUser = user; return { user }; }
       }
     },
@@ -126,17 +116,20 @@ function createStorage() {
   assert.strictEqual(draft.status, 'not_started');
   assert.strictEqual(draft.currentStep, 2);
 
-  const persistedDraftState = storage.getItem(verificationRepo.storageKey) || '';
-  const temporaryDraftState = sessionStorage.getItem(verificationRepo.draftStorageKey) || '';
-  assert(!persistedDraftState.includes(basePayload.taxId), 'CPF bruto não pode ser persistido no localStorage.');
-  assert(!persistedDraftState.includes(basePayload.street), 'Endereço bruto não pode ser persistido no localStorage.');
-  assert(!persistedDraftState.includes(basePayload.birthDate), 'Data de nascimento não pode ser persistida no localStorage.');
-  assert(!persistedDraftState.includes(basePayload.legalName), 'Nome legal não pode ser persistido no localStorage.');
-  assert(temporaryDraftState.includes(basePayload.taxId), 'Rascunho sensível deve permanecer apenas na sessão temporária.');
+  const sensitiveFields = ['taxId', 'street', 'birthDate', 'legalName'];
+  const assertBrowserStoragePrivate = () => {
+    const serialized = JSON.stringify([...storage.dump(), ...sessionStorage.dump()]);
+    for (const field of sensitiveFields) {
+      assert(!serialized.includes(basePayload[field]), `Browser storage must not retain ${field}.`);
+    }
+  };
+  assert.strictEqual((await service.getCurrentVerification()).payload.taxId, basePayload.taxId,
+    'O rascunho da fixture deve preservar o CPF somente no mesmo runtime.');
+  assertBrowserStoragePrivate();
 
   const reloadWindow = {
     Doke: {
-      repositories: { users: window.Doke.repositories.users },
+      repositories: {},
       services: {},
       session: window.Doke.session
     },
@@ -148,7 +141,7 @@ function createStorage() {
   const reloadContext = { window: reloadWindow, console, Date, Map, CustomEvent: context.CustomEvent };
   files.forEach((file) => vm.runInNewContext(fs.readFileSync(file, 'utf8'), reloadContext, { filename: `reload:${file}` }));
   const reloaded = await reloadWindow.Doke.services.professionalIdentityVerification.getCurrentVerification();
-  assert.strictEqual(reloaded.id, draft.id, 'Rascunho deve sobreviver ao reload.');
+  assert.strictEqual(reloaded, null, 'Um novo runtime não pode recuperar o rascunho sensível da fixture.');
 
   const concurrentSubmissions = await Promise.allSettled([
     service.submit({ payload: basePayload }),
@@ -161,45 +154,87 @@ function createStorage() {
   assert.match(String(rejectedSubmissions[0].reason && rejectedSubmissions[0].reason.message), /já foi enviada|não pode ser reenviada/);
   const submitted = fulfilledSubmissions[0].value;
   assert.strictEqual(submitted.status, 'submitted');
-  assert.strictEqual(sessionStorage.getItem(verificationRepo.draftStorageKey), '{}', 'Rascunho sensível deve ser removido após o envio.');
-  const persistedSubmission = storage.getItem(verificationRepo.storageKey) || '';
-  assert(!persistedSubmission.includes(basePayload.taxId), 'CPF bruto não pode permanecer no ledger local após o envio.');
-  assert(!persistedSubmission.includes(basePayload.street), 'Endereço bruto não pode permanecer no ledger local após o envio.');
+  assertBrowserStoragePrivate();
+  const submittedPayload = (await verificationRepo.getById(submitted.id)).payload;
+  for (const field of sensitiveFields) {
+    assert(!JSON.stringify(submittedPayload).includes(basePayload[field]), `O registro submetido não deve reter ${field}.`);
+  }
+  assert.strictEqual(submittedPayload.taxIdLast4, basePayload.taxId.slice(-4));
   assert.strictEqual((await profileRepo.getByUserId('client_verification')).verificationStatus, 'submitted');
   assert.strictEqual((await verificationRepo.list({ userId: sessionUser.id })).length, 1);
   await assert.rejects(async () => service.submit({ payload: basePayload }), /já foi enviada|não pode ser reenviada/);
   await assert.rejects(async () => service.saveDraft({ currentStep: 1, payload: basePayload }), /não pode ser alterada/);
 
-  sessionUser = { id: 'support_verification', role: 'support', type: 'support' };
-  const reviewing = await service.startReview(submitted.id);
-  assert.strictEqual(reviewing.status, 'under_review');
-  assert.strictEqual((await profileRepo.getByUserId('client_verification')).verificationStatus, 'under_review');
-  const rejected = await service.reject(submitted.id, 'A imagem do documento está ilegível e precisa ser reenviada.');
-  assert.strictEqual(rejected.status, 'rejected');
-  assert.strictEqual((await profileRepo.getByUserId('client_verification')).verificationStatus, 'rejected');
-  assert.match(rejected.rejectionReason, /ilegível/);
-  assert.strictEqual((await profileRepo.getByUserId('client_verification')).status, 'pending_verification');
-  assert.strictEqual(users.get('client_verification').role, 'client');
+  assert.throws(() => service.startReview(submitted.id), /Somente suporte ou administração/);
+  sessionUser = { id: 'admin_verification', role: 'admin', type: 'admin' };
+  assert.throws(() => service.startReview(submitted.id), { code: 'DOKE_PROFESSIONAL_REVIEW_AUTHORITY_UNAVAILABLE' });
 
-  sessionUser = { id: 'client_verification', role: 'client', type: 'client', profile: { city: 'Salvador', state: 'BA' } };
+  // Simule o estado rejeitado para verificar a reabertura da fixture pelo titular.
+  await verificationRepo.transition(submitted.id, 'under_review');
+  const rejectionReason = 'A imagem do documento está ilegível e precisa ser reenviada.';
+  await verificationRepo.transition(submitted.id, 'rejected', { reason: rejectionReason });
+  await profileRepo.setVerificationStatus(professionalProfile.id, 'rejected');
+  sessionUser = { id: 'client_verification', role: 'client', type: 'client' };
   const reopened = await service.reopenRejected();
   assert.strictEqual(reopened.status, 'not_started');
-  assert.strictEqual((await profileRepo.getByUserId('client_verification')).verificationStatus, 'not_started');
+  assert.strictEqual((await profileRepo.getByUserId(sessionUser.id)).verificationStatus, 'not_started');
   const resubmitted = await service.submit({ payload: basePayload });
   assert.strictEqual(resubmitted.status, 'submitted');
 
+  const reviewCalls = [];
+  const draftCalls = [];
+  let approvalRole = 'client';
+  window.DokeSupabase = {
+    getClient: () => ({
+      functions: {
+        async invoke(name, { body }) {
+          assert.strictEqual(name, 'professional-verification-operations');
+          assert.strictEqual(body.verificationId, resubmitted.id);
+          reviewCalls.push(body);
+          if (body.action === 'start') return { data: { id: resubmitted.id } };
+          if (body.action === 'detail') return { data: { item: { id: resubmitted.id, status: 'under_review' } } };
+          if (body.decision === 'reject') return { data: { status: 'rejected', role: 'client' } };
+          assert.strictEqual(body.decision, 'approve');
+          return { data: { status: 'verified', role: approvalRole } };
+        }
+      }
+    }),
+    async invokeSelfService(operation, args) {
+      assert.strictEqual(operation, 'save_professional_verification_draft');
+      draftCalls.push(args);
+      return { status: 'not_started', currentStep: args.p_current_step, payload: args.p_payload };
+    }
+  };
+  provider = 'supabase';
+  const remoteDraft = await service.saveDraft({ currentStep: 2, payload: basePayload });
+  assert.strictEqual(remoteDraft.currentStep, 2);
+  assert.strictEqual(draftCalls[0].p_payload.verificationType, 'individual');
+  for (const field of ['taxId', 'documentFront', 'documentBack', 'selfieDocument', 'proofOfAddress', 'businessDocument']) {
+    assert(!Object.hasOwn(draftCalls[0].p_payload, field), `O rascunho remoto não deve enviar ${field}.`);
+  }
+  assertBrowserStoragePrivate();
+  assert.throws(() => service.approve(resubmitted.id), /Somente suporte ou administração/);
+  assert.strictEqual(reviewCalls.length, 0, 'Uma conta cliente não deve acionar o gateway de análise.');
+
   sessionUser = { id: 'admin_verification', role: 'admin', type: 'admin' };
+  assert.strictEqual((await service.startReview(resubmitted.id)).status, 'under_review');
+  const rejected = await service.reject(resubmitted.id, rejectionReason);
+  assert.strictEqual(rejected.status, 'rejected');
+  assert.strictEqual(rejected.rejectionReason, rejectionReason);
+  assert.strictEqual(reviewCalls[2].rejectionReason, rejectionReason);
+  await assert.rejects(service.approve(resubmitted.id), { code: 'DOKE_PROFESSIONAL_ROLE_RECONCILIATION_INCOMPLETE' });
+  approvalRole = 'professional';
   const verified = await service.approve(resubmitted.id);
   assert.strictEqual(verified.status, 'verified');
-  assert.strictEqual((await profileRepo.getByUserId('client_verification')).status, 'active');
-  assert.strictEqual((await profileRepo.getByUserId('client_verification')).verificationStatus, 'verified');
-  assert.strictEqual(users.get('client_verification').role, 'professional');
-  assert.strictEqual(users.get('client_verification').ownerProfileUrl, 'perfil-profissional.html');
-  assert.strictEqual(users.get('client_verification').publicProfileUrl, 'perfil.html');
-
-  const retry = await service.approve(resubmitted.id);
-  assert.strictEqual(retry.id, verified.id, 'Aprovação repetida deve ser idempotente.');
-  await assert.rejects(async () => service.reject(resubmitted.id, 'Tentativa tardia de rejeição após aprovação.'), /Transição inválida|verified/);
+  assert.strictEqual(verified.role, 'professional');
+  assert.strictEqual(verified.id, resubmitted.id);
+  provider = 'mock';
+  assert.strictEqual((await profileRepo.getByUserId('client_verification')).status, 'pending_verification',
+    'A aprovação remota não pode promover um perfil de fixture no navegador.');
+  await verificationRepo.transition(resubmitted.id, 'under_review');
+  await verificationRepo.transition(resubmitted.id, 'verified');
+  await assert.rejects(verificationRepo.transition(resubmitted.id, 'rejected'), /Transição inválida/);
+  assert(events.some(({ type, detail }) => type === 'doke:professional-verification-approved' && detail.verification.id === verified.id));
 
   const html = fs.readFileSync('verificacao-profissional.html', 'utf8');
   const page = fs.readFileSync('assets/js/pages/verificacao-profissional.js', 'utf8');
@@ -211,7 +246,7 @@ function createStorage() {
   const router = fs.readFileSync('assets/js/core/stable-shell-router.js', 'utf8');
   const hydration = fs.readFileSync('assets/js/core/page-hydration.js', 'utf8');
 
-  assert(html.includes('VERIFICAÇÃO DE IDENTIDADE'));
+  assert(html.includes('Verificação de identidade'));
   assert(html.includes('name="taxId"'));
   assert(html.includes('name="documentFront"'));
   assert(html.includes('name="selfieDocument"'));
@@ -229,7 +264,7 @@ function createStorage() {
   assert(!html.includes('data-verification-exit'), 'Salvar e sair e Voltar devem compartilhar o mesmo controle.');
   assert(html.includes('data-professional-verification-loading'), 'O loading canônico de submissão deve existir.');
   assert(html.includes('doke-loading-spinner doke-loading-spinner--lg'), 'O loading deve reutilizar o spinner canônico do orçamento.');
-  assert(html.includes('professional-verification-success-modal__dialog'), 'O sucesso deve usar uma superfície compacta e canônica.');
+  assert(html.includes('doke-system-dialog__surface'), 'O sucesso deve usar a janela do sistema.');
   assert(!page.includes('var minimumLoading'), 'O envio não deve impor duração mínima artificial ao feedback.');
   assert(page.includes('currentVerification = await service.submit({ payload: submissionPayload });'), 'O feedback deve durar exatamente a operação real de envio.');
   assert(html.includes('class="professional-verification-content" data-professional-verification-hydration-ready'), 'A hidratação deve revelar um wrapper neutro, não o formulário diretamente.');
@@ -259,23 +294,18 @@ function createStorage() {
   assert(migration.includes('tax_id_last4'));
   assert(!/tax_id\s+text/.test(migration), 'Migration must not persist raw tax identifiers.');
 
-  window.DokeAuth = { service: { getActiveAuthProvider: () => 'api' } };
-  assert.throws(() => service.getCurrentVerification(), /provider API/);
-  delete window.DokeAuth;
-
   console.log(JSON.stringify({
     professionalIdentityVerification: true,
-    draftPersistence: true,
-    sensitiveDraftSessionOnly: true,
-    reloadPersistence: true,
+    fixtureDraftAvailableInCurrentRuntime: true,
+    sensitiveFixtureDraftMemoryOnly: true,
+    remoteDraftSanitized: true,
     individualAndBusinessValidation: true,
     documentValidation: true,
     duplicateSubmissionBlocked: true,
     reviewPermissions: true,
     rejectionCorrection: true,
-    verificationActivation: true,
-    professionalRoleActivation: true,
-    terminalApproval: true,
+    professionalApprovalRequiresCanonicalConfirmation: true,
+    terminalFixtureApproval: true,
     routeAndHydrationRegistered: true,
     eventsPublished: events.some((event) => event.type === 'doke:professional-verification-submitted')
   }));

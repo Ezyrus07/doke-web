@@ -18,7 +18,7 @@ body[data-page="comunidade-interna"] .community-member-directory__menu {
   padding: 8px;
   border: 0;
   border-radius: var(--doke-radius-card);
-  background: var(--surface-card, #fff);
+  background: var(--surface-card, var(--k-surface));
   box-shadow: 0 18px 42px rgba(24, 75, 118, 0.18);
 }
 
@@ -99,7 +99,7 @@ body[data-page="comunidade-interna"] .community-member-directory__menu .communit
 body[data-page="comunidade-interna"] .community-member-directory__menu .doke-action-menu__item:is(:hover, :focus-visible),
 body[data-page="comunidade-interna"] .community-member-directory__menu .community-member-directory__remove:is(:hover, :focus-visible) {
   border-color: transparent;
-  background: var(--doke-visual-surface-muted, #f2f7fb);
+  background: var(--doke-visual-surface-muted, var(--k-tint));
 }
 
 body[data-page="comunidade-interna"] .community-member-directory__menu .doke-action-menu__item--danger,
@@ -145,13 +145,13 @@ body[data-page="comunidade-interna"] .community-member-directory__role-option {
   padding: 8px 10px;
   border: 0;
   border-radius: var(--doke-radius-action-item);
-  background: #fff;
+  background: var(--k-surface);
   cursor: pointer;
 }
 
 body[data-page="comunidade-interna"] .community-member-directory__role-option:is(:hover, :focus-within) {
   border-color: transparent;
-  background: #f6faff;
+  background: var(--k-surface-soft);
 }
 
 body[data-page="comunidade-interna"] .community-member-directory__role-option-copy {
@@ -172,7 +172,7 @@ body[data-page="comunidade-interna"] .community-member-directory__role-option-co
 body[data-page="comunidade-interna"] .community-member-directory__role-option-copy small,
 body[data-page="comunidade-interna"] .community-member-directory__role-empty {
   color: var(--color-text-muted, #758aa3);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   line-height: 1.35;
 }
 
@@ -180,7 +180,7 @@ body[data-page="comunidade-interna"] .community-member-directory__role-empty {
   margin: 0;
   padding: 10px;
   border-radius: var(--doke-radius-control-sm);
-  background: #f8fbff;
+  background: var(--k-surface-soft);
 }
 
 body[data-page="comunidade-interna"] .community-member-directory__discipline-options {
@@ -201,7 +201,7 @@ body[data-page="comunidade-interna"] .community-member-directory__discipline-opt
   padding-inline: 13px 36px;
   border: 0;
   border-radius: var(--doke-radius-action-item);
-  background: #fff;
+  background: var(--k-surface);
   color: var(--color-heading, #123b68);
   font-size: 0.8rem;
   overflow: hidden;

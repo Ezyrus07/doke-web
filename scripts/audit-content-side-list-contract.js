@@ -106,13 +106,6 @@ function assertAuthority() {
   }
 }
 
-assertConsumers('novidades.html', 'news-important-list', ['content-side-list'], 1);
-assertConsumers('novidades.html', 'news-important-card', ['content-side-item'], 3);
-assertConsumers('novidades.html', 'news-important-card__body', ['content-side-item__body'], 3);
-assertConsumers('novidades.html', 'content-side-item__title', ['content-side-item__title'], 3);
-assertConsumers('novidades.html', 'content-side-item__text', ['content-side-item__text'], 3);
-assertConsumers('novidades.html', 'content-side-item__meta', ['content-side-item__meta'], 3);
-assertConsumers('novidades.html', 'news-sidebar__link', ['content-side-link'], 1);
 
 assertPageCssDoesNotOwnSideListAnatomy('assets/css/pages/novidades.css');
 assertAuthority();

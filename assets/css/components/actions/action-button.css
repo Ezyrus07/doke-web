@@ -78,18 +78,18 @@
   stroke: currentColor;
 }
 
-.doke-action-button:hover,
-.page-header-context__action:hover,
-.orders-page-header__search-toggle:hover,
-.orders-page-header__hero-chip:hover,
-.doke-results-search__mobile-filter:hover,
-.filter-toggle:hover,
-.home-search-hero__filter-button:hover,
-.home-search-hero__leading-filter:hover,
-.search-dropdown__filter-button:hover,
-.settings-mobile-header__action:hover,
-.community-chat-header__icon:hover,
-.messages-thread__action:hover {
+.doke-action-button:where(:not(:disabled, [aria-disabled="true"])):hover,
+.page-header-context__action:where(:not(:disabled, [aria-disabled="true"])):hover,
+.orders-page-header__search-toggle:where(:not(:disabled, [aria-disabled="true"])):hover,
+.orders-page-header__hero-chip:where(:not(:disabled, [aria-disabled="true"])):hover,
+.doke-results-search__mobile-filter:where(:not(:disabled, [aria-disabled="true"])):hover,
+.filter-toggle:where(:not(:disabled, [aria-disabled="true"])):hover,
+.home-search-hero__filter-button:where(:not(:disabled, [aria-disabled="true"])):hover,
+.home-search-hero__leading-filter:where(:not(:disabled, [aria-disabled="true"])):hover,
+.search-dropdown__filter-button:where(:not(:disabled, [aria-disabled="true"])):hover,
+.settings-mobile-header__action:where(:not(:disabled, [aria-disabled="true"])):hover,
+.community-chat-header__icon:where(:not(:disabled, [aria-disabled="true"])):hover,
+.messages-thread__action:where(:not(:disabled, [aria-disabled="true"])):hover {
   border-color: transparent;
   background: var(--doke-interaction-bg);
   color: var(--doke-action-active-text);
@@ -109,9 +109,8 @@
 .settings-mobile-header__action:focus-visible,
 .community-chat-header__icon:focus-visible,
 .messages-thread__action:focus-visible {
-  outline: 0;
-  border-color: transparent;
-  box-shadow: var(--doke-white-control-shadow-focus);
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .doke-action-button[aria-expanded="true"],
@@ -135,11 +134,8 @@
   box-shadow: none;
 }
 
-.doke-action-button:disabled,
-.doke-action-button[aria-disabled="true"],
-.page-header-context__action:disabled,
-.orders-page-header__hero-chip:disabled {
-  opacity: .52;
+:is(.doke-action-button, .page-header-context__action, .orders-page-header__hero-chip):is(:disabled, [aria-disabled="true"]) {
+  opacity: .58;
   cursor: not-allowed;
   box-shadow: none;
 }
@@ -179,8 +175,8 @@
   --doke-action-pill-height: 48px;
   --doke-action-pill-radius: 16px;
   --doke-action-pill-padding-x: 18px;
-  --doke-action-primary-bg: linear-gradient(135deg, #18b391 0%, #0f8f76 100%);
-  --doke-action-secondary-bg: rgba(255, 255, 255, 0.96);
+  --doke-action-primary-bg: var(--color-secondary, #168c7d);
+  --doke-action-secondary-bg: rgba(var(--k-surface-rgb), 0.96);
   --doke-action-secondary-border: var(--control-outline-soft-primary);
   --doke-action-shadow: 0 10px 24px rgba(24, 55, 90, 0.07);
 }
@@ -201,11 +197,11 @@
 }
 
 :is(.doke-action-button, .page-header-context__action, .wallet-button, .wallet-dialog-btn, .orders-filter-button, .orders-select-button, .orders-agenda-toggle):focus-visible {
-  outline: 0;
-  box-shadow: var(--doke-interaction-focus-ring);
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
-:is(.doke-action-button, .page-header-context__action, .wallet-button, .wallet-dialog-btn):active {
+:is(.doke-action-button, .page-header-context__action, .wallet-button, .wallet-dialog-btn):where(:not(:disabled, [aria-disabled="true"])):active {
   transform: var(--doke-interaction-press);
 }
 
@@ -228,3 +224,6 @@
   height: 15px;
   stroke-width: 2.2;
 }
+
+/* Link no meio de um texto ou formulário: sempre sublinhado, para ninguém precisar adivinhar. */
+.doke-text-link:not([hidden]) { display: inline-block; padding-block: 4px; color: var(--k-accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }

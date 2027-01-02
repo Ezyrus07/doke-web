@@ -7,7 +7,7 @@
   --doke-action-panel-radius: 22px;
   --doke-action-panel-pad: 18px;
   --doke-action-panel-line: rgba(31, 94, 151, 0.12);
-  --doke-action-panel-soft: #f4f8fc;
+  --doke-action-panel-soft: var(--k-surface-soft);
   --doke-action-panel-text: #12375f;
   --doke-action-panel-muted: #6f839d;
   --doke-action-panel-blue: #1f6da8;
@@ -17,7 +17,7 @@
   padding: var(--doke-action-panel-pad);
   border: 1px solid var(--doke-action-panel-line);
   border-radius: var(--doke-action-panel-radius);
-  background: #fff;
+  background: var(--k-surface);
   color: var(--doke-action-panel-text);
   box-shadow: var(--doke-elevation-surface-hover);
   box-sizing: border-box;
@@ -47,7 +47,7 @@
   min-height: 24px;
   margin: 0 0 6px;
   color: #7a8ca3;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 850;
   letter-spacing: 0.12em;
   line-height: 1;
@@ -74,7 +74,6 @@
   letter-spacing: -0.02em;
 }
 
-
 .doke-mobile-filter-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -94,7 +93,7 @@
   padding: 8px 12px;
   border: 1px solid var(--doke-action-panel-line);
   border-radius: var(--radius-exact-15);
-  background: linear-gradient(180deg, #fbfdff 0%, #fff 100%);
+  background: var(--k-surface);
   color: var(--doke-action-panel-text);
   font: inherit;
   font-size: 0.84rem;
@@ -114,7 +113,7 @@
   padding: 0;
   border: 0;
   border-radius: var(--radius-exact-11);
-  background: #edf5fc;
+  background: var(--k-tint);
   color: var(--doke-action-panel-blue);
   font-size: 0.72rem;
   font-weight: 850;
@@ -153,21 +152,21 @@
 
 .doke-mobile-filter-pill.is-active,
 .doke-mobile-action-panel--filters .orders-filter-item.is-active {
-  border-color: rgba(21, 154, 131, 0.22);
-  background: var(--doke-action-panel-green);
-  color: #fff;
-  box-shadow: 0 12px 26px rgba(21, 154, 131, 0.14);
+  border-color: var(--doke-selection-border-active);
+  background: var(--doke-selection-bg-active);
+  color: var(--doke-action-panel-text);
+  box-shadow: none;
 }
 
 .doke-mobile-filter-pill.is-active .doke-mobile-filter-pill__icon,
 .doke-mobile-action-panel--filters .orders-filter-item.is-active .doke-mobile-filter-pill__icon {
-  background: rgba(255, 255, 255, 0.18);
-  color: #fff;
+  background: var(--doke-selection-bg-active);
+  color: inherit;
 }
 
 .doke-mobile-filter-pill.is-active em,
 .doke-mobile-action-panel--filters .orders-filter-item.is-active em {
-  color: rgba(255, 255, 255, 0.84);
+  color: inherit;
 }
 
 .doke-mobile-filter-segment {
@@ -178,7 +177,7 @@
   padding: 7px;
   border: 1px solid var(--doke-action-panel-line);
   border-radius: var(--radius-exact-15);
-  background: #f4f8fc;
+  background: var(--k-surface-soft);
 }
 
 .doke-mobile-filter-segment button {
@@ -194,7 +193,7 @@
 }
 
 .doke-mobile-filter-segment button.is-active {
-  background: #fff;
+  background: var(--k-surface);
   color: var(--doke-action-panel-blue);
   box-shadow: var(--doke-elevation-control);
 }
@@ -228,25 +227,31 @@
 .doke-mobile-panel-button--primary {
   border-color: transparent;
   background: var(--doke-action-panel-blue);
-  color: #fff;
-  box-shadow: 0 12px 24px rgba(31, 109, 168, 0.16);
+  color: var(--k-on-accent);
+  box-shadow: none;
 }
 
 .doke-mobile-panel-button--primary:is(:hover, :focus-visible) {
-  background: #185d93;
+  background: var(--k-accent);
   outline: 0;
 }
 
 .doke-mobile-panel-button--ghost {
-  border: 1px solid var(--doke-action-panel-line);
-  background: #fff;
+  border: 0;
+  background: var(--doke-flat-hover-bg);
   color: var(--doke-action-panel-text);
   box-shadow: none;
 }
 
+.doke-mobile-filter-pill:focus-visible,
+.doke-mobile-panel-button:focus-visible {
+  outline: 2px solid var(--color-primary, #2a5f90);
+  outline-offset: 2px;
+}
+
 .doke-mobile-panel-button:disabled {
   border-color: rgba(31, 94, 151, 0.08);
-  background: #f5f8fb;
+  background: var(--k-surface-soft);
   color: #a3b3c4;
   box-shadow: none;
   cursor: not-allowed;
@@ -270,7 +275,7 @@
 /* Shared contextual panel region.
    Owns the visible wrapper for Filtros/Selecionar panels across internal pages.
    Pages may position the region in the flow, but must not restyle the panel as a large card. */
-body:is(.orders-page-shell, .notifications-page-shell) :is(#orders-action-controls, #notifications-action-controls):not([hidden]) {
+body:is(.orders-page-shell, .notifications-page-shell) #notifications-action-controls:not([hidden]) {
   display: inline-grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
@@ -288,12 +293,12 @@ body:is(.orders-page-shell, .notifications-page-shell) :is(#orders-action-contro
   overflow: visible;
 }
 
-body:is(.orders-page-shell, .notifications-page-shell) :is(#orders-action-controls, #notifications-action-controls)[hidden],
-body:is(.orders-page-shell, .notifications-page-shell) :is(#orders-action-controls, #notifications-action-controls) [hidden] {
+body:is(.orders-page-shell, .notifications-page-shell) #notifications-action-controls[hidden],
+body:is(.orders-page-shell, .notifications-page-shell) #notifications-action-controls [hidden] {
   display: none;
 }
 
-body:is(.orders-page-shell, .notifications-page-shell) :is(#orders-action-controls, #notifications-action-controls) > .orders-active-filter-row {
+body:is(.orders-page-shell, .notifications-page-shell) #notifications-action-controls > .orders-active-filter-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -304,7 +309,7 @@ body:is(.orders-page-shell, .notifications-page-shell) :is(#orders-action-contro
   overflow: visible;
 }
 
-body:is(.orders-page-shell, .notifications-page-shell) :is(#orders-action-controls, #notifications-action-controls) .doke-mobile-action-panel:not([hidden]) {
+body:is(.orders-page-shell, .notifications-page-shell) #notifications-action-controls .doke-mobile-action-panel:not([hidden]) {
   display: block;
   position: relative;
   width: min(100%, var(--doke-action-panel-width, 480px));
@@ -326,7 +331,7 @@ body:is(.orders-page-shell, .notifications-page-shell) :is(#orders-action-contro
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body:is(.orders-page-shell, .notifications-page-shell) :is(#orders-action-controls, #notifications-action-controls) .doke-mobile-action-panel:not([hidden]) {
+  body:is(.orders-page-shell, .notifications-page-shell) #notifications-action-controls .doke-mobile-action-panel:not([hidden]) {
     transform: none;
     transition: opacity 160ms ease;
   }
@@ -339,7 +344,7 @@ body:is(.orders-page-shell, .notifications-page-shell) :is(#orders-action-contro
   }
 }
 
-body:is(.orders-page-shell, .notifications-page-shell) :is(#orders-action-controls, #notifications-action-controls) .doke-mobile-action-panel:not([hidden])::before {
+body:is(.orders-page-shell, .notifications-page-shell) #notifications-action-controls .doke-mobile-action-panel:not([hidden])::before {
   content: '';
   position: absolute;
   top: -7px;
@@ -349,18 +354,17 @@ body:is(.orders-page-shell, .notifications-page-shell) :is(#orders-action-contro
   border-top: 1px solid var(--doke-action-panel-line);
   border-left: 1px solid var(--doke-action-panel-line);
   border-top-left-radius: 4px;
-  background: #fff;
+  background: var(--k-surface);
   transform: rotate(45deg);
 }
 
 @media (max-width: 900px) {
-  body:is(.orders-page-shell, .notifications-page-shell) :is(#orders-action-controls, #notifications-action-controls):not([hidden]),
-  body:is(.orders-page-shell, .notifications-page-shell) :is(#orders-action-controls, #notifications-action-controls) .doke-mobile-action-panel:not([hidden]) {
+  body:is(.orders-page-shell, .notifications-page-shell) #notifications-action-controls:not([hidden]),
+  body:is(.orders-page-shell, .notifications-page-shell) #notifications-action-controls .doke-mobile-action-panel:not([hidden]) {
     width: 100%;
     max-width: 100%;
   }
 }
-
 
 /* Phone shell contextual panels.
    On the mounted mobile shell, Filtros/Selecionar stay in the page flow as
@@ -375,7 +379,7 @@ body:is(.orders-page-shell, .notifications-page-shell) :is(#orders-action-contro
     overflow: visible;
   }
 
-  body:is(.orders-page-shell, .notifications-page-shell).doke-mobile-shell-mounted :is(#orders-action-controls, #notifications-action-controls):not([hidden]) {
+  body:is(.orders-page-shell, .notifications-page-shell).doke-mobile-shell-mounted #notifications-action-controls:not([hidden]) {
     --doke-phone-action-panel-rail: var(--doke-mobile-shell-large-rail, min(448px, calc(100vw - 36px)));
     position: relative;
     inset: auto;
@@ -391,14 +395,14 @@ body:is(.orders-page-shell, .notifications-page-shell) :is(#orders-action-contro
     pointer-events: auto;
   }
 
-  body:is(.orders-page-shell, .notifications-page-shell).doke-mobile-shell-mounted :is(#orders-action-controls, #notifications-action-controls) > .orders-active-filter-row,
-  body:is(.orders-page-shell, .notifications-page-shell).doke-mobile-shell-mounted :is(#orders-action-controls, #notifications-action-controls) > .orders-filter-status-stack,
-  body:is(.orders-page-shell, .notifications-page-shell).doke-mobile-shell-mounted :is(#orders-action-controls, #notifications-action-controls) > .notifications-filter-stack,
-  body:is(.orders-page-shell, .notifications-page-shell).doke-mobile-shell-mounted :is(#orders-action-controls, #notifications-action-controls) > .notifications-filter-stack + .orders-active-filter-row {
+  body:is(.orders-page-shell, .notifications-page-shell).doke-mobile-shell-mounted #notifications-action-controls > .orders-active-filter-row,
+  body:is(.orders-page-shell, .notifications-page-shell).doke-mobile-shell-mounted #notifications-action-controls > .orders-filter-status-stack,
+  body:is(.orders-page-shell, .notifications-page-shell).doke-mobile-shell-mounted #notifications-action-controls > .notifications-filter-stack,
+  body:is(.orders-page-shell, .notifications-page-shell).doke-mobile-shell-mounted #notifications-action-controls > .notifications-filter-stack + .orders-active-filter-row {
     display: none;
   }
 
-  body:is(.orders-page-shell, .notifications-page-shell).doke-mobile-shell-mounted :is(#orders-action-controls, #notifications-action-controls) .doke-mobile-action-panel:not([hidden]) {
+  body:is(.orders-page-shell, .notifications-page-shell).doke-mobile-shell-mounted #notifications-action-controls .doke-mobile-action-panel:not([hidden]) {
     pointer-events: auto;
     width: 100%;
     max-width: 100%;
@@ -409,7 +413,7 @@ body:is(.orders-page-shell, .notifications-page-shell) :is(#orders-action-contro
     box-shadow: 0 18px 38px rgba(15, 34, 52, 0.18);
   }
 
-  body:is(.orders-page-shell, .notifications-page-shell).doke-mobile-shell-mounted :is(#orders-action-controls, #notifications-action-controls) .doke-mobile-action-panel:not([hidden])::before {
+  body:is(.orders-page-shell, .notifications-page-shell).doke-mobile-shell-mounted #notifications-action-controls .doke-mobile-action-panel:not([hidden])::before {
     content: none;
   }
 }

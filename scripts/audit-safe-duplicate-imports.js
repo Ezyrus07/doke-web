@@ -4,7 +4,7 @@ const { collectCssImports, normalizeAsset } = require('./lib/css-assets');
 
 const root = process.cwd();
 const stableManifestContracts = {
-  'index.html': ['assets/css/pages/home.css'],
+  'inicio.html': ['assets/css/pages/home.css'],
   'resultados.html': ['assets/css/pages/search-results.css'],
 };
 

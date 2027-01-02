@@ -27,7 +27,7 @@ const requiredPackageScripts = [
 ];
 
 const mainPages = [
-  'index.html',
+  'inicio.html',
   'resultados.html',
   'perfil.html',
   'detalhe-anuncio.html',

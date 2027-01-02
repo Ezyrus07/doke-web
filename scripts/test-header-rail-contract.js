@@ -5,8 +5,10 @@
  * longer starts and ends on the same horizontal rail as the page workspace.
  */
 const fs = require('fs');
+const http = require('node:http');
 const path = require('path');
 const { chromium } = require('@playwright/test');
+const { loadHtmlWithLocalCss } = require('./lib/responsive-html-loader');
 
 const rootDir = path.resolve(__dirname, '..');
 const reportsDir = path.join(rootDir, 'reports');
@@ -24,7 +26,7 @@ const viewports = [
 ];
 
 const pages = [
-  'index.html',
+  'inicio.html',
   'resultados.html',
   'perfil.html',
   'pedidos.html',
@@ -36,31 +38,19 @@ const pages = [
   'carteira.html',
   'configuracoes.html',
   'novidades.html',
-  'avaliacao-profissional.html',
   'anunciar-servico.html',
   'tornar-profissional.html',
   'verificacao-profissional.html',
   'pagamento-profissional.html',
 ];
 
-const contentRailRuntimeExemptPages = new Set([
-  // mensagens.html reveals its rail after the messages controller hydrates
-  // [data-messages-hydration-ready] regions. This deterministic CSS-only
-  // contract must not treat the pre-hydration zero-height workspace as a
-  // header/content rail mismatch. Message-specific shell contracts remain
-  // responsible for the chat workspace.
-  'mensagens.html',
-]);
-
-const headerExemptPages = new Set([
-  'comunidade-interna.html',
-  'auth/login.html',
-  'auth/cadastro.html',
-  'auth/esqueci-senha.html',
-]);
+const readySelectors = {
+  'perfil.html': '[data-profile-hydration-ready]',
+  'mensagens.html': '[data-messages-hydration-ready]:visible'
+};
 
 const contentSelectors = {
-  'index.html': ['.shell-home__workspace', '.page__content-inner'],
+  'inicio.html': ['.shell-home__workspace', '.page__content-inner'],
   'resultados.html': ['.search-results-workspace', '.page__content-inner'],
   'perfil.html': ['.profile-shell-content', '.page__content-inner'],
   'pedidos.html': ['.orders-shell-content', '.page__content-inner'],
@@ -72,29 +62,113 @@ const contentSelectors = {
   'carteira.html': ['.wallet-shell-content', '.page__content-inner'],
   'configuracoes.html': ['.settings-layout', '.doke-page-shell', '.settings-main'],
   'novidades.html': ['.page__content-inner', '.shell-home__workspace'],
-  'avaliacao-profissional.html': ['.pro-review-screen__rail', '.doke-page-shell', '.page__content-inner'],
   'anunciar-servico.html': ['.post-service-layout', '.page__content-inner'],
   'tornar-profissional.html': ['.become-pro-layout', '.doke-page-shell', '.page__content-inner'],
   'verificacao-profissional.html': ['.professional-verification-layout', '.doke-page-shell', '.page__content-inner'],
   'pagamento-profissional.html': ['.payment-layout', '.doke-page-shell', '.page__content-inner'],
 };
 
-function loadHtml(pageFile) {
-  let html = fs.readFileSync(path.join(rootDir, pageFile), 'utf8');
-  html = html.replace(/<link\b([^>]*?)rel=["']stylesheet["']([^>]*?)>/gi, (tag) => {
-    const hrefMatch = tag.match(/href=["']([^"']+)["']/i);
-    if (!hrefMatch) return tag;
-    const href = hrefMatch[1].split('?')[0];
-    if (/^(https?:)?\/\//i.test(href)) return `<!-- external stylesheet skipped: ${hrefMatch[1]} -->`;
-    const cssPath = path.join(rootDir, href);
-    if (!fs.existsSync(cssPath)) return `<!-- missing stylesheet skipped: ${hrefMatch[1]} -->`;
-    return tag;
+
+// Render production markup/CSS in the authorized geometry scenario. Hydration
+// owns the loading/ready visibility changes below. Account and data validation
+// belong to the authenticated journeys.
+const inlinePages = new Map();
+const railMime = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
+};
+
+let serverReady;
+
+function getRailOrigin() {
+  if (serverReady) return serverReady;
+  serverReady = new Promise((resolve, reject) => {
+    const server = http.createServer((request, response) => {
+      const url = new URL(request.url, 'http://127.0.0.1');
+      const file = path.resolve(rootDir, '.' + decodeURIComponent(url.pathname));
+      if (path.relative(rootDir, file).startsWith('..') || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+        response.writeHead(404).end();
+        return;
+      }
+      const ext = path.extname(file);
+      response.setHeader('Content-Type', railMime[ext] || 'application/octet-stream');
+      if (ext === '.html') {
+        const html = fs.readFileSync(file, 'utf8')
+          .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+        response.end(html);
+      } else {
+        fs.createReadStream(file).pipe(response);
+      }
+    });
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      server.unref();
+      resolve('http://127.0.0.1:' + server.address().port);
+    });
   });
-  html = html.replace(/<script\b[^>]*\bsrc=["'][^"']+["'][^>]*><\/script>/gi, '<!-- script disabled for deterministic header rail test -->');
-  const base = `file://${rootDir.replace(/\\/g, '/')}/`;
-  return /<head[^>]*>/i.test(html)
-    ? html.replace(/<head([^>]*)>/i, `<head$1><base href="${base}">`)
-    : `<base href="${base}">${html}`;
+  return serverReady;
+}
+
+async function createRailContext(browser, viewport, { liveStylesheets = false } = {}) {
+  const origin = liveStylesheets ? await getRailOrigin() : null;
+  const context = await browser.newContext({ viewport, deviceScaleFactor: 1, serviceWorkers: 'block' });
+  await context.route((url) => url.origin !== origin, (route) => route.abort());
+  return context;
+}
+
+async function openRailPage(page, pageFile, readySelector, { liveStylesheets = false } = {}) {
+  if (liveStylesheets) {
+    const origin = await getRailOrigin();
+    await page.goto(origin + '/' + pageFile, { waitUntil: 'load' });
+  } else {
+    if (!inlinePages.has(pageFile)) {
+      const html = loadHtmlWithLocalCss(pageFile, rootDir, { modeLabel: 'header rail contract' })
+        .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+      inlinePages.set(pageFile, html);
+    }
+    await page.setContent(inlinePages.get(pageFile), { waitUntil: 'domcontentloaded' });
+  }
+  await page.addScriptTag({ path: path.join(rootDir, 'assets/js/core/page-hydration.js') });
+  await page.evaluate((pageFile) => {
+    const { documentElement } = document;
+    documentElement.dataset.authGuard = 'authorized';
+    documentElement.dataset.authRouteDecision = 'authorized';
+    const preloader = document.querySelector('[data-doke-document-preloader]');
+    if (preloader) preloader.hidden = true;
+    if (document.body.dataset.page === 'configuracoes') {
+      document.body.dataset.settingsAccountReady = 'true';
+      document.body.classList.toggle('settings-narrow-menu-mode', innerWidth <= 1180);
+      document.body.classList.toggle('settings-mobile-menu-mode', innerWidth <= 760);
+      document.querySelector('[data-settings-nav]').hidden = false;
+    }
+
+    const contract = window.DokePageHydration.getRouteSkeletonContract('http://doke-fixture.test/' + pageFile);
+    const root = contract && document.querySelector(contract.boundary);
+    if (!root) return;
+    const hydration = window.DokePageHydration.create({
+      root,
+      skeletonSelectors: contract.skeleton,
+      pendingSelectors: contract.pending,
+      readySelectors: contract.ready,
+      skeletonMode: 'never',
+    });
+    hydration.start();
+    hydration.ready({ hasItems: true });
+  }, pageFile);
+
+  try {
+    await page.locator('.app-shell').first().waitFor({ state: 'visible', timeout: 4_000 });
+    if (readySelector) {
+      await page.locator(readySelector).first().waitFor({ state: 'visible', timeout: 4_000 });
+    }
+  } catch (error) {
+    throw new Error(pageFile + ' ' + JSON.stringify(page.viewportSize()) + ': ' + error.message, { cause: error });
+  }
 }
 
 function round(value) {
@@ -162,7 +236,6 @@ function compare(pageFile, viewport, measurement) {
   const failures = [];
   if (!measurement.headerVisible) return failures;
   if (!measurement.contentVisible) {
-    if (contentRailRuntimeExemptPages.has(pageFile)) return failures;
     failures.push({ page: pageFile, viewport: viewport.name, property: 'content', expected: 'visible content rail', actual: 'not found', difference: null });
     return failures;
   }
@@ -207,7 +280,7 @@ function writeReport(report) {
   fs.writeFileSync(outMd, `${md.join('\n')}\n`);
 }
 
-(async () => {
+async function main() {
   const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || process.env.CHROMIUM_PATH || (fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
   const browser = await chromium.launch({
     headless: true,
@@ -218,17 +291,28 @@ function writeReport(report) {
   const measurements = [];
   try {
     for (const viewport of viewports) {
-      const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 1, javaScriptEnabled: false });
+      const context = await createRailContext(browser, { width: viewport.width, height: viewport.height });
       for (const pageFile of pages) {
-        if (headerExemptPages.has(pageFile)) continue;
         const page = await context.newPage();
-        await page.setContent(loadHtml(pageFile), { waitUntil: 'domcontentloaded', timeout: 30_000 });
-        await page.evaluate(() => document.fonts && document.fonts.ready).catch(() => {});
-        await page.waitForTimeout(80);
-        const measurement = await measure(page, pageFile);
-        measurements.push({ page: pageFile, viewport: viewport.name, ...measurement });
-        failures.push(...compare(pageFile, viewport, measurement));
-        await page.close();
+        const readySelector = pageFile === 'configuracoes.html'
+          ? (viewport.width <= 1180 ? '.settings-sidebar' : '[data-settings-hydration-ready]')
+          : readySelectors[pageFile];
+        try {
+          await openRailPage(page, pageFile, readySelector);
+          const measurement = await measure(page, pageFile);
+          measurements.push({ page: pageFile, viewport: viewport.name, ...measurement });
+          failures.push(...compare(pageFile, viewport, measurement));
+        } catch (error) {
+          failures.push({
+            page: pageFile,
+            viewport: viewport.name,
+            property: 'fixture',
+            expected: 'measurable layout',
+            actual: error.message.split('\n')[0],
+          });
+        } finally {
+          await page.close();
+        }
       }
       await context.close();
     }
@@ -246,10 +330,14 @@ function writeReport(report) {
   };
   writeReport(report);
   console.log(`Header rail contract: ${report.status}`);
-  console.log(`Failures: ${failures.length}`);
+  console.log(`Measurements: ${measurements.length}; failures: ${failures.length}`);
   console.log(`Report: ${path.relative(rootDir, outMd)}`);
   if (failures.length) process.exitCode = 1;
-})().catch((error) => {
+}
+
+module.exports = { createRailContext, openRailPage };
+
+if (require.main === module) main().catch((error) => {
   console.error(error);
   process.exitCode = 1;
 });

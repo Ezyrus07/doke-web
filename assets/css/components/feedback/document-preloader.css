@@ -1,3 +1,5 @@
+@import url("../../core/auth-prepaint-guard.css?v=20261230-cores-1");
+
 /* Doke document preloader contract
    Responsibility: canonical first-paint boot surface for full document loads.
    Stable-shell internal navigation never replays this surface. */
@@ -5,10 +7,11 @@
 body .doke-document-preloader {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  /* Acima da casca do site (topo e barra inferior, 1200); abaixo do bloqueio de acesso (12000). */
+  z-index: 11000;
   display: grid;
   place-items: center;
-  background: linear-gradient(180deg, #eaf3fa 0%, #e3eff8 100%);
+  background: linear-gradient(180deg, var(--k-tint) 0%, var(--k-skeleton) 100%);
   color: var(--color-primary, #2a5f90);
   opacity: 1;
   visibility: visible;
@@ -40,7 +43,7 @@ body .doke-document-preloader__mark {
   min-block-size: 82px;
   padding: 18px 22px;
   border-radius: var(--radius-xl, 24px);
-  background: #ffffff;
+  background: var(--k-surface);
   box-shadow: 0 24px 58px rgba(18, 55, 95, 0.13);
 }
 

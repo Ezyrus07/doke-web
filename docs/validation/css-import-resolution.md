@@ -1,12 +1,12 @@
 # CSS import resolution
 
-Gerado em: 2026-07-08T15:17:20.204Z
+Gerado em: 2026-12-14T03:41:31.994Z
 
 ## Resumo
 
-- HTMLs raiz avaliados: 22
-- CSS ativo/importado visitado: 291
-- Referências CSS verificadas: 496
+- HTMLs raiz avaliados: 26
+- CSS ativo/importado visitado: 386
+- Referências CSS verificadas: 693
 - Referências ausentes: 0
 
 ## Política

@@ -154,7 +154,7 @@ async function runMode(browser, mode) {
   for (const bp of BREAKPOINTS) {
     const context = await browser.newContext({ viewport: { width: bp.width, height: bp.height } });
     const indexPage = await context.newPage();
-    await setPage(indexPage, 'index.html', mode);
+    await setPage(indexPage, 'inicio.html', mode);
     const baselineBySelector = new Map();
     for (const comp of COMPONENTS.filter(c => c.base)) {
       if (!baselineBySelector.has(comp.base)) baselineBySelector.set(comp.base, await measure(indexPage, comp.base));
@@ -168,7 +168,7 @@ async function runMode(browser, mode) {
         const actual = await measure(page, comp.target);
         measurements.push({ mode, page: targetPage, breakpoint: bp.name, component: comp.key, count: actual.length, first: actual[0] || null });
         if (comp.compare === 'no-index-baseline') {
-          skips.push({ mode, page: targetPage, breakpoint: bp.name, component: comp.key, reason: 'index.html não possui review card equivalente; medido, mas não comparado contra baseline index' });
+          skips.push({ mode, page: targetPage, breakpoint: bp.name, component: comp.key, reason: 'inicio.html não possui review card equivalente; medido, mas não comparado contra baseline index' });
           continue;
         }
         const baseline = baselineBySelector.get(comp.base) || [];
@@ -235,7 +235,7 @@ function mdTable(rows, limit = 60) {
   fs.writeFileSync(OUT_JSON, JSON.stringify(report, null, 2));
   const csvLines = ['page,breakpoint,component,itemIndex,property,expected,beforeActual,afterActual,beforeDiff,afterDiff,status,probableCss', ...fixedRows.map(r => [r.page,r.breakpoint,r.component,r.itemIndex,r.property,r.expected,r.beforeActual,r.afterActual,r.beforeDiff,r.afterDiff,r.status,r.probableCss].map(csv).join(','))];
   fs.writeFileSync(OUT_CSV, csvLines.join('\n'));
-  const md = `# Focused index parity audit — perfil.html e detalhe-anuncio.html\n\nGerado em: ${report.generatedAt}\n\nTolerância: ${TOL}px.\n\n## Resumo\n\n| Métrica | Antes | Depois | Diferença |\n|---|---:|---:|---:|\n| Divergências > 2px | ${report.before.total} | ${report.after.total} | ${report.after.total - report.before.total} |\n\n## Por página\n\n| Página | Antes | Depois |\n|---|---:|---:|\n${TARGET_PAGES.map(p => `| ${p} | ${report.before.byPage[p] || 0} | ${report.after.byPage[p] || 0} |`).join('\n')}\n\n## Por breakpoint\n\n| Breakpoint | Antes | Depois |\n|---|---:|---:|\n${BREAKPOINTS.map(bp => `| ${bp.name} | ${report.before.byBreakpoint[bp.name] || 0} | ${report.after.byBreakpoint[bp.name] || 0} |`).join('\n')}\n\n## Antes/depois por propriedade\n\n${mdTable(fixedRows)}\n\n## Itens não comparados contra index\n\n- Review cards foram medidos, mas o index.html não possui componente de review equivalente. Mantive como skip documentado, sem forçar review para publication-card.\n`;
+  const md = `# Focused index parity audit — perfil.html e detalhe-anuncio.html\n\nGerado em: ${report.generatedAt}\n\nTolerância: ${TOL}px.\n\n## Resumo\n\n| Métrica | Antes | Depois | Diferença |\n|---|---:|---:|---:|\n| Divergências > 2px | ${report.before.total} | ${report.after.total} | ${report.after.total - report.before.total} |\n\n## Por página\n\n| Página | Antes | Depois |\n|---|---:|---:|\n${TARGET_PAGES.map(p => `| ${p} | ${report.before.byPage[p] || 0} | ${report.after.byPage[p] || 0} |`).join('\n')}\n\n## Por breakpoint\n\n| Breakpoint | Antes | Depois |\n|---|---:|---:|\n${BREAKPOINTS.map(bp => `| ${bp.name} | ${report.before.byBreakpoint[bp.name] || 0} | ${report.after.byBreakpoint[bp.name] || 0} |`).join('\n')}\n\n## Antes/depois por propriedade\n\n${mdTable(fixedRows)}\n\n## Itens não comparados contra index\n\n- Review cards foram medidos, mas o inicio.html não possui componente de review equivalente. Mantive como skip documentado, sem forçar review para publication-card.\n`;
   fs.writeFileSync(OUT_MD, md);
   console.log(`Focused index parity audit: before=${report.before.total} after=${report.after.total}`);
   console.log(`Reports: ${path.relative(ROOT, OUT_MD)}, ${path.relative(ROOT, OUT_CSV)}, ${path.relative(ROOT, OUT_JSON)}`);

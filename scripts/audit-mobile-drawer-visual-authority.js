@@ -1,13 +1,16 @@
 #!/usr/bin/env node
 const fs = require('fs');
 const path = require('path');
+const { currentVersion } = require('./lib/asset-versions');
 
 const ROOT = process.cwd();
 const OUT = path.join(ROOT, 'reports', 'generated', 'mobile-drawer-visual-authority-report.json');
 const CSS_ROOT = path.join(ROOT, 'assets', 'css');
 const CANONICAL = 'assets/css/components/navigation/mobile-drawer-standard.css';
 const APP_SHELL = 'assets/css/pages/app-shell.css';
-const EXPECTED_IMPORT = '../components/navigation/mobile-drawer-standard.css?v=20260715-control-elevation-scope-v1';
+const EXPECTED_IMPORT = `../components/navigation/mobile-drawer-standard.css?v=${currentVersion(CANONICAL)}`;
+const DRAWER_SCRIPT = 'assets/js/ui/mobile-drawer-standard.js';
+const EXPECTED_SCRIPT = `${DRAWER_SCRIPT}?v=${currentVersion(DRAWER_SCRIPT)}`;
 
 const forbiddenPatterns = [
   /\.home-mobile-drawer(?:__|[\s,{.#:[>]|$)/g,
@@ -75,11 +78,11 @@ if (foreignMatches.length) {
 }
 
 
-const htmlFiles = fs.readdirSync(ROOT).filter((file) => file.endsWith('.html')).sort();
+const htmlFiles = fs.readdirSync(ROOT).filter((file) => file.endsWith('.html') && !['404.html', 'index.html', 'termos.html', 'privacidade.html'].includes(file)).sort(); // páginas soltas, sem menu (os termos são só leitura; index.html só leva a inicio.html)
 const scriptFailures = [];
 for (const file of htmlFiles) {
   const html = read(path.join(ROOT, file));
-  if (!html.includes('assets/js/ui/mobile-drawer-standard.js?v=20260701-drawer-detail-contract-v1')) {
+  if (!html.includes(EXPECTED_SCRIPT)) {
     scriptFailures.push({ file, reason: 'canonical-drawer-script-version-missing' });
   }
 }

@@ -17,7 +17,7 @@ const suite = fs.existsSync(path.join(ROOT, SUITE)) ? readJson(SUITE) : null;
 const drawer = readJson(DRAWER);
 
 const pageOrder = [
-  { page: 'index.html', phase: 'desktop-priority-1', reason: 'homepage/marketplace entry; baseline-sensitive' },
+  { page: 'inicio.html', phase: 'desktop-priority-1', reason: 'homepage/marketplace entry; baseline-sensitive' },
   { page: 'resultados.html', phase: 'desktop-priority-1', reason: 'search/results conversion path' },
   { page: 'perfil.html', phase: 'desktop-priority-1', reason: 'high visual complexity; must use baseline before changes' },
   { page: 'detalhe-anuncio.html', phase: 'desktop-priority-2', reason: 'detail/conversion page; provisional visual' },

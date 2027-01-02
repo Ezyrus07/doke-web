@@ -1,0 +1,71 @@
+/* Busca aberta do Início e de Resultados. */
+.search-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-3) var(--space-4) calc(var(--space-6, 32px) * 4);
+  background: var(--color-bg-page, var(--k-tint));
+}
+
+.search-panel__section[hidden], .search-panel.is-typing .search-panel__section:not([data-search-complete]) { display: none; }
+.search-panel__section { margin-block-end: var(--space-4); }
+.search-panel__header { display: flex; align-items: center; justify-content: space-between; min-block-size: 40px; }
+.search-panel__header h2 { margin: 0; color: var(--color-heading); font-size: var(--k-text-body, 1rem); font-weight: var(--k-bold); }
+
+.search-panel__recent,
+.search-panel__again {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 48px;
+  color: var(--color-heading);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+}
+
+.search-panel__recent { padding: 0; border: 0; background: transparent; }
+
+.search-panel__again {
+  margin-block-end: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-surface);
+  background: var(--k-surface);
+  font-weight: var(--k-bold);
+}
+
+.search-panel__back {
+  display: none;
+  place-items: center;
+  flex: none;
+  inline-size: 40px;
+  block-size: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+}
+
+.search-panel__recent svg,
+.search-panel__back svg {
+  inline-size: 20px;
+  block-size: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+html:has(body.kontrat-search-open),
+body.kontrat-search-open { overflow: hidden; }
+body.kontrat-search-open .search-panel__back { display: grid; }
+body.doke-mobile-shell-mounted.kontrat-search-open .doke-mobile-shell__search .doke-mobile-shell__search-button,
+body.doke-mobile-shell-mounted.kontrat-search-open .doke-mobile-shell__search .doke-mobile-shell__filter { display: none; }

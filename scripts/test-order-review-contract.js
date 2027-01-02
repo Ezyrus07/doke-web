@@ -22,6 +22,7 @@ async function assertRejects(task, message, includes) {
 }
 
 function createRuntime(user) {
+  const conversations = createRuntime.previous?.repositories.messages.readLocal() || [];
   const listeners = Object.create(null);
   const context = {
     console, Date, Intl, Math, JSON, Promise, setTimeout, clearTimeout,
@@ -45,8 +46,9 @@ function createRuntime(user) {
         (listeners[event.type] || []).forEach((callback) => callback(event));
       }
     },
-    location: { search: '', href: 'http://localhost:4173/avaliacao-profissional.html' },
+    location: { search: '', href: 'http://localhost:4173/pedidos.html' },
     Doke: {
+      runtimeConfig: { environment: 'local', ordersReadProvider: 'mock', ordersMockDevelopment: true },
       mockData: { load: () => Promise.resolve([]) },
       session: { getCurrentUser: () => user }
     }
@@ -70,6 +72,8 @@ function createRuntime(user) {
     const filename = path.join(projectRoot, relativePath);
     vm.runInContext(fs.readFileSync(filename, 'utf8'), sandbox, { filename: relativePath });
   });
+  conversations.forEach(conversation => sandbox.Doke.repositories.messages.save(conversation));
+  createRuntime.previous = sandbox.Doke;
   return { Doke: sandbox.Doke, context };
 }
 
@@ -149,15 +153,9 @@ function notificationCount(Doke, orderId) {
 }
 
 function assertSourceContracts() {
-  const pageSource = fs.readFileSync(path.join(projectRoot, 'assets/js/pages/avaliacao-profissional.js'), 'utf8');
   const serviceSource = fs.readFileSync(path.join(projectRoot, 'assets/js/services/review-service.js'), 'utf8');
   const messagesSource = fs.readFileSync(path.join(projectRoot, 'assets/js/pages/mensagens.js'), 'utf8');
-  const htmlSource = fs.readFileSync(path.join(projectRoot, 'avaliacao-profissional.html'), 'utf8');
 
-  assert(pageSource.includes('service.submitOrderReview(reviewContext.orderId, review)'), 'Página deve delegar envio ao review service.');
-  assert(pageSource.includes('service.getEligibility(reviewContext.orderId'), 'Página deve hidratar elegibilidade pelo review service.');
-  assert(!pageSource.includes('localStorage'), 'Página de avaliação não pode acessar localStorage diretamente.');
-  assert(!pageSource.includes('repositories.reviews') && !pageSource.includes('repositories.orders'), 'Página não pode coordenar repositories de avaliação/pedido.');
   assert(serviceSource.includes('function submitOrderReview(orderId, payload)'), 'Review service deve expor comando canônico.');
   assert(serviceSource.includes("document.dispatchEvent(new CustomEvent('doke:professional-reputation-updated'"), 'Review service deve publicar projeção de reputação.');
   assert(messagesSource.includes('conversation?.order?.reviewId || conversation?.order?.reviewedAt'), 'Chat deve remover oferta de avaliação usando estado canônico do pedido.');
@@ -165,9 +163,6 @@ function assertSourceContracts() {
   const canonicalReviewListener = messagesSource.includes('"doke:order-reviewed"')
     && messagesSource.includes('bindDocumentLifecycle(eventName, () => refreshAuthorizedConversationSurface');
   assert(directReviewListener || canonicalReviewListener, 'Chat deve reidratar após avaliação.');
-  assert(htmlSource.includes('assets/js/repositories/reviews-repository.js?v=20260712-canonical-review-v1'), 'Página deve carregar o repository de avaliações em acesso direto.');
-  assert(htmlSource.includes('assets/js/services/review-service.js?v=20260712-canonical-review-v1'), 'Página deve carregar o review service em acesso direto.');
-  assert(htmlSource.indexOf('assets/js/services/review-service.js') < htmlSource.indexOf('assets/js/pages/avaliacao-profissional.js'), 'Review service deve carregar antes do controller.');
 }
 
 async function main() {

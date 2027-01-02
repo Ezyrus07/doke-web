@@ -16,7 +16,7 @@ const HTML_DIRS = ['.'];
 const REPORT_PATH = path.join(ROOT, 'docs/validation/global-cycle-42-script-order-report.json');
 
 const PAGE_CONTROLLER_BY_HTML = {
-  'index.html': 'assets/js/controllers/index-controller.js',
+  'inicio.html': 'assets/js/controllers/index-controller.js',
   'resultados.html': 'assets/js/controllers/resultados-controller.js',
   'perfil.html': 'assets/js/controllers/perfil-controller.js',
   'pedidos.html': 'assets/js/controllers/pedidos-controller.js',
@@ -150,7 +150,7 @@ function audit() {
         ensureBefore(page, scripts, 'assets/js/services/page-data-orchestrator.js', src, issues);
         ensureBefore(page, scripts, 'assets/js/core/list-state.js', src, issues, 'warning');
       }
-    } else if (['index.html', 'resultados.html', 'perfil.html', 'pedidos.html', 'comunidade.html', 'comunidade.html', 'carteira.html', 'configuracoes.html', 'notificacoes.html', 'detalhe-anuncio.html'].includes(page)) {
+    } else if (['inicio.html', 'resultados.html', 'perfil.html', 'pedidos.html', 'comunidade.html', 'comunidade.html', 'carteira.html', 'configuracoes.html', 'notificacoes.html', 'detalhe-anuncio.html'].includes(page)) {
       notes.push({ page, type: 'data-ready-chain-not-installed', message: 'Página relevante ainda não carrega a cadeia data-ready nova; tratar em ciclo próprio antes de renderização dinâmica.' });
     }
 

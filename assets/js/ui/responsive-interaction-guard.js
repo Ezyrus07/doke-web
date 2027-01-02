@@ -65,13 +65,15 @@
     var bottomNav = getBottomNav();
     if (!bottomNav) return;
 
-    var currentPath = window.location.pathname.split('/').pop() || 'index.html';
+    var currentPath = window.location.pathname.split('/').pop() || 'inicio.html';
+    // A busca é uma tela só: com ?area=produtos ela pertence a Produtos.
+    if (currentPath === 'resultados.html' && new URLSearchParams(window.location.search).get('area') === 'produtos') currentPath = 'produtos.html';
     bottomNav.querySelectorAll('a[href]').forEach(function (link) {
       var href = link.getAttribute('href') || '';
       var targetPath = href.split('#')[0].split('?')[0].split('/').pop();
       if (!targetPath) return;
 
-      var isActive = targetPath === currentPath || (currentPath === '' && targetPath === 'index.html');
+      var isActive = targetPath === currentPath || (currentPath === '' && targetPath === 'inicio.html');
       link.classList.toggle('is-active', isActive);
       link.classList.toggle('active', isActive);
       if (isActive) {

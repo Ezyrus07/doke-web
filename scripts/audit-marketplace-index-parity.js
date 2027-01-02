@@ -150,7 +150,7 @@ async function runMode(browser, mode){
   const deviations=[], measurements=[];
   for (const bp of BREAKPOINTS) {
     const context = await browser.newContext({ viewport:{width:bp.width,height:bp.height} });
-    const indexPage = await context.newPage(); await setPage(indexPage,'index.html', mode); const fixtures = await cloneFixtures(indexPage);
+    const indexPage = await context.newPage(); await setPage(indexPage,'inicio.html', mode); const fixtures = await cloneFixtures(indexPage);
     const base = new Map(); for(const g of groups){ base.set(g.key, await measure(indexPage,g.base)); }
     for (const file of TARGETS) {
       const page = await context.newPage(); await setPage(page,file,mode); await injectFixtures(page,file,fixtures);

@@ -5,25 +5,38 @@ const path = require('path');
 const ROOT = process.cwd();
 const pages = [
   'admin.html','ajuda.html','anunciar-servico.html','auth/cadastro.html','auth/esqueci-senha.html','auth/login.html',
-  'avaliacao-profissional.html','carteira.html','comunidade-interna.html','comunidade.html','configuracoes.html',
-  'detalhe-anuncio.html','index.html','mensagens.html','meu-perfil.html','notificacoes.html','novidades.html',
+  'carteira.html','comunidade-interna.html','comunidade.html','configuracoes.html',
+  'detalhe-anuncio.html','inicio.html','mensagens.html','meu-perfil.html','notificacoes.html','novidades.html',
   'orcamento.html','pagamento-profissional.html','pedidos.html','perfil-cliente.html','perfil-profissional.html',
   'perfil.html','resultados.html','tornar-profissional.html','verificacao-profissional.html'
 ];
 const errors = [];
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
+function references(text, tag, attribute, name) {
+  const tags = text.match(new RegExp('<' + tag + '\\b[^>]*>', 'gi')) || [];
+  return tags.flatMap((value) => {
+    if (tag === 'link' && !/\brel=["']stylesheet["']/i.test(value)) return [];
+    const asset = value.match(new RegExp(attribute + "=[\"']([^\"']+)[\"']", 'i'))?.[1];
+    const pathname = asset?.split(/[?#]/)[0];
+    return pathname?.endsWith('/' + name) ? [pathname] : [];
+  });
+}
+
 for (const file of pages) {
   const text = read(file);
   const preloaderCount = (text.match(/data-doke-document-preloader(?=\s|=|>)/g) || []).length;
-  const scriptCount = (text.match(/document-preloader\.js\?v=20260712-global-document-boot-v1/g) || []).length;
   const bodyMatch = text.match(/<body\b[^>]*>([\s\S]{0,900})/i);
   if (preloaderCount !== 1) errors.push(`${file}: expected one global preloader, found ${preloaderCount}`);
-  if (scriptCount !== 1) errors.push(`${file}: expected one preloader runtime, found ${scriptCount}`);
   if (!bodyMatch || !/^\s*<section\b[^>]*data-doke-document-preloader/i.test(bodyMatch[1])) errors.push(`${file}: preloader is not the first body surface`);
   const prefix = file.startsWith('auth/') ? '../' : '';
-  if (!text.includes(`src="${prefix}assets/js/core/document-preloader.js?v=20260712-global-document-boot-v1"`)) errors.push(`${file}: invalid runtime path`);
-  const hasDirectCss = text.includes(`${prefix}assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1`);
-  if (!hasDirectCss) errors.push(`${file}: canonical preloader stylesheet must be loaded directly for first-paint safety`);
+  const scripts = references(text, 'script', 'src', 'document-preloader.js');
+  const styles = references(text, 'link', 'href', 'document-preloader.css');
+  if (scripts.length !== 1 || scripts[0] !== prefix + 'assets/js/core/document-preloader.js') {
+    errors.push(file + ': expected one canonical preloader runtime; found ' + scripts.join(', '));
+  }
+  if (styles.length !== 1 || styles[0] !== prefix + 'assets/css/components/feedback/document-preloader.css') {
+    errors.push(file + ': expected one directly linked canonical stylesheet; found ' + styles.join(', '));
+  }
 }
 const css = read('assets/css/components/feedback/document-preloader.css');
 ['position: fixed','inset: 0','data-doke-document-boot="ready"','dokeDocumentPreloaderFailsafe'].forEach((needle) => {

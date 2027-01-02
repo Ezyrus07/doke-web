@@ -21,7 +21,7 @@ const reportPath = path.join(validationDir, 'global-cycle-43-js-page-usage-repor
 const markdownPath = path.join(root, 'docs', 'GLOBAL-CYCLE-43-JS-PAGE-USAGE.md');
 
 const PAGE_STATUS = {
-  'index.html': 'stable-reference',
+  'inicio.html': 'stable-reference',
   'resultados.html': 'marketplace-evolving',
   'perfil.html': 'critical-stable-baseline',
   'detalhe-anuncio.html': 'evolving',
@@ -36,7 +36,7 @@ const PAGE_STATUS = {
 };
 
 const EXPECTED_PAGE_SLUGS = {
-  'index.html': ['home', 'index'],
+  'inicio.html': ['home', 'index'],
   'resultados.html': ['result', 'resultados', 'search'],
   'perfil.html': ['perfil', 'profile'],
   'detalhe-anuncio.html': ['detalhe-anuncio', 'detail', 'ad'],

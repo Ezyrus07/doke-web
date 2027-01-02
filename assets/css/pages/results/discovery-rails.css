@@ -2,7 +2,7 @@
   padding: 20px 22px;
   display: grid;
   gap: 18px;
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(var(--k-surface-rgb), 0.72);
   border: var(--border-soft);
   box-shadow: var(--doke-elevation-surface-hover);
 }
@@ -59,7 +59,7 @@
 }
 
 .pro-card {
-  background: #fff;
+  background: var(--k-surface);
   border: var(--border-soft);
   border-radius: var(--radius-exact-20);
   box-shadow: var(--doke-elevation-surface);

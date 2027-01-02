@@ -2,8 +2,8 @@
   'use strict';
 
   var supportedPages = [
-    'orcamento', 'anunciar-servico', 'tornar-profissional',
-    'verificacao-profissional', 'pagamento-profissional', 'avaliacao-profissional'
+    'orcamento', 'anunciar-servico', 'vender-produto', 'tornar-profissional',
+    'verificacao-profissional', 'pagamento-profissional'
   ];
 
   function pageIsSupported() {

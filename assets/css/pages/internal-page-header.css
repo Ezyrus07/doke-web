@@ -52,8 +52,13 @@
   transition: width var(--transition-base), min-width var(--transition-base), max-width var(--transition-base), border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
 }
 
+.notifications-page-header__search:hover {
+  width: var(--toolbar-search-width-wide);
+  min-width: var(--toolbar-search-width-wide);
+  max-width: var(--toolbar-search-width-wide);
+}
+
 .notifications-page.is-search-open .notifications-page-header__search,
-.notifications-page-header__search:hover,
 .notifications-page-header__search:focus-within {
   width: var(--toolbar-search-width-wide);
   min-width: var(--toolbar-search-width-wide);
@@ -162,5 +167,4 @@
     border-radius: var(--toolbar-radius);
   }
 }
-
 

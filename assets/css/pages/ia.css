@@ -1,0 +1,35 @@
+/* Kontrat IA: o campo no alto, uma pergunta de cada vez e os resultados só depois. */
+.ai-page { display: flex; flex-direction: column; gap: var(--space-4); inline-size: 100%; color: var(--color-heading); }
+.ai-page > * { margin: 0; }
+
+/* A mesma pílula da busca; a borda roxa avisa que é a IA. */
+.ai-page__form { display: flex; align-items: center; gap: var(--space-2); box-sizing: border-box; block-size: 56px; padding: 0 var(--space-2); border-radius: 999px; background: var(--color-search-bg); box-shadow: inset 0 0 0 2px #7c3aed; }
+.ai-page__form button { display: grid; place-items: center; flex: none; inline-size: 40px; block-size: 40px; min-block-size: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--color-primary); box-shadow: none; cursor: pointer; }
+.ai-page__form .ai-page__send { background: #5b21b6; color: var(--k-on-accent); }
+.ai-page__form button:focus-visible { outline: 2px solid #7c3aed; outline-offset: 2px; }
+.ai-page__form .search-voice[aria-pressed="true"] { background: var(--k-surface); }
+.ai-page__form svg { inline-size: 24px; block-size: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ai-page__form .search-voice { display: grid; }
+/* A moldura de foco do site sai do campo; quem se destaca é a pílula inteira. */
+.ai-page .ai-page__form .ai-page__input:is(:focus, :focus-visible) { outline: none; border: 0; box-shadow: none; }
+.ai-page__form .ai-page__input { flex: 1; min-inline-size: 0; block-size: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--color-heading); font: inherit; font-size: 1.0625rem; font-weight: 600; }
+.ai-page__input::-webkit-search-cancel-button { display: none; }
+
+.ai-page .ai-chat__headline { font-size: 1.5rem; font-weight: var(--k-bold); line-height: 1.35; }
+/* As respostas são botões grandes, um embaixo do outro. */
+.ai-page .ai-chat__thread > .ai-chat__options { flex-direction: column; max-inline-size: 520px; }
+.ai-page .ai-chat__thread .search-guide__option { background: var(--k-surface); font-weight: 600; }
+.ai-page .ai-chat__result { justify-items: stretch; }
+.ai-page .ai-chat__result > .ai-chat__options { flex-direction: row; }
+.ai-page .ai-chat__result .search-guide__option[aria-pressed="true"] { background: #5b21b6; color: var(--k-on-accent); }
+
+@media (min-width: 641px) {
+  .ai-page .ai-chat__headline { font-size: 1.75rem; }
+}
+/* No celular a tela é só da conversa: sem o cabeçalho e sem a barra de baixo, por cima da moldura do site. */
+@media (max-width: 760px) {
+  .ai-page { position: fixed; inset: 0; z-index: 1300; box-sizing: border-box; overflow-y: auto; padding: 16px 16px calc(32px + env(safe-area-inset-bottom)); background: var(--color-bg-page, var(--k-tint)); }
+  .ai-page > * { flex: none; }
+  body.doke-mobile-shell-mounted[data-page="ia"] :is(.doke-mobile-shell, .doke-mobile-bottom-nav, .bottom-nav, .public-footer) { display: none; }
+  body.doke-mobile-shell-mounted[data-page="ia"] { min-block-size: 100dvh; padding-block: 0; }
+}

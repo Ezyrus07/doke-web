@@ -1,39 +1,45 @@
 #!/usr/bin/env node
 'use strict';
 
-const fs = require('fs');
-const path = require('path');
-const root = process.cwd();
-const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
-const controller = read('assets/js/pages/index-data-controller.js');
-const publicServices = read('assets/js/pages/home/public-services.js');
-const html = read('index.html');
-const failures = [];
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { createHarness } = require('./test-ux-home-001-index-controller');
 
-function requireToken(source, token, message) {
-  if (!source.includes(token)) failures.push(message || `Token ausente: ${token}`);
+async function main() {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'inicio.html'), 'utf8');
+  const sources = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map((match) => match[1]);
+  const scriptIndex = (file) => {
+    const matches = sources.filter((source) => source.split('?')[0] === file);
+    assert.equal(matches.length, 1, `inicio.html deve carregar ${file} uma vez.`);
+    assert(new URL(matches[0], 'https://doke.test/').searchParams.get('v'), `${file} deve ser versionado.`);
+    return sources.indexOf(matches[0]);
+  };
+  assert(scriptIndex('assets/js/pages/home/public-services.js') < scriptIndex('assets/js/pages/index-data-controller.js'));
+
+  const home = createHarness({ serviceCount: 7 });
+  await home.api.load(home.root);
+  assert.deepEqual(home.catalogLifecycle, ['loading', 'render:7', 'ready']);
+  assert.equal(home.root.regions['featured-services'].list.children.length, 6);
+  assert.equal(home.root.regions['more-services'].list.children.length, 1);
+
+  assert.equal(await home.publicServices.init(), 7);
+  assert.equal(home.serviceCalls(), 1, 'Inicializar serviços com um payload confirmado deve reutilizar a carga.');
+  assert.deepEqual(home.catalogLifecycle, ['loading', 'render:7', 'ready']);
+
+  home.setServices(8);
+  await home.api.retryServices();
+  assert.equal(home.serviceCalls(), 2);
+  assert.deepEqual(home.catalogLifecycle.slice(3), ['render:8', 'ready']);
+  assert.equal(home.root.regions['more-services'].list.children.length, 2);
+
+  const empty = createHarness({ serviceCount: 0 });
+  await empty.api.load(empty.root);
+  assert.deepEqual(empty.catalogLifecycle, ['loading', 'render:0', 'empty']);
+  console.log('Home service render-before-reveal contract passed.');
 }
 
-requireToken(controller, 'function renderServiceListsBeforeReveal(data)', 'O controller precisa renderizar os serviços antes de revelar a Home.');
-requireToken(controller, 'var renderedServiceCount = renderServiceListsBeforeReveal(data);', 'O payload principal precisa renderizar os cards antes do estado ready.');
-requireToken(controller, 'renderServiceListsBeforeReveal(data);\n    setRootState(root, \'ready\');', 'A revalidação SWR precisa renderizar antes de marcar ready.');
-
-const renderIndex = controller.indexOf('var renderedServiceCount = renderServiceListsBeforeReveal(data);');
-const readyIndex = controller.indexOf("setRootState(root, hasItems ? 'ready' : 'empty');", renderIndex);
-if (renderIndex === -1 || readyIndex === -1 || renderIndex > readyIndex) {
-  failures.push('Os cards precisam ser renderizados antes de a Home entrar em ready/empty.');
-}
-
-requireToken(publicServices, 'if(last && last.data) return Promise.resolve(render(last.data.services));', 'O módulo não deve iniciar outra consulta fresca quando o controller já possui payload.');
-if (/if\s*\(last\s*&&\s*last\.data\)\s*render\(last\.data\.services\);\s*return\s+refresh\(\);/.test(publicServices)) {
-  failures.push('Foi detectada a consulta duplicada antiga após renderizar o payload existente.');
-}
-
-requireToken(html, 'home-render-before-reveal-v1', 'index.html precisa invalidar o cache dos scripts corrigidos.');
-
-if (failures.length) {
-  console.error('Home service render-before-reveal contract failed.');
-  failures.forEach((failure) => console.error(`- ${failure}`));
-  process.exit(1);
-}
-console.log('Home service render-before-reveal contract passed.');
+main().catch((error) => {
+  console.error('Home service render-before-reveal contract failed.', error);
+  process.exitCode = 1;
+});

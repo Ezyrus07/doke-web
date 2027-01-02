@@ -2,16 +2,38 @@
 /**
  * Playwright responsive regression contract for Doke.
  *
- * The test uses index.html as the live canonical baseline at each breakpoint and fails when
+ * The test uses inicio.html as the live canonical baseline at each breakpoint and fails when
  * equivalent pages drift beyond the tolerated contract. The persisted JSON baseline is still
  * required as the governance artifact created by the baseline workflow.
  */
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('@playwright/test');
+const { loadHtmlWithLocalCss } = require('./lib/responsive-html-loader');
 
 const rootDir = path.resolve(__dirname, '..');
-const baselineFile = path.join(rootDir, 'reports/responsive-index-baseline.json');
+const defaultBaselineFile = path.join(rootDir, 'reports/responsive-index-baseline.json');
+
+function loadBaselineFile() {
+  const index = process.argv.indexOf('--baseline');
+  const input = index === -1 ? null : process.argv[index + 1];
+  if (index !== -1 && (!input || input.startsWith('--'))) {
+    throw new Error('Informe o caminho do arquivo JSON depois de --baseline.');
+  }
+  const file = input ? path.resolve(input) : defaultBaselineFile;
+  if (!fs.existsSync(file)) {
+    throw new Error('Baseline de governança ausente: ' + file
+      + '. Forneça o artefato aprovado com --baseline <arquivo.json>.');
+  }
+  const artifact = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (artifact?.schemaVersion !== 1
+    || !['inicio.html', 'index.html'].includes(artifact.source?.page)
+    || !Array.isArray(artifact.breakpoints) || !artifact.breakpoints.length
+    || artifact.breakpoints.some((breakpoint) => !artifact.measurements?.[breakpoint?.name]?.page)) {
+    throw new Error('Baseline de governança inválido ou incompleto: ' + file);
+  }
+  return file;
+}
 const reportsDir = path.join(rootDir, 'reports');
 const outJson = path.join(reportsDir, 'responsive-contract-test-report.json');
 const outCsv = path.join(reportsDir, 'responsive-contract-test-report.csv');
@@ -41,7 +63,7 @@ const targetPages = [
   'ajuda.html',
 ];
 
-const bodyOverflowPages = ['index.html', ...targetPages];
+const bodyOverflowPages = ['inicio.html', ...targetPages];
 
 const contracts = [
   {
@@ -61,12 +83,20 @@ const contracts = [
     requirement: 'rail interno do header deve seguir o index',
   },
   {
-    key: 'search/back equivalent button',
+    key: 'search equivalent button',
     baselineSelector: '.home-side-meta__search',
-    pageSelector: '.home-side-meta__search, .app-header__back, .header-back, .back-button, [aria-label*="Voltar"], [aria-label*="voltar"]',
+    pageSelector: '.home-side-meta__search',
     pages: targetPages,
     metrics: ['box.x', 'box.y', 'box.width', 'box.height', 'visual.borderRadius', 'spacing.padding.left', 'spacing.padding.right'],
-    requirement: 'botão de busca/voltar equivalente deve manter tamanho, posição e forma',
+    requirement: 'botão de busca equivalente deve manter tamanho, posição e forma',
+  },
+  {
+    key: 'contextual back control',
+    baselineSelector: '.home-side-meta__search',
+    pageSelector: '.detail-standard-topbar__back[data-header-context]',
+    pages: ['detalhe-anuncio.html'],
+    metrics: ['box.y', 'box.width', 'box.height', 'visual.borderRadius', 'spacing.padding.left', 'spacing.padding.right'],
+    requirement: 'controle contextual de voltar deve manter tamanho, alinhamento vertical e forma do controle canônico sem assumir o mesmo slot horizontal da busca',
   },
   {
     key: 'home-side-meta__location',
@@ -189,21 +219,7 @@ function csv(value) {
 }
 
 function loadHtml(pageFile) {
-  let html = fs.readFileSync(path.join(rootDir, pageFile), 'utf8');
-  html = html.replace(/<link\b([^>]*?)rel=["']stylesheet["']([^>]*?)>/gi, (tag) => {
-    const hrefMatch = tag.match(/href=["']([^"']+)["']/i);
-    if (!hrefMatch) return tag;
-    const href = hrefMatch[1].split('?')[0];
-    if (/^(https?:)?\/\//i.test(href)) return `<!-- external stylesheet skipped: ${hrefMatch[1]} -->`;
-    const cssPath = path.join(rootDir, href);
-    if (!fs.existsSync(cssPath)) return `<!-- missing stylesheet skipped: ${hrefMatch[1]} -->`;
-    return `<style data-source-css="${href}">\n${fs.readFileSync(cssPath, 'utf8')}\n</style>`;
-  });
-  html = html.replace(/<script\b[^>]*\bsrc=["'][^"']+["'][^>]*><\/script>/gi, '<!-- script disabled for responsive contract test -->');
-  const base = `file://${rootDir.replace(/\\/g, '/')}/`;
-  return /<head[^>]*>/i.test(html)
-    ? html.replace(/<head([^>]*)>/i, `<head$1><base href="${base}">`)
-    : `<base href="${base}">${html}`;
+  return loadHtmlWithLocalCss(pageFile, rootDir, { modeLabel: 'responsive contract test' });
 }
 
 async function setLocalPage(page, pageFile) {
@@ -384,7 +400,7 @@ function writeReports(report) {
     '',
     `Gerado em: ${report.generatedAt}`,
     `Status: **${report.status}**`,
-    `Baseline visual: \`index.html\` medido em runtime por Playwright`,
+    `Baseline visual: \`inicio.html\` medido em runtime por Playwright`,
     `Baseline governança: \`${report.persistedBaseline}\``,
     `Tolerância: ${TOLERANCE_PX}px para medidas lineares; ${TOLERANCE_RATIO} para aspect-ratio.`,
     '',
@@ -414,9 +430,7 @@ function writeReports(report) {
 }
 
 (async () => {
-  if (!fs.existsSync(baselineFile)) {
-    throw new Error('Baseline de governança ausente: reports/responsive-index-baseline.json. Rode npm run baseline:responsive-index antes deste teste.');
-  }
+  const baselineFile = loadBaselineFile();
   const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || process.env.CHROMIUM_PATH || (fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
   const browser = await chromium.launch({
     headless: true,
@@ -432,7 +446,7 @@ function writeReports(report) {
     for (const breakpoint of breakpoints) {
       const context = await browser.newContext({ viewport: { width: breakpoint.width, height: breakpoint.height }, deviceScaleFactor: 1, javaScriptEnabled: false });
       const page = await context.newPage();
-      await setLocalPage(page, 'index.html');
+      await setLocalPage(page, 'inicio.html');
       runtimeBaseline[breakpoint.name] = {};
       for (const contract of contracts) {
         runtimeBaseline[breakpoint.name][contract.key] = await measureSelector(page, contract.key, contract.baselineSelector);
@@ -470,7 +484,7 @@ function writeReports(report) {
         checks += 1;
         failures.push(...railFailures);
 
-        if (pageFile !== 'index.html') {
+        if (pageFile !== 'inicio.html') {
           for (const contract of contracts) {
             if (!contract.pages.includes(pageFile)) continue;
             const baselineElements = runtimeBaseline[breakpoint.name][contract.key] || [];
@@ -507,7 +521,7 @@ function writeReports(report) {
     generatedAt: new Date().toISOString(),
     status: failures.length ? 'FAIL' : 'PASS',
     persistedBaseline: path.relative(rootDir, baselineFile),
-    runtimeBaseline: 'index.html',
+    runtimeBaseline: 'inicio.html',
     tolerance: { px: TOLERANCE_PX, aspectRatio: TOLERANCE_RATIO },
     pagesCompared: targetPages,
     bodyOverflowPages,

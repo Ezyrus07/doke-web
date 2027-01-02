@@ -16,7 +16,8 @@
 
 .doke-action-modal {
   position: fixed;
-  inset: 0;
+  inset: var(--doke-visible-top, 0px) 0 auto;
+  block-size: var(--doke-visible-height, 100%);
   z-index: 1600;
   display: grid;
   place-items: center;
@@ -49,7 +50,7 @@
   position: relative;
   z-index: 1;
   width: min(92vw, var(--doke-action-modal-width));
-  max-height: calc(100dvh - 48px);
+  max-height: calc(var(--doke-visible-height, 100dvh) - 48px);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   padding: 0;
@@ -89,7 +90,7 @@
   border-radius: var(--radius-pill);
   background: var(--color-secondary-soft);
   color: var(--doke-modal-visual-green);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   line-height: 1;
   font-weight: 800;
   letter-spacing: 0.085em;
@@ -157,6 +158,12 @@
   background: var(--modal-close-bg-hover);
   border-color: transparent;
   outline: 0;
+}
+
+.doke-action-modal__close:is(:focus-visible) {
+  background: var(--modal-close-bg-hover);
+  border-color: transparent;
+  outline: 0;
   box-shadow: var(--doke-visual-focus-ring);
 }
 
@@ -179,7 +186,6 @@
 .doke-action-modal__body {
   min-height: 0;
   display: grid;
-  gap: 16px;
   padding: 0 var(--doke-action-modal-padding-x) 26px;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -239,7 +245,6 @@
   height: 56px;
   border: 0;
   border-radius: var(--radius-base);
-  background: var(--doke-action-modal-soft);
   color: var(--doke-action-modal-ink);
   font: inherit;
   font-size: 1rem;
@@ -255,7 +260,6 @@
 }
 
 .doke-action-modal__field textarea {
-  min-height: 88px;
   height: auto;
   padding-block: 14px;
   resize: vertical;
@@ -266,9 +270,7 @@
 .doke-action-modal__field select:focus,
 .doke-action-modal__field textarea:focus,
 .doke-action-modal__money-field:focus-within {
-  border-color: transparent;
   background: var(--modal-surface-bg);
-  box-shadow: var(--doke-visual-focus-ring);
 }
 
 .doke-action-modal__money-field {
@@ -304,7 +306,6 @@
   padding: 16px 18px;
   border: 0;
   border-radius: var(--radius-base);
-  background: var(--modal-surface-bg-soft);
   color: var(--doke-action-modal-text);
   font-size: 0.94rem;
   line-height: 1.45;
@@ -360,8 +361,8 @@
 .doke-action-modal__button--primary {
   border: 0;
   border-radius: var(--radius-control);
-  background: linear-gradient(135deg, var(--doke-modal-visual-primary) 0%, var(--doke-modal-visual-primary-strong) 100%);
-  color: #fff;
+  background: var(--color-primary, #1f5d92);
+  color: var(--k-on-accent);
   box-shadow: var(--doke-overlay-action-shadow);
 }
 
@@ -383,7 +384,7 @@ body.doke-action-modal-open {
 
 @media (max-width: 720px) {
   .doke-action-modal {
-    align-items: end;
+    align-items: center;
     padding: 12px;
   }
 
@@ -393,7 +394,7 @@ body.doke-action-modal-open {
 
   .doke-action-modal__surface {
     width: 100%;
-    max-height: calc(100dvh - 24px);
+    max-height: calc(var(--doke-visible-height, 100dvh) - 24px);
     border-radius: var(--radius-lg);
   }
 
@@ -444,14 +445,13 @@ body.doke-action-modal-open {
   }
 }
 
-
 /* v2 — compact control contract
    Root cause: controls were visually heavier than the modal chrome. The border,
    fill and textarea height made small action flows look bulkier than needed. */
 :root {
   --doke-action-modal-control-border: var(--modal-control-border-color);
   --doke-action-modal-control-border-strong: var(--modal-control-border-focus);
-  --doke-action-modal-control-fill: var(--modal-control-bg);
+  --doke-action-modal-control-fill: var(--color-bg);
 }
 
 .doke-action-modal__body {
@@ -475,10 +475,19 @@ body.doke-action-modal-open {
 .doke-action-modal__field textarea:focus,
 .doke-action-modal__money-field:focus-within {
   border-color: transparent;
-  box-shadow: 0 0 0 3px rgba(31, 109, 182, 0.12);
+  outline: 1px solid var(--color-text-muted);
+  outline-offset: -1px;
+  box-shadow: none;
+}
+
+:where(html[data-doke-input-modality="keyboard"]) .doke-action-modal__field input:focus,
+:where(html[data-doke-input-modality="keyboard"]) .doke-action-modal__field select:focus,
+:where(html[data-doke-input-modality="keyboard"]) .doke-action-modal__field textarea:focus,
+:where(html[data-doke-input-modality="keyboard"]) .doke-action-modal__money-field:focus-within {
+  outline: 2px solid var(--color-primary);
 }
 
 .doke-action-modal__summary-card {
   border-color: transparent;
-  background: #fbfdff;
+  background: var(--k-surface-soft);
 }

@@ -14,7 +14,7 @@
 */
 
 :root {
-  --internal-surface-bg: rgba(255, 255, 255, 0.96);
+  --internal-surface-bg: rgba(var(--k-surface-rgb), 0.96);
   --internal-surface-border: var(--doke-card-border-line, var(--card-border-transparent));
   --internal-surface-border-soft: var(--doke-card-border-line-same-surface, var(--card-border-same-surface));
   --internal-surface-shadow: var(--shadow-surface-xs);
@@ -91,7 +91,6 @@
 .content-surface--interactive:hover {
   transform: var(--doke-interaction-lift-card);
   border-color: var(--content-surface-interactive-border);
-  box-shadow: var(--content-surface-shadow-raised);
 }
 
 .content-surface--interactive:focus-visible {
@@ -104,7 +103,6 @@
     --content-surface-radius: var(--radius-md);
   }
 }
-
 
 /* Content disclosure
    Shared details/summary anatomy for FAQ-style content surfaces.
@@ -190,7 +188,6 @@
   font-size: 0.94rem;
 }
 
-
 /* Content surface icons
    Shared icon-container anatomy for content cards, support panels and
    highlighted content surfaces. Page CSS may position the icon, but not own
@@ -248,7 +245,7 @@
 .content-surface-icon--floating {
   --content-surface-icon-size: 76px;
   --content-surface-icon-radius: 50%;
-  --content-surface-icon-color: #fff;
+  --content-surface-icon-color: var(--k-on-accent);
   --content-surface-icon-bg: linear-gradient(145deg, #2871c6, #0f62b7);
   --content-surface-icon-shadow: 0 18px 34px rgba(27, 94, 166, 0.24);
 }
@@ -258,7 +255,7 @@
   z-index: 1;
   --content-surface-icon-size: 56px;
   --content-surface-icon-radius: var(--radius-sm);
-  --content-surface-icon-color: #fff;
+  --content-surface-icon-color: var(--k-on-accent);
   --content-surface-icon-bg: rgba(11, 51, 93, 0.16);
   --content-surface-icon-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
   --content-surface-icon-svg-size: 24px;
@@ -296,7 +293,6 @@
     --content-surface-icon-size: 64px;
   }
 }
-
 
 /* Content side lists
    Shared anatomy for compact side-panel lists/cards used inside content surfaces.

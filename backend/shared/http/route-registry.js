@@ -24,23 +24,26 @@ const ROUTES = Object.freeze([
 
   // Orders.
   route('orders.list', 'GET', '/orders', 'orders', 'listOrders', ['client', 'professional', 'support', 'admin'], 'order_participant_or_support', false, false),
-  route('orders.create', 'POST', '/orders', 'orders', 'createOrder', ['client'], 'order_client', true, true),
+  route('orders.create', 'POST', '/orders', 'orders', 'createOrder', ['client', 'professional'], 'order_client', true, true, false, true),
   route('orders.get', 'GET', '/orders/:id', 'orders', 'getOrder', ['client', 'professional', 'support', 'admin'], 'order_participant_or_support', false, false),
-  route('orders.accept', 'POST', '/orders/:id/accept', 'orders', 'acceptOrder', ['professional'], 'order_professional', true, true),
-  route('orders.decline', 'POST', '/orders/:id/decline', 'orders', 'declineOrder', ['professional'], 'order_professional', true, true),
-  route('orders.quote', 'POST', '/orders/:id/quote', 'orders', 'sendQuote', ['professional'], 'order_professional', true, true),
-  route('orders.charge', 'POST', '/orders/:id/charge', 'orders', 'sendCharge', ['professional'], 'order_professional', true, true),
-  route('orders.start', 'POST', '/orders/:id/start', 'orders', 'startOrder', ['professional'], 'order_professional', true, true),
-  route('orders.complete', 'POST', '/orders/:id/complete', 'orders', 'completeOrder', ['professional'], 'order_professional', true, true),
-  route('orders.updateStatus', 'POST', '/orders/:id/status', 'orders', 'updateOrderStatus', ['support', 'admin'], 'internal_operator', true, true, true),
+  route('orders.accept', 'POST', '/orders/:id/accept', 'orders', 'acceptOrder', ['professional'], 'order_professional', true, true, false, true),
+  route('orders.decline', 'POST', '/orders/:id/decline', 'orders', 'declineOrder', ['client', 'professional'], 'order_participant', true, true, false, true),
+  route('orders.removeFromList', 'POST', '/orders/:id/remove-from-list', 'orders', 'removeOrderFromList', ['client', 'professional'], 'order_participant', true, true, false, true),
+  route('orders.quote', 'POST', '/orders/:id/quote', 'orders', 'sendQuote', ['professional'], 'order_professional', true, true, false, true),
+  route('orders.approveProposal', 'POST', '/orders/:id/proposal/approve', 'orders', 'approveOrderProposal', ['client'], 'order_client', true, true, false, true),
+  route('orders.charge', 'POST', '/orders/:id/charge', 'orders', 'sendCharge', ['professional'], 'order_professional', true, true, false, true),
+  route('orders.start', 'POST', '/orders/:id/start', 'orders', 'startOrder', ['professional'], 'order_professional', true, true, false, true),
+  route('orders.complete', 'POST', '/orders/:id/complete', 'orders', 'completeOrder', ['professional'], 'order_professional', true, true, false, true),
+  route('orders.updateStatus', 'POST', '/orders/:id/status', 'orders', 'updateOrderStatus', ['support', 'admin'], 'internal_operator', true, true, true, true),
 
   // Conversations and messages.
   route('conversations.list', 'GET', '/conversations', 'messaging', 'listConversations', ['client', 'professional', 'support', 'admin'], 'conversation_participant_or_support', false, false),
   route('conversations.get', 'GET', '/conversations/:id', 'messaging', 'getConversation', ['client', 'professional', 'support', 'admin'], 'conversation_participant_or_support', false, false),
-  route('conversations.createForOrder', 'POST', '/orders/:id/conversation', 'messaging', 'createConversationForOrder', ['client', 'professional', 'support', 'admin'], 'order_participant_or_support', true, true),
-  route('conversations.updateOrder', 'POST', '/conversations/:id/order', 'messaging', 'updateConversationOrder', ['client', 'professional', 'support', 'admin'], 'conversation_participant_or_support', true, true),
-  route('messages.send', 'POST', '/conversations/:id/messages', 'messaging', 'sendMessage', ['client', 'professional', 'support', 'admin'], 'conversation_participant_or_support', false, false),
-  route('messages.markRead', 'POST', '/conversations/:id/read', 'messaging', 'markConversationRead', ['client', 'professional', 'support', 'admin'], 'conversation_participant_or_support', false, false),
+  route('conversations.createForOrder', 'POST', '/orders/:id/conversation', 'messaging', 'createConversationForOrder', ['client', 'professional', 'support', 'admin'], 'order_participant_or_support', true, true, false, true),
+  route('conversations.updateOrder', 'POST', '/conversations/:id/order', 'messaging', 'updateConversationOrder', ['client', 'professional', 'support', 'admin'], 'conversation_participant_or_support', true, true, false, true),
+  route('messages.send', 'POST', '/conversations/:id/messages', 'messaging', 'sendMessage', ['client', 'professional', 'support', 'admin'], 'conversation_participant_or_support', true, true, false, true),
+  route('messages.remove', 'POST', '/conversations/:id/messages/remove', 'messaging', 'removeMessage', ['client', 'professional', 'support', 'admin'], 'conversation_participant_or_support', true, true, false, true),
+  route('messages.markRead', 'POST', '/conversations/:id/read', 'messaging', 'markConversationRead', ['client', 'professional', 'support', 'admin'], 'conversation_participant_or_support', true, true, false, true),
 
   // Notifications.
   route('notifications.list', 'GET', '/notifications', 'notifications', 'listNotifications', ['client', 'professional', 'support', 'admin'], 'notification_owner', false, false),
@@ -68,14 +71,14 @@ const ROUTES = Object.freeze([
   route('disputes.list', 'GET', '/disputes', 'wallet', 'listDisputes', ['client', 'professional', 'support', 'admin'], 'dispute_participant_or_support', false, false),
   route('disputes.open', 'POST', '/disputes', 'wallet', 'openDispute', ['client'], 'order_client', true, true),
   route('disputes.respond', 'POST', '/disputes/:id/respond', 'wallet', 'respondDispute', ['professional'], 'dispute_professional', true, true),
-  route('disputes.release', 'POST', '/admin/disputes/:id/release', 'admin', 'releaseDispute', ['support', 'admin'], 'internal_operator', true, true, true),
-  route('disputes.refund', 'POST', '/admin/disputes/:id/refund', 'admin', 'refundDispute', ['support', 'admin'], 'internal_operator', true, true, true),
+  route('disputes.release', 'POST', '/admin/disputes/:id/release', 'admin', 'releaseDispute', ['admin'], 'internal_operator', true, true, true),
+  route('disputes.refund', 'POST', '/admin/disputes/:id/refund', 'admin', 'refundDispute', ['admin'], 'internal_operator', true, true, true),
   route('receipts.list', 'GET', '/receipts', 'wallet', 'listReceipts', ['client', 'professional', 'support', 'admin'], 'receipt_owner_or_support', false, false),
   route('receipts.get', 'GET', '/receipts/:id', 'wallet', 'getReceipt', ['client', 'professional', 'support', 'admin'], 'receipt_owner_or_support', false, false),
   route('auditEvents.list', 'GET', '/admin/audit-events', 'admin', 'listAuditEvents', ['support', 'admin'], 'internal_operator', false, false, true)
 ]);
 
-function route(name, method, path, module, handler, allowedRoles, scope, idempotencyRequired, auditRequired, serviceRoleRequired) {
+function route(name, method, path, module, handler, allowedRoles, scope, idempotencyRequired, auditRequired, serviceRoleRequired, requestFreshnessRequired) {
   return Object.freeze({
     name,
     method,
@@ -87,6 +90,7 @@ function route(name, method, path, module, handler, allowedRoles, scope, idempot
     idempotencyRequired: Boolean(idempotencyRequired),
     auditRequired: Boolean(auditRequired),
     serviceRoleRequired: Boolean(serviceRoleRequired),
+    requestFreshnessRequired: Boolean(requestFreshnessRequired),
     authorizationGate: 'backend_route_guard',
     rlsValidationRequired: true
   });

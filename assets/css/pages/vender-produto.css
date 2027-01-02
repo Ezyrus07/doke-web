@@ -1,0 +1,27 @@
+/* Vender produto: só o que a página tem a mais que o Anunciar serviço (opções, entrega e fotos). */
+.product-form__mode { display: flex; gap: 8px; margin-block-end: 16px; }
+.product-form__mode[hidden] { display: none; }
+/* Os blocos têm display próprio, que venceria o atributo hidden. */
+[data-sale-only][hidden], [data-rent-only][hidden] { display: none; }
+.product-form__variants { display: grid; gap: 12px; }
+.product-form__variant { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)) auto; align-items: end; gap: 12px; }
+.product-form__variant:only-child .product-form__remove { display: none; }
+.product-form__add { justify-self: start; }
+.product-form__ways { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.product-form__check { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.product-form__photos { display: flex; flex-wrap: wrap; gap: 12px; }
+.product-form__photos:empty { display: none; }
+.product-form__photo { display: grid; gap: 4px; justify-items: center; margin: 0; }
+.product-form__photo img { width: 112px; height: 112px; object-fit: cover; border-radius: 12px; }
+.product-form__status { margin: 0; padding-inline: clamp(18px, 2.4vw, 32px); color: var(--color-heading); font-weight: 700; }
+.product-preview { display: grid; gap: 16px; min-width: 0; }
+.product-form__status:empty { display: none; }
+.product-form__review { margin: 0; padding: 12px 14px; border-radius: 12px; background: #fff4dc; color: #6b4300; font-weight: 600; overflow-wrap: anywhere; }
+.product-form__review[hidden] { display: none; }
+.product-form__hint { margin: 0; color: var(--color-text-muted); }
+.product-form__hint[hidden] { display: none; }
+@media (max-width: 620px) {
+  .product-form__variant { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .product-form__variant > :first-child, .product-form__remove { grid-column: 1 / -1; }
+  .product-form__remove { justify-self: end; }
+}

@@ -9,15 +9,15 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
 const flows = [
   { name: 'solicitar-transferencia', url: 'carteira.html', opener: async (page) => page.locator('[data-wallet-withdraw-modal]').evaluate(el => { el.hidden = false; }) , surface: '.wallet-modal__card' },
   { name: 'solicitar-orcamento', url: 'detalhe-anuncio.html', opener: async (page) => page.locator('[data-budget-modal]').evaluate(el => { el.hidden = false; }) , surface: '.detail-modal__card' },
-  { name: 'adicionar-endereco', url: 'index.html', opener: async (page) => page.locator('[data-home-address-modal]').evaluate(el => { if (!el.open) el.showModal(); }) , surface: '.home-address-modal__dialog' },
-  { name: 'enderecos-salvos-localizacao', url: 'index.html', opener: async (page) => page.locator('[data-ui-modal]').evaluate(el => { el.hidden = false; }) , surface: '.ui-modal__dialog' },
+  { name: 'adicionar-endereco', url: 'inicio.html', opener: async (page) => page.locator('[data-home-address-modal]').evaluate(el => { if (!el.open) el.showModal(); }) , surface: '.home-address-modal__dialog' },
+  { name: 'enderecos-salvos-localizacao', url: 'inicio.html', opener: async (page) => page.locator('[data-ui-modal]').evaluate(el => { el.hidden = false; }) , surface: '.ui-modal__dialog' },
   { name: 'nova-cobranca', url: 'mensagens.html', opener: async (page) => page.locator('[data-charge-modal]').evaluate(el => { if (!el.open) el.showModal(); }) , surface: '.charge-modal__surface' },
   { name: 'criar-comunidade', url: 'comunidade.html', opener: async (page) => page.locator('[data-community-create-modal]').evaluate(el => { el.hidden = false; el.removeAttribute('aria-hidden'); }) , surface: '[data-community-create-modal] .community-action-modal__dialog' },
   { name: 'entrar-por-codigo', url: 'comunidade.html', opener: async (page) => page.locator('[data-community-code-modal]').evaluate(el => { el.hidden = false; el.removeAttribute('aria-hidden'); }) , surface: '[data-community-code-modal] .community-action-modal__dialog' },
   { name: 'resumo-pedido', url: 'pedidos.html', opener: async (page) => page.locator('[data-orders-panel="details"]').evaluate(el => { el.hidden = false; }) , surface: '[data-orders-panel="details"]', sidepanel: true },
   { name: 'filtros-resultados', url: 'resultados.html', opener: async (page) => page.evaluate(() => document.body.classList.add('results-filters-open')) , surface: '.results-filters .results-panel', mobileOnly: true },
-  { name: 'card-antes-depois', url: 'index.html', opener: async (page) => page.locator('[data-before-after-preview]').evaluate(el => { el.hidden = false; el.removeAttribute('aria-hidden'); }) , surface: '.before-after-preview__dialog' },
-  { name: 'card-workers-video', url: 'index.html', opener: async (page) => page.locator('[data-worker-preview]').evaluate(el => { el.hidden = false; el.removeAttribute('aria-hidden'); }) , surface: '.worker-preview__stage' }
+  { name: 'card-antes-depois', url: 'inicio.html', opener: async (page) => page.locator('[data-before-after-preview]').evaluate(el => { el.hidden = false; el.removeAttribute('aria-hidden'); }) , surface: '.before-after-preview__dialog' },
+  { name: 'card-workers-video', url: 'inicio.html', opener: async (page) => page.locator('[data-worker-preview]').evaluate(el => { el.hidden = false; el.removeAttribute('aria-hidden'); }) , surface: '.worker-preview__stage' }
 ];
 
 const viewports = [

@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.resolve(__dirname, '..');
-const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
+const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8').replace(/\r\n/g, '\n');
 const migration = [
   read('supabase/migrations/076_order_operational_post_incident_schema.sql'),
   read('supabase/migrations/077_order_operational_incident_cycle_projection.sql'),

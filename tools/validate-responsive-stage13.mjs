@@ -17,7 +17,7 @@ import path from 'node:path';
 
 const rootDir = process.cwd();
 const pages = [
-  'index.html',
+  'inicio.html',
   'resultados.html',
   'perfil.html',
   'comunidade.html',

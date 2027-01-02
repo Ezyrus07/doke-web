@@ -1,0 +1,72 @@
+/* Barra "Respondendo a…" acima do campo de mensagem e destaque da mensagem respondida.
+ * Padrão único de Mensagens e Comunidade. */
+.doke-reply-bar {
+  position: relative;
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-inline-size: 0;
+  padding: 10px 8px 10px 18px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--k-radius-card);
+  background: var(--color-primary-soft);
+  box-shadow: none;
+}
+
+.doke-reply-bar[hidden] {
+  display: none;
+}
+
+.doke-reply-bar::before {
+  content: "";
+  position: absolute;
+  inset-block: 8px;
+  inset-inline-start: 8px;
+  inline-size: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+}
+
+.doke-reply-bar__content {
+  flex: 1 1 auto;
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.doke-reply-bar__title,
+.doke-reply-bar__text {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.doke-reply-bar__title {
+  color: var(--color-primary-strong);
+  font-size: var(--k-text-small);
+  font-weight: var(--k-bold);
+  line-height: 1.3;
+}
+
+.doke-reply-bar__text {
+  color: var(--doke-text-secondary, #52606d);
+  font-size: var(--k-text-small);
+  line-height: 1.35;
+}
+
+.doke-reply-bar__text:empty {
+  display: none;
+}
+
+.doke-reply-bar__close {
+  flex: none;
+}
+
+/* A mensagem que está sendo respondida fica marcada até o envio ou o cancelamento. */
+.message-row.is-reply-target .message-bubble {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}

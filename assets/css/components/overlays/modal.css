@@ -24,12 +24,12 @@
 :where(.doke-modal__surface, .doke-overlay__surface, [data-modal-surface]) {
   position: relative;
   width: min(var(--doke-modal-width, 640px), 100%);
-  max-height: min(720px, calc(100dvh - 48px));
+  max-height: min(720px, calc(var(--doke-visible-height, 100dvh) - 48px));
   overflow: auto;
   box-sizing: border-box;
   border: 0;
   border-radius: var(--doke-modal-radius, var(--radius-modal, var(--radius-xl)));
-  background: var(--modal-surface-bg, var(--doke-surface, #fff));
+  background: var(--modal-surface-bg, var(--doke-surface, var(--k-surface)));
   box-shadow: var(--modal-surface-shadow, var(--doke-modal-shadow, 0 28px 80px rgba(7, 29, 58, 0.24)));
   scrollbar-gutter: stable;
 }
@@ -61,15 +61,15 @@
   flex: 0 0 auto;
   border: 0;
   border-radius: var(--radius-control, var(--radius-pill));
-  background: var(--modal-close-bg, var(--doke-surface-soft, #f4f8fc));
+  background: var(--modal-close-bg, var(--doke-surface-soft, var(--k-surface-soft)));
   color: var(--doke-ink, #071d3a);
   font: inherit;
   font-weight: 800;
   cursor: pointer;
 }
 
-:where(.doke-modal__close:hover, .doke-close-button:hover, [data-modal-close]:hover) {
-  transform: var(--doke-interaction-lift-control);
+:where(.doke-modal__close, .doke-close-button, [data-modal-close]):where(:not(:disabled, [aria-disabled="true"])):where(:hover) {
+  transform: none;
 }
 
 :where(.doke-modal__close:focus-visible, .doke-close-button:focus-visible, [data-modal-close]:focus-visible) {
@@ -109,7 +109,7 @@
 
   :where(.doke-modal__surface, .doke-overlay__surface, [data-modal-surface]) {
     width: 100%;
-    max-height: calc(100dvh - 24px);
+    max-height: calc(var(--doke-visible-height, 100dvh) - 24px);
     border-radius: var(--radius-lg);
   }
 }

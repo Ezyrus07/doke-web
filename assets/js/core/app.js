@@ -1,4 +1,65 @@
 /* Global shell interactions: sidebar, theme, auth avatar/profile menu and internal routing. */
+const CHAT_FIELD = '[data-messages-composer-input], [data-community-composer-input]';
+// O campo de mensagem cresce com o texto; o limite está no CSS. Conversa bloqueada é um aviso de uma linha.
+const growChatField = (field) => {
+  if (field.closest('.is-locked')) return;
+  const list = field.closest('.messages-thread, .community-room-thread')?.querySelector('.messages-thread__body, .community-room-thread__body');
+  const atEnd = list && list.scrollHeight - list.scrollTop - list.clientHeight < 80;
+  field.style.height = 'auto';
+  field.style.height = field.scrollHeight + 'px';
+  if (atEnd) list.scrollTop = list.scrollHeight;
+};
+document.addEventListener('input', (event) => {
+  if (event.target.matches?.(CHAT_FIELD)) growChatField(event.target);
+});
+// O envio limpa pelo reset do formulário, que só esvazia o campo depois do evento.
+document.addEventListener('reset', (event) => {
+  const field = event.target.querySelector?.(CHAT_FIELD);
+  if (field) setTimeout(() => { field.style.height = ''; });
+}, true);
+// Com o teclado do celular aberto, a página não encolhe: janelas e conversas usam o espaço que sobrou acima dele.
+if (window.visualViewport) {
+  const view = window.visualViewport;
+  let typingInChat = false;
+  const syncVisibleArea = () => {
+    const style = document.documentElement.style;
+    const typing = view.scale < 1.05 && window.innerHeight - view.height > 120;
+    // Quem estava no fim da conversa continua vendo as últimas mensagens.
+    const atEnd = Array.from(document.querySelectorAll('.messages-thread__body, .community-room-thread__body'))
+      .filter((list) => list.scrollHeight - list.scrollTop - list.clientHeight < 80);
+    // O iPhone empurra a página para mostrar o campo e não a devolve: a conversa já cabe acima do teclado.
+    const inChat = typing && Boolean(document.activeElement?.matches?.(CHAT_FIELD));
+    if ((inChat || (typingInChat && !typing)) && (window.scrollY || view.offsetTop)) window.scrollTo({ top: 0, behavior: 'instant' });
+    typingInChat = inChat;
+    document.documentElement.toggleAttribute('data-doke-typing', typing);
+    if (typing) {
+      style.setProperty('--doke-visible-height', Math.round(view.height) + 'px');
+      style.setProperty('--doke-visible-top', Math.round(view.offsetTop) + 'px');
+    } else {
+      style.removeProperty('--doke-visible-height');
+      style.removeProperty('--doke-visible-top');
+    }
+    atEnd.forEach((list) => { list.scrollTop = list.scrollHeight; });
+  };
+  view.addEventListener('resize', syncVisibleArea, { passive: true });
+  view.addEventListener('scroll', syncVisibleArea, { passive: true });
+  // Nem sempre o iPhone avisa a área quando o teclado fecha.
+  document.addEventListener('focusout', (event) => {
+    if (event.target.matches?.(CHAT_FIELD)) setTimeout(syncVisibleArea, 350);
+  });
+}
+// Ajuste de foto e capa: vale em qualquer página, também depois da navegação interna.
+if (!document.querySelector('script[src*="components/image-crop.js"]')) {
+  const cropScript = document.createElement('script');
+  cropScript.src = 'assets/js/components/image-crop.js?v=20261230-inicio-70';
+  document.head.appendChild(cropScript);
+}
+// Salvamento automático de orçamento e de edição de perfil.
+if (!document.querySelector('script[src*="components/form-autosave.js"]')) {
+  const autosaveScript = document.createElement('script');
+  autosaveScript.src = 'assets/js/components/form-autosave.js?v=20261229-estoque-v1';
+  document.head.appendChild(autosaveScript);
+}
 const body = document.body;
 const navigationLifecycle = window.DokeNavigationLifecycle || window.Doke?.navigationLifecycle || null;
 try {
@@ -58,9 +119,6 @@ const ensureInstantRouteStyle = () => {
 };
 ensureInstantRouteStyle();
 const SIDEBAR_STORAGE_KEY = "doke.sidebar.collapsed";
-const SIDEBAR_QUICK_ALERT_DURATION_MS = 1120;
-const SIDEBAR_QUICK_NOTICE_STAGGER_MS = 3040;
-const SIDEBAR_QUICK_ALERT_STAGGER_MS = 180;
 const SIDEBAR_COLLAPSED_HTML_CLASS = "doke-sidebar-collapsed";
 const SIDEBAR_EXPANDED_HTML_CLASS = "doke-sidebar-expanded";
 const SIDEBAR_STATE_READY_HTML_CLASS = "doke-shell-state-ready";
@@ -79,7 +137,7 @@ const NAVIGATION_REGISTRY = window.DokeNavigationRegistry || null;
 
 const normalizeIdentityText = (value) => String(value || "").replace(/\s+/g, " ").trim();
 
-const initialsFromIdentityName = (value, fallback = "DK") => {
+const initialsFromIdentityName = (value, fallback = "K") => {
   const parts = normalizeIdentityText(value).split(" ").filter(Boolean);
   if (!parts.length) return fallback;
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
@@ -108,8 +166,8 @@ const getSavedProfessionalIdentity = () => {
   return {
     name,
     baseCity,
-    handle: normalizeIdentityText(profile.handle || user.handle) || handleFromIdentityName(name || "Doke Pro"),
-    initials: normalizeIdentityText(profile.initials || user.initials) || initialsFromIdentityName(name || "Doke Pro", "DP")
+    handle: normalizeIdentityText(profile.handle || user.handle) || handleFromIdentityName(name || "Kontrat Pro"),
+    initials: normalizeIdentityText(profile.initials || user.initials) || initialsFromIdentityName(name)
   };
 };
 
@@ -118,7 +176,7 @@ const shouldUseProfessionalIdentitySurface = () => {
   const role = String(user?.role || user?.type || "").trim().toLowerCase();
   if (role === "professional") return true;
 
-  const page = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
+  const page = (window.location.pathname.split("/").pop() || "inicio.html").toLowerCase();
   return page === "perfil-profissional.html";
 };
 
@@ -126,59 +184,30 @@ const syncProfessionalSettingsIdentity = () => {
   const identity = getSavedProfessionalIdentity();
   if (!identity || !shouldUseProfessionalIdentitySurface()) return;
 
-  const displayName = identity.name;
+  // O @ só quando existe de verdade: o inventado a partir do nome não aparece.
+  const user = getCurrentSessionUser();
+  const handle = normalizeIdentityText(user?.profile?.handle || user?.handle);
+  const displayName = handle ? "@" + handle : identity.name;
   const baseCity = identity.baseCity;
-  const handle = identity.handle;
-  const initials = identity.initials;
+
 
   if (displayName) {
     document.querySelectorAll(".home-side-meta__identity strong, [data-user-name]").forEach((node) => {
       node.textContent = displayName;
       node.setAttribute("title", displayName);
     });
-
-    document.querySelectorAll(".profile-dropdown__header").forEach((node) => {
-      node.textContent = `@${handle}`;
-    });
   }
 
   document.querySelectorAll(".home-side-meta__identity span, [data-user-role]").forEach((node) => {
     node.textContent = baseCity || "Profissional";
   });
-
-  const page = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
-  if (page !== "perfil-profissional.html" && page !== "perfil.html") return;
-
-  const profileName = document.querySelector("#profile-title, [data-profile-name]");
-  if (profileName && displayName) profileName.textContent = displayName;
-
-  const profileMeta = document.querySelector(".profile-heading__meta, [data-profile-username]");
-  if (profileMeta && displayName) {
-    profileMeta.textContent = `@${handle}${baseCity ? ` · ${baseCity}` : ""}`;
-  }
-
-  const profileAvatar = document.querySelector(".profile-avatar span, [data-profile-avatar]");
-  if (profileAvatar && initials) profileAvatar.textContent = initials;
-
-  const profileAvatarWrap = document.querySelector(".profile-avatar");
-  if (profileAvatarWrap && displayName) profileAvatarWrap.setAttribute("aria-label", `Avatar de ${displayName}`);
-
-  document.querySelectorAll("[data-professional-name]").forEach((node) => {
-    if (displayName) node.setAttribute("data-professional-name", displayName);
-  });
-
-  if (displayName) document.title = document.title.replace(/^[^|]+/, displayName + " ");
 };
 
 const REGISTERED_INTERNAL_VIEW_PATHS = Array.isArray(NAVIGATION_REGISTRY?.getInternalPaths?.()) ? NAVIGATION_REGISTRY.getInternalPaths() : [];
-const INTERNAL_VIEW_PATHS = new Set([...REGISTERED_INTERNAL_VIEW_PATHS, "/index.html", "/resultados.html", "/detalhe-anuncio.html", "/pedidos.html", "/mensagens.html", "/notificacoes.html", "/novidades.html", "/ajuda.html", "/carteira.html", "/admin.html", "/comunidade.html", "/comunidade-interna.html", "/pagamento-profissional.html", "/orcamento.html", "/avaliacao-profissional.html", "/anunciar-servico.html", "/meu-perfil.html", "/perfil-cliente.html", "/perfil-profissional.html", INTERNAL_PROFILE_PATH, "/configuracoes.html", "/tornar-profissional.html", "/verificacao-profissional.html", "/"]);
+const INTERNAL_VIEW_PATHS = new Set([...REGISTERED_INTERNAL_VIEW_PATHS, "/inicio.html", "/resultados.html", "/detalhe-anuncio.html", "/pedidos.html", "/mensagens.html", "/notificacoes.html", "/novidades.html", "/ia.html", "/ajuda.html", "/carteira.html", "/admin.html", "/comunidade.html", "/comunidade-interna.html", "/pagamento-profissional.html", "/orcamento.html", "/anunciar-servico.html", "/meu-perfil.html", "/perfil-cliente.html", "/perfil-profissional.html", INTERNAL_PROFILE_PATH, "/configuracoes.html", "/tornar-profissional.html", "/verificacao-profissional.html", "/"]);
 const MESSAGES_VIEW_PATH = "/mensagens.html";
-const SIDEBAR_PRIMARY_VIEWS = ["/index.html", "/pedidos.html", "/notificacoes.html", "/comunidade.html", INTERNAL_PROFILE_PATH, "/configuracoes.html"];
+const SIDEBAR_PRIMARY_VIEWS = ["/inicio.html", "/pedidos.html", "/notificacoes.html", "/comunidade.html", INTERNAL_PROFILE_PATH, "/configuracoes.html"];
 let sidebarViewsHinted = false;
-let sidebarQuickCountsSnapshot = null;
-let sidebarQuickPrioritySignature = null;
-const sidebarQuickAlertTimers = new Map();
-const sidebarQuickTransitionTimers = new Map();
 const isTabletLandscapeSidebarViewport = () => false;
 const isMobileSidebarViewport = () => window.innerWidth < 1200;
 const isTabletSidebarViewport = () => false;
@@ -241,7 +270,9 @@ const syncSidebarCollapsedState = () => {
     root.style.setProperty("--doke-home-sidebar-width", width);
   };
 
+  const brandEmblem = document.querySelector("[data-sidebar-brand-emblem]");
   if (isMobileSidebarViewport()) {
+    if (brandEmblem) brandEmblem.hidden = true;
     body.classList.remove("sidebar-collapsed");
     root.classList.remove(SIDEBAR_COLLAPSED_HTML_CLASS);
     root.classList.add(SIDEBAR_EXPANDED_HTML_CLASS, SIDEBAR_STATE_READY_HTML_CLASS);
@@ -253,6 +284,7 @@ const syncSidebarCollapsedState = () => {
   const isCollapsed = !isTabletSidebar && readStoredSidebarCollapsed();
   const sidebarWidth = isCollapsed ? "92px" : "240px";
   body.classList.toggle("sidebar-collapsed", isCollapsed);
+  if (brandEmblem) brandEmblem.hidden = !isCollapsed;
   root.classList.toggle(SIDEBAR_COLLAPSED_HTML_CLASS, isCollapsed);
   root.classList.toggle(SIDEBAR_EXPANDED_HTML_CLASS, !isCollapsed);
   root.classList.add(SIDEBAR_STATE_READY_HTML_CLASS);
@@ -267,7 +299,7 @@ const authService = window.DokeAuth || null;
 
 const getCurrentPath = (value = window.location.pathname) => {
   const url = new URL(value, window.location.origin);
-  return url.pathname === "/" ? "/index.html" : url.pathname;
+  return url.pathname === "/" ? "/inicio.html" : url.pathname;
 };
 
 const isInternalViewUrl = (href) => {
@@ -326,44 +358,37 @@ const SHARED_SIDEBAR_MARKUP = `
     </svg>
   </button>
 
+  <img class="sidebar__brand-emblem" src="assets/img/kontrat-emblem.png" width="36" height="36" alt="Kontrat" data-sidebar-brand-emblem hidden>
   <div class="sidebar__brand" data-sidebar-brand>
-    <div class="brand-logo" aria-label="Doke" data-sidebar-brand-logo>
-      <img src="assets/img/doke-logo-lockup.png" alt="Doke" />
-    </div>
-    <div class="sidebar__quick-chip" data-sidebar-quick-chip hidden aria-label="Prioridade profissional">
-      <a class="sidebar__quick-priority" href="perfil-profissional.html" data-sidebar-quick-priority data-sidebar-quick-target="profile" aria-live="polite">
-        <span class="sidebar__quick-priority-icon sidebar__quick-priority-icon--orders" data-sidebar-quick-priority-icon="orders" hidden aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 5.5h10"></path><path d="M7 9.5h10"></path><path d="M7 13.5h6"></path><path d="M5 4h14v16H5z"></path></svg></span>
-        <span class="sidebar__quick-priority-icon sidebar__quick-priority-icon--messages" data-sidebar-quick-priority-icon="messages" hidden aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16v10H8l-4 4V6z"></path><path d="M8 10h8"></path><path d="M8 13h5"></path></svg></span>
-        <span class="sidebar__quick-priority-icon sidebar__quick-priority-icon--notifications" data-sidebar-quick-priority-icon="notifications" hidden aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4.5a4.8 4.8 0 0 0-4.8 4.8v2.6c0 1.4-.4 2.7-1.2 3.8h12c-.8-1.1-1.2-2.4-1.2-3.8V9.3A4.8 4.8 0 0 0 12 4.5z"></path><path d="M9.5 18a2.5 2.5 0 0 0 5 0"></path></svg></span>
-        <span class="sidebar__quick-priority-icon sidebar__quick-priority-icon--profile" data-sidebar-quick-priority-icon="profile" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"></path><path d="M4.8 20c1.1-3.4 3.6-5.2 7.2-5.2s6.1 1.8 7.2 5.2"></path></svg></span>
-        <span class="sidebar__quick-priority-copy">
-          <span class="sidebar__quick-priority-kicker" data-sidebar-quick-priority-kicker>Ação recomendada</span>
-          <strong data-sidebar-quick-priority-title>Complete seu perfil</strong>
-          <span data-sidebar-quick-priority-summary>Receba mais pedidos</span>
-        </span>
-        <span class="sidebar__quick-priority-action" data-sidebar-quick-priority-action aria-hidden="true">Completar</span>
-      </a>
+    <div class="brand-logo" aria-label="Kontrat" data-sidebar-brand-logo>
+      <img src="assets/img/kontrat-logo-lockup.png" alt="Kontrat" />
     </div>
   </div>
 
   <div class="sidebar__group">
     <div class="sidebar__label">Principal</div>
-    <a class="nav-link nav-link--home" href="index.html">
+    <a class="nav-link nav-link--home" href="inicio.html">
       <span class="nav-link__start">
-        <span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5.5 9.5V20h13V9.5"></path></svg></span>
+        <span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path></svg></span>
         <span>Início</span>
+      </span>
+    </a>
+    <a class="nav-link nav-link--products" href="produtos.html">
+      <span class="nav-link__start">
+        <span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg></span>
+        <span>Produtos</span>
       </span>
     </a>
     <a class="nav-link nav-link--orders" href="pedidos.html">
       <span class="nav-link__start">
-        <span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 5.5h10"></path><path d="M7 9.5h10"></path><path d="M7 13.5h6"></path><path d="M5 4h14v16H5z"></path></svg></span>
+        <span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg></span>
         <span>Pedidos</span>
       </span>
       <span class="nav-link__count" data-sidebar-orders-count hidden>0</span>
     </a>
     <a class="nav-link nav-link--messages" href="mensagens.html">
       <span class="nav-link__start">
-        <span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16v10H8l-4 4V6z"></path><path d="M8 10h8"></path><path d="M8 13h5"></path></svg></span>
+        <span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"></path><path d="M8 12h.01"></path><path d="M12 12h.01"></path><path d="M16 12h.01"></path></svg></span>
         <span>Mensagens</span>
       </span>
       <span class="nav-link__count" data-sidebar-messages-count hidden>0</span>
@@ -377,7 +402,7 @@ const SHARED_SIDEBAR_MARKUP = `
     </a>
     <a class="nav-link nav-link--communities" href="comunidade.html">
       <span class="nav-link__start">
-        <span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="10" r="2.5"></circle><circle cx="16" cy="9" r="2.5"></circle><path d="M3.5 18c.8-2.4 2.8-3.8 5.5-3.8S13.7 15.6 14.5 18"></path><path d="M12.5 18c.6-1.9 2.1-3.1 4.3-3.1 2 0 3.6 1.1 4.2 3.1"></path></svg></span>
+        <span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"></circle><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M22 21v-2a4 4 0 0 0-3-3.9"></path><path d="M16 3.1a4 4 0 0 1 0 7.8"></path></svg></span>
         <span>Comunidade</span>
       </span>
     </a>
@@ -386,16 +411,13 @@ const SHARED_SIDEBAR_MARKUP = `
   <div class="sidebar__group sidebar__group--account">
     <div class="sidebar__label">Conta</div>
     <a class="nav-link nav-link--profile" href="meu-perfil.html">
-      <span class="nav-link__start"><span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 19c1.2-3.2 3.7-4.8 7-4.8s5.8 1.6 7 4.8"></path></svg></span><span>Meu perfil</span></span>
-    </a>
-    <a class="nav-link nav-link--wallet" href="carteira.html">
-      <span class="nav-link__start"><span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.8" y="6.5" width="16.4" height="11" rx="2.4"></rect><path d="M6 9.5h12"></path><path d="M15.2 13.2h2"></path></svg></span><span>Carteira</span></span>
+      <span class="nav-link__start"><span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"></circle><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path></svg></span><span>Meu perfil</span></span>
     </a>
     <a class="nav-link nav-link--admin" href="admin.html" data-sidebar-admin-link hidden>
       <span class="nav-link__start"><span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5 18 6v5.2c0 4.4-2.6 7.3-6 9.3-3.4-2-6-4.9-6-9.3V6l6-2.5Z"></path><path d="M9 12h6"></path></svg></span><span>Admin</span></span>
     </a>
     <a class="nav-link nav-link--settings" href="configuracoes.html">
-      <span class="nav-link__start"><span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"></circle><path d="M12 3.8v2.1"></path><path d="M12 18.1v2.1"></path><path d="m18.2 5.8-1.5 1.5"></path><path d="m7.3 16.7-1.5 1.5"></path><path d="M20.2 12h-2.1"></path><path d="M5.9 12H3.8"></path><path d="m18.2 18.2-1.5-1.5"></path><path d="m7.3 7.3-1.5-1.5"></path></svg></span><span>Configurações</span></span>
+      <span class="nav-link__start"><span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg></span><span>Configurações</span></span>
     </a>
   </div>
 
@@ -405,11 +427,33 @@ const renderSharedSidebar = () => {
   const sidebar = document.querySelector('.app-shell > .sidebar');
   if (!sidebar) return;
   ensureShellChromeContracts();
-  if (sidebar.dataset.shellRendered === 'true') return;
+  const adminWorkspace = document.querySelector('[data-app-header].app-header--admin') !== null;
+  const workspace = adminWorkspace ? 'admin' : 'marketplace';
+  if (sidebar.dataset.shellRendered === 'true' && sidebar.dataset.shellWorkspace === workspace) return;
   sidebar.innerHTML = SHARED_SIDEBAR_MARKUP;
+  sidebar.dataset.shellWorkspace = workspace;
+  if (adminWorkspace) {
+    const group = sidebar.querySelector('.sidebar__group--account');
+    const panel = group.querySelector('[data-sidebar-admin-link]');
+    panel.removeAttribute('data-sidebar-admin-link');
+    panel.hidden = false;
+    panel.querySelector('.nav-link__start > span:last-child').textContent = 'Painel Admin';
+
+    const operations = panel.cloneNode(true);
+    operations.classList.replace('nav-link--admin', 'nav-link--admin-operations');
+    operations.href = 'admin-pedidos-operacao.html';
+    operations.querySelector('.nav-link__start > span:last-child').textContent = 'Operação de pedidos';
+
+    const label = group.querySelector('.sidebar__label');
+    label.textContent = 'Administração';
+    group.replaceChildren(label, panel, operations);
+    sidebar.querySelectorAll('.sidebar__group:not(.sidebar__group--account)').forEach((node) => node.remove());
+  }
+  sidebar.querySelector("[data-sidebar-brand-emblem]").hidden = !document.body.classList.contains("sidebar-collapsed");
   sidebar.dataset.shellRendered = 'true';
   sidebar.setAttribute('data-internal-sidebar', 'true');
   syncSidebarAdminLink();
+  syncSidebarOrdersLink();
 };
 
 const safeReadLocalCollection = (key) => {
@@ -489,7 +533,7 @@ const syncOwnerProfileLinks = () => {
 };
 
 const syncProfessionalOwnerProfileRoute = () => {
-  const page = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  const page = (window.location.pathname.split('/').pop() || 'inicio.html').toLowerCase();
   if (page !== 'meu-perfil.html') return;
   const user = getCurrentSessionUser();
   const role = String(user?.role || user?.type || '').trim().toLowerCase();
@@ -514,7 +558,8 @@ const canUseAdminPanel = (user = getCurrentSessionUser()) => {
 };
 
 const syncSidebarAdminLink = () => {
-  const nodes = Array.from(document.querySelectorAll('[data-sidebar-admin-link], .nav-link--admin[href="admin.html"]'));
+  const nodes = Array.from(document.querySelectorAll('[data-sidebar-admin-link], .nav-link--admin[href="admin.html"]'))
+    .filter((node) => !node.closest('[data-shell-workspace="admin"]'));
   if (!nodes.length) return;
   const allowed = canUseAdminPanel();
   nodes.forEach((node) => {
@@ -527,6 +572,14 @@ const syncSidebarAdminLink = () => {
     node.removeAttribute('aria-hidden');
     node.removeAttribute('tabindex');
   });
+};
+
+// Quem vende abre Pedidos no que recebeu.
+const syncSidebarOrdersLink = () => {
+  const link = document.querySelector('.sidebar .nav-link--orders');
+  if (!link) return;
+  const seller = String(getCurrentSessionUser()?.role || '').trim().toLowerCase() === 'professional';
+  link.setAttribute('href', seller ? 'pedidos.html?aba=vendas' : 'pedidos.html');
 };
 
 const syncSidebarBadgeNode = (selector, count) => {
@@ -548,6 +601,7 @@ const getLocalUnreadMessageCount = () => {
   }).length;
 };
 
+// Um número só: o que a pessoa pediu e o que pediram a ela.
 const getLocalOpenOrdersCount = () => {
   const user = getCurrentSessionUser();
   const orders = safeReadLocalCollection('doke.orders.local.v1');
@@ -605,221 +659,75 @@ const getLocalUnreadNotificationsCount = () => {
   }).length;
 };
 
-const isProfessionalSessionUser = (user) => Boolean(String(user?.role || user?.type || '').toLowerCase() === 'professional');
-
-const SIDEBAR_QUICK_UPDATE_TYPES = ['orders', 'messages', 'notifications'];
-
-const isSidebarQuickType = (value) => SIDEBAR_QUICK_UPDATE_TYPES.includes(value);
-
-const SIDEBAR_QUICK_PRIORITY_CONFIG = {
-  orders: {
-    href: 'pedidos.html',
-    action: 'Ver pedido',
-    kicker: 'Prioridade agora',
-    title(count) {
-      return count === 1 ? 'Novo pedido recebido' : `${count} pedidos aguardando`;
-    },
-    summary(count) {
-      return count === 1 ? 'Responda rápido para aumentar sua chance.' : 'Responda os pedidos mais recentes primeiro.';
-    },
-  },
-  messages: {
-    href: 'mensagens.html',
-    action: 'Responder',
-    kicker: 'Cliente aguardando',
-    title(count) {
-      return count === 1 ? 'Mensagem não lida' : `${count} mensagens não lidas`;
-    },
-    summary(count) {
-      return count === 1 ? 'Uma conversa precisa da sua resposta.' : 'Priorize clientes que já chamaram você.';
-    },
-  },
-  notifications: {
-    href: 'notificacoes.html',
-    action: 'Ver agora',
-    kicker: 'Avisos pendentes',
-    title(count) {
-      return count === 1 ? 'Nova notificação' : `${count} notificações novas`;
-    },
-    summary() {
-      return 'Revise atualizações importantes da sua conta.';
-    },
-  },
-  profile: {
-    href: 'perfil-profissional.html',
-    action: 'Completar',
-    kicker: 'Ação recomendada',
-    title() {
-      return 'Complete seu perfil';
-    },
-    summary() {
-      return 'Perfis completos recebem mais pedidos.';
-    },
-  },
-};
-
-const resolveSidebarQuickPriority = (counts) => {
-  const normalized = cloneSidebarQuickCounts(counts);
-  if (normalized.orders > 0) return { type: 'orders', count: normalized.orders, ...SIDEBAR_QUICK_PRIORITY_CONFIG.orders };
-  if (normalized.messages > 0) return { type: 'messages', count: normalized.messages, ...SIDEBAR_QUICK_PRIORITY_CONFIG.messages };
-  if (normalized.notifications > 0) return { type: 'notifications', count: normalized.notifications, ...SIDEBAR_QUICK_PRIORITY_CONFIG.notifications };
-  return { type: 'profile', count: 0, ...SIDEBAR_QUICK_PRIORITY_CONFIG.profile };
-};
-
-const getSidebarQuickCounts = () => ({
-  orders: getLocalOpenOrdersCount(),
-  messages: getLocalUnreadMessageCount(),
-  notifications: getLocalUnreadNotificationsCount(),
-});
-
-const cloneSidebarQuickCounts = (counts) => ({
-  orders: Math.max(0, Number(counts?.orders) || 0),
-  messages: Math.max(0, Number(counts?.messages) || 0),
-  notifications: Math.max(0, Number(counts?.notifications) || 0),
-});
-
-const resetSidebarQuickAttentionNode = (node) => {
-  if (!node) return;
-  const timer = sidebarQuickAlertTimers.get(node);
-  if (timer) window.clearTimeout(timer);
-  sidebarQuickAlertTimers.delete(node);
-  node.classList.remove('is-updating', 'is-reacting');
-};
-
-const showSidebarQuickChipNotice = () => {
-  const chip = document.querySelector('[data-sidebar-quick-chip]');
-  if (!chip || chip.hidden) return;
-  resetSidebarQuickAttentionNode(chip);
-  chip.classList.add('is-reacting');
-  void chip.offsetWidth;
-  sidebarQuickAlertTimers.set(chip, window.setTimeout(() => {
-    chip.classList.remove('is-reacting');
-    sidebarQuickAlertTimers.delete(chip);
-  }, SIDEBAR_QUICK_ALERT_DURATION_MS));
-};
-
-const triggerSidebarQuickTargetAttention = (type, delay = 0) => {
-  window.setTimeout(() => {
-    document.querySelectorAll(`[data-sidebar-quick-target="${type}"]`).forEach((node) => {
-      resetSidebarQuickAttentionNode(node);
-      node.classList.add('is-updating');
-      void node.offsetWidth;
-      sidebarQuickAlertTimers.set(node, window.setTimeout(() => {
-        node.classList.remove('is-updating');
-        sidebarQuickAlertTimers.delete(node);
-      }, SIDEBAR_QUICK_ALERT_DURATION_MS));
-    });
-
-    document.querySelectorAll('[data-sidebar-quick-chip]:not([hidden])').forEach((surface) => {
-      resetSidebarQuickAttentionNode(surface);
-      surface.classList.add('is-reacting');
-      void surface.offsetWidth;
-      sidebarQuickAlertTimers.set(surface, window.setTimeout(() => {
-        surface.classList.remove('is-reacting');
-        sidebarQuickAlertTimers.delete(surface);
-      }, SIDEBAR_QUICK_ALERT_DURATION_MS));
-    });
-  }, delay);
-};
-
-const getSidebarQuickCountDeltas = (counts, shouldMount) => {
-  const nextCounts = cloneSidebarQuickCounts(counts);
-  if (!shouldMount) {
-    sidebarQuickCountsSnapshot = null;
-    return [];
-  }
-  if (!sidebarQuickCountsSnapshot) {
-    sidebarQuickCountsSnapshot = nextCounts;
-    return [];
-  }
-  const deltas = SIDEBAR_QUICK_UPDATE_TYPES.map((type) => ({
-    type,
-    delta: nextCounts[type] - (Number(sidebarQuickCountsSnapshot[type]) || 0),
-  })).filter((entry) => entry.delta > 0);
-  sidebarQuickCountsSnapshot = nextCounts;
-  return deltas;
-};
-
-const triggerSidebarQuickAttention = (deltas) => {
-  if (!Array.isArray(deltas) || !deltas.length) return;
-  deltas.forEach((entry, index) => {
-    triggerSidebarQuickTargetAttention(entry.type, index * SIDEBAR_QUICK_ALERT_STAGGER_MS);
-    window.setTimeout(showSidebarQuickChipNotice, index * SIDEBAR_QUICK_NOTICE_STAGGER_MS);
-  });
-};
-
-const triggerSidebarQuickPriorityTransition = (priorityCard, signature) => {
-  if (!priorityCard || sidebarQuickPrioritySignature === signature) return;
-  sidebarQuickPrioritySignature = signature;
-
-  const previousTimer = sidebarQuickTransitionTimers.get(priorityCard);
-  if (previousTimer) window.clearTimeout(previousTimer);
-
-  priorityCard.classList.remove('is-transitioning');
-  void priorityCard.offsetWidth;
-  priorityCard.classList.add('is-transitioning');
-
-  sidebarQuickTransitionTimers.set(priorityCard, window.setTimeout(() => {
-    priorityCard.classList.remove('is-transitioning');
-    sidebarQuickTransitionTimers.delete(priorityCard);
-  }, 260));
-};
-
-const syncSidebarQuickPanel = () => {
-  const chip = document.querySelector('[data-sidebar-quick-chip]');
-  const priorityCard = document.querySelector('[data-sidebar-quick-priority]');
-  const brandLogo = document.querySelector('[data-sidebar-brand-logo]');
-  const brand = document.querySelector('[data-sidebar-brand]');
-  if (!chip || !priorityCard || !brandLogo || !brand) return;
-
-  const user = getCurrentSessionUser();
-  const counts = getSidebarQuickCounts();
-  const shouldMount = isProfessionalSessionUser(user);
-  const deltas = getSidebarQuickCountDeltas(counts, shouldMount);
-  const priority = resolveSidebarQuickPriority(counts);
-  const title = priority.title(priority.count);
-  const summary = priority.summary(priority.count);
-
-  brandLogo.hidden = false;
-  chip.hidden = !shouldMount;
-  brand.dataset.sidebarQuickState = shouldMount ? 'priority' : 'idle';
-  brand.dataset.sidebarQuickActiveType = shouldMount ? priority.type : '';
-  if (!shouldMount) return;
-
-  priorityCard.dataset.sidebarQuickTarget = priority.type;
-  priorityCard.dataset.sidebarQuickPriorityType = priority.type;
-  priorityCard.setAttribute('href', priority.href);
-  priorityCard.setAttribute('aria-label', `${priority.kicker}. ${title}. ${summary} ${priority.action}.`);
-
-  const kickerNode = priorityCard.querySelector('[data-sidebar-quick-priority-kicker]');
-  const titleNode = priorityCard.querySelector('[data-sidebar-quick-priority-title]');
-  const summaryNode = priorityCard.querySelector('[data-sidebar-quick-priority-summary]');
-  const actionNode = priorityCard.querySelector('[data-sidebar-quick-priority-action]');
-
-  if (kickerNode) kickerNode.textContent = priority.kicker;
-  if (titleNode) titleNode.textContent = title;
-  if (summaryNode) summaryNode.textContent = summary;
-  if (actionNode) actionNode.textContent = priority.action;
-
-  priorityCard.querySelectorAll('[data-sidebar-quick-priority-icon]').forEach((icon) => {
-    icon.hidden = icon.getAttribute('data-sidebar-quick-priority-icon') !== priority.type;
-  });
-
-  triggerSidebarQuickPriorityTransition(priorityCard, [
-    priority.type,
-    priority.href,
-    title,
-    summary,
-    priority.action,
-  ].join('|'));
-  triggerSidebarQuickAttention(deltas);
-};
-
 const syncSidebarOperationalBadges = () => {
+  syncSidebarOrdersLink();
   syncSidebarBadgeNode('[data-sidebar-orders-count]', getLocalOpenOrdersCount());
   syncSidebarBadgeNode('[data-sidebar-messages-count]', getLocalUnreadMessageCount());
   syncSidebarBadgeNode('[data-sidebar-notifications-count]', getLocalUnreadNotificationsCount());
-  syncSidebarQuickPanel();
+  paintHeaderCart();
+};
+
+// Carrinho no topo: só aparece quando há item. O último total fica guardado para aparecer sem piscar.
+const HEADER_CART_KEY = 'doke.cart.header.v1';
+let headerCartRequest = null;
+let headerCartRevision = 0;
+
+const paintHeaderCart = () => {
+  const userId = String(getCurrentSessionUser()?.id || '');
+  let saved = {};
+  try { saved = JSON.parse(window.localStorage.getItem(HEADER_CART_KEY)) || {}; } catch (_error) { /* Sem total guardado. */ }
+  const count = userId && saved.user === userId ? Number(saved.count) || 0 : 0;
+  // O celular tem o seu próprio topo, com botões próprios.
+  document.querySelectorAll('[data-header-slot="actions"], [data-shell-context-actions]').forEach((slot) => {
+    const phone = slot.hasAttribute('data-shell-context-actions');
+    let button = slot.querySelector('[data-header-cart]');
+    if (!count) { button?.remove(); return; }
+    if (!button) {
+      button = document.createElement(phone ? 'a' : 'button');
+      if (phone) button.href = 'produtos.html?ver=carrinho';
+      else {
+        button.type = 'button';
+        button.setAttribute('data-header-nav', 'produtos.html?ver=carrinho');
+      }
+      button.className = phone ? 'doke-mobile-shell__notification' : 'home-side-meta__alert';
+      button.setAttribute('data-header-cart', '');
+      button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11h10.6L20 7H6"></path><circle cx="9" cy="19" r="1.4"></circle><circle cx="17" cy="19" r="1.4"></circle></svg><span class="header-cart__count" aria-hidden="true"></span>';
+      // Depois dos outros botões, para não mudar a posição deles; no celular, antes do sino.
+      slot.insertBefore(button, slot.querySelector(phone ? '.doke-mobile-shell__notification' : '.home-side-meta__profile-wrap'));
+    }
+    button.setAttribute('aria-label', `Carrinho: ${count} ${count === 1 ? 'item' : 'itens'}`);
+    button.querySelector('.header-cart__count').textContent = count > 9 ? '9+' : String(count);
+  });
+};
+
+const countHeaderCart = async () => {
+  const api = window.DokeSupabase?.getClient();
+  if (!api) { paintHeaderCart(); return; }
+  try {
+    const revision = headerCartRevision;
+    const userId = (await api.auth.getSession()).data?.session?.user?.id;
+    if (revision !== headerCartRevision) return;
+    if (userId) {
+      if (headerCartRequest?.api !== api || headerCartRequest.userId !== userId) {
+        const current = { api, userId };
+        headerCartRequest = current;
+        current.result = (async () => {
+          try {
+            const { count, error } = await api.from('cart_items').select('variant_id', { count: 'exact', head: true });
+            if (error) throw error;
+            if (headerCartRequest === current) window.localStorage.setItem(HEADER_CART_KEY, JSON.stringify({ user: userId, count }));
+          } catch (error) {
+            if (headerCartRequest === current) headerCartRequest = null;
+            throw error;
+          }
+        })();
+      }
+      await headerCartRequest.result;
+    } else headerCartRequest = null;
+  } catch (error) {
+    console.warn('[Kontrat:header-cart]', error);
+  }
+  paintHeaderCart();
 };
 
 window.Doke = window.Doke || {};
@@ -829,17 +737,20 @@ const updateSidebarActiveState = (pathOverride = null) => {
   const path = pathOverride || getCurrentPath();
   const registryActiveId = NAVIGATION_REGISTRY?.getActiveId?.(path) || "";
   const fallbackState = {
-    home: path === "/index.html" || path === "/resultados.html" || path === "/detalhe-anuncio.html",
-    orders: path === "/pedidos.html" || path === "/orcamento.html" || path === "/pagamento-profissional.html" || path === "/avaliacao-profissional.html",
+    home: path === "/inicio.html" || path === "/resultados.html" || path === "/detalhe-anuncio.html",
+    orders: path === "/pedidos.html" || path === "/orcamento.html" || path === "/pagamento-profissional.html",
     messages: path === "/mensagens.html",
     notifications: path === "/notificacoes.html" || path === "/novidades.html",
     communities: path === "/comunidade.html" || path === "/comunidade-interna.html",
+    products: path === "/produtos.html" || path === "/produto.html",
     profile: path === INTERNAL_PROFILE_PATH || path === "/meu-perfil.html" || path === "/perfil-cliente.html" || path === "/perfil-profissional.html" || path === "/tornar-profissional.html" || path === "/verificacao-profissional.html" || path === "/anunciar-servico.html",
     wallet: path === "/carteira.html",
     admin: path === "/admin.html" || path === "/admin-verificacao.html" || path === "/admin-anuncio-revisao.html" || path === "/admin-pedidos-operacao.html",
-    settings: path === "/configuracoes.html" || path === "/ajuda.html"
+    settings: path === "/configuracoes.html"
   };
-  const isActive = (id) => registryActiveId ? registryActiveId === id : Boolean(fallbackState[id]);
+  // Perfil de outra pessoa: nenhum item do menu fica marcado (nem pelo caminho de reserva).
+  const viewingOtherProfile = Boolean(NAVIGATION_REGISTRY?.isOtherPersonProfile?.(path));
+  const isActive = (id) => viewingOtherProfile ? false : (registryActiveId ? registryActiveId === id : Boolean(fallbackState[id]));
 
   const stateMap = new Map([
     [".nav-link--home", isActive("home")],
@@ -847,9 +758,11 @@ const updateSidebarActiveState = (pathOverride = null) => {
     [".nav-link--messages", isActive("messages")],
     [".nav-link--notifications", isActive("notifications")],
     [".nav-link--communities", isActive("communities")],
+    [".nav-link--products", isActive("products")],
     [".nav-link--profile", isActive("profile")],
     [".nav-link--wallet", isActive("wallet")],
-    [".nav-link--admin", isActive("admin")],
+    [".nav-link--admin", isActive("admin") && path !== "/admin-pedidos-operacao.html"],
+    [".nav-link--admin-operations", path === "/admin-pedidos-operacao.html"],
     [".nav-link--settings", isActive("settings")]
   ]);
 
@@ -893,49 +806,60 @@ const syncAuthUi = () => {
   if (!authService) return;
 
   const avatar = document.querySelector(".avatar");
-  const profileHandle = document.querySelector(".profile-dropdown__header");
   const session = authService.getSession();
 
   if (avatar) {
     if (session && session.user) {
-      avatar.textContent = session.user.initials || "DK";
+      avatar.textContent = session.user.initials || "K";
       avatar.title = session.user.email || session.user.phone || session.user.name;
     } else {
-      avatar.textContent = "DK";
-      avatar.title = "Conta Doke";
+      avatar.textContent = "K";
+      avatar.title = "Conta Kontrat";
     }
   }
 
-  if (profileHandle) {
-    if (session && session.user) {
-      const sourceName = session.user.name || session.user.email || session.user.phone || "conta";
-      const handle = String(sourceName)
-        .split("@")[0]
-        .trim()
-        .toLowerCase()
-        .replace(/\s+/g, "");
-      profileHandle.textContent = `@${handle || "conta"}`;
-    } else {
-      profileHandle.textContent = "Conta Doke";
-    }
-  }
 };
 
+
+let headerProfileLocation = null;
+
+const formatLocality = (city, state) => city && state ? [city, state].join(", ") : "";
 
 const syncHeaderLocation = () => {
-  const key = "doke.defaultServiceLocation";
-  let value = "";
+  const user = window.Doke.session?.getCurrentUser?.();
+  if (headerProfileLocation && headerProfileLocation.userId !== user?.id) headerProfileLocation = null;
+  let address = null;
+  let storedCity = "";
   try {
-    const raw = window.localStorage.getItem(key);
-    if (raw) {
-      const data = JSON.parse(raw);
-      value = data?.cidade && data?.uf ? `${data.cidade}, ${data.uf}` : data?.titulo || data?.rua || value;
-    }
+    storedCity = window.localStorage.getItem("doke.profileLocation") || "";
+    address = JSON.parse(window.localStorage.getItem("doke.defaultServiceLocation") || "null");
   } catch {}
+  const profile = user?.profile;
+  const value = formatLocality(address?.cidade, address?.uf) || address?.titulo || address?.rua
+    || headerProfileLocation?.value || formatLocality(profile?.city || user?.city, profile?.state || user?.state)
+    || storedCity;
   document.querySelectorAll("[data-topbar-location-value]").forEach((node) => {
-    node.textContent = value || node.dataset.locationFallback || node.textContent.trim() || "Belo Horizonte, MG";
+    const label = value || node.dataset.locationFallback || "Adicionar endereço";
+    if (node.textContent !== label) node.textContent = label;
   });
 };
+
+window.Doke.syncHeaderLocation = syncHeaderLocation;
+window.Doke.setHeaderProfileLocation = (userId, profile) => {
+  if (!userId || userId !== window.Doke.session?.getCurrentUser?.()?.id) return;
+  headerProfileLocation = { userId, value: formatLocality(profile?.city, profile?.state) };
+  // Guardada para a próxima tela abrir já com a cidade; session.js apaga na troca de conta.
+  try { if (headerProfileLocation.value) window.localStorage.setItem("doke.profileLocation", headerProfileLocation.value); } catch {}
+  syncHeaderLocation();
+};
+
+document.addEventListener("doke:service-location-change", syncHeaderLocation);
+document.addEventListener("doke:auth-session-change", syncHeaderLocation);
+["doke:profile-reconciled", "doke:profile-updated"].forEach((name) => {
+  window.addEventListener(name, ({ detail }) => {
+    if (detail?.profile) window.Doke.setHeaderProfileLocation(detail.userId, detail.profile);
+  });
+});
 
 const closeProfileMenu = () => {
   const profileMenu = document.querySelector("[data-profile-menu]");
@@ -1021,6 +945,19 @@ const ensureHeaderSearchDisclosure = (trigger) => {
     form.setAttribute("data-header-search-disclosure", "");
   }
 
+  if (!form.querySelector(".home-side-meta__search-close")) {
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "home-side-meta__search-close doke-close-button doke-icon-btn doke-icon-btn--flat";
+    close.setAttribute("aria-label", "Fechar busca");
+    close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>';
+    close.addEventListener("click", () => clearHeaderSearch(form));
+    form.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") clearHeaderSearch(form);
+    });
+    form.append(close);
+  }
+
   if (!form.getAttribute("action") && !form.querySelector("[data-notifications-search], [data-community-search]")) {
     form.setAttribute("action", "resultados.html");
   }
@@ -1036,6 +973,16 @@ const setHeaderSearchExpanded = (form, expanded) => {
   form.toggleAttribute("data-search-expanded", expanded);
   header?.classList.toggle("is-search-expanded", expanded);
   trigger?.setAttribute("aria-expanded", expanded ? "true" : "false");
+};
+
+// Limpa o texto (avisando a lista que filtra por ele) e fecha o campo.
+const clearHeaderSearch = (form) => {
+  const input = form.querySelector("input[type='search'], input[type='text']");
+  if (input?.value) {
+    input.value = "";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  setHeaderSearchExpanded(form, false);
 };
 
 const closeHeaderSearchDisclosures = (except = null) => {
@@ -1144,63 +1091,217 @@ const BASE_SHELL_STYLE_PATTERNS = [
   /assets\/css\/core\/components\.css$/i
 ];
 
+// Endereço igual ao da página, com a versão: diferente, o arquivo baixa duas vezes (test-preload-hints.js).
 const INTERNAL_VIEW_STYLE_HINTS = {
-  "/index.html": ["assets/css/pages/home-foundation.css"],
+  "/inicio.html": [
+    "assets/css/components/search-panel.css?v=20261230-inicio-122",
+    "assets/css/components/search-ai.css?v=20261230-inicio-167"
+  ],
   "/resultados.html": [
-    "assets/css/pages/marketplace-foundation.css",
-    "assets/css/pages/search-results.css"
+    "assets/css/components/search-categories.css?v=20261230-inicio-61",
+    "assets/css/components/search-panel.css?v=20261230-inicio-122",
+    "assets/css/components/search-ai.css?v=20261230-inicio-167",
+    "assets/css/components/profile-products.css?v=20261230-inicio-97",
+    "assets/css/components/store-card.css?v=20261230-inicio-167",
+    "assets/css/pages/home/products-row.css?v=20261230-inicio-18",
+    "assets/css/pages/search-results.css?v=20261230-inicio-169"
   ],
-  "/pedidos.html": ["assets/css/pages/pedidos-foundation.css"],
-  "/mensagens.html": ["assets/css/pages/messaging-foundation.css"],
-  "/notificacoes.html": ["assets/css/pages/notificacoes-foundation.css"],
-  "/novidades.html": ["assets/css/pages/novidades-foundation.css"],
-  "/ajuda.html": ["assets/css/pages/ajuda-foundation.css"],
-  "/carteira.html": ["assets/css/pages/carteira-foundation.css"],
-  "/admin.html": ["assets/css/pages/admin-foundation.css"],
-  "/admin-pedidos-operacao.html": ["assets/css/pages/admin-foundation.css", "assets/css/pages/admin-order-operations.css"],
+  "/pedidos.html": [
+    "assets/css/pages/pedidos-foundation.css?v=20261230-inicio-168",
+    "assets/css/components/compare-proposals.css?v=20261230-cores-2",
+    "assets/css/components/product-orders.css?v=20261230-inicio-87",
+    "assets/css/components/overlays/test-payment-dialog.css?v=20261230-uma-versao-1"
+  ],
+  "/mensagens.html": [
+    "assets/css/pages/messaging-foundation.css?v=20261230-inicio-170"
+  ],
+  "/notificacoes.html": [
+    "assets/css/pages/notificacoes-foundation.css?v=20261230-inicio-168"
+  ],
+  "/ia.html": [
+    "assets/css/pages/ia-foundation.css?v=20261230-inicio-167"
+  ],
+  "/novidades.html": [
+    "assets/css/pages/novidades-foundation.css?v=20261230-inicio-136"
+  ],
+  "/ajuda.html": [
+    "assets/css/pages/ajuda-foundation.css?v=20261230-inicio-168"
+  ],
+  "/carteira.html": [
+    "assets/css/pages/carteira-foundation.css?v=20261230-inicio-170"
+  ],
+  "/admin.html": [
+    "assets/css/components/profile-products.css?v=20261230-inicio-97",
+    "assets/css/components/product-view.css?v=20261230-inicio-60",
+    "assets/css/pages/admin-foundation.css?v=20261230-inicio-168"
+  ],
+  "/admin-pedidos-operacao.html": [
+    "assets/css/pages/admin-foundation.css?v=20261230-inicio-168",
+    "assets/css/pages/admin-order-operations.css?v=20261230-letra-1"
+  ],
   "/comunidade.html": [
-    "assets/css/pages/comunidade-foundation.css",
-    "assets/css/pages/comunidade-ui-foundation.css",
-    "assets/css/pages/comunidade-post-shell-foundation.css"
+    "assets/css/pages/comunidade-foundation.css?v=20261230-inicio-168",
+    "assets/css/pages/comunidade-ui-foundation.css?v=20261230-letra-1",
+    "assets/css/pages/comunidade-post-shell-foundation.css?v=20261230-inicio-168"
   ],
-  "/comunidade-interna.html": ["assets/css/pages/comunidade-interna-foundation.css"],
-  "/perfil.html": ["assets/css/pages/profile-foundation.css"],
-  "/configuracoes.html": ["assets/css/pages/configuracoes-foundation.css"],
-  "/verificacao-profissional.html": ["assets/css/pages/verificacao-profissional-foundation.css"],
-  "/orcamento.html": ["assets/css/pages/orcamento.css"],
-  "/detalhe-anuncio.html": ["assets/css/pages/marketplace-detail-foundation.css"]
+  "/comunidade-interna.html": [
+    "assets/css/pages/comunidade-interna-foundation.css?v=20261230-inicio-136"
+  ],
+  "/produtos.html": [
+    "assets/css/pages/produtos-foundation.css?v=20261230-inicio-168",
+    "assets/css/components/cart.css?v=20261230-inicio-31",
+    "assets/css/components/product-orders.css?v=20261230-inicio-87",
+    "assets/css/components/overlays/test-payment-dialog.css?v=20261230-uma-versao-1"
+  ],
+  "/perfil.html": [
+    "assets/css/pages/profile-foundation.css?v=20261230-inicio-136"
+  ],
+  "/configuracoes.html": [
+    "assets/css/pages/configuracoes-foundation.css?v=20261230-inicio-168"
+  ],
+  "/verificacao-profissional.html": [
+    "assets/css/pages/verificacao-profissional-foundation.css?v=20261230-inicio-136"
+  ],
+  "/detalhe-anuncio.html": [
+    "assets/css/pages/marketplace-detail-foundation.css?v=20261230-inicio-136",
+    "assets/css/components/profile-products.css?v=20261230-inicio-97",
+    "assets/css/components/store-card.css?v=20261230-inicio-167",
+    "assets/css/pages/home/products-row.css?v=20261230-inicio-18"
+  ]
 };
 
 const preloadedStyleHrefs = new Set();
 
 const INTERNAL_VIEW_SCRIPT_HINTS = {
-  "/index.html": [
-    "assets/js/pages/search-data.js",
-    "assets/js/pages/home/filters.js",
+  "/inicio.html": [
+    "assets/js/pages/search-data.js?v=20261230-inicio-166",
+    "assets/js/pages/home/filters.js?v=20261214-cep-v1",
     "assets/js/pages/home/search.js",
-    "assets/js/pages/home.js"
+    "assets/js/pages/search/ai-search.js?v=20261230-inicio-148",
+    "assets/js/components/voice-search.js?v=20261230-inicio-117",
+    "assets/js/components/search-guide.js?v=20261230-inicio-126",
+    "assets/js/components/search-sections.js?v=20261230-inicio-122",
+    "assets/js/pages/home/search-panel.js?v=20261230-inicio-162",
+    "assets/js/components/cep-dialog.js?v=20261214-cep-v1",
+    "assets/js/pages/home.js?v=20261230-inicio-115"
   ],
   "/resultados.html": [
-    "assets/js/pages/search-data.js",
-    "assets/js/pages/home/before-after.js",
-    "assets/js/pages/home/workers.js",
-    "assets/js/pages/search-results.js"
+    "assets/js/services/postal-code-service.js?v=20261230-inicio-47",
+    "assets/js/services/search-demand-service.js?v=20261225-registro-v1",
+    "assets/js/pages/search-data.js?v=20261230-inicio-166",
+    "assets/js/components/publication-viewer.js?v=20261215-modal-v1",
+    "assets/js/pages/home/workers.js?v=20261230-inicio-152",
+    "assets/js/components/cep-dialog.js?v=20261214-cep-v1",
+    "assets/js/pages/search/results-match.js?v=20261228-match-v1",
+    "assets/js/pages/search/results-skeleton-shape.js?v=20261230-inicio-154",
+    "assets/js/pages/search/ai-search.js?v=20261230-inicio-148",
+    "assets/js/pages/search/product-results.js?v=20261230-inicio-162",
+    "assets/js/pages/search-results.js?v=20261230-inicio-161",
+    "assets/js/components/voice-search.js?v=20261230-inicio-117",
+    "assets/js/components/search-guide.js?v=20261230-inicio-126",
+    "assets/js/components/search-sections.js?v=20261230-inicio-122",
+    "assets/js/pages/home/search-panel.js?v=20261230-inicio-162"
   ],
-  "/pedidos.html": ["assets/js/pages/pedidos.js"],
-  "/mensagens.html": ["assets/js/pages/mensagens.js"],
-  "/notificacoes.html": ["assets/js/pages/notificacoes.js"],
-  "/novidades.html": ["assets/js/pages/novidades.js"],
-  "/ajuda.html": ["assets/js/pages/ajuda.js"],
-  "/carteira.html": ["assets/js/pages/carteira.js"],
-  "/admin.html": ["assets/js/pages/admin.js"],
-  "/admin-pedidos-operacao.html": ["assets/js/repositories/order-event-operations-repository.js", "assets/js/pages/admin-order-operations.js"],
-  "/comunidade.html": ["assets/js/pages/comunidade.js"],
-  "/comunidade-interna.html": ["assets/js/pages/comunidade-interna.js"],
-  "/perfil.html": ["assets/js/controllers/perfil-controller.js"],
-  "/detalhe-anuncio.html": ["assets/js/pages/detalhe-anuncio.js"],
-  "/orcamento.html": ["assets/js/pages/orcamento.js"],
-  "/tornar-profissional.html": ["assets/js/pages/tornar-profissional.js"],
-  "/verificacao-profissional.html": ["assets/js/pages/verificacao-profissional.js"]
+  "/pedidos.html": [
+    "assets/js/components/load-failed.js?v=20261230-tentar-1",
+    "assets/js/components/decline-reason-dialog.js?v=20261229-motivo-1",
+    "assets/js/components/live-reload.js?v=20261229-motivo-1",
+    "assets/js/components/profile-products.js?v=20261230-inicio-153",
+    "assets/js/components/payment/test-payment-dialog.js?v=20261230-cpf-3",
+    "assets/js/components/product-orders.js?v=20261230-inicio-168",
+    "assets/js/components/orders-products.js?v=20261230-inicio-35",
+    "assets/js/components/compare-proposals.js?v=20261229-revisao-v1",
+    "assets/js/pages/pedidos.js?v=20261230-singular-1"
+  ],
+  "/mensagens.html": [
+    "assets/js/components/chat-composer-tools.js?v=20261219-mais-v1",
+    "assets/js/pages/mensagens.js?v=20261230-inicio-170"
+  ],
+  "/notificacoes.html": [
+    "assets/js/pages/notificacoes.js?v=20261230-inicio-136"
+  ],
+  "/ia.html": [
+    "assets/js/repositories/favorites-repository.js?v=20261224-textos-v1",
+    "assets/js/services/favorites-service.js?v=20261230-uma-versao-1",
+    "assets/js/components/service-favorites-controller.js?v=20261225-entrar-v3",
+    "assets/js/core/service-price.js?v=20261230-preco-1",
+    "assets/js/components/public-service-card.js?v=20261230-inicio-128",
+    "assets/js/repositories/search-repository.js?v=20261230-inicio-150",
+    "assets/js/pages/search-data.js?v=20261230-inicio-166",
+    "assets/js/pages/search/ai-search.js?v=20261230-inicio-148",
+    "assets/js/components/voice-search.js?v=20261230-inicio-117",
+    "assets/js/components/profile-products.js?v=20261230-inicio-153",
+    "assets/js/components/store-card.js?v=20261230-inicio-158",
+    "assets/js/components/search-guide.js?v=20261230-inicio-126",
+    "assets/js/components/search-guide-products.js?v=20261230-inicio-120",
+    "assets/js/pages/ia.js?v=20261230-inicio-150"
+  ],
+  "/novidades.html": [
+    "assets/js/components/load-failed.js?v=20261230-tentar-1",
+    "assets/js/components/platform-news.js?v=20261219-novidades-v1",
+    "assets/js/pages/novidades.js?v=20261230-paginas-1"
+  ],
+  "/ajuda.html": [
+    "assets/js/ui/system-dialog.js?v=20261230-inicio-73",
+    "assets/js/components/support-tickets.js?v=20261230-erro-claro-1",
+    "assets/js/pages/ajuda.js?v=20261230-copiar-1",
+    "assets/js/components/doke-lite-select.js?v=20261229-topo-1"
+  ],
+  "/carteira.html": [
+    "assets/js/components/wallet-rentals.js?v=20261229-carteira-aluguel-1",
+    "assets/js/pages/carteira.js?v=20261230-copiar-1"
+  ],
+  "/admin.html": [
+    "assets/js/ui/admin-view-tabs.js?v=20261230-uma-versao-1",
+    "assets/js/ui/system-dialog.js?v=20261230-inicio-73",
+    "assets/js/pages/admin-publication-reports.js?v=20261230-inicio-168",
+    "assets/js/pages/admin-search-demand.js?v=20261225-procuras-v1",
+    "assets/js/components/support-tickets.js?v=20261230-erro-claro-1",
+    "assets/js/pages/admin-support-tickets.js?v=20261219-aviso-v1",
+    "assets/js/pages/admin.js?v=20261230-inicio-168",
+    "assets/js/components/doke-lite-select.js?v=20261229-topo-1",
+    "assets/js/components/platform-news.js?v=20261219-novidades-v1",
+    "assets/js/pages/admin-news.js?v=20261230-erro-claro-1",
+    "assets/js/components/media-lightbox.js?v=20261230-texto-seguro-1",
+    "assets/js/pages/admin-certificates.js?v=20261225-padrao-v3",
+    "assets/js/components/profile-products.js?v=20261230-inicio-153",
+    "assets/js/components/product-view.js?v=20261229-semana-v1",
+    "assets/js/pages/admin-products.js?v=20261229-aluguel-v1"
+  ],
+  "/admin-pedidos-operacao.html": [
+    "assets/js/repositories/order-event-operations-repository.js?v=20260722-error-budget-v1",
+    "assets/js/ui/admin-view-tabs.js?v=20261230-uma-versao-1",
+    "assets/js/pages/admin-order-operations.js?v=20261230-textos-1"
+  ],
+  "/comunidade.html": [
+    "assets/js/components/chat-composer-tools.js?v=20261219-mais-v1",
+    "assets/js/components/chat-dialog.js?v=20261229-pedido-3",
+    "assets/js/components/chat-audio-player.js?v=20261213-audio-button-v1",
+    "assets/js/components/media-lightbox.js?v=20261230-texto-seguro-1",
+    "assets/js/components/chat-message-menu.js?v=20261230-inicio-136",
+    "assets/js/pages/comunidade.js?v=20261230-inicio-98"
+  ],
+  "/comunidade-interna.html": [
+    "assets/js/pages/comunidade-interna.js?v=20261230-junto-1"
+  ],
+  "/perfil.html": [
+    "assets/js/controllers/perfil-controller.js?v=20260501-stage31-domain-services"
+  ],
+  "/detalhe-anuncio.html": [
+    "assets/js/components/profile-products.js?v=20261230-inicio-153",
+    "assets/js/components/store-card.js?v=20261230-inicio-158",
+    "assets/js/pages/home/products-row.js?v=20261230-inicio-1",
+    "assets/js/pages/detalhe-anuncio.js?v=20261230-inicio-29"
+  ],
+  "/orcamento.html": [
+    "assets/js/pages/orcamento.js?v=20261230-copiar-1"
+  ],
+  "/tornar-profissional.html": [
+    "assets/js/pages/tornar-profissional.js?v=20261230-inicio-47"
+  ],
+  "/verificacao-profissional.html": [
+    "assets/js/pages/verificacao-profissional.js?v=20261230-inicio-47"
+  ]
 };
 
 const preloadedScriptHrefs = new Set();
@@ -1282,6 +1383,8 @@ const getPrimaryNavigationLinks = () =>
   document.querySelectorAll('.sidebar a[href], .bottom-nav a[href], .doke-bottom-nav a[href], [data-header-nav][href]');
 
 const warmPriorityInternalViews = () => {
+  // Native navigation already owns its low-priority document prefetch.
+  if (!isInstantShellNavigationEnabled()) return;
   [
     'perfil-profissional.html',
     'meu-perfil.html',
@@ -1337,14 +1440,18 @@ const syncStylesFromDocument = async (nextDoc) => {
     clone.setAttribute('data-doke-staged-style', 'true');
     clone.setAttribute('data-doke-original-media', originalMedia);
 
-    const loaded = new Promise((resolve) => {
-      const finish = () => {
+    const loaded = new Promise((resolve, reject) => {
+      // Sem a folha, não trocar a tela: quem chama faz o carregamento completo.
+      const fail = () => {
+        window.clearTimeout(timeoutId);
+        reject(new Error(`CSS da rota não carregou: ${href}`));
+      };
+      const timeoutId = window.setTimeout(fail, 5000);
+      clone.addEventListener('load', () => {
         window.clearTimeout(timeoutId);
         resolve();
-      };
-      const timeoutId = window.setTimeout(finish, 1800);
-      clone.addEventListener('load', finish, { once: true });
-      clone.addEventListener('error', finish, { once: true });
+      }, { once: true });
+      clone.addEventListener('error', fail, { once: true });
     });
 
     currentHead.appendChild(clone);
@@ -1354,7 +1461,12 @@ const syncStylesFromDocument = async (nextDoc) => {
   });
 
   if (pending.length) {
-    await Promise.all(pending);
+    try {
+      await Promise.all(pending);
+    } catch (error) {
+      discardStagedStyles(staged);
+      throw error;
+    }
   }
 
   return staged;
@@ -1493,6 +1605,48 @@ const initChipRails = () => {
   });
 };
 
+// Lista longa (cidades, por exemplo) ganha um campo para digitar; a busca ignora acentos.
+const UI_SELECT_SEARCH_FROM = 15;
+const normalizeUiSelectText = (value) => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+
+const createUiSelectSearch = (menu) => {
+  const field = document.createElement("input");
+  field.type = "search";
+  field.className = "ui-select__search doke-input";
+  field.placeholder = "Digite para procurar";
+  field.setAttribute("aria-label", "Procurar na lista");
+  field.autocomplete = "off";
+
+  const empty = document.createElement("p");
+  empty.className = "ui-select__empty";
+  empty.textContent = "Nada com esse nome.";
+
+  const filter = () => {
+    const typed = normalizeUiSelectText(field.value);
+    let shown = 0;
+    menu.querySelectorAll(".ui-select__option").forEach((option) => {
+      option.hidden = Boolean(typed) && !normalizeUiSelectText(option.textContent).includes(typed);
+      if (!option.hidden) shown += 1;
+    });
+    empty.hidden = shown > 0;
+  };
+
+  // O campo mora dentro de formulários de filtro: o que se digita nele não é uma escolha.
+  field.addEventListener("input", (event) => { event.stopPropagation(); filter(); });
+  field.addEventListener("change", (event) => event.stopPropagation());
+  field.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    const typed = normalizeUiSelectText(field.value);
+    if (!typed) return;
+    const found = [...menu.querySelectorAll(".ui-select__option:not([hidden])")];
+    // O nome que começa com o que foi digitado vale mais que o que só contém.
+    (found.find((option) => normalizeUiSelectText(option.textContent).startsWith(typed)) || found[0])?.click();
+  });
+
+  return { field, empty, filter };
+};
+
 const createUiSelectApi = () => {
   const registry = new Map();
 
@@ -1520,7 +1674,12 @@ const createUiSelectApi = () => {
     const selectedOption = select.options[select.selectedIndex];
     instance.label.textContent = selectedOption?.textContent || select.options[0]?.textContent || "";
     instance.root.classList.toggle("has-value", Boolean(select.value));
-    instance.menu.innerHTML = "";
+    instance.menu.replaceChildren();
+    const searchable = select.options.length > UI_SELECT_SEARCH_FROM;
+    if (searchable) {
+      instance.search = instance.search || createUiSelectSearch(instance.menu);
+      instance.menu.append(instance.search.field);
+    }
 
     [...select.options].forEach((option) => {
       const button = document.createElement("button");
@@ -1542,6 +1701,11 @@ const createUiSelectApi = () => {
 
       instance.menu.appendChild(button);
     });
+
+    if (searchable) {
+      instance.menu.append(instance.search.empty);
+      instance.search.filter();
+    }
   };
 
   const isSelectElement = (node) => node instanceof HTMLSelectElement;
@@ -1607,6 +1771,14 @@ const createUiSelectApi = () => {
       menu.hidden = isOpen;
       wrapper.classList.toggle("is-open", !isOpen);
       trigger.setAttribute("aria-expanded", String(!isOpen));
+      if (!isOpen && instance.search) {
+        instance.search.field.value = "";
+        instance.search.filter();
+        // No toque, o teclado só abre se a pessoa encostar no campo.
+        if (window.matchMedia("(pointer: fine)").matches) instance.search.field.focus({ preventScroll: true });
+        // No celular o campo sobe, para a lista e o teclado caberem abaixo dele.
+        else wrapper.scrollIntoView({ block: "start", behavior: "smooth" });
+      }
     });
 
     select.addEventListener("change", () => {
@@ -1804,7 +1976,11 @@ const runViewInitializer = (label, initializer) => {
 };
 
 const syncLucideIcons = () => {
-  if (!window.lucide?.createIcons) return;
+  if (!window.lucide?.createIcons) {
+    // Optional icon library must not block the application or authentication startup.
+    document.querySelector('script[src*="unpkg.com/lucide"]')?.addEventListener("load", syncLucideIcons, { once: true });
+    return;
+  }
   try {
     window.lucide.createIcons();
   } catch (error) {
@@ -1822,6 +1998,7 @@ const initializeCurrentView = () => {
   syncTopbarScrollState();
   syncHeaderLocation();
   syncSidebarOperationalBadges();
+  countHeaderCart();
   if (usesPageSearchOnlyMobile()) {
     closeMobileSearch();
   }
@@ -1984,6 +2161,7 @@ const swapView = async (href, options = {}) => {
     syncDocumentStateFromDocument(nextDoc);
     syncStandaloneUiFromDocument(nextDoc);
     currentShell.replaceWith(nextShellNode);
+    syncHeaderLocation();
     activateStagedStyles(stagedStyles);
 
     cleanupDynamicStyles(nextDoc);
@@ -2196,7 +2374,8 @@ document.addEventListener("click", (event) => {
   const locationTrigger = event.target.closest("[data-location-trigger]");
   if (locationTrigger) {
     event.preventDefault();
-    const modalButton = document.querySelector("[data-address-open]");
+    // Em Resultados não há janela de endereço: a localização é escolhida nos filtros.
+    const modalButton = document.querySelector("[data-address-open]") || document.querySelector("[data-results-filters-open]");
     modalButton?.click();
     return;
   }
@@ -2449,6 +2628,19 @@ document.addEventListener("keydown", (event) => {
 });
 
 initializeCurrentView();
+
+countHeaderCart();
+document.addEventListener('doke:cart-changed', () => {
+  headerCartRevision += 1;
+  headerCartRequest = null;
+  countHeaderCart();
+});
+window.addEventListener('storage', (event) => {
+  if (event.key === HEADER_CART_KEY) paintHeaderCart();
+});
+['doke:auth-session-change', 'doke:supabase-client-ready', 'doke:supabase-sdk-ready'].forEach((eventName) => {
+  document.addEventListener(eventName, () => { countHeaderCart(); });
+});
 
 ['doke:notification-created', 'doke:notification-updated', 'doke:notifications-synced', 'doke:message-sent', 'doke:order-created', 'doke:order-status-changed', 'doke:auth-session-change', 'doke:auth-surface-ready'].forEach((eventName) => {
   document.addEventListener(eventName, () => {

@@ -10,6 +10,8 @@ const vm = require('vm');
 
 const projectRoot = path.resolve(__dirname, '..');
 const storage = Object.create(null);
+const releaseOnly = process.argv.includes('--release-only');
+let previousRuntime;
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -22,6 +24,7 @@ async function assertRejects(task, message) {
 }
 
 function createRuntime(user) {
+  const conversations = previousRuntime?.repositories.messages.readLocal() || [];
   const listeners = Object.create(null);
   const context = {
     console, Date, Intl, Math, JSON, Promise, setTimeout, clearTimeout,
@@ -47,6 +50,7 @@ function createRuntime(user) {
     },
     location: { search: '', href: 'http://localhost:4173/mensagens.html' },
     Doke: {
+      runtimeConfig: { environment: 'local', ordersReadProvider: 'mock', ordersMockDevelopment: true },
       mockData: { load: () => Promise.resolve([]) },
       session: { getCurrentUser: () => user }
     }
@@ -69,6 +73,8 @@ function createRuntime(user) {
     vm.runInContext(fs.readFileSync(filename, 'utf8'), sandbox, { filename: relativePath });
   });
 
+  conversations.forEach(conversation => sandbox.Doke.repositories.messages.save(conversation));
+  previousRuntime = sandbox.Doke;
   return { Doke: sandbox.Doke, context };
 }
 
@@ -153,18 +159,16 @@ function assertSourceContracts() {
   const messagesHtml = fs.readFileSync(path.join(projectRoot, 'mensagens.html'), 'utf8');
   const messagesSource = fs.readFileSync(path.join(projectRoot, 'assets/js/pages/mensagens.js'), 'utf8');
   const paymentPageSource = fs.readFileSync(path.join(projectRoot, 'assets/js/pages/pagamento-profissional.js'), 'utf8');
-  const reviewSource = fs.readFileSync(path.join(projectRoot, 'assets/js/pages/avaliacao-profissional.js'), 'utf8');
   const paymentServiceSource = fs.readFileSync(path.join(projectRoot, 'assets/js/services/payment-service.js'), 'utf8');
   const ordersSource = fs.readFileSync(path.join(projectRoot, 'assets/js/services/orders-service.js'), 'utf8');
   const walletSource = fs.readFileSync(path.join(projectRoot, 'assets/js/services/wallet-service.js'), 'utf8');
 
-  assert(/payment-service\.js\?v=20260718-finance-supabase-v1/.test(messagesHtml), 'Mensagens deve carregar a autoridade atual do payment-service sem duplicação.');
+  assert(/payment-service\.js\?v=20261224-textos-v1/.test(messagesHtml), 'Mensagens deve carregar a autoridade atual do payment-service sem duplicação.');
   assert(messagesSource.includes('paymentService.requestCompletion'), 'Chat deve delegar solicitação ao payment-service.');
   assert(messagesSource.includes('paymentService.confirmCompletion'), 'Chat deve delegar confirmação ao payment-service.');
   assert(!messagesSource.includes("updateOrderFromConversation('completed'"), 'Chat não pode concluir pedido por mutação genérica.');
   assert(paymentPageSource.includes('paymentService.confirmCompletion'), 'Página de pagamento deve delegar conclusão ao payment-service.');
   assert(!paymentPageSource.includes('registerReceivableFromOrder'), 'Página de pagamento não pode liberar recebível diretamente.');
-  assert(!reviewSource.includes('registerReceivableFromOrder'), 'Avaliação não pode ser autoridade de liberação financeira.');
   assert(paymentServiceSource.includes('function requestCompletion(orderId, payload)'), 'Payment service deve expor solicitação de conclusão.');
   assert(paymentServiceSource.includes('function confirmCompletion(orderId, payload)'), 'Payment service deve expor confirmação e liberação.');
   assert(ordersSource.includes('function recordCompletionRequest(orderId, options)'), 'Orders service deve registrar solicitação de conclusão.');
@@ -283,35 +287,37 @@ async function main() {
   assert(releasedAgain.walletTransaction.id === released.walletTransaction.id, 'Retry deve preservar recebível.');
   assert(notificationCount(clientRuntime, canonical.orderId, (item) => item.title === 'Saldo disponível') === 1, 'Retry não pode duplicar notificação financeira.');
 
-  const disputed = await createHeldOrder(client, professional, 'disputed', 'R$ 610,00');
-  await createRuntime(professional).Doke.services.payments.requestCompletion(disputed.orderId, {
-    conversationId: disputed.conversationId,
-    messageId: disputed.charge.id
-  });
-  const disputeClient = createRuntime(client).Doke;
-  const disputedTransaction = findWalletTransaction(disputeClient, disputed.orderId);
-  await disputeClient.services.wallet.openDispute({
-    transactionId: disputedTransaction.id,
-    orderId: disputed.orderId,
-    conversationId: disputed.conversationId,
-    messageId: disputed.charge.id,
-    reasonCode: 'service_not_completed',
-    reason: 'O serviço ainda não foi concluído.'
-  });
-  await assertRejects(
-    disputeClient.services.payments.confirmCompletion(disputed.orderId, {
+  if (!releaseOnly) {
+    const disputed = await createHeldOrder(client, professional, 'disputed', 'R$ 610,00');
+    await createRuntime(professional).Doke.services.payments.requestCompletion(disputed.orderId, {
       conversationId: disputed.conversationId,
       messageId: disputed.charge.id
-    }),
-    'Contestação ativa deve bloquear conclusão e liberação.'
-  );
-  const disputedOrder = await disputeClient.services.orders.getById(disputed.orderId);
-  const disputedPayment = await disputeClient.services.payments.getByOrderId(disputed.orderId);
-  const disputedWallet = findWalletTransaction(disputeClient, disputed.orderId);
-  assert(disputedOrder.status === 'in_progress', 'Pedido contestado deve permanecer em execução.');
-  assert(disputedPayment.status === 'held', 'Pagamento contestado deve permanecer held.');
-  assert(disputedWallet.status === 'held', 'Recebível contestado não pode ficar available.');
-  assert(disputedWallet.releaseStatus === 'contestacao', 'Recebível deve refletir contestação.');
+    });
+    const disputeClient = createRuntime(client).Doke;
+    const disputedTransaction = findWalletTransaction(disputeClient, disputed.orderId);
+    await disputeClient.services.wallet.openDispute({
+      transactionId: disputedTransaction.id,
+      orderId: disputed.orderId,
+      conversationId: disputed.conversationId,
+      messageId: disputed.charge.id,
+      reasonCode: 'service_not_completed',
+      reason: 'O serviço ainda não foi concluído.'
+    });
+    await assertRejects(
+      disputeClient.services.payments.confirmCompletion(disputed.orderId, {
+        conversationId: disputed.conversationId,
+        messageId: disputed.charge.id
+      }),
+      'Contestação ativa deve bloquear conclusão e liberação.'
+    );
+    const disputedOrder = await disputeClient.services.orders.getById(disputed.orderId);
+    const disputedPayment = await disputeClient.services.payments.getByOrderId(disputed.orderId);
+    const disputedWallet = findWalletTransaction(disputeClient, disputed.orderId);
+    assert(disputedOrder.status === 'in_progress', 'Pedido contestado deve permanecer em execução.');
+    assert(disputedPayment.status === 'held', 'Pagamento contestado deve permanecer held.');
+    assert(disputedWallet.status === 'held', 'Recebível contestado não pode ficar available.');
+    assert(disputedWallet.releaseStatus === 'contestacao', 'Recebível deve refletir contestação.');
+  }
 
   const concurrent = await createHeldOrder(client, professional, 'concurrent', 'R$ 730,00');
   await createRuntime(professional).Doke.services.payments.requestCompletion(concurrent.orderId, {
@@ -347,7 +353,7 @@ async function main() {
     escrowRelease: 'held -> released',
     receivableRelease: 'held -> available',
     roleIsolation: true,
-    disputeBlocksRelease: true,
+    disputeBlocksRelease: releaseOnly ? 'not_run' : true,
     reloadIdempotency: true,
     concurrentIdempotency: true,
     evaluationSeparatedFromRelease: true

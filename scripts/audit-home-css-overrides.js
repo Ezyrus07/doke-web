@@ -84,7 +84,7 @@ const files = collected.map((file) => {
 }).sort((a,b) => b.important - a.important || b.bytes - a.bytes);
 
 const directIndexCss = (() => {
-  const indexPath = path.join(root, 'index.html');
+  const indexPath = path.join(root, 'inicio.html');
   const html = read(indexPath);
   const re = /<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']([^"']+)["'][^>]*>|<link\b[^>]*href=["']([^"']+)["'][^>]*rel=["']stylesheet["'][^>]*>/gi;
   const list = [];
@@ -122,7 +122,7 @@ const md = `# HOME CSS Override Map\n\n` +
 `- CSS carregados via manifesto da home: ${report.cssFilesLoadedViaHomeCss}\n` +
 `- \`!important\` totais carregados via manifesto da home: ${report.totalImportantViaHomeCss}\n` +
 `- imports ausentes dentro da home: ${report.missingImports.length}\n` +
-`- imports diretos duplicados no \`index.html\`: ${report.directDuplicateIndexImports.length}\n\n` +
+`- imports diretos duplicados no \`inicio.html\`: ${report.directDuplicateIndexImports.length}\n\n` +
 `## Imports diretos duplicados no index\n\n` +
 (report.directDuplicateIndexImports.length ? report.directDuplicateIndexImports.map((x) => `- ${x}`).join('\n') : 'Nenhum após este ciclo.') +
 `\n\n## Arquivos com mais !important carregados pela home\n\n` +
@@ -133,7 +133,7 @@ report.topImportantFiles.slice(0, 12).map((f) => `- ${f.important.toString().pad
 `1. Não remover blocos de \`home.css\` ainda.\n` +
 `2. Primeiro extrair/validar ownership de service cards, workers e publicações em componentes/patterns.\n` +
 `3. Depois reduzir \`!important\` por bloco com screenshot antes/depois.\n` +
-`4. Manter \`index.html\` com imports mínimos: core, shell e manifesto da home.\n`;
+`4. Manter \`inicio.html\` com imports mínimos: core, shell e manifesto da home.\n`;
 fs.writeFileSync(outMd, md);
 
 if (missingImports.length) {

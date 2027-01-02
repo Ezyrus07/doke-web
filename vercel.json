@@ -1,0 +1,74 @@
+{
+  "buildCommand": "npm run build:static-css",
+  "outputDirectory": ".",
+  "redirects": [
+    {
+      "source": "/backend/:path*",
+      "destination": "/inicio.html",
+      "permanent": false
+    },
+    {
+      "source": "/package.json",
+      "destination": "/inicio.html",
+      "permanent": false
+    },
+    {
+      "source": "/package-lock.json",
+      "destination": "/inicio.html",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/p/:id",
+      "destination": "/api/publicacao?id=:id"
+    }
+  ],
+  "functions": {
+    "api/publicacao.js": {
+      "includeFiles": "assets/js/core/supabase-config.js"
+    }
+  },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'self'; base-uri 'self'"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(self), microphone=(self), geolocation=(self)"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "has": [
+        {
+          "type": "query",
+          "key": "v"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ]
+}

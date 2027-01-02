@@ -4,7 +4,7 @@ const { getLoadedCssAssets } = require('./lib/css-assets');
 
 const ROOT = path.resolve(__dirname, '..');
 const pages = [
-  { file: 'index.html', flow: 'doke-search-flow' },
+  { file: 'inicio.html', flow: 'doke-search-flow' },
   { file: 'resultados.html', flow: 'doke-search-flow' },
   { file: 'pedidos.html', flow: 'doke-order-flow' },
   { file: 'mensagens.html', flow: 'doke-message-flow' },

@@ -10,7 +10,7 @@
   --doke-modal-color-line: var(--modal-surface-border-color);
   --doke-modal-color-line-soft: var(--modal-surface-divider);
   --doke-modal-color-surface: var(--modal-surface-bg);
-  --doke-modal-color-soft: var(--modal-control-bg);
+  --doke-modal-color-soft: var(--color-bg);
   --doke-modal-color-primary: #2475bd;
   --doke-modal-color-primary-strong: #145fa7;
   --doke-modal-color-green: #087e72;
@@ -18,10 +18,10 @@
   --doke-modal-radius: var(--radius-modal);
   --doke-modal-radius-mobile: var(--radius-lg);
   --doke-modal-control-radius: var(--radius-control);
-  --doke-modal-shadow: var(--modal-surface-shadow);
-  --doke-modal-close-size: 44px;
+  --doke-modal-shadow: var(--k-shadow-raised);
+  --doke-modal-close-size: var(--k-touch);
   --doke-modal-control-height: 54px;
-  --doke-modal-button-height: 52px;
+  --doke-modal-button-height: var(--k-touch);
   --doke-modal-footer-gap: 14px;
   --doke-modal-pad-x: clamp(24px, 3vw, 36px);
   --doke-modal-compact-width: 600px;
@@ -61,7 +61,7 @@
   z-index: 1;
   width: min(calc(100vw - 48px), var(--doke-modal-surface-width, var(--doke-modal-compact-width)));
   max-width: var(--doke-modal-surface-width, var(--doke-modal-compact-width));
-  max-height: calc(100dvh - 48px);
+  max-height: calc(var(--doke-visible-height, 100dvh) - 48px);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   overflow: hidden;
@@ -98,7 +98,7 @@
 .doke-modal__surface--media {
   --doke-modal-surface-width: min(1120px, calc(100vw - 32px));
   background: #101927;
-  color: #ffffff;
+  color: var(--k-on-accent);
   border-color: transparent;
 }
 
@@ -108,7 +108,7 @@
 
 .doke-modal__surface--sidepanel {
   --doke-modal-surface-width: var(--doke-modal-panel-width);
-  height: min(720px, calc(100dvh - 32px));
+  height: min(720px, calc(var(--doke-visible-height, 100dvh) - 32px));
   justify-self: end;
   border-radius: var(--radius-exact-26);
 }
@@ -139,7 +139,7 @@
   border-radius: var(--radius-pill);
   background: #eefaf6;
   color: var(--doke-modal-color-green);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   line-height: 1;
   font-weight: 850;
   letter-spacing: 0.085em;
@@ -148,7 +148,7 @@
 
 .doke-modal__eyebrow--blue {
   border-color: transparent;
-  background: #eef6ff;
+  background: var(--k-tint);
   color: #0b5da8;
 }
 
@@ -211,7 +211,7 @@
   padding: 0;
   border: 0;
   border-radius: var(--radius-pill);
-  background: #f3f8fd;
+  background: var(--k-surface-soft);
   color: var(--doke-modal-color-ink);
   box-shadow: none;
   cursor: pointer;
@@ -319,9 +319,16 @@
 .doke-modal__textarea:focus,
 .doke-modal__money-field:focus-within {
   border-color: transparent;
-  outline: 0;
-  background: #ffffff;
-  box-shadow: 0 0 0 3px rgba(31, 109, 182, 0.12);
+  outline: 1px solid var(--color-text-muted);
+  outline-offset: -1px;
+  box-shadow: none;
+}
+
+:where(html[data-doke-input-modality="keyboard"]) .doke-modal__control:focus,
+:where(html[data-doke-input-modality="keyboard"]) .doke-modal__select:focus,
+:where(html[data-doke-input-modality="keyboard"]) .doke-modal__textarea:focus,
+:where(html[data-doke-input-modality="keyboard"]) .doke-modal__money-field:focus-within {
+  outline: 2px solid var(--color-primary);
 }
 
 .doke-modal__money-field {
@@ -429,7 +436,7 @@
   gap: var(--doke-modal-footer-gap);
   padding: 18px var(--doke-modal-pad-x) 24px;
   border-top: 0;
-  background: linear-gradient(180deg, #fbfdff 0%, #f8fbff 100%);
+  background: linear-gradient(180deg, var(--k-surface-soft) 0%, var(--k-surface-soft) 100%);
   box-sizing: border-box;
 }
 
@@ -454,7 +461,7 @@
   overflow: hidden;
   border: 0;
   border-radius: var(--doke-modal-control-radius);
-  background: #f8fbff;
+  background: var(--k-surface-soft);
   color: var(--doke-modal-color-ink);
   font: inherit;
   font-size: 0.96rem;
@@ -467,9 +474,9 @@
 
 .doke-modal__button--primary {
   border-color: transparent;
-  background: linear-gradient(135deg, var(--doke-modal-color-primary) 0%, var(--doke-modal-color-primary-strong) 100%);
-  color: #ffffff;
-  box-shadow: 0 12px 24px rgba(20, 95, 167, 0.18);
+  background: var(--color-primary, #1f5d92);
+  color: var(--k-on-accent);
+  box-shadow: none;
 }
 
 .doke-modal__button--danger {
@@ -521,14 +528,14 @@
   }
 
   .doke-modal {
-    align-items: end;
+    align-items: center;
     padding: 12px;
   }
 
   .doke-modal__surface {
     width: 100%;
     max-width: 100%;
-    max-height: calc(100dvh - 24px);
+    max-height: calc(var(--doke-visible-height, 100dvh) - 24px);
     border-radius: var(--doke-modal-radius-mobile);
   }
 

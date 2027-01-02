@@ -20,12 +20,11 @@ const productionPages = [
   'auth/cadastro.html',
   'auth/esqueci-senha.html',
   'auth/login.html',
-  'avaliacao-profissional.html',
   'carteira.html',
   'comunidade.html',
   'configuracoes.html',
   'detalhe-anuncio.html',
-  'index.html',
+  'inicio.html',
   'mensagens.html',
   'meu-perfil.html',
   'notificacoes.html',
@@ -44,8 +43,8 @@ const productionPages = [
 for (const file of productionPages) {
   const html = read(file);
   const prefix = file.startsWith('auth/') ? '../' : '';
-  const lifecycleTag = `${prefix}assets/js/core/navigation-lifecycle.js?v=20260713-navigation-lifecycle-v1`;
-  const count = (html.match(/assets\/js\/core\/navigation-lifecycle\.js\?v=20260713-navigation-lifecycle-v1/g) || []).length;
+  const lifecycleTag = `${prefix}assets/js/core/navigation-lifecycle.js?v=20261228-inicio-v1`;
+  const count = (html.match(/assets\/js\/core\/navigation-lifecycle\.js\?v=20261228-inicio-v1/g) || []).length;
   if (count !== 1) errors.push(`${file}: expected exactly one lifecycle facade script, found ${count}`);
   if (!html.includes(lifecycleTag)) errors.push(`${file}: lifecycle facade path is invalid`);
 
@@ -144,7 +143,7 @@ async function runtimeContract() {
   }
 
   const location = {
-    href: 'https://doke.test/index.html',
+    href: 'https://doke.test/inicio.html',
     assign(value) { assigned.push({ method: 'assign', value }); },
     replace(value) { assigned.push({ method: 'replace', value }); },
     reload() { assigned.push({ method: 'reload', value: this.href }); }
@@ -254,12 +253,12 @@ async function runtimeContract() {
   assert.strictEqual(storage.has('doke.navigationIntent'), false, 'structured intent must be cleared after successful settlement');
 
 
-  await api.navigation.back('https://doke.test/index.html', { source: 'test-back' });
+  await api.navigation.back('https://doke.test/inicio.html', { source: 'test-back' });
   const fallbackBackCall = calls.at(-1);
-  assert.strictEqual(fallbackBackCall.href, 'https://doke.test/index.html');
+  assert.strictEqual(fallbackBackCall.href, 'https://doke.test/inicio.html');
   assert.strictEqual(fallbackBackCall.options.replace, true, 'back fallback must replace history');
   windowObject.history.length = 2;
-  await api.navigation.back('https://doke.test/index.html', { source: 'test-native-back' });
+  await api.navigation.back('https://doke.test/inicio.html', { source: 'test-native-back' });
   assert.strictEqual(windowObject.history.backCalls, 1, 'canonical back must use browser history when available');
 
   const allowed = await api.guard.run({ name: 'allowed-test', check: () => true });

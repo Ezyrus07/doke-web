@@ -23,14 +23,16 @@ assert(/<header class="become-pro-intro doke-form-page-top">/.test(html), 'keep 
 assert(!html.includes('data-step-progress-label'), 'remove the redundant progress label');
 assert(!html.includes('data-step-progress-fill'), 'remove the redundant progress bar');
 assert(!html.includes('class="budget-progress '), 'remove the budget progress wrapper');
-assert(html.includes('<strong>Detalhes</strong><small>Descrição e perguntas</small>'), 'keep step one focused on description and professional questions');
-assert(html.includes('<strong>Data e local</strong><small>Prazo, endereço e anexos</small>'), 'keep step two focused on scheduling, address and attachments');
-assert(html.includes('<strong>Revisão</strong><small>Conferir e enviar</small>'), 'rename step three');
+assert(html.includes('data-budget-progress-label') && html.includes('data-budget-progress-track'), 'use one accessible progress bar');
+assert(html.includes('data-budget-progress-fill') && html.includes('data-step-progress-value="33"'), 'initial progress is one of three');
+assert(!html.includes('data-step-target='), 'request advances sequentially through validated steps');
+assert(js.includes('progressFill.dataset.stepProgressValue') && js.includes('progressTrack.setAttribute("aria-valuenow"'), 'progress follows the actual step');
+assert(!html.includes('become-pro-benefits-card'), 'no duplicate guidance rail');
 
 assert(!html.includes('Serviço principal'), 'remove the editable service selector label');
 assert(!/<select[^>]+name="catégoria"/.test(html), 'do not render an editable category select');
 assert(/<input[^>]+data-budget-service-category[^>]+name="catégoria"[^>]+type="hidden"/.test(html), 'preserve the immutable category as hidden form context');
-assert(html.includes('Solicitando orçamento para'), 'show the linked service as context');
+assert(html.includes('data-budget-context-title') && html.includes('data-budget-context-provider') && html.includes('data-budget-context-detail'), 'show the immutable linked service context');
 
 const scheduleStart = html.indexOf('data-step-panel="prazo"');
 const reviewStart = html.indexOf('data-step-panel="revisao"');
@@ -48,8 +50,7 @@ assert(js.includes('quoteQuestionsSnapshot:'), 'snapshot question definitions in
 assert(js.includes('quoteAnswers:'), 'persist structured answers in the order payload');
 assert(!js.includes('.innerHTML = question'), 'do not render professional-provided HTML');
 
-assert(/\.budget-step\.become-pro-step\.doke-flow-step\s*\{[\s\S]*?border:\s*0;[\s\S]*?box-shadow:/m.test(css), 'step cards remove borders and use the standard shadow');
-assert(/\.budget-step\.become-pro-step\.doke-flow-step:is\(\.is-active, \.is-complete\)[\s\S]*?border:\s*0;[\s\S]*?box-shadow:/m.test(css), 'active and complete steps remain borderless with elevated shadow');
+assert(css.includes('.budget-request__layout') && css.includes('width: min(100%, 44rem)'), 'single focused request composition');
 
 assert(js.includes('const addressStepIndex = panels.findIndex'), 'derive address validation from the panel that owns the address');
 assert(js.includes('index === addressStepIndex'), 'validate the address in Data e local rather than Review');

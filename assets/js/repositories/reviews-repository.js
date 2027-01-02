@@ -102,8 +102,8 @@
     var rating = toRating(raw.rating || raw.score || 5);
     var professionalId = normalizeText(raw.professionalId || raw.providerId || '');
     var displayProfessionalId = normalizeText(raw.displayProfessionalId || raw.sourceProfessionalId || raw.providerProfileId || '');
-    var professionalName = normalizeText(raw.professionalName || raw.providerName || 'Profissional Doke');
-    var clientName = normalizeText(raw.clientName || raw.authorName || raw.author || 'Cliente Doke');
+    var professionalName = normalizeText(raw.professionalName || raw.providerName || 'Profissional Kontrat');
+    var clientName = normalizeText(raw.clientName || raw.authorName || raw.author || 'Cliente Kontrat');
     var profileIds = toArray(raw.profileIds)
       .concat([professionalId, displayProfessionalId, normalizeText(raw.sourceProfessionalId || '')])
       .map(normalizeText)
@@ -117,7 +117,7 @@
       conversationId: normalizeText(raw.conversationId || ''),
       messageId: normalizeText(raw.messageId || ''),
       serviceId: normalizeText(raw.serviceId || ''),
-      serviceTitle: normalizeText(raw.serviceTitle || raw.service || raw.orderTitle || 'Serviço Doke'),
+      serviceTitle: normalizeText(raw.serviceTitle || raw.service || raw.orderTitle || 'Serviço Kontrat'),
       professionalId: professionalId,
       providerId: professionalId,
       displayProfessionalId: displayProfessionalId,

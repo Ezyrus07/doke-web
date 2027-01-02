@@ -51,7 +51,6 @@ assert(!permissionMigration.includes('grant select on table public.wallets to an
   'mensagens.html',
   'pedidos.html',
   'admin.html',
-  'avaliacao-profissional.html'
 ].forEach((file) => {
   const html = fs.readFileSync(file, 'utf8');
   assert(/supabase-config\.js(?:\?[^\"']*)?/.test(html), `${file} must load the finance configuration.`);

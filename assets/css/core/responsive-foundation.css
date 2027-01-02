@@ -25,7 +25,7 @@ img,video,canvas,svg{max-width:100%;}
   .page__content-inner{max-width:var(--doke-mobile-app-max,430px);padding-inline:var(--doke-mobile-gutter);}
   .bottom-nav,.mobile-bottom-nav,[data-bottom-nav]{min-height:64px;padding-bottom:env(safe-area-inset-bottom,0px);}
   button,a,input,select,textarea{max-width:100%;}
-  button,.button,.btn,.icon-button,[role="button"]{min-height:var(--doke-touch-target);}
+  button,.button,.btn,.icon-button,[role="button"]:not(:where(.doke-avatar,[data-avatar],.doke-ad-card__avatar,.order-card__avatar)){min-height:var(--doke-touch-target);}
   .modal,.dialog,.drawer,.popover,.dropdown,.surface,.card{max-width:calc(100vw - (var(--doke-mobile-gutter) * 2));}
 }
 @media (max-width:360px){:root{--doke-mobile-gutter:var(--doke-mobile-page-edge,12px);}}

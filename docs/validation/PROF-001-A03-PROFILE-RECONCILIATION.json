@@ -1,0 +1,103 @@
+{
+  "domain": "PROF-001",
+  "sublot": "PROF-A03",
+  "status": "done",
+  "objective": "Replace split browser-orchestrated active professional profile edits with one atomic server-side operation that reconciles the base identity and professional payload.",
+  "baseHead": "f67186da35264faa726ad2858a9a8ec092bf668b",
+  "branch": "prof/prof-001-baseline-audit",
+  "implementationHead": "1af691987cc592bc09757d68bd54181a6d01bfd8",
+  "validatedCodeHead": "45b0daa1ffdb4c199c1b896b67b7c1d32c861767",
+  "stagingEvidenceHead": "21fe77095b46725bd751224fc19ca8f1f1880e55",
+  "closureCandidateHead": "87ecbcb4d7f0f030c96c50b246f4820dbd764354",
+  "finalDocumentaryCandidateHead": "0734936a63d6ef93822abf807751f065eb9a445d",
+  "finalDocumentaryMatrixHead": "00c2098450afa3a0baeadc4ef9895bb63ac88f57",
+  "validationMode": "canonical_MAIN_stack_validation_then_restore_stacked_base",
+  "authority": {
+    "operation": "self-service-operations/update_professional_profile_reconciled",
+    "databaseFunction": "public.update_professional_profile_reconciled",
+    "dispatcher": "public.execute_self_service_operation_internal",
+    "baseProfileMutation": "public.update_account_profile",
+    "professionalProfileMutation": "public.professional_profiles",
+    "browserDirectDatabaseGrant": "denied",
+    "transactionBoundary": "single_postgres_transaction",
+    "response": "canonical_profile_and_professional_profile_snapshot"
+  },
+  "retired": {
+    "splitMutations": [
+      "professionalProfiles.updateActiveProfile",
+      "profile.updateCurrentProfile",
+      "browser rollback of professional payload"
+    ],
+    "localFallback": false
+  },
+  "staging": {
+    "projectId": "zwkczgewzbsorbrjuzpb",
+    "projectName": "doke-web-staging",
+    "migrationName": "professional_profile_reconciliation_authority",
+    "migrationVersion": "20260727110417",
+    "edgeFunction": "self-service-operations",
+    "edgeFunctionVersion": 6,
+    "edgeFunctionStatus": "ACTIVE",
+    "verifyJwt": true,
+    "sqlValidation": "transaction_rolled_back",
+    "syntheticAuthUsersAfterValidation": 0,
+    "syntheticPublicUsersAfterValidation": 0,
+    "httpProbe": "not_executed_local_dns_resolution_unavailable"
+  },
+  "validation": {
+    "staticAudit": "success",
+    "runtimeReconciliation": "success",
+    "qualityRunNumber": 785,
+    "quality": "success",
+    "blockingE2E": "success",
+    "visualStructuralGuards": "success",
+    "preDeploymentCanaryRunNumber": 558,
+    "preDeploymentCanary": "success",
+    "diagnosticRunNumber": 578,
+    "diagnostic": "success",
+    "sqlValidation": "success_with_rollback",
+    "directBrowserGrant": "denied",
+    "serviceRoleExecute": "allowed",
+    "stagingValidation": "success",
+    "finalQualityRunNumber": 793,
+    "finalCanaryRunNumber": 566,
+    "finalDiagnosticRunNumber": 586,
+    "finalBlockingE2E": "success",
+    "finalVisualStructuralGuards": "success",
+    "finalEvidence": "success"
+  },
+  "remainingBlockers": [
+    {
+      "id": "PROF-B03-KYC-DRAFT",
+      "status": "active",
+      "reason": "professional-identity-verifications-repository.js still owns localStorage/sessionStorage draft state."
+    },
+    {
+      "id": "PROF-B03-KYC-EVIDENCE",
+      "status": "active",
+      "reason": "professional-verification-evidence-repository.js still owns IndexedDB binary evidence."
+    },
+    {
+      "id": "PROF-B04",
+      "status": "blocked_external",
+      "reason": "Final KYC rules, retention and legal verification provider are not approved."
+    },
+    {
+      "id": "PROF-B05",
+      "status": "blocked_managed_storage",
+      "reason": "Legacy owner-prefix Storage policies require managed Supabase Storage policy authority for removal."
+    }
+  ],
+  "safety": {
+    "migrationApplied": true,
+    "edgeFunctionDeployed": true,
+    "stagingChanged": true,
+    "productionChanged": false,
+    "realAccountChanged": false,
+    "persistentSyntheticAccountCreated": false,
+    "temporaryWorkflowRemaining": false,
+    "temporaryCodemodRemaining": false,
+    "prMerged": false
+  },
+  "nextControlledSublot": "PROF-A04 must retire browser-local KYC draft authority without mixing binary-evidence storage changes."
+}

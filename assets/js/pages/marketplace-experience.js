@@ -25,7 +25,7 @@
       Doke.pageDataOrchestrator.invalidatePageData(page);
     }
     if (Doke.stableShellRouter && typeof Doke.stableShellRouter.invalidate === 'function') {
-      Doke.stableShellRouter.invalidate(page === 'index' ? 'index.html' : 'resultados.html');
+      Doke.stableShellRouter.invalidate(page === 'index' ? 'inicio.html' : 'resultados.html');
     }
   }
 

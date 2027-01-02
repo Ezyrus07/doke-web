@@ -4,8 +4,8 @@
  */
 
 body[data-page="comunidade"] {
-  --community-muted-bg: #f6f9fc;
-  --community-muted-bg-hover: #eef5fb;
+  --community-muted-bg: var(--k-surface-soft);
+  --community-muted-bg-hover: var(--k-tint);
 }
 
 /* Static structural surfaces: elevation without hover behavior. */
@@ -18,28 +18,20 @@ body[data-page="comunidade"] :is(
   .community-action-modal__feedback
 ) {
   border: 0;
-  background-color: #fff;
-  box-shadow: var(--doke-surface-shadow);
+  background-color: var(--k-surface);
+  box-shadow: none;
 }
 
 /* Clickable content cards may elevate on hover. */
-body[data-page="comunidade"] :is(
-  .community-card,
-  .community-continue-card,
-  .community-create-contact
-) {
+body[data-page="comunidade"] :is(.community-continue-card, .community-create-contact) {
   border: 0;
-  box-shadow: var(--doke-surface-shadow);
+  box-shadow: none;
   transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
 }
 
-body[data-page="comunidade"] :is(
-  .community-card,
-  .community-continue-card,
-  .community-create-contact
-):is(:hover, :focus-within) {
+body[data-page="comunidade"] :is(.community-continue-card, .community-create-contact):is(:hover, :focus-within) {
   transform: translateY(-2px);
-  box-shadow: var(--doke-surface-shadow-hover);
+  box-shadow: none;
 }
 
 /* Nested informational blocks stay flat inside their parent surface. */
@@ -52,72 +44,14 @@ body[data-page="comunidade"] :is(
   box-shadow: none;
 }
 
-/* Standalone search and form controls. The shell owns elevation. */
-body[data-page="comunidade"] :is(
-  .communities-v2-search,
-  #community-code,
-  .community-action-form .doke-input,
-  .community-action-form .doke-select,
-  .community-action-form .doke-textarea,
-  .community-action-form .ui-select__trigger
-) {
-  border: 0;
-  background: var(--doke-clean-input-bg, #f8fbfe);
-  box-shadow: var(--doke-clean-control-shadow);
-}
-
-body[data-page="comunidade"] :is(
-  .communities-v2-search,
-  #community-code,
-  .community-action-form .doke-input,
-  .community-action-form .doke-select,
-  .community-action-form .doke-textarea,
-  .community-action-form .ui-select__trigger
-):is(:hover, :focus-within) {
-  background: #fff;
-  box-shadow: var(--doke-clean-control-shadow-hover);
-}
-
-body[data-page="comunidade"] :is(
-  #community-code,
-  .community-action-form .doke-input,
-  .community-action-form .doke-select,
-  .community-action-form .doke-textarea,
-  .community-action-form .ui-select__trigger
-):is(:focus, :focus-visible),
-body[data-page="comunidade"] .community-action-form .ui-select.is-open .ui-select__trigger {
-  outline: 0;
-  box-shadow: var(--doke-clean-control-shadow-focus);
-}
-
-body[data-page="comunidade"] .community-action-form .ui-select__menu {
-  border: 0;
-  box-shadow: var(--doke-overlay-shadow);
-}
-
 /* Tabs, chips, badges, filters and icon actions are flat controls. */
-body[data-page="comunidade"] :is(
-  .doke-tab-pill,
-  .doke-chip,
-  .doke-badge,
-  .community-card__badge,
-  .community-status-badge,
-  .community-filter-chip,
-  .community-card__action,
-  .community-action-modal .doke-close-button
-) {
+body[data-page="comunidade"] :is(.doke-tab-pill, .doke-chip, .doke-badge, .community-status-badge, .community-filter-chip, .community-action-modal .doke-close-button) {
   border: 0;
   box-shadow: none;
   transform: none;
 }
 
-body[data-page="comunidade"] :is(
-  .doke-tab-pill,
-  .doke-chip,
-  .community-filter-chip,
-  .community-card__action,
-  .community-action-modal .doke-close-button
-):is(:hover, :focus-visible) {
+body[data-page="comunidade"] :is(.doke-tab-pill, .doke-chip, .community-filter-chip, .community-action-modal .doke-close-button):is(:hover, :focus-visible) {
   background: var(--doke-flat-hover-bg);
   box-shadow: none;
   transform: none;
@@ -145,7 +79,7 @@ body[data-page="comunidade"] :is(
   .community-create-upload
 ) {
   border: var(--doke-selection-border);
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: none;
 }
 
@@ -188,13 +122,25 @@ body[data-page="comunidade"] .communities-load-more__button {
   margin-inline: auto;
 }
 
+/* Desktop already exposes the canonical create action in the contextual header.
+ * Keep the empty state focused on recovery instead of repeating a second primary CTA.
+ * Tablet/mobile retain the contextual create CTA until their responsive hierarchy is visually validated. */
+@media (min-width: 1025px) {
+  body[data-page="comunidade"] .communities-empty-v2__button--create {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  body[data-page="comunidade"] :is(
-    .community-card,
-    .community-continue-card,
-    .community-create-contact
-  ) {
+  body[data-page="comunidade"] :is(.community-continue-card, .community-create-contact) {
     transition: none;
     transform: none;
   }
+}
+
+/* Discovery layout only: search anatomy belongs to the shared search pill. */
+body[data-page="comunidade"] .community-discovery-search {
+  margin-block: 12px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
 }

@@ -3,19 +3,11 @@
    Geometry belongs to assets/css/layout/*. Do not add page/card/carousel rules here. */
 
 body.app-shell-page {
-  --shell-page-bg: #f7f9fc;
-  --shell-content-bg: #eef4f9;
-  --shell-content-bg-flat: #eef4f9;
-  --shell-content-bg-mobile: #f2f6fa;
-  --color-bg: #ecedf2;
+  --shell-page-bg: var(--k-surface-soft);
+  --shell-content-bg: var(--k-tint);
+  --shell-content-bg-flat: var(--k-tint);
+  --shell-content-bg-mobile: var(--k-tint);
   --color-surface: rgba(255, 255, 255, 0.86);
-  --color-heading: #13263f;
-  --color-text: #22354d;
-  --color-text-soft: #4a617d;
-  --color-text-muted: #69809d;
-  --color-primary: #1f5d92;
-  --color-primary-strong: #164771;
-  --color-primary-soft: #e7f1fb;
   --color-primary-border: var(--doke-card-border);
   --gradient-button-primary: var(--gradient-button-primary-angle);
   --gradient-page: none;
@@ -23,10 +15,10 @@ body.app-shell-page {
 }
 
 body.messages-page-shell {
-  --shell-page-bg: #f7f9fc;
-  --shell-content-bg: #eef4f9;
-  --shell-content-bg-flat: #eef4f9;
-  --shell-content-bg-mobile: #f2f6fa;
+  --shell-page-bg: var(--k-surface-soft);
+  --shell-content-bg: var(--k-tint);
+  --shell-content-bg-flat: var(--k-tint);
+  --shell-content-bg-mobile: var(--k-tint);
 }
 
 body.app-shell-page .app-shell,
@@ -87,7 +79,7 @@ body.app-shell-page .sidebar {
   gap: 16px;
   padding: 20px 14px 16px;
   border-right: 0;
-  background: #ffffff;
+  background: var(--k-surface);
   box-shadow: var(--shell-sidebar-shadow, 20px 0 44px rgba(15, 33, 54, 0.12));
 }
 
@@ -101,28 +93,31 @@ body.app-shell-page .brand-logo img {
 }
 
 body.app-shell-page .sidebar__group {
-  gap: 10px;
+  gap: clamp(3px, 4vh - 20px, 10px);
 }
 
 body.app-shell-page .sidebar__label {
   padding-inline: 8px;
   color: #6a7690;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   letter-spacing: 0.14em;
 }
 
 body.app-shell-page .nav-link {
-  min-height: 52px;
-  padding: 11px 12px;
+  min-height: clamp(40px, 7vh, 52px);
+  padding: clamp(4px, 5.5vh - 30px, 11px) 12px;
   gap: 10px;
   border-radius: var(--radius-md);
 }
 
+body.app-shell-page .nav-link.is-active:hover {
+  color: var(--k-on-accent);
+}
+
 body.app-shell-page .nav-link.is-active,
-body.app-shell-page .nav-link.is-active:hover,
 body.app-shell-page .nav-link.is-active:focus-visible {
-  color: #fff;
-  box-shadow: var(--shadow-action-primary);
+  color: var(--k-on-accent);
+  box-shadow: none;
 }
 
 body.app-shell-page .nav-link.is-active .nav-link__start > span:last-child {
@@ -159,7 +154,6 @@ body.app-shell-page .nav-link__count {
   border-radius: var(--radius-pill);
   flex: 0 0 auto;
 }
-
 
 body.app-shell-page .mobile-header-shortcuts,
 body.app-shell-page .mobile-header-logo {
@@ -211,10 +205,9 @@ body.app-shell-page .bottom-nav__item > span:last-child {
 
 body.app-shell-page .bottom-nav__item.is-active {
   background: linear-gradient(180deg, rgba(236, 246, 252, 0.9), rgba(228, 240, 249, 0.86));
-  color: #1f5f95;
+  color: var(--k-accent);
   box-shadow: inset 0 0 0 1px rgba(191, 215, 235, 0.78);
 }
-
 
 .internal-mobile-header .orders-page-header__toolbar,
 .internal-mobile-header .notifications-page-header__toolbar,
@@ -296,7 +289,7 @@ body.app-shell-page .bottom-nav__item.is-active {
 
   body.app-shell-page .sidebar {
     padding: calc(env(safe-area-inset-top, 0px) + 18px) 18px 18px;
-    background: #eef5fb;
+    background: var(--k-tint);
     box-shadow: 22px 0 42px rgba(15, 23, 42, 0.18);
   }
 
@@ -316,7 +309,6 @@ body.app-shell-page .bottom-nav__item.is-active {
     border-radius: var(--radius-base);
   }
 
-  .internal-mobile-header.internal-mobile-header--compact .orders-page-header__controls,
   .internal-mobile-header.internal-mobile-header--compact .orders-page-header__stats,
   .internal-mobile-header.internal-mobile-header--compact .notifications-page-header__controls,
   .internal-mobile-header.internal-mobile-header--compact .notifications-page-header__stats,
@@ -366,7 +358,7 @@ body.app-shell-page .bottom-nav__item.is-active {
     padding: 5px;
     border-radius: var(--radius-md);
     border: var(--border-muted);
-    background: rgba(255, 255, 255, 0.82);
+    background: rgba(var(--k-surface-rgb), 0.82);
     box-shadow: 0 16px 34px rgba(19, 42, 70, 0.18);
     backdrop-filter: blur(18px) saturate(1.25);
   }
@@ -394,6 +386,9 @@ body.app-shell-page .bottom-nav__item.is-active {
   }
 }
 
+/* Contador zerado não aparece. */
+body.app-shell-page .nav-link__count[hidden] { display: none; }
+
 .nav-link[hidden],
 body.app-shell-page .nav-link[hidden] {
   display: none;
@@ -407,4 +402,16 @@ body.shell-home .nav-link--notifications::before,
 body.shell-home .nav-link--notifications::after {
   content: none;
   display: none;
+}
+
+body.app-shell-page > .app-shell > .sidebar > img.sidebar__brand-emblem[hidden] {
+  display: none;
+}
+
+body.app-shell-page > .app-shell > .sidebar > img.sidebar__brand-emblem:not([hidden]) {
+  display: block;
+  object-fit: contain;
+  flex: 0 0 auto;
+  align-self: center;
+  margin-inline: auto;
 }

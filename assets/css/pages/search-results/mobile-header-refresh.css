@@ -9,7 +9,7 @@
 
 @media (max-width: 560px) {
   body.search-results-body {
-    background: #eef4fa;
+    background: var(--k-tint);
   }
 
   body.search-results-body .page__content {
@@ -47,15 +47,15 @@
     padding: 0 8px;
     border-radius: var(--radius-exact-15);
     color: #446080;
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     font-weight: var(--doke-type-weight-display, 800);
     line-height: 1;
     white-space: nowrap;
   }
 
   body.search-results-body .doke-results-search__mode input:checked + span {
-    background: linear-gradient(135deg, #2f80bf, #1f5a91);
-    color: #fff;
-    box-shadow: 0 10px 20px rgba(31, 93, 147, 0.2);
+    background: var(--color-primary);
+    color: var(--k-on-accent);
+    box-shadow: none;
   }
 }

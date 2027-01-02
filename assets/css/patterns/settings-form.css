@@ -66,11 +66,11 @@
   min-height: var(--doke-settings-control-height);
   max-height: var(--doke-settings-control-height);
   padding-inline: var(--doke-settings-control-padding-x);
-  border: var(--doke-white-control-border);
+  border: 0;
   border-radius: var(--doke-settings-control-radius);
-  background: var(--doke-white-control-bg);
+  background: var(--doke-form-control-bg, var(--color-bg));
   color: #123761;
-  box-shadow: var(--doke-white-control-shadow);
+  box-shadow: none;
   font-size: 0.94rem;
   font-weight: 500;
 }
@@ -82,11 +82,11 @@
   min-height: var(--doke-settings-textarea-md);
   max-height: none;
   padding: 14px var(--doke-settings-control-padding-x);
-  border: var(--doke-white-control-border);
+  border: 0;
   border-radius: var(--doke-settings-control-radius);
-  background: var(--doke-white-control-bg);
+  background: var(--doke-form-control-bg, var(--color-bg));
   color: #123761;
-  box-shadow: var(--doke-white-control-shadow);
+  box-shadow: none;
   font-size: 0.94rem;
   line-height: 1.55;
   font-weight: 500;
@@ -100,7 +100,13 @@
 :where(.doke-settings-shell) :where(.doke-input, .doke-select, .doke-textarea):where(:hover, :focus, :focus-visible) {
   border-color: transparent;
   outline: 0;
-  background: var(--doke-white-control-bg);
+  background: var(--doke-form-control-bg, var(--color-bg));
+}
+
+:where(.doke-settings-shell) :where(.doke-input, .doke-select, .doke-textarea):where(:focus, :focus-visible) {
+  border-color: transparent;
+  outline: 0;
+  background: var(--doke-form-control-bg, var(--color-bg));
   box-shadow: var(--doke-white-control-shadow-focus);
 }
 
@@ -111,6 +117,11 @@
 }
 
 .doke-settings-shell :is(.doke-btn--ghost, .doke-btn--secondary):not(.doke-icon-btn):where(:hover, :focus-visible) {
+  border-color: transparent;
+  background: var(--doke-white-control-bg);
+}
+
+.doke-settings-shell :is(.doke-btn--ghost, .doke-btn--secondary):not(.doke-icon-btn):where(:focus-visible) {
   border-color: transparent;
   background: var(--doke-white-control-bg);
   box-shadow: var(--doke-white-control-shadow-hover);

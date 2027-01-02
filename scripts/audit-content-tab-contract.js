@@ -21,7 +21,7 @@ function classListFromTag(tag) {
   return match ? match[2].trim().split(/\s+/).filter(Boolean) : [];
 }
 
-function assertFilteredButtonsUsePill(file, selectorPattern, label) {
+function assertFilteredButtonsUseChip(file, selectorPattern, label) {
   const html = read(file);
   const pattern = new RegExp(`<button\\b(?=[^>]*${selectorPattern})[^>]*>`, 'gis');
   const buttons = [...html.matchAll(pattern)].map((match) => match[0]);
@@ -32,13 +32,13 @@ function assertFilteredButtonsUsePill(file, selectorPattern, label) {
 
   buttons.forEach((button, index) => {
     const classes = classListFromTag(button);
-    if (!classes.includes('doke-tab-pill')) {
-      addFailure(file, `${label} #${index + 1} perdeu doke-tab-pill.`);
+    if (!classes.includes('doke-filter-chip')) {
+      addFailure(file, `${label} #${index + 1} perdeu doke-filter-chip.`);
     }
   });
 
   if (!checks.some((check) => !check.ok && check.file === file && check.message.includes(label))) {
-    addOk(file, `${label} consome doke-tab-pill.`);
+    addOk(file, `${label} consome doke-filter-chip.`);
   }
 }
 
@@ -161,8 +161,9 @@ function writeReport() {
   return report;
 }
 
-assertFilteredButtonsUsePill('ajuda.html', 'data-help-filter=', 'Filtros de ajuda');
-assertFilteredButtonsUsePill('novidades.html', 'data-news-filter=', 'Filtros de novidades');
+assertFilteredButtonsUseChip('ajuda.html', 'data-help-filter=', 'Filtros de ajuda');
+assertFilteredButtonsUseChip('novidades.html', 'data-news-filter=', 'Filtros de novidades');
+assertFilteredButtonsUseChip('comunidade.html', 'data-community-filter=', 'Filtros de comunidade');
 assertPageCssDoesNotOwnTabAnatomy('assets/css/pages/ajuda.css', '.help-tab');
 assertPageCssDoesNotOwnTabAnatomy('assets/css/pages/novidades.css', '.news-filter');
 assertTabsAuthority();

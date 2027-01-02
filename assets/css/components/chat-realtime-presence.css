@@ -10,6 +10,8 @@
   line-height: 1.2;
 }
 
+.chat-presence-line[hidden] { display: none; }
+
 .chat-presence-dot {
   width: 7px;
   height: 7px;
@@ -22,12 +24,17 @@
 .chat-presence-dot.is-away { background: #d79a32; box-shadow: 0 0 0 3px rgba(215, 154, 50, 0.12); }
 .chat-presence-dot.is-offline { background: #a7b3c2; }
 
+/* Flutua logo acima do campo, por cima do fim da conversa: nada se mexe quando aparece. */
 .chat-typing-indicator {
+  position: absolute;
+  inset: auto 0 100%;
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 24px;
-  padding: 2px 18px 5px;
+  box-sizing: border-box;
+  height: 24px;
+  padding-inline: 18px;
+  pointer-events: none;
   color: var(--color-text-muted, #657895);
   font-size: 0.78rem;
   font-weight: 750;
@@ -51,7 +58,7 @@
   width: max-content;
   margin: 5px 0 0 auto;
   color: var(--color-text-muted, #657895);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 800;
   line-height: 1;
 }
@@ -60,6 +67,11 @@
 @keyframes doke-chat-typing {
   0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
   30% { transform: translateY(-3px); opacity: 1; }
+}
+
+/* No celular o topo fica com o nome e a situação; o serviço já está no cartão logo abaixo. */
+@media (max-width: 760px) {
+  .messages-thread__profile [data-thread-last-seen] { display: none; }
 }
 
 @media (max-width: 700px) {

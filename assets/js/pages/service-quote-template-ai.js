@@ -45,16 +45,16 @@
     code = text(code, 80).toUpperCase();
     if (PROVIDER_UNAVAILABLE_CODES[code]) {
       return hasSuggestions
-        ? 'A IA generativa está temporariamente indisponível. A Doke exibiu somente sugestões determinísticas seguras.'
+        ? 'A IA generativa está temporariamente indisponível. A Kontrat exibiu somente sugestões determinísticas seguras.'
         : 'A IA generativa está temporariamente indisponível e a análise por regras não encontrou uma mudança segura para sugerir agora.';
     }
     if (code === 'OPENAI_NO_VALID_SUGGESTIONS' || code === 'OPENAI_EMPTY_OUTPUT' || code === 'OPENAI_INVALID_OUTPUT') {
       return hasSuggestions
-        ? 'A IA generativa não retornou sugestões válidas. A Doke exibiu somente sugestões determinísticas seguras.'
+        ? 'A IA generativa não retornou sugestões válidas. A Kontrat exibiu somente sugestões determinísticas seguras.'
         : 'A análise foi concluída, mas não encontrou uma mudança segura e relevante para sugerir agora.';
     }
     return hasSuggestions
-      ? 'A Doke exibiu somente sugestões determinísticas seguras.'
+      ? 'A Kontrat exibiu somente sugestões determinísticas seguras.'
       : 'A análise não encontrou uma mudança segura e relevante para sugerir agora.';
   }
 
@@ -338,7 +338,7 @@
         undoSnapshot = null;
         if (undoButton) undoButton.hidden = true;
         setPending(true);
-        setStatus('A Doke está analisando somente as perguntas e métricas agregadas. Nenhuma resposta de cliente é enviada.', 'loading');
+        setStatus('A Kontrat está analisando somente as perguntas e métricas agregadas. Nenhuma resposta de cliente é enviada.', 'loading');
         var run = await service().generate({
           serviceExternalId: getServiceExternalId(),
           category: getCategory(),
@@ -349,7 +349,7 @@
         renderRun(run);
       } catch (error) {
         resetRun();
-        setStatus(error && error.message || 'Não foi possível gerar sugestões.', 'error');
+        setStatus(window.KontratErrorText(error, 'Não foi possível gerar sugestões.'), 'error');
       } finally {
         setPending(false);
       }
@@ -385,7 +385,7 @@
         if (undoButton) undoButton.hidden = false;
         setStatus('As alterações foram aplicadas somente após sua confirmação.', 'success');
       } catch (error) {
-        setStatus(error && error.message || 'Não foi possível aplicar as sugestões.', 'error');
+        setStatus(window.KontratErrorText(error, 'Não foi possível aplicar as sugestões.'), 'error');
       } finally {
         setPending(false);
       }
@@ -400,7 +400,7 @@
         if (applied) applied.hidden = true;
         setStatus('As perguntas anteriores foram restauradas. A análise continua registrada para auditoria.', 'success');
       } catch (error) {
-        setStatus(error && error.message || 'Não foi possível restaurar as perguntas.', 'error');
+        setStatus(window.KontratErrorText(error, 'Não foi possível restaurar as perguntas.'), 'error');
       }
     }
 

@@ -1,0 +1,84 @@
+{
+  "schemaVersion": "1.0.0",
+  "domain": "SEARCH-001",
+  "sublot": "SEARCH-A03",
+  "status": "COMPLETE",
+  "title": "Canonical favorites activation across service surfaces",
+  "recordedAt": "2026-07-28T12:06:00-03:00",
+  "baseHead": "d61fc3a0ecdd10eb6a68ce89a497356f1461a209",
+  "integratedHead": "23006e49f8903480f4c791fec5196504f0c60a8e",
+  "rootCause": [
+    "Service cards exposed heart buttons but ad-card-interactions still owned a local visual-only toggle.",
+    "A per-card isFavorite call would create an N+1 read pattern as result sets grow.",
+    "The owner profile had no canonical surface for listing saved services."
+  ],
+  "authority": {
+    "persistence": "public.favorites_via_favorites_service",
+    "controller": "assets/js/components/service-favorites-controller.js",
+    "initialRead": "one_owner_scoped_batch",
+    "cardMutation": "cached_snapshot_plus_direct_add_remove",
+    "crossTabSync": "BroadcastChannel",
+    "crossPageSync": "canonical_reload_per_page_identity",
+    "profileListing": "one_favorites_read_plus_one_approved_catalog_read",
+    "perCardRead": "forbidden",
+    "browserPersistentAuthority": "forbidden"
+  },
+  "surfaces": {
+    "homeCards": "canonical_controller",
+    "resultsCards": "canonical_controller",
+    "detailFavorite": "shared_controller_snapshot",
+    "ownerProfileFavorites": "canonical_listing",
+    "dynamicCards": "mutation_observer_snapshot_hydration"
+  },
+  "validation": {
+    "structuralAudit": "success",
+    "runtime": "success",
+    "dedicatedWorkflow": "success",
+    "cumulativeQuality": "pull_request_quality_lane",
+    "status": "complete",
+    "cumulativeA01": "success",
+    "cumulativeA02": "success",
+    "dedicatedWorkflowRunNumber": 34,
+    "dedicatedWorkflowRunId": 30369426024,
+    "quality": "success",
+    "qualityRunNumber": 1294,
+    "qualityRunId": 30369427561,
+    "blockingE2E": "success",
+    "visualStructuralGuards": "success",
+    "diagnostic": "success",
+    "diagnosticRunNumber": 958,
+    "diagnosticRunId": 30369425991,
+    "matrixAudit": "success",
+    "documentaryCleanup": "complete"
+  },
+  "matrix": {
+    "maturityPreserved": 2,
+    "securityGatePreserved": "blocked",
+    "productionGatePreserved": "blocked",
+    "searchB01": "reconciled_removed",
+    "searchB02": "preserved",
+    "searchB03": "preserved",
+    "version": "1.3.11"
+  },
+  "safety": {
+    "stagingChanged": false,
+    "productionChanged": false,
+    "realAccountsChanged": false,
+    "realFavoritesChanged": false,
+    "persistentSyntheticEntitiesCreated": false,
+    "paidConfigChanged": false,
+    "smsOrOauthChanged": false,
+    "communityFilesChanged": false,
+    "prMerged": false,
+    "prReadyForReview": false,
+    "temporaryWorkflowRemaining": false,
+    "temporaryScriptRemaining": false
+  },
+  "remaining": [
+    "SEARCH-B02 remains: move filtering, geographic eligibility and bounded cursor pagination to a canonical server-side search contract.",
+    "SEARCH-B03 remains: establish documented ranking signals, anti-manipulation controls, conversion instrumentation, monitoring and rollback.",
+    "Search history and non-service discovery pools remain browser-local/static until their controlled sublots."
+  ],
+  "nextControlledStep": "SEARCH-A04 — define the canonical server-side search DTO, bounded cursor pagination and deterministic geographic eligibility without promoting production.",
+  "validatedTechnicalHead": "23006e49f8903480f4c791fec5196504f0c60a8e"
+}

@@ -3,7 +3,7 @@
 body.orders-page-shell,
 body.notifications-page-shell,
 body.messages-page-shell {
-  --action-surface-bg: rgba(255, 255, 255, 0.96);
+  --action-surface-bg: rgba(var(--k-surface-rgb), 0.96);
   --action-surface-border: var(--border-color-soft);
   --action-surface-shadow: var(--shadow-surface-xs);
   --action-chip-bg: var(--control-bg-soft-primary, rgba(36, 95, 150, 0.08));
@@ -16,7 +16,6 @@ body.messages-page-shell {
   --action-control-radius: var(--radius-compact, 12px);
 }
 
-body.orders-page-shell .orders-page-header__controls,
 body.notifications-page-shell .notifications-page-header__controls,
 body.messages-page-shell .messages-header-controls {
   display: grid;
@@ -128,7 +127,7 @@ body.messages-page-shell .orders-select-option {
   padding: 0 14px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--action-chip-border);
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(var(--k-surface-rgb), 0.96);
   color: var(--action-chip-text);
   font: inherit;
   font-size: 0.92rem;
@@ -150,7 +149,7 @@ body.notifications-page-shell .orders-page-header__search-toggle[aria-expanded="
 body.messages-page-shell .orders-page-header__search-toggle[aria-expanded="true"] {
   border-color: transparent;
   background: var(--action-accent);
-  color: #fff;
+  color: var(--k-on-accent);
 }
 
 body.orders-page-shell .orders-filters-panel .orders-filter-item span,
@@ -164,14 +163,14 @@ body.notifications-page-shell .notifications-filters-panel .filter-chip span {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: var(--doke-type-weight-strong, 700);
 }
 
 body.orders-page-shell .orders-filter-item.is-active span,
 body.notifications-page-shell .notifications-filters-panel .filter-chip.is-active span {
   background: rgba(255, 255, 255, 0.18);
-  color: #fff;
+  color: var(--k-on-accent);
 }
 
 body.orders-page-shell .orders-select-panel,
@@ -217,7 +216,6 @@ body.messages-page-shell .orders-select-option:disabled {
 }
 
 @media (min-width: 761px) {
-  body.orders-page-shell .orders-page-header__controls,
   body.notifications-page-shell .notifications-page-header__controls,
   body.messages-page-shell .messages-header-controls {
     align-items: start;
@@ -225,7 +223,6 @@ body.messages-page-shell .orders-select-option:disabled {
 }
 
 @media (max-width: 760px) {
-  body.orders-page-shell .orders-page-header__controls:not([hidden]),
   body.notifications-page-shell .notifications-page-header__controls:not([hidden]),
   body.messages-page-shell .messages-header-controls:not([hidden]) {
     gap: 12px;
@@ -249,7 +246,7 @@ body.messages-page-shell .orders-select-option:disabled {
     min-height: var(--action-control-size);
     border: var(--border-soft);
     border-radius: var(--action-control-radius);
-    background: #fff;
+    background: var(--k-surface);
     color: var(--action-accent-strong);
     display: inline-flex;
     align-items: center;

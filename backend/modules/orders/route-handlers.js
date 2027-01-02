@@ -8,7 +8,9 @@ const {
   createOrder,
   acceptOrder,
   declineOrder,
+  removeOrderFromList,
   sendQuote,
+  approveOrderProposal,
   sendCharge,
   startOrder,
   completeOrder,
@@ -53,6 +55,12 @@ handlers.declineOrder = createActionHandler(routeByName('orders.decline'), {
   }
 });
 
+handlers.removeOrderFromList = createActionHandler(routeByName('orders.removeFromList'), {
+  async execute({ context, actor }) {
+    return removeOrderFromList(context, actor, context.params && context.params.id);
+  }
+});
+
 handlers.sendQuote = createActionHandler(routeByName('orders.quote'), {
   async execute({ context, actor }) {
     return sendQuote(context, actor, context.params && context.params.id);
@@ -62,6 +70,12 @@ handlers.sendQuote = createActionHandler(routeByName('orders.quote'), {
 handlers.sendCharge = createActionHandler(routeByName('orders.charge'), {
   async execute({ context, actor }) {
     return sendCharge(context, actor, context.params && context.params.id);
+  }
+});
+
+handlers.approveOrderProposal = createActionHandler(routeByName('orders.approveProposal'), {
+  async execute({ context, actor }) {
+    return approveOrderProposal(context, actor, context.params && context.params.id);
   }
 });
 

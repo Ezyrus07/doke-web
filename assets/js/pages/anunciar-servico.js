@@ -16,43 +16,24 @@
     const backButton = root.querySelector('[data-step-back]');
     const exitButton = root.querySelector('[data-step-exit]');
     const actions = root.querySelector('.post-service-actions');
-    const submitState = root.querySelector('[data-submit-state]');
-    if (submitState && submitState.parentElement !== document.body) document.body.appendChild(submitState);
-    const submitStateTitle = submitState?.querySelector('[data-submit-state-title]');
-    const submitStateMessage = submitState?.querySelector('[data-submit-state-message]');
-    const submitStateActions = submitState?.querySelector('[data-submit-state-actions]');
-    const submitStateIcon = submitState?.querySelector('[data-submit-state-icon]');
+    const submitDialog = window.KontratSubmitDialog.create(root, {
+      href: 'perfil-profissional.html#profile-ads',
+      onClose: () => nextButton?.focus()
+    });
 
-    const showSubmitState = (phase, detail) => {
-      if (!submitState) return;
-      const isPending = phase === 'pending';
-      submitState.dataset.phase = phase;
-      submitState.hidden = false;
-      submitState.classList.add('is-visible');
+    const showSubmitState = (phase) => {
       const editing = root.dataset.serviceEditMode === 'true';
-      if (submitStateTitle) submitStateTitle.textContent = isPending
-        ? (editing ? 'Enviando alterações para análise' : 'Enviando anúncio para análise')
-        : (editing ? 'Alterações enviadas para análise' : 'Anúncio enviado para análise');
-      if (submitStateMessage) submitStateMessage.textContent = isPending
-        ? (editing
-          ? 'Preparando uma nova versão sem substituir o anúncio atualmente aprovado.'
-          : 'Salvando a versão e enviando as informações para a fila de análise.')
-        : (editing
-          ? 'A versão pública anterior permanece disponível enquanto as alterações são analisadas.'
+      if (phase === 'pending') {
+        submitDialog.pending(editing ? 'Enviando alterações para análise' : 'Enviando anúncio para análise',
+          editing ? 'Preparando uma nova versão sem substituir o anúncio atualmente aprovado.'
+            : 'Salvando a versão e enviando as informações para a fila de análise.');
+        return;
+      }
+      submitDialog.success(editing ? 'Alterações enviadas para análise' : 'Anúncio enviado para análise',
+        editing ? 'A versão pública anterior permanece disponível enquanto as alterações são analisadas.'
           : 'Seu anúncio ficará visível para os clientes somente depois da aprovação.');
-      if (submitStateActions) submitStateActions.hidden = isPending;
-      if (submitStateIcon) submitStateIcon.classList.toggle('is-pending', isPending);
-      if (!isPending) submitState?.querySelector('a, button')?.focus({ preventScroll: true });
     };
 
-    const hideSubmitState = () => {
-      if (!submitState) return;
-      submitState.hidden = true;
-      submitState.classList.remove('is-visible');
-      delete submitState.dataset.phase;
-      if (submitStateActions) submitStateActions.hidden = false;
-      if (submitStateIcon) submitStateIcon.classList.remove('is-pending');
-    };
     const totalSteps = Math.max(1, panels.length);
     const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
     const ALLOWED_UPLOAD_TYPES = /^(?:image\/png|image\/jpeg|image\/webp|image\/gif)$/i;
@@ -68,7 +49,7 @@
       : 'default';
 
     const quoteModeLabel = (mode) => ({
-      default: 'Modelo recomendado pela Doke',
+      default: 'Modelo recomendado pela Kontrat',
       custom: 'Formulário personalizado',
       disabled: 'Somente conversa — sem pedidos de orçamento'
     })[normalizeQuoteMode(mode)];
@@ -150,7 +131,7 @@
 
     const showSubmissionError = (error) => {
       const message = root.querySelector(`[data-step-error="${totalSteps}"]`);
-      const text = error?.message || 'Não foi possível enviar o anúncio para análise. Revise os dados e tente novamente.';
+      const text = window.KontratErrorText(error, 'Não foi possível enviar o anúncio para análise. Revise os dados e tente novamente.');
       if (message) {
         message.textContent = text;
         message.hidden = false;
@@ -169,7 +150,6 @@
       if (description) description.textContent = 'Crie uma nova versão para análise sem substituir imediatamente o anúncio aprovado.';
       if (exitButton) {
         exitButton.textContent = 'Cancelar edição';
-        exitButton.href = 'perfil-profissional.html#profile-ads';
       }
     };
 
@@ -248,18 +228,21 @@
       }
 
       if (step === 4) {
+        const advanced = root.querySelector('[data-quote-advanced]');
         const mode = syncQuoteMode(quoteModeInput?.value, { emit: false });
         if (mode === 'custom') {
           try {
             const template = window.DokeServiceQuoteTemplateBuilder?.validate?.();
-            if (!template?.questions?.length) return failStep(step, 'Adicione pelo menos uma pergunta ou escolha o modelo recomendado da Doke.', root.querySelector('[data-quote-question-add]'));
+            if (!template?.questions?.length) {
+              if (advanced) advanced.open = true;
+              return failStep(step, 'Adicione pelo menos uma pergunta ou escolha o modelo recomendado da Kontrat.', root.querySelector('[data-quote-question-add]'));
+            }
           } catch (error) {
-            return failStep(step, error?.message || 'Revise as perguntas personalizadas.', root.querySelector('[data-quote-template-builder]'));
+            if (advanced) advanced.open = true;
+            return failStep(step, window.KontratErrorText(error, 'Revise as perguntas personalizadas.'), root.querySelector('[data-quote-template-builder]'));
           }
         }
-      }
 
-      if (step === 5) {
         const confirmations = [...root.querySelectorAll('.post-service-confirm [data-post-check]')];
         const unchecked = confirmations.find((button) => !button.classList.contains('is-active'));
         if (unchecked) return failStep(step, 'Confirme as informações e aceite as regras para enviar para análise.', unchecked);
@@ -300,8 +283,11 @@
         const targetStep = Number(target.dataset.stepTarget);
         target.classList.toggle('is-active', targetStep === currentStep);
         target.classList.toggle('is-complete', targetStep < currentStep);
+        if (targetStep === currentStep) target.setAttribute('aria-current', 'step');
+        else target.removeAttribute('aria-current');
       });
 
+      window.DokeGuidedProgress?.update(root, currentStep, totalSteps);
       if (nextButton) {
         const editing = root.dataset.serviceEditMode === 'true';
         const label = currentStep >= totalSteps ? (editing ? 'Enviar alterações para análise' : 'Enviar para análise') : 'Continuar';
@@ -373,7 +359,6 @@
     });
 
     const sources = [...root.querySelectorAll('[data-summary-source]')];
-    const reviewTitle = root.querySelector('[data-review-title]');
     const reviewShort = root.querySelector('[data-review-short]');
     const reviewPrice = root.querySelector('[data-review-price]');
     const reviewRegion = root.querySelector('[data-review-region]');
@@ -384,8 +369,8 @@
     const reviewTags = root.querySelector('[data-review-tags]');
     const reviewQuoteMode = root.querySelector('[data-review-quote-mode]');
     const reviewModerationCopy = root.querySelector('[data-review-moderation-copy]');
-    const reviewImage = root.querySelector('[data-review-image]');
-    const reviewImagePlaceholder = root.querySelector('[data-review-media-placeholder]');
+    const reviewCard = root.querySelector('[data-review-card]');
+    let reviewSeller = null;
     let reviewObjectUrl = '';
 
     function getSource(name) {
@@ -415,19 +400,30 @@
         reviewObjectUrl = '';
       }
       const main = files[0];
-      const existingImage = root.dataset.existingServiceImage || '';
-      if (reviewImage) {
-        reviewImage.hidden = !main && !existingImage;
-        if (main) {
-          reviewObjectUrl = URL.createObjectURL(main);
-          reviewImage.src = reviewObjectUrl;
-        } else if (existingImage) {
-          reviewImage.src = existingImage;
-        } else {
-          reviewImage.removeAttribute('src');
-        }
-      }
-      if (reviewImagePlaceholder) reviewImagePlaceholder.hidden = Boolean(main || existingImage);
+      if (main) reviewObjectUrl = URL.createObjectURL(main);
+    }
+
+    // O mesmo cartão que o cliente vê, montado com o que está no formulário.
+    function updateReviewCard(data) {
+      const cards = window.Doke?.publicServiceCard;
+      if (!reviewCard || !cards) return;
+      const card = cards.create({
+        id: 'previa', title: data.title || 'Título do anúncio', category: data.category || 'Serviço', location: data.region,
+        priceLabel: data.price, image: reviewObjectUrl || root.dataset.existingServiceImage || '',
+        providerUsername: reviewSeller?.username, providerAvatar: reviewSeller?.avatar_url
+      }, {});
+      // É só a prévia: nada nela se clica nem se salva.
+      card.inert = true;
+      card.querySelector('[data-service-favorite]')?.remove();
+      reviewCard.replaceChildren(card);
+    }
+
+    async function loadReviewSeller() {
+      const api = window.DokeSupabase?.getClient();
+      const id = api && (await api.auth.getSession()).data?.session?.user?.id;
+      if (!id) return;
+      reviewSeller = (await api.from('user_profiles').select('user_id,username,avatar_url').in('user_id', [id])).data?.[0] || null;
+      updateReview();
     }
 
     function updateReview() {
@@ -439,9 +435,14 @@
       const category = root.querySelector('[name="category"]')?.value?.trim() || '';
       const mode = root.querySelector('[name="serviceMode"]')?.value?.trim() || '';
       const tags = [...root.querySelectorAll('[data-post-check].is-active[data-value]')].map((button) => button.dataset.value).filter(Boolean);
-      if (reviewTitle) reviewTitle.textContent = title || 'Informe o título do anúncio';
-      if (reviewShort) reviewShort.textContent = short || 'A descrição curta aparecerá aqui.';
-      if (reviewCategory) reviewCategory.textContent = category || 'Categoria não informada';
+      const reviewField = (key, name) => { const node = root.querySelector('[data-review-' + key + ']'); if (node) node.textContent = root.querySelector('[name="' + name + '"]')?.value?.trim() || 'Não informado'; };
+      reviewField('specialty', 'specialty');
+      reviewField('description', 'fullDescription');
+      reviewField('included', 'includedItems');
+      reviewField('excluded', 'excludedItems');
+      if (priceType === 'Sob orçamento') { const billing = root.querySelector('[data-review-billing]'); if (billing) billing.textContent = 'A combinar'; } else reviewField('billing', 'billingUnit');
+      if (reviewShort) reviewShort.textContent = short || 'Não informado';
+      if (reviewCategory) reviewCategory.textContent = category || 'Não informada';
       if (reviewPrice) reviewPrice.textContent = priceType === 'Sob orçamento' ? 'Sob orçamento' : (price ? `${priceType} R$ ${price}` : 'Preço não informado');
       if (reviewRegion) reviewRegion.textContent = region || 'Região não informada';
       if (reviewMode) reviewMode.textContent = mode || 'Forma de atendimento não informada';
@@ -453,6 +454,7 @@
         ? 'A versão atualmente aprovada continua pública enquanto estas alterações são analisadas.'
         : 'O anúncio será enviado para análise antes de aparecer para os clientes.';
       updateReviewImage();
+      updateReviewCard({ title, category, region, price: priceType === 'Sob orçamento' ? 'Sob orçamento' : (price ? `${priceType} R$ ${price}` : '') });
     }
 
     sources.forEach((source) => {
@@ -493,6 +495,7 @@
     window.addEventListener('doke:service-media-changed', updateReview);
 
     nextButton?.addEventListener('click', () => {
+      if (nextButton.disabled) return;
       if (currentStep < totalSteps) {
         if (!validateStep(currentStep)) return;
         setStep(currentStep + 1);
@@ -514,7 +517,7 @@
             showSubmitState('success');
           })
           .catch((error) => {
-            hideSubmitState();
+            submitDialog.hide();
             showSubmissionError(error);
             window.dispatchEvent(new CustomEvent('doke:service-submit-error', { detail: { error } }));
           })
@@ -544,8 +547,8 @@
         root.querySelector('.post-service-form-card')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
       } else {
         const back = window.Doke?.navigation?.back;
-        if (typeof back !== 'function') throw new Error('Doke navigation lifecycle is unavailable.');
-        back('perfil.html?mode=owner&panel=services', { source: 'anunciar-servico-back' });
+        if (typeof back !== 'function') throw new Error('Kontrat navigation lifecycle is unavailable.');
+        back('perfil-profissional.html#profile-ads', { source: 'anunciar-servico-back' });
       }
     });
 
@@ -573,6 +576,7 @@
     syncAllUploadCards();
     syncQuoteMode(quoteModeInput?.value, { emit: false });
     updateReview();
+    loadReviewSeller().catch((error) => console.warn('[KontratService:seller]', error));
     const restoredStep = Number(window.Doke?.serviceFormExperience?.restoredStep || 1);
     setStep(restoredStep > 1 && validateThrough(restoredStep) ? restoredStep : 1);
   };
@@ -625,7 +629,7 @@
       errorSurface.setAttribute('aria-hidden', 'false');
     }
     const message = root?.querySelector('[data-post-service-guard-error-message]');
-    if (message) message.textContent = error?.message || 'Tente novamente. Se o problema continuar, retorne ao seu perfil.';
+    if (message) message.textContent = window.KontratErrorText(error, 'Tente novamente. Se o problema continuar, retorne ao seu perfil.');
     if (root) {
       root.dataset.viewState = 'error';
       root.dataset.pageLifecycleState = 'error';
@@ -699,7 +703,7 @@
     setPageLifecycleState(root, 'loading');
 
     if (!hydration) {
-      const error = new Error('A autoridade de hidratação da página não foi carregada.');
+      const error = new Error('Não foi possível carregar agora. Recarregue a página e tente de novo.');
       record.state = 'error';
       failWithoutHydration(root, error);
       console.error('[Doke][anunciar-servico] Falha ao iniciar lifecycle da página', { action, error });
@@ -751,7 +755,7 @@
       }
       setPageLifecycleState(root, 'error');
       const message = root.querySelector('[data-post-service-guard-error-message]');
-      if (message) message.textContent = error?.message || 'Tente novamente. Se o problema continuar, retorne ao seu perfil.';
+      if (message) message.textContent = window.KontratErrorText(error, 'Tente novamente. Se o problema continuar, retorne ao seu perfil.');
       root.querySelector('[data-post-service-guard-error]')?.focus({ preventScroll: true });
       console.error('[Doke][anunciar-servico] Falha no guard profissional', {
         userId: window.Doke?.session?.getCurrentUser?.()?.id || null,

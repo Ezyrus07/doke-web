@@ -1,0 +1,17 @@
+/* Comparar propostas: uma coluna por proposta; no celular, uma embaixo da outra. */
+.compare-slot { display: flex; justify-content: flex-end; }
+.compare-slot[hidden] { display: none; }
+.compare { width: min(900px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 0; border: 0; border-radius: var(--doke-radius-card, 16px); background: transparent; }
+.compare__surface { display: grid; gap: 14px; width: 100%; max-height: calc(100dvh - 24px); padding: 20px; overflow-y: auto; border-radius: var(--doke-radius-card, 16px); background: var(--color-surface, var(--k-surface)); }
+.compare__surface > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0; }
+.compare__surface > header h2 { margin: 0; color: var(--color-heading); font-size: 1.25rem; }
+.compare__surface > header button { position: static; flex: none; }
+.compare__grid { display: grid; padding: 0; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.compare__item { display: grid; grid-template-rows: auto auto auto 1fr auto; gap: 6px; min-width: 0; padding: 16px; border-radius: var(--doke-radius-card, 16px); background: var(--color-surface-soft, var(--k-tint)); }
+.compare__item h3, .compare__item p, .compare__list, .compare__list dd { margin: 0; overflow-wrap: anywhere; }
+.compare__item h3 { color: var(--color-heading); font-size: 1rem; }
+.compare__service { color: var(--color-text-muted); }
+.compare__price { color: var(--color-heading); font-size: 1.5rem; }
+.compare__list { display: grid; align-content: start; gap: 2px; }
+.compare__list dt { margin-top: 8px; color: var(--color-text-muted); font-size: .8rem; font-weight: 700; }
+.compare__list dd { color: var(--color-heading); }

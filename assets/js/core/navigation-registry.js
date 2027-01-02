@@ -12,13 +12,25 @@
       id: 'home',
       label: 'Início',
       shortLabel: 'Início',
-      href: 'index.html',
+      href: 'inicio.html',
       icon: 'home',
       drawerIcon: 'home',
       sidebarClass: 'home',
       group: 'principal',
       surfaces: ['desktop-sidebar', 'mobile-drawer', 'mobile-bottom'],
-      activePaths: ['/', '/index.html', '/resultados.html', '/detalhe-anuncio.html']
+      activePaths: ['/', '/inicio.html', '/resultados.html', '/detalhe-anuncio.html']
+    },
+    {
+      id: 'products',
+      label: 'Produtos',
+      shortLabel: 'Produtos',
+      href: 'produtos.html',
+      icon: 'products',
+      drawerIcon: 'products',
+      sidebarClass: 'products',
+      group: 'principal',
+      surfaces: ['desktop-sidebar', 'mobile-drawer', 'mobile-bottom'],
+      activePaths: ['/produtos.html', '/produto.html']
     },
     {
       id: 'orders',
@@ -31,7 +43,7 @@
       group: 'principal',
       badgeKey: 'orders',
       surfaces: ['desktop-sidebar', 'mobile-drawer', 'mobile-bottom'],
-      activePaths: ['/pedidos.html', '/orcamento.html', '/pagamento-profissional.html', '/avaliacao-profissional.html']
+      activePaths: ['/pedidos.html', '/orcamento.html', '/pagamento-profissional.html']
     },
     {
       id: 'messages',
@@ -68,7 +80,7 @@
       drawerIcon: 'community',
       sidebarClass: 'communities',
       group: 'principal',
-      surfaces: ['desktop-sidebar', 'mobile-drawer', 'mobile-bottom'],
+      surfaces: ['desktop-sidebar', 'mobile-drawer'],
       activePaths: ['/comunidade.html', '/comunidade-interna.html']
     },
     {
@@ -93,7 +105,8 @@
       drawerIcon: 'wallet',
       sidebarClass: 'wallet',
       group: 'account',
-      surfaces: ['desktop-sidebar', 'mobile-drawer'],
+      // Entra por Pedidos (lado Me pediram) e por Configurações; não ocupa o menu.
+      surfaces: [],
       activePaths: ['/carteira.html']
     },
     {
@@ -119,38 +132,41 @@
       sidebarClass: 'settings',
       group: 'account',
       surfaces: ['desktop-sidebar', 'mobile-drawer'],
-      activePaths: ['/configuracoes.html', '/ajuda.html']
+      activePaths: ['/configuracoes.html']
     }
   ];
 
   var PAGE_CONFIGS = {
     '': { key: 'home', search: true, title: 'Início' },
-    'index.html': { key: 'home', search: true, title: 'Início' },
+    'inicio.html': { key: 'home', search: true, title: 'Início' },
     'resultados.html': { key: 'resultados', search: true, title: 'Resultados' },
-    'detalhe-anuncio.html': { key: 'detalhe-anuncio', search: false, title: 'Anúncio', compactSearchButton: true, hideSearchBar: true, hideLocation: true },
-    'pedidos.html': { key: 'pedidos', search: false, title: 'Pedidos', hideSearchBar: true },
-    'orcamento.html': { key: 'orcamento', search: false, title: 'Orçamento' },
-    'pagamento-profissional.html': { key: 'pagamento-profissional', search: false, title: 'Pagamento', compactSearchButton: true, hideSearchBar: true, hideLocation: true },
-    'avaliacao-profissional.html': { key: 'avaliacao-profissional', search: false, title: 'Avaliação', compactSearchButton: true, hideSearchBar: true, hideLocation: true },
-    'mensagens.html': { key: 'mensagens', search: false, title: 'Mensagens' },
-    'notificacoes.html': { key: 'notificacoes', search: false, title: 'Notificações', bottomNav: false },
+    'detalhe-anuncio.html': { key: 'detalhe-anuncio', search: false, title: 'Anúncio', compactSearchButton: true, hideSearchBar: true, hideLocation: true, mobileShell: { leading: 'back', backHref: 'resultados.html', actions: [] } },
+    'pedidos.html': { key: 'pedidos', search: false, title: 'Pedidos', hideSearchBar: true, mobileShell: { leading: 'profile', actions: ['search', 'agenda'], inlineSearch: 'orders' } },
+    'orcamento.html': { key: 'orcamento', search: false, title: 'Orçamento', mobileShell: { leading: 'back', backHref: 'pedidos.html', actions: [] } },
+    'pagamento-profissional.html': { key: 'pagamento-profissional', search: false, title: 'Pagamento', compactSearchButton: true, hideSearchBar: true, hideLocation: true, mobileShell: { leading: 'back', backHref: 'pedidos.html', actions: [] } },
+    'mensagens.html': { key: 'mensagens', search: false, title: 'Mensagens', mobileShell: { leading: 'profile', actions: ['search', 'notifications'] } },
+    'notificacoes.html': { key: 'notificacoes', search: false, title: 'Notificações', compactSearchButton: true, hideSearchBar: true, bottomNav: false, mobileShell: { leading: 'profile', actions: ['search', 'filters'], inlineSearch: 'notifications' } },
     'novidades.html': { key: 'novidades', search: false, title: 'Novidades', bottomNav: false },
-    'comunidade.html': { key: 'comunidade', search: false, title: 'Comunidade' },
-    'comunidade-interna.html': { key: 'comunidade-interna', search: false, title: 'Comunidade' },
-    'perfil.html': { key: 'perfil', search: false, title: 'Perfil' },
-    'meu-perfil.html': { key: 'meu-perfil', search: false, title: 'Meu perfil' },
+    'ia.html': { key: 'ia', search: false, title: 'Kontrat IA', hideSearchBar: true, bottomNav: false },
+    'comunidade.html': { key: 'comunidade', search: false, title: 'Comunidade', mobileShell: { leading: 'profile', actions: ['search', 'community-code', 'community-create'] } },
+    'comunidade-interna.html': { key: 'comunidade-interna', search: false, title: 'Comunidade', mobileShell: { leading: 'back', backHref: 'comunidade.html', actions: ['search'] } },
+    'perfil.html': { key: 'perfil', search: false, title: 'Perfil', mobileShell: { leading: 'profile', actions: ['search-link', 'notifications'] } },
+    'meu-perfil.html': { key: 'meu-perfil', search: false, title: 'Meu perfil', mobileShell: { leading: 'profile', actions: ['search-link', 'notifications'] } },
     'perfil-cliente.html': { key: 'perfil-cliente', search: false, title: 'Perfil' },
     'perfil-profissional.html': { key: 'perfil-profissional', search: false, title: 'Perfil' },
-    'carteira.html': { key: 'carteira', search: false, title: 'Carteira', hideSearchBar: true, hideLocation: true },
+    'carteira.html': { key: 'carteira', search: false, title: 'Carteira', hideSearchBar: true, hideLocation: true, mobileShell: { leading: 'profile', actions: ['wallet-search', 'wallet-withdraw'] } },
     'admin.html': { key: 'admin', search: false, title: 'Admin', compactSearchButton: true, hideSearchBar: true, hideLocation: true, bottomNav: false },
     'admin-verificacao.html': { key: 'admin-verificacao', search: false, title: 'Análise de identidade', compactSearchButton: true, hideSearchBar: true, hideLocation: true, bottomNav: false },
     'admin-anuncio-revisao.html': { key: 'admin-anuncio-revisao', search: false, title: 'Revisão de anúncio', compactSearchButton: true, hideSearchBar: true, hideLocation: true, bottomNav: false },
     'admin-pedidos-operacao.html': { key: 'admin-pedidos-operacao', search: false, title: 'Operação de pedidos', compactSearchButton: true, hideSearchBar: true, hideLocation: true, bottomNav: false },
-    'configuracoes.html': { key: 'configuracoes', search: false, title: 'Configurações', compactSearchButton: true, hideSearchBar: true, hideLocation: true },
+    'configuracoes.html': { key: 'configuracoes', search: false, title: 'Configurações', compactSearchButton: true, hideSearchBar: true, hideLocation: true, mobileShell: { leading: 'profile', actions: [] } },
     'ajuda.html': { key: 'ajuda', search: false, title: 'Ajuda', compactSearchButton: true, hideSearchBar: true, hideLocation: true },
-    'tornar-profissional.html': { key: 'tornar-profissional', search: false, title: 'Tornar-se profissional', compactSearchButton: true, hideSearchBar: true, hideLocation: true },
-    'verificacao-profissional.html': { key: 'verificacao-profissional', search: false, title: 'Verificação profissional', compactSearchButton: true, hideSearchBar: true, hideLocation: true },
-    'anunciar-servico.html': { key: 'anunciar-servico', search: false, title: 'Anunciar serviço', compactSearchButton: true, hideSearchBar: true, hideLocation: true }
+    'tornar-profissional.html': { key: 'tornar-profissional', search: false, title: 'Tornar-se profissional', compactSearchButton: true, hideSearchBar: true, hideLocation: true, mobileShell: { leading: 'back', backHref: 'owner-profile', actions: [] } },
+    'verificacao-profissional.html': { key: 'verificacao-profissional', search: false, title: 'Verificação profissional', compactSearchButton: true, hideSearchBar: true, hideLocation: true, mobileShell: { leading: 'back', backHref: 'owner-profile', actions: [] } },
+    'produtos.html': { key: 'produtos', search: false, title: 'Produtos', compactSearchButton: true, hideSearchBar: true, hideLocation: true, mobileShell: { leading: 'profile', actions: ['store-cart', 'store-sell'] } },
+    'produto.html': { key: 'produto', search: false, title: 'Produto', compactSearchButton: true, hideSearchBar: true, hideLocation: true, mobileShell: { leading: 'back', backHref: 'produtos.html', actions: [] } },
+    'vender-produto.html': { key: 'vender-produto', search: false, title: 'Vender produto', compactSearchButton: true, hideSearchBar: true, hideLocation: true, mobileShell: { leading: 'back', backHref: 'owner-profile', actions: [] } },
+    'anunciar-servico.html': { key: 'anunciar-servico', search: false, title: 'Anunciar serviço', compactSearchButton: true, hideSearchBar: true, hideLocation: true, mobileShell: { leading: 'back', backHref: 'owner-profile', actions: [] } }
   };
 
   function clone(value) {
@@ -161,18 +177,18 @@
     try {
       var url = new URL(String(value || window.location.pathname || '/'), window.location.origin);
       var path = url.pathname || '/';
-      if (path === '/' || path === '') return '/index.html';
+      if (path === '/' || path === '') return '/inicio.html';
       return path.charAt(0) === '/' ? path : '/' + path;
     } catch (error) {
       var text = String(value || '').split('?')[0].split('#')[0];
-      if (!text || text === '/') return '/index.html';
+      if (!text || text === '/') return '/inicio.html';
       return text.charAt(0) === '/' ? text : '/' + text;
     }
   }
 
   function pageName(value) {
     var path = normalizePath(value);
-    var name = path.split('/').pop() || 'index.html';
+    var name = path.split('/').pop() || 'inicio.html';
     return name.indexOf('.') === -1 ? name + '.html' : name;
   }
 
@@ -180,8 +196,46 @@
     return NAV_ITEMS.find(function (item) { return item.id === id; }) || null;
   }
 
+  // Perfil público de outra pessoa não é "Meu perfil": nenhum item do menu fica marcado.
+  function isOtherPersonProfile(path, value) {
+    if (path !== '/perfil.html' && path !== '/perfil-cliente.html') return false;
+    var search = '';
+    try {
+      var url = new URL(String(value || window.location.href), window.location.origin);
+      if (url.pathname === path) search = url.search;
+    } catch (error) { search = ''; }
+    // Sem query no valor recebido: usa a URL da página atual quando ela é o mesmo perfil.
+    if (!search && window.location.pathname === path) search = window.location.search;
+    var match = /[?&]id=([^&#]+)/.exec(search || '');
+    var id = match ? decodeURIComponent(match[1]) : '';
+    if (!id) return false;
+    var user = currentUser();
+    return !user || String(user.id || '') !== String(id);
+  }
+
+  // Lê o endereço recebido; sem parâmetros nele, o da página atual quando é Pedidos.
+  function isSalesView(value) {
+    var search = '';
+    try {
+      var url = new URL(String(value || window.location.href), window.location.origin);
+      search = url.search;
+    } catch (error) { search = ''; }
+    if (!search && /\/pedidos\.html$/.test(window.location.pathname || '')) search = window.location.search || '';
+    return /[?&]aba=vendas(&|#|$)/.test(search);
+  }
+
+  // A busca é uma tela só: com ?area=produtos ela pertence a Produtos.
+  function isProductSearch(path, value) {
+    if (path !== '/resultados.html') return false;
+    var search = String(value || '').split('?')[1] || '';
+    if (!search && window.location.pathname.endsWith(path)) search = window.location.search || '';
+    return /(^|[?&])area=produtos(&|#|$)/.test(search);
+  }
+
   function getActiveItem(value) {
     var path = normalizePath(value);
+    if (isOtherPersonProfile(path, value)) return null;
+    if (isProductSearch(path, value)) path = '/produtos.html';
     return NAV_ITEMS.find(function (item) {
       return item.activePaths.indexOf(path) !== -1;
     }) || null;
@@ -307,14 +361,23 @@
       next.href = href;
       next.mobileBottomHref = href;
     }
+    // Quem vende abre Pedidos no que recebeu; o que ele mesmo pediu fica em "Eu pedi".
+    if (next && next.id === 'orders' && isProfessionalUser(user || currentUser())) next.href = 'pedidos.html?aba=vendas';
     return next;
   }
 
+  // A barra do celular tem ordem própria: Produtos vem logo depois do Início.
+  var MOBILE_BOTTOM_ORDER = ['home', 'products', 'orders', 'messages', 'profile'];
+
   function getItemsForSurface(surface) {
     var user = currentUser();
-    return NAV_ITEMS.filter(function (item) {
+    var items = NAV_ITEMS.filter(function (item) {
       return item.surfaces.indexOf(surface) !== -1 && canAccessItem(item, user);
-    }).map(function (item) {
+    });
+    if (surface === 'mobile-bottom') {
+      items.sort(function (a, b) { return MOBILE_BOTTOM_ORDER.indexOf(a.id) - MOBILE_BOTTOM_ORDER.indexOf(b.id); });
+    }
+    return items.map(function (item) {
       return resolveItemForUser(item, user);
     });
   }
@@ -327,7 +390,7 @@
       });
     });
     Object.keys(PAGE_CONFIGS).forEach(function (name) {
-      var path = name ? '/' + name : '/index.html';
+      var path = name ? '/' + name : '/inicio.html';
       if (paths.indexOf(path) === -1) paths.push(path);
     });
     return paths.slice();
@@ -340,6 +403,31 @@
     return Object.assign({}, base, { active: active });
   }
 
+  // Lados, Carteira e nome das abas de Pedidos. Vale para a tela aberta direto e para a que o roteador
+  // ainda vai colocar no lugar: assim o cabeçalho nasce junto com o esqueleto, sem um segundo desenho.
+  function applyOrdersHead(scope, value) {
+    var side = scope.querySelector('[data-orders-side]');
+    if (!side) return;
+    var search = value ? new URL(String(value), window.location.origin).search : window.location.search;
+    var sales = /[?&]aba=vendas(&|#|$)/.test(search || '');
+    // Aberta direto, a sessão ainda não carregou: vale o papel lido antes do primeiro desenho.
+    var professional = isProfessionalUser(currentUser()) || document.documentElement.dataset.ordersRole === 'professional';
+    side.closest('.orders-page').dataset.side = sales ? 'sales' : 'purchases';
+    var wallet = scope.querySelector('[data-orders-wallet]');
+    if (wallet) wallet.hidden = !sales;
+    // Quem só compra não tem o que escolher.
+    side.hidden = !professional;
+    Array.prototype.forEach.call(side.querySelectorAll('a'), function (link) {
+      var active = (link.dataset.side === 'sales') === sales;
+      link.classList.toggle('is-active', active);
+      if (active) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+    var label = scope.querySelector('[data-orders-kind-label]');
+    // No celular só a primeira palavra aparece; o resto do nome continua no texto.
+    if (label) label.firstChild.nodeValue = sales ? 'Vendas' : 'Compras';
+  }
+
   window.DokeNavigationRegistry = {
     version: '20260719-profile-destination-v1',
     normalizePath: normalizePath,
@@ -347,7 +435,11 @@
     getItemById: getItemById,
     getActiveItem: getActiveItem,
     getActiveId: getActiveId,
+    isOtherPersonProfile: function (value) { return isOtherPersonProfile(normalizePath(value), value); },
     isActive: isActive,
+    isSalesView: isSalesView,
+    applyOrdersHead: applyOrdersHead,
+    isProfessionalUser: function (user) { return isProfessionalUser(user || currentUser()); },
     getItemsForSurface: getItemsForSurface,
     getOwnerProfileUrl: getOwnerProfileUrl,
     resolveProfileDestination: resolveProfileDestination,
@@ -355,4 +447,5 @@
     getInternalPaths: getInternalPaths,
     getPageConfig: getPageConfig
   };
+  if (typeof document !== 'undefined') applyOrdersHead(document);
 })();

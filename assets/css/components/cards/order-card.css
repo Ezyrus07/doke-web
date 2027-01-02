@@ -5,17 +5,17 @@
 .order-card {
   --order-accent: var(--doke-ui-blue-600, #21639b);
   --order-accent-deep: var(--doke-ui-blue-800, #17467a);
-  --order-accent-soft: var(--doke-ui-bg-blue, #eef5fc);
+  --order-accent-soft: var(--doke-ui-bg-blue, var(--k-tint));
   --order-accent-rgb: 33, 99, 155;
   position: relative;
   display: grid;
   grid-template-rows: auto auto auto auto auto;
-  border-radius: var(--radius-surface);
+  border-radius: var(--k-radius-card);
   border: var(--border-soft);
   background: var(--doke-visual-surface);
   overflow: hidden;
   transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.04);
+  box-shadow: var(--k-shadow-card);
 }
 
 .order-card[data-status="completed"] {
@@ -28,7 +28,6 @@
 .order-card:hover {
   transform: translateY(-1px);
   border-color: rgba(182, 196, 211, 0.94);
-  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.06);
 }
 
 .order-card:focus-visible {
@@ -41,8 +40,7 @@
 .order-card__body,
 .order-card__actions,
 .order-card__footer {
-  padding-left: 16px;
-  padding-right: 16px;
+  padding-inline: var(--space-4);
 }
 
 .order-card__top {
@@ -85,29 +83,6 @@
 }
 
 .order-card__status-text--completed { color: #173250; }
-
-.order-card__time {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: #75869d;
-  font-size: .88rem;
-  font-weight: 600;
-  text-align: right;
-  white-space: nowrap;
-}
-
-.order-card__time::before {
-  content: "";
-  width: var(--doke-icon-size-sm);
-  height: var(--doke-icon-size-sm);
-  flex: 0 0 auto;
-  border: 1.8px solid #a9b8c9;
-  border-radius: var(--radius-pill);
-  background:
-    linear-gradient(#a9b8c9, #a9b8c9) center 4px / 1.6px 5px no-repeat,
-    linear-gradient(#a9b8c9, #a9b8c9) calc(50% + 3px) calc(50% + 2px) / 5px 1.6px no-repeat;
-}
 
 .order-card__progress {
   --progress-blue: var(--order-accent);
@@ -177,8 +152,8 @@
   align-items: center;
   justify-content: center;
   border: 2px solid var(--progress-muted);
-  background: #fff;
-  color: #fff;
+  background: var(--k-surface);
+  color: var(--color-white);
   box-shadow: 0 0 0 4px #fff;
 }
 
@@ -199,7 +174,7 @@
 
 .order-card__progress-step.is-current .order-card__progress-marker {
   border-color: var(--progress-blue);
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: inset 0 0 0 5px #fff, 0 0 0 4px rgba(var(--order-accent-rgb), 0.13);
 }
 
@@ -212,7 +187,7 @@
   width: 100%;
   min-width: 0;
   color: #52657e;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.12;
   overflow-wrap: anywhere;
@@ -220,7 +195,7 @@
 
 .order-card__progress-date {
   color: #8292a8;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 700;
   line-height: 1;
 }
@@ -272,21 +247,13 @@
 }
 
 .order-card__avatar {
-  width: 48px;
-  height: 48px;
-  min-width: 48px;
-  min-height: 48px;
-  border-radius: var(--radius-pill);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--order-accent-soft);
-  color: var(--order-accent-deep);
-  font-weight: 800;
+  --doke-avatar-size: 48px;
+  --doke-avatar-background: var(--order-accent-soft);
+  --doke-avatar-color: var(--order-accent-deep);
+  --doke-avatar-border: var(--border-soft);
+  font-weight: var(--font-weight-extrabold);
   font-size: 1.05rem;
   letter-spacing: -0.03em;
-  border: var(--border-soft);
-  flex: 0 0 auto;
 }
 
 .order-card__location {
@@ -309,7 +276,7 @@
   min-height: 40px;
   padding: 0 14px;
   border-radius: var(--radius-pill);
-  background: #f3f7fb;
+  background: var(--color-bg-soft);
   color: #52657d;
   font-size: .88rem;
   font-weight: 700;
@@ -359,13 +326,13 @@
 .order-card__button--primary {
   border: 0;
   background: var(--gradient-button-primary);
-  color: #fff;
-  box-shadow: 0 10px 22px rgba(var(--order-accent-rgb), 0.18);
+  color: var(--color-white);
+  box-shadow: none;
 }
 
 .order-card__button--secondary {
   border: var(--border-soft);
-  background: #fff;
+  background: var(--k-surface);
   color: var(--doke-ui-blue-600, #21639b);
 }
 
@@ -446,35 +413,256 @@
   display: inline-flex;
 }
 
-.order-card__context-button {
-  min-height: 30px;
-  padding: 0 10px;
-  border: var(--border-soft);
-  border-radius: var(--radius-pill);
-  background: var(--internal-surface-bg);
-  color: #214566;
-  display: inline-flex;
+/* The loading placeholder shares the compact order card surface. */
+body.orders-page-shell :is(.orders-list .order-card[data-local-order], .orders-card-skeleton) {
+  border: var(--k-line);
+  border-radius: var(--k-radius-card);
+  background: var(--doke-visual-surface);
+  box-shadow: var(--k-shadow-card);
+}
+
+/* The operational preview rendered from an order uses four content-sized regions. */
+body.orders-page-shell .orders-list .order-card[data-local-order] {
+  container-type: inline-size;
+  grid-template: auto 1fr auto / minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-3);
+  min-block-size: 0;
+  padding: var(--space-4);
+  overflow: visible;
+}
+
+body.orders-page-shell .orders-list .order-card[data-local-order]:is(:focus-within) {
+  box-shadow: var(--k-shadow-card);
+}
+
+/* Mesmo desenho do cartão de produto e aluguel: selo e pessoa, foto com o nome, total e botões. */
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__top {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1) var(--space-3, 12px);
+  margin: 0;
+  padding: 0;
+  border-block-end: 0;
+}
+
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__subtitle {
+  flex: 1 1 0;
+  text-align: end;
+  min-inline-size: 0;
+  margin: 0;
+  margin-inline-start: auto;
+  overflow-wrap: anywhere;
+  font-size: var(--k-text-label);
+}
+
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__subtitle strong {
+  font-weight: var(--k-regular);
+}
+
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__avatar[hidden] {
+  display: none;
+}
+
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__copy {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+  color: var(--color-heading);
+}
+
+body.orders-page-shell .orders-list .order-card[data-local-order] .orders-product__total :is(span, strong) {
+  color: var(--color-heading);
+}
+
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__location {
+  overflow-wrap: anywhere;
+}
+
+
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__button::before {
+  content: none;
+}
+
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__smart-badge {
+  grid-area: badge;
+  justify-self: end;
+  inline-size: fit-content;
+  max-inline-size: 18ch;
+  min-block-size: 24px;
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-primary-strong);
+  background: var(--order-accent-soft);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs);
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: break-word;
+  white-space: normal;
+}
+
+body.orders-page-shell .orders-list .order-card[data-local-order]:is([data-status="cancelled"], [data-status="completed"], [data-status="archived"]) .order-card__smart-badge {
+  color: var(--color-text-muted);
+  background: var(--color-surface-muted);
+}
+
+body.orders-page-shell .orders-list .order-card[data-local-order]:is([data-status="accepted"], [data-status="conversation"]):not([data-dispute-state]) .order-card__smart-badge {
+  color: var(--chip-text-success);
+  background: var(--chip-bg-success);
+}
+
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__more {
+  grid-area: more;
+  align-self: start;
+  justify-self: end;
+}
+
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__context-toggle {
+  display: grid;
+  place-items: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  border-radius: var(--radius-control);
+  color: var(--color-primary-strong);
+  background: var(--order-accent-soft);
+}
+
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__more .order-card__context-actions {
+  inset: calc(100% + var(--space-2)) 0 auto auto;
+  inline-size: max-content;
+  min-inline-size: 10rem;
+  max-inline-size: min(17rem, calc(100vw - 4rem));
+}
+
+body.orders-page-shell .orders-list .order-card[data-local-order].is-context-open .order-card__context-actions {
+  display: grid;
+}
+
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__body {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3, 12px);
+  padding: 0;
+  margin: 0;
+  min-block-size: 0;
+}
+
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__body h2 {
+  margin: 0;
+  color: var(--color-text-strong);
+  font-size: var(--k-text-body);
+  line-height: 1.24;
+  overflow-wrap: anywhere;
+  font-weight: var(--k-bold);
+}
+
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__note {
+  margin: 0;
+  padding: var(--space-2) var(--space-3, 12px);
+  border-radius: var(--k-radius-control);
+  background: var(--color-surface-muted, var(--k-surface-soft));
+  color: var(--color-text-muted);
+  font-size: var(--k-text-small);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* O título é o botão do cartão: abre o detalhe também pelo teclado. */
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__title {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
   font: inherit;
-  font-size: 0.76rem;
-  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
 }
 
-.order-card__context-button svg {
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+body.orders-page-shell:not(.orders-is-selecting) .orders-list .order-card[data-local-order] {
+  cursor: pointer;
 }
 
-.order-card__context-button--danger {
-  color: #8a3144;
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border-block-start: 0;
 }
 
-.order-card__context-button:disabled {
-  color: #a5b4c5;
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__actions > .order-card__button {
+  flex: 0 1 auto;
+  inline-size: auto;
+  width: auto;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--k-touch);
+  padding: 0 16px;
+  border-radius: var(--k-radius-pill);
+  font-size: var(--k-text-body);
+  white-space: nowrap;
+  font-weight: var(--k-bold);
+}
+
+body.orders-page-shell .orders-list .order-card[data-local-order] :is(.order-card__context-toggle, .order-card__button):focus-visible {
+  outline: 2px solid var(--color-primary-strong);
+  outline-offset: 2px;
+}
+
+@container (max-width: 300px) {
+
+  body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__smart-badge {
+    max-inline-size: 12ch;
+  }
+}
+
+/* Tablet em pé, em duas colunas: os botões enchem a linha; com três, a ação principal fica em cima. */
+@media (min-width: 761px) and (max-width: 900px) {
+  body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__actions > .order-card__button {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 760px) {
+  body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__actions > .order-card__button {
+    flex: 1 1 auto;
+    min-block-size: 44px;
+  }
+}
+
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__context-toggle {
+  border-radius: var(--k-radius-control);
+}
+
+/* Server cards show only what the status line does not already say. */
+body.orders-page-shell .orders-list .order-card[data-local-order] :is(.order-card__next-action, .order-card__smart-badge)[hidden] {
+  display: none;
+}
+
+@media (max-width: 380px) {
+  body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__actions > .order-card__button {
+    padding-inline: var(--space-2);
+  }
+
+  body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__actions {
+    column-gap: var(--space-1);
+  }
+}
+
+/* Ação sensível do menu do pedido: cor só no ícone e no texto, como no menu padrão. */
+body.orders-page-shell .order-card__context-actions .order-card__support-action--warning {
+  color: var(--color-warning-strong);
+}
+
+body.orders-page-shell .order-card__context-actions .order-card__support-action--warning svg {
+  stroke: var(--color-warning-strong);
+}
+
+/* Selecionando: a caixa de marcar ocupa o lugar do menu do pedido. */
+body.orders-page-shell .orders-is-selecting .order-card__more {
+  visibility: hidden;
 }

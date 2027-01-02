@@ -1,36 +1,36 @@
 # CSS active debt map
 
-Gerado em: 2026-07-08T15:17:33.449Z
+Gerado em: 2026-12-14T03:41:29.463Z
 
 ## Resumo
 
-- HTMLs raiz avaliados: 22
+- HTMLs raiz avaliados: 26
 - Arquivos CSS com dívida registrada: 38
-- Dívida ativa carregada por HTML raiz: 1129 uso(s) em 10 arquivo(s)
-- Dívida dormente no pacote: 10747 uso(s) em 28 arquivo(s)
+- Dívida ativa carregada por HTML raiz: 26 uso(s) em 10 arquivo(s)
+- Dívida dormente no pacote: 0 uso(s) em 28 arquivo(s)
 
 ## Resumo por grupo
 
 | Grupo | Ativos | Uso ativo | Dormentes | Uso dormente |
 |---|---:|---:|---:|---:|
-| card-contract | 3 | 365 | 3 | 1000 |
-| page-responsive-contract | 5 | 412 | 4 | 1102 |
-| responsive-shell | 2 | 352 | 21 | 8645 |
+| card-contract | 3 | 2 | 3 | 0 |
+| page-responsive-contract | 5 | 7 | 4 | 0 |
+| responsive-shell | 2 | 17 | 21 | 0 |
 
 ## Dívida ativa carregada
 
 | Arquivo | Grupo | Uso(s) | Páginas que carregam |
 |---|---|---:|---|
-| `assets/css/components/shell/mobile-app-shell.css` | responsive-shell | 321 | admin.html, ajuda.html, anunciar-servico.html, avaliacao-profissional.html, carteira.html, comunidade-interna.html, comunidade.html, configuracoes.html, detalhe-anuncio.html, index.html, mensagens.html, meu-perfil.html, notificacoes.html, novidades.html, orcamento.html, pagamento-profissional.html, pedidos.html, perfil-cliente.html, perfil-profissional.html, perfil.html, resultados.html, tornar-profissional.html |
-| `assets/css/pages/home/mobile-hero-feed.css` | page-responsive-contract | 269 | index.html |
-| `assets/css/components/domain/doke-domain-cards.css` | card-contract | 215 | index.html |
-| `assets/css/components/cards/mobile-card-contract.css` | card-contract | 85 | index.html |
-| `assets/css/components/cards/service-card-home-hero-feed.css` | card-contract | 65 | index.html |
-| `assets/css/pages/home/mobile-layout.css` | page-responsive-contract | 42 | index.html |
-| `assets/css/pages/home/mobile-composition.css` | page-responsive-contract | 36 | index.html |
-| `assets/css/pages/home/mobile-interactions.css` | page-responsive-contract | 36 | index.html |
-| `assets/css/components/shell/mobile-base-stability.css` | responsive-shell | 31 | admin.html, carteira.html, comunidade.html, configuracoes.html, index.html, mensagens.html, meu-perfil.html, notificacoes.html, pedidos.html, perfil-cliente.html, perfil-profissional.html, perfil.html |
-| `assets/css/pages/home/mobile-alignment.css` | page-responsive-contract | 29 | index.html |
+| `assets/css/components/shell/mobile-base-stability.css` | responsive-shell | 12 | admin-anuncio-revisao.html, admin-pedidos-operacao.html, admin-verificacao.html, admin.html, carteira.html, comunidade.html, configuracoes.html, index.html, mensagens.html, meu-perfil.html, notificacoes.html, pedidos.html, perfil-cliente.html, perfil-profissional.html, perfil.html, resultados.html |
+| `assets/css/pages/home/mobile-composition.css` | page-responsive-contract | 6 | index.html |
+| `assets/css/components/shell/mobile-app-shell.css` | responsive-shell | 5 | admin-anuncio-revisao.html, admin-pedidos-operacao.html, admin-verificacao.html, admin.html, ajuda.html, anunciar-servico.html, carteira.html, comunidade-interna.html, comunidade.html, configuracoes.html, detalhe-anuncio.html, index.html, mensagens.html, meu-perfil.html, notificacoes.html, novidades.html, orcamento.html, pagamento-profissional.html, pedidos.html, perfil-cliente.html, perfil-profissional.html, perfil.html, resultados.html, tornar-profissional.html, verificacao-profissional.html |
+| `assets/css/components/cards/mobile-card-contract.css` | card-contract | 2 | index.html |
+| `assets/css/pages/home/mobile-hero-feed.css` | page-responsive-contract | 1 | index.html |
+| `assets/css/components/cards/service-card-home-hero-feed.css` | card-contract | 0 | index.html |
+| `assets/css/components/domain/doke-domain-cards.css` | card-contract | 0 | admin-anuncio-revisao.html, admin-pedidos-operacao.html, admin-verificacao.html, admin.html, carteira.html, comunidade.html, configuracoes.html, index.html, mensagens.html, notificacoes.html, pedidos.html, perfil.html, resultados.html |
+| `assets/css/pages/home/mobile-alignment.css` | page-responsive-contract | 0 | index.html |
+| `assets/css/pages/home/mobile-interactions.css` | page-responsive-contract | 0 | index.html |
+| `assets/css/pages/home/mobile-layout.css` | page-responsive-contract | 0 | index.html |
 
 ## Candidatos dormentes
 
@@ -38,31 +38,31 @@ Esses arquivos continuam no pacote e no orçamento técnico, mas não aparecem n
 
 | Arquivo | Grupo | Uso(s) | Risco |
 |---|---|---:|---|
-| `assets/css/components/shell/doke-shell-contract.css` | responsive-shell | 2554 | high |
-| `assets/css/pages/home-tablet-v2.css` | responsive-shell | 1266 | high |
-| `assets/css/components/navigation/app-mobile-header-contract.css` | responsive-shell | 700 | high |
-| `assets/css/components/shell/app-header.css` | responsive-shell | 581 | high |
-| `assets/css/components/layout/responsive-priority-contract.css` | responsive-shell | 477 | high |
-| `assets/css/patterns/marketplace-responsive-stack.css` | card-contract | 468 | high |
-| `assets/css/components/cards/marketplace-responsive-card-stack.css` | card-contract | 436 | high |
-| `assets/css/components/shell/tablet-internal-rail-contract.css` | responsive-shell | 428 | high |
-| `assets/css/components/navigation/mobile-search-header-shared.css` | responsive-shell | 348 | high |
-| `assets/css/pages/home/tablet-safari-layout.css` | page-responsive-contract | 341 | medium |
-| `assets/css/pages/home/chrome.css` | page-responsive-contract | 317 | medium |
-| `assets/css/components/shell/app-header-canonical-contract.css` | responsive-shell | 304 | high |
-| `assets/css/pages/home/sections.css` | page-responsive-contract | 290 | medium |
-| `assets/css/components/navigation/mobile-chrome-lock.css` | responsive-shell | 277 | high |
-| `assets/css/components/navigation/mobile-page-rhythm-contract.css` | responsive-shell | 236 | high |
-| `assets/css/components/layout/responsive-page-contract.css` | responsive-shell | 230 | high |
-| `assets/css/components/navigation/app-mobile-topbar.css` | responsive-shell | 214 | high |
-| `assets/css/components/shell/tablet-shell-contract.css` | responsive-shell | 186 | high |
-| `assets/css/components/layout/responsive-priority-cards.css` | responsive-shell | 170 | high |
-| `assets/css/pages/home/tablet-shell-rail.css` | page-responsive-contract | 154 | medium |
-| `assets/css/components/navigation/app-mobile-search.css` | responsive-shell | 146 | high |
-| `assets/css/components/layout/index-compact-card-contract.css` | responsive-shell | 129 | high |
-| `assets/css/components/shell/marketplace-page-contract.css` | responsive-shell | 104 | high |
-| `assets/css/components/cards/shared-index-card-contract.css` | card-contract | 96 | high |
-| `assets/css/components/shell/header-rail-alignment-contract.css` | responsive-shell | 83 | high |
-| `assets/css/pages/shell-normalize.css` | responsive-shell | 80 | high |
-| `assets/css/components/layout/professional-responsive-layout.css` | responsive-shell | 67 | high |
-| `assets/css/components/shell/ipad-safari-scroll.css` | responsive-shell | 65 | high |
+| `assets/css/components/cards/marketplace-responsive-card-stack.css` | card-contract | 0 | high |
+| `assets/css/components/cards/shared-index-card-contract.css` | card-contract | 0 | high |
+| `assets/css/components/layout/index-compact-card-contract.css` | responsive-shell | 0 | high |
+| `assets/css/components/layout/professional-responsive-layout.css` | responsive-shell | 0 | high |
+| `assets/css/components/layout/responsive-page-contract.css` | responsive-shell | 0 | high |
+| `assets/css/components/layout/responsive-priority-cards.css` | responsive-shell | 0 | high |
+| `assets/css/components/layout/responsive-priority-contract.css` | responsive-shell | 0 | high |
+| `assets/css/components/navigation/app-mobile-header-contract.css` | responsive-shell | 0 | high |
+| `assets/css/components/navigation/app-mobile-search.css` | responsive-shell | 0 | high |
+| `assets/css/components/navigation/app-mobile-topbar.css` | responsive-shell | 0 | high |
+| `assets/css/components/navigation/mobile-chrome-lock.css` | responsive-shell | 0 | high |
+| `assets/css/components/navigation/mobile-page-rhythm-contract.css` | responsive-shell | 0 | high |
+| `assets/css/components/navigation/mobile-search-header-shared.css` | responsive-shell | 0 | high |
+| `assets/css/components/shell/app-header-canonical-contract.css` | responsive-shell | 0 | high |
+| `assets/css/components/shell/app-header.css` | responsive-shell | 0 | high |
+| `assets/css/components/shell/doke-shell-contract.css` | responsive-shell | 0 | high |
+| `assets/css/components/shell/header-rail-alignment-contract.css` | responsive-shell | 0 | high |
+| `assets/css/components/shell/ipad-safari-scroll.css` | responsive-shell | 0 | high |
+| `assets/css/components/shell/marketplace-page-contract.css` | responsive-shell | 0 | high |
+| `assets/css/components/shell/tablet-internal-rail-contract.css` | responsive-shell | 0 | high |
+| `assets/css/components/shell/tablet-shell-contract.css` | responsive-shell | 0 | high |
+| `assets/css/pages/home-tablet-v2.css` | responsive-shell | 0 | high |
+| `assets/css/pages/home/chrome.css` | page-responsive-contract | 0 | medium |
+| `assets/css/pages/home/sections.css` | page-responsive-contract | 0 | medium |
+| `assets/css/pages/home/tablet-safari-layout.css` | page-responsive-contract | 0 | medium |
+| `assets/css/pages/home/tablet-shell-rail.css` | page-responsive-contract | 0 | medium |
+| `assets/css/pages/shell-normalize.css` | responsive-shell | 0 | high |
+| `assets/css/patterns/marketplace-responsive-stack.css` | card-contract | 0 | high |

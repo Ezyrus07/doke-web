@@ -28,7 +28,7 @@ async function register(page, suffix) {
   await page.locator('#email-cadastro').fill(`${handle}@example.com`);
   await page.locator('#senha-cadastro').fill(PASSWORD);
   await page.locator('[data-auth-signup] [data-auth-submit]').click();
-  await page.waitForURL(/\/index\.html/, { waitUntil: 'domcontentloaded' });
+  await page.waitForURL(/\/inicio\.html/, { waitUntil: 'domcontentloaded' });
   await expect(page.locator('[data-account-onboarding]')).toBeVisible();
   return handle;
 }
@@ -116,7 +116,7 @@ test('cadastro, onboarding, perfis, configurações, reload e login por username
   await page.locator('#email-login').fill('fluxo.editado');
   await page.locator('#senha-login').fill(PASSWORD);
   await page.locator('[data-auth-login] [data-auth-submit]').click();
-  await page.waitForURL(/\/index\.html/, { waitUntil: 'domcontentloaded' });
+  await page.waitForURL(/\/inicio\.html/, { waitUntil: 'domcontentloaded' });
   await expect(page.locator('[data-account-onboarding]')).toBeHidden();
   await page.goto('/meu-perfil.html', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('[data-profile-meta]')).toContainText('@fluxo.editado');
@@ -191,7 +191,7 @@ for (const viewport of [
 test('serviços de mensagens e comunidade continuam sob demanda na navegação interna', async ({ page }) => {
   test.setTimeout(180_000);
   await page.route('https://**/*', (route) => route.fulfill({ status: 200, body: '' }));
-  await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
+  await page.goto('/inicio.html', { waitUntil: 'domcontentloaded' });
   await page.evaluate(() => window.DokeNavigate('/mensagens.html'));
   await page.waitForURL(/\/mensagens\.html/, { waitUntil: 'domcontentloaded' });
   await expect.poll(() => page.evaluate(() => typeof window.Doke?.services?.messages?.listConversations)).toBe('function');

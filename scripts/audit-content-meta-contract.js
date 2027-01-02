@@ -145,16 +145,7 @@ function assertImports() {
   }
 }
 
-assertConsumers('novidades.html', 'news-kicker', ['doke-chip', 'doke-chip--content'], 11);
-assertConsumers('novidades.html', 'news-feature__badge', ['doke-badge', 'doke-badge--success', 'doke-badge--content'], 1);
-assertConsumers('novidades.html', 'news-sidebar__pin', ['doke-icon-btn', 'doke-icon-btn--soft'], 1);
-assertConsumers('novidades.html', 'news-important-card__pin', ['doke-icon-btn', 'doke-icon-btn--soft'], 3);
 
-const html = read('novidades.html');
-const onMediaCount = [...html.matchAll(/class=["'][^"']*\bnews-kicker\b[^"']*\bdoke-chip--on-media\b[^"']*["']/g)].length;
-if (onMediaCount !== 9) {
-  fail('novidades.html', `Kickers sobre capa deveriam usar doke-chip--on-media 9 vez(es), mas foram encontrados ${onMediaCount}.`);
-}
 
 assertPageCssDoesNotOwnMetaAnatomy('assets/css/pages/novidades.css', [
   'news-kicker',

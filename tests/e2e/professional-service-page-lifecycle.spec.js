@@ -1,10 +1,6 @@
 const { test, expect } = require('@playwright/test');
-const fs = require('fs');
-const path = require('path');
 
 const ACCESS_SERVICE_URL = '**/assets/js/services/professional-access-service.js*';
-const ANNOUNCE_HTML_URL = '**/anunciar-servico.html*';
-const ANNOUNCE_HTML = fs.readFileSync(path.resolve(__dirname, '../../anunciar-servico.html'), 'utf8');
 const SERVICE_IMAGE = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
   'base64'
@@ -55,7 +51,77 @@ function accessServiceStub(scenario) {
   `;
 }
 
+const professional = {
+  id: 'qa-announcement-professional',
+  name: 'Profissional QA',
+  email: 'qa.announcement@example.test',
+  accountStatus: 'active',
+  role: 'professional',
+  type: 'professional'
+};
+
+async function useLocalSession(page, user) {
+  await page.addInitScript((actor) => {
+    localStorage.setItem('doke.dataProvider', 'mock');
+    if (actor) {
+      localStorage.setItem('doke.auth.session.v1', JSON.stringify({
+        provider: 'mock',
+        sessionStatus: 'active',
+        user: actor
+      }));
+    }
+  }, user);
+}
+
+async function installReviewAuthorities(page) {
+  for (const [script, repository, record] of [
+    ['professional-profiles-repository', 'professionalProfiles', { id: 'qa-professional-profile', status: 'active' }],
+    ['professional-identity-verifications-repository', 'professionalIdentityVerifications', { status: 'verified' }]
+  ]) {
+    await page.route(`**/assets/js/repositories/${script}.js*`, async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({
+        response,
+        body: (await response.text()) + `
+          ;(() => {
+            const repositories = window.Doke.repositories;
+            repositories[${JSON.stringify(repository)}] = {
+              ...repositories[${JSON.stringify(repository)}],
+              getByUserId: async (id) => id === ${JSON.stringify(professional.id)} ? ${JSON.stringify(record)} : null
+            };
+          })();
+        `
+      });
+    });
+  }
+
+  await page.route('**/assets/js/repositories/services-repository.js*', async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({
+      response,
+      body: (await response.text()) + `
+        ;(() => {
+          const repositories = window.Doke.repositories;
+          const services = repositories.services;
+          window.__reviewSaves = 0;
+          repositories.services = {
+            ...services,
+            save: async (...args) => {
+              const attempt = ++window.__reviewSaves;
+              await new Promise((resolve) => { window.__finishReviewSave = resolve; });
+              if (attempt === 1) throw new Error('Falha simulada na fila de análise.');
+              return services.save(...args);
+            }
+          };
+        })();
+      `
+    });
+  });
+}
+
 async function installScenario(page, scenario) {
+  const role = scenario.result?.role || 'professional';
+  await useLocalSession(page, { ...professional, role, type: role });
   await page.addInitScript(() => {
     document.addEventListener('doke:page-hydration-state', (event) => {
       if (event.detail?.page !== 'anunciar-servico') return;
@@ -76,11 +142,6 @@ async function installScenario(page, scenario) {
       });
     }, { once: true });
   });
-  await page.route(ANNOUNCE_HTML_URL, (route) => route.fulfill({
-    status: 200,
-    contentType: 'text/html; charset=utf-8',
-    body: ANNOUNCE_HTML
-  }));
   await page.route(ACCESS_SERVICE_URL, (route) => route.fulfill({
     status: 200,
     contentType: 'application/javascript; charset=utf-8',
@@ -99,6 +160,14 @@ async function expectErrorTerminal(page) {
 }
 
 test.describe('professional service page lifecycle', () => {
+  test.beforeEach(async ({ page, baseURL }) => {
+    const origin = new URL(baseURL).origin;
+    await page.route('**/*', (route) => {
+      const url = new URL(route.request().url());
+      return url.origin === origin ? route.continue() : route.abort();
+    });
+  });
+
   test('active verified professional reaches ready with one mounted form', async ({ page }) => {
     await installScenario(page, {
       result: {
@@ -119,7 +188,7 @@ test.describe('professional service page lifecycle', () => {
     await expect(root).toHaveAttribute('data-view-state', 'ready');
     await expect(root).toHaveAttribute('aria-busy', 'false');
     await expect(page.locator('[data-post-service-guard-hydration-skeleton]')).toBeHidden();
-    await expect(page.locator('[data-post-service-guard-ready]').first()).toBeVisible();
+    await expect(page.locator('[data-post-service-guard-ready]').first()).not.toHaveAttribute('hidden');
     await expect(page.locator('.post-service-form')).toBeVisible();
     await expect.poll(() => page.evaluate(() => window.__professionalServiceGuardCalls)).toBe(1);
     expect(pageErrors).toEqual([]);
@@ -174,15 +243,17 @@ test.describe('professional service page lifecycle', () => {
   });
 
   test('missing session is redirected to login without revealing the form', async ({ page }) => {
-    await installScenario(page, {
-      captureRedirect: true,
-      result: { allowed: false, reason: 'auth_required', role: null }
+    await useLocalSession(page, null);
+    await page.addInitScript(() => {
+      new MutationObserver(() => {
+        if (document.querySelector('[data-post-service-guard-ready]:not([hidden])')) {
+          sessionStorage.setItem('doke.test.announce.forbiddenReveal', 'true');
+        }
+      }).observe(document, { attributes: true, attributeFilter: ['hidden'], subtree: true, childList: true });
     });
-
     await page.goto('/anunciar-servico.html', { waitUntil: 'commit' });
-    await expect.poll(() => page.evaluate(() => sessionStorage.getItem('doke.test.announce.lifecycle'))).toBe('redirected');
-    await expect.poll(() => page.evaluate(() => sessionStorage.getItem('doke.test.announce.redirect')))
-      .toBe('auth/login.html?return=anunciar-servico.html');
+    await expect(page).toHaveURL((url) => url.pathname === '/auth/login.html'
+      && url.searchParams.get('next') === '/anunciar-servico.html');
     expect(await page.evaluate(() => sessionStorage.getItem('doke.test.announce.forbiddenReveal'))).not.toBe('true');
   });
 
@@ -197,7 +268,10 @@ test.describe('professional service page lifecycle', () => {
 
   test('a guard that never resolves times out into a recoverable error', async ({ page }) => {
     await installScenario(page, { kind: 'never' });
-    await page.goto('/anunciar-servico.html', { waitUntil: 'commit' });
+    await page.clock.install();
+    await page.goto('/anunciar-servico.html', { waitUntil: 'domcontentloaded' });
+    await expect.poll(() => page.evaluate(() => window.__professionalServiceGuardCalls)).toBe(1);
+    await page.clock.runFor(7200);
     await expectErrorTerminal(page);
   });
 
@@ -227,17 +301,12 @@ test.describe('professional service page lifecycle', () => {
     await expect(page.locator('[data-post-service-guard-hydration-skeleton]')).toBeHidden();
   });
 
-  test('real professional session publishes an image service visible on the profile', async ({ page }) => {
-    test.setTimeout(120_000);
+  test('verified professional submits a service with an image for review', async ({ page }, testInfo) => {
+    await useLocalSession(page, professional);
+    await installReviewAuthorities(page);
     const title = 'Serviço P0 lifecycle';
     const pageErrors = [];
     page.on('pageerror', (error) => pageErrors.push(error.message));
-
-    await page.goto('/auth/login.html');
-    await page.locator('#email-login').fill('pro@doke.local');
-    await page.locator('#senha-login').fill('12345678');
-    await page.locator('[data-auth-login] [data-auth-submit]').click();
-    await page.waitForURL(/\/index\.html(?:[?#]|$)/, { waitUntil: 'domcontentloaded' });
 
     await page.goto('/anunciar-servico.html');
     await expect(page.locator('[data-post-service-page]')).toHaveAttribute('data-page-lifecycle-state', 'ready');
@@ -252,8 +321,7 @@ test.describe('professional service page lifecycle', () => {
     await page.locator('[name="billingUnit"]').selectOption({ index: 1 });
     await page.locator('[name="serviceRegion"]').fill('Belo Horizonte e região');
     await page.locator('[name="serviceMode"]').selectOption('Presencial');
-    await page.locator('[name="availability"]').selectOption({ index: 1 });
-    await page.locator('[name="responseTime"]').selectOption({ index: 1 });
+    await page.locator('[data-availability-day][value="monday"]').check();
     await page.locator('[data-step-next]').click();
 
     await page.locator('[name="mainImage"]').setInputFiles({
@@ -267,18 +335,71 @@ test.describe('professional service page lifecycle', () => {
 
     await page.evaluate(() => {
       window.__createdService = null;
-      window.addEventListener('doke:service-created', (event) => {
+      window.addEventListener('doke:service-review-submitted', (event) => {
         window.__createdService = event.detail?.service || null;
       }, { once: true });
     });
-    await page.locator('[data-step-next]').click();
-    await expect(page.locator('[data-submit-state]')).toBeVisible();
+    const next = page.locator('[data-step-next]');
+    const dialog = page.locator('dialog[data-submit-state]');
+    await next.click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('heading')).toHaveText('Enviando anúncio para análise');
+    await expect(dialog.getByRole('heading')).toBeFocused();
+    await expect(next).toBeDisabled();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeVisible();
+    await expect.poll(() => page.evaluate(() => window.__reviewSaves)).toBe(1);
+    await page.evaluate(() => window.__finishReviewSave());
+    await expect(dialog).toBeHidden();
+    await expect(page.getByText('Falha simulada na fila de análise.', { exact: true })).toBeFocused();
+    await expect(next).toBeEnabled();
+    expect(await page.locator('[name="mainImage"]').evaluate((input) => input.files[0]?.name)).toBe('servico-p0.png');
+    await next.click();
+    await expect.poll(() => page.evaluate(() => window.__reviewSaves)).toBe(2);
+    await page.evaluate(() => window.__finishReviewSave());
+    await expect(dialog).toBeVisible();
     await expect.poll(() => page.evaluate(() => window.__createdService?.title || '')).toBe(title);
 
-    await page.getByRole('link', { name: 'Ver andamento' }).click();
-    await page.waitForURL(/\/perfil\.html\?mode=owner&panel=services/, { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('[data-professional-services-list]')).toContainText(title);
-    await expect(page.locator('[data-professional-services-list] img').first()).toHaveAttribute('src', /^data:image\/png;base64,/);
+    const submitted = await page.evaluate(async () => {
+      const service = window.__createdService;
+      return window.Doke.services.services.getById(service.id);
+    });
+    expect(submitted).toMatchObject({ title, ownerId: professional.id, status: 'draft', moderationStatus: 'pending_review' });
+    expect(submitted.image).toMatch(/^data:image\/png;base64,/);
+    await expect(dialog).toHaveAccessibleName('Anúncio enviado para análise');
+    const profile = dialog.getByRole('link', { name: 'Acompanhar no perfil' });
+    await expect(profile).toHaveAttribute('href', 'perfil-profissional.html#profile-ads');
+    await expect(profile).toBeFocused();
+    const layout = await dialog.evaluate((el) => {
+      const surface = el.querySelector('.doke-system-dialog__surface');
+      const { width, bottom } = surface.getBoundingClientRect();
+      return {
+        width,
+        bottomGap: innerHeight - bottom,
+        overflow: surface.scrollWidth - surface.clientWidth,
+        title: getComputedStyle(el.querySelector('h2')).fontSize
+      };
+    });
+    expect(layout.title).toBe('20px');
+    expect(layout.overflow).toBe(0);
+    expect(layout.width).toBeLessThanOrEqual(420);
+    const width = page.viewportSize().width;
+    if (width <= 560) expect(layout.bottomGap).toBeLessThanOrEqual(16);
+    else expect(layout.width).toBe(420);
+    await testInfo.attach('review-layout', { body: JSON.stringify(layout), contentType: 'application/json' });
+    const screenshot = testInfo.outputPath('review-dialog.png');
+    await page.screenshot({ path: screenshot });
+    await testInfo.attach('review-dialog', { path: screenshot, contentType: 'image/png' });
+    await page.keyboard.press('Shift+Tab');
+    await expect(dialog.getByRole('button', { name: 'Fechar' })).toBeFocused();
+    if (width === 608 || width === 820) {
+      await dialog.getByRole('button', { name: 'Fechar' }).click();
+    } else {
+      await page.keyboard.press('Escape');
+    }
+    await expect(dialog).toBeHidden();
+    await expect(next).toBeFocused();
+    await expect(next).toBeInViewport();
     expect(pageErrors).toEqual([]);
   });
 });

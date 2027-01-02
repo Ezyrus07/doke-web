@@ -22,7 +22,6 @@ body.doke-ui-page :where(.ui-intro, .ui-type-board, .ui-demo-surface, .ui-form-b
 body.doke-ui-page :where(.ui-intro, .ui-type-board, .ui-demo-surface, .ui-form-board,
   .ui-settings-demo, .ui-content-card, .ui-dropdown-example, .ui-token-card,
   .ui-empty-state, .ui-standard-verdict, .ui-surface-verdict):hover {
-  box-shadow: var(--ui-shadow-surface);
   transform: none;
 }
 
@@ -32,7 +31,6 @@ body.doke-ui-page :where(.ui-token-card, .ui-dropdown-example) {
 }
 
 body.doke-ui-page :where(.ui-token-card, .ui-dropdown-example):hover {
-  box-shadow: var(--ui-shadow-surface-hover);
   transform: translateY(-2px);
 }
 
@@ -85,16 +83,6 @@ body.doke-ui-page :where(
 ) {
   border: 0;
   box-shadow: var(--ui-shadow-control);
-}
-
-body.doke-ui-page :where(
-  .doke-input,
-  .doke-select,
-  .doke-textarea,
-  .doke-dropdown__trigger,
-  .doke-btn--ghost
-):hover {
-  box-shadow: var(--ui-shadow-control-hover);
 }
 
 /* Grouped controls and modal footer actions do not create nested elevation. */

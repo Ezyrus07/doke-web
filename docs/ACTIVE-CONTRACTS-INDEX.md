@@ -42,12 +42,12 @@ Documentos de fase, relatórios gerados e arquivos em `reports/` não são fonte
 
 Não criar novo documento permanente para cada etapa. Primeiro atualizar um contrato vivo existente. Só criar documento novo quando a responsabilidade não couber em nenhum contrato atual.
 
-- `docs/AUTH-INTEGRATION-CONTRACT.md`: atualizado na Sprint 12A com provider API controlado para login/cadastro/sessão/logout.
+- `docs/AUTH-INTEGRATION-CONTRACT.md`: Supabase Auth é a autoridade ativa; o adapter API histórico é diagnóstico CLI-only e não é selecionável no navegador.
 
-## Sprint 12B
+## Sprint 12B — registro histórico reconciliado no AUTH-A12A
 
-- `assets/js/contracts/identity-profile-contract.js` — contrato runtime de identidade/perfil.
-- `docs/AUTH-INTEGRATION-CONTRACT.md` — endpoints `/users/me` e `/profiles/me`, DTO de identidade e regras de sessão enriquecida.
+- `assets/js/contracts/identity-profile-contract.js` — contrato runtime atual de identidade/perfil, fixado em Supabase e nas ações autenticadas de `self-service-operations`.
+- `docs/AUTH-INTEGRATION-CONTRACT.md` — DTOs atuais, autoridade reconciliada de perfil/configurações/onboarding e isolamento dos endpoints históricos `/users/me` e `/profiles/me` ao diagnóstico CLI-only.
 
 
 ## Sprint 12C
@@ -176,20 +176,20 @@ Não criar novo documento permanente para cada etapa. Primeiro atualizar um cont
 - `npm run audit:supabase-staging-validation-runbook`: validates Sprint 24 orchestration without touching visual/frontend.
 - `npm run validate:supabase-staging:dry-run`, `npm run validate:supabase-staging:plan`, `npm run validate:supabase-staging`: preferred commands for the Sprint 24 gate.
 
-The existing mock frontend remains the active user-facing provider until a real local/staging pass is complete and Sprint 25 starts a scoped auth/identity canary.
+Supabase Auth is the active user-facing authentication provider. Historical auth/identity API validation remains isolated in CLI-only local/staging diagnostics.
 
-## Sprint 25 — auth/identity canary
+## Sprints 25–26 — browser auth canary retired
 
-Contrato ativo: `docs/AUTH-IDENTITY-CANARY-RUNBOOK.md`.
+O canário Auth/Identity de navegador foi aposentado. `assets/js/core/runtime-config.js` não aceita seleção de provider de autenticação, e `assets/js/services/auth-service.js` não contém adapter `/auth/*`, ativação, rollback ou status de canário.
 
-Arquivos de autoridade:
+Autoridades atuais:
 
-- `assets/js/core/runtime-config.js` — reconhece `dokeAuthIdentityCanary`, força `dataProvider=mock` durante o canary e expõe metadados de provider solicitado.
-- `assets/js/services/auth-service.js` — expõe `DokeAuth.configureAuthIdentityCanary`, `DokeAuth.getAuthIdentityCanaryStatus` e `DokeAuth.rollbackAuthIdentityCanary`.
-- `scripts/validate-auth-identity-canary.js` — smoke real apenas de `/auth/login`, `/auth/session`, `/users/me` e `/profiles/me`.
-- `scripts/audit-auth-identity-canary-contract.js` — gate estático do contrato.
+- Supabase Auth: única autoridade de autenticação do navegador;
+- `scripts/validate-auth-identity-canary.js`: diagnóstico CLI-only de endpoints históricos em alvo local/staging controlado;
+- `scripts/audit-auth-identity-canary-contract.js`: garante que o diagnóstico CLI permaneça isolado do runtime do browser;
+- `tests/auth/test-auth-dead-adapter-retirement-runtime.js`: impede a restauração do adapter no frontend.
 
-Comandos:
+Comandos CLI preservados:
 
 ```bash
 npm run audit:auth-identity-canary-contract
@@ -197,20 +197,13 @@ npm run validate:auth-identity-canary:dry-run
 npm run validate:auth-identity-canary
 ```
 
-## Sprint 26 active contract — Auth/identity canary browser runtime gate
-
-- `assets/js/services/auth-service.js` bloqueia ativação de canary Auth/Identity para alvo com aparência de produção e exige marcador local/staging ou `targetMarker` explícito.
-- `scripts/validate-auth-identity-canary-browser-runtime.js` valida o contrato de navegador sem rede real: default mock, bloqueio de alvo perigoso, ativação segura, chamadas restritas a auth/identity e rollback.
-- Gate obrigatório antes de teste manual no navegador: `npm run validate:auth-identity-canary:browser-runtime`.
-- O restante do produto permanece em `dataProvider=mock`; canary de outros domínios continua proibido até o canary Auth/Identity real passar em staging/local.
-
 ## Sprint 27 active contract — Auth/identity local network canary
 
 - `backend/shared/testing/auth-identity-canary-local-server.js` fornece um servidor HTTP local e controlado para validar o canary sem depender de credenciais externas.
 - `scripts/validate-auth-identity-canary-local-runtime.js` executa o mesmo smoke real `scripts/validate-auth-identity-canary.js` contra `127.0.0.1`.
 - `scripts/audit-auth-identity-canary-local-runtime.js` garante que o gate local, os docs e os comandos do `package.json` continuam registrados.
 - Comando obrigatório antes do staging real: `npm run validate:auth-identity-canary:local-runtime`.
-- O contrato continua `authProvider=api`, `dataProvider=mock`, com chamadas restritas a `/auth/login`, `/auth/session`, `/users/me` e `/profiles/me`.
+- O contrato diagnóstico CLI-only continua `authProvider=api`, `dataProvider=mock`, com chamadas restritas a `/auth/login`, `/auth/session`, `/users/me` e `/profiles/me`; ele não descreve nem seleciona o provider do navegador.
 
 ## Sprint 28 active contract — Auth/identity promotion gate
 

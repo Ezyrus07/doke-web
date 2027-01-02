@@ -14,6 +14,6 @@ assert(admin.includes("service.approve(verificationId)"), 'Aprovação deve dele
 assert(admin.includes("service.reject(verificationId, reason)"), 'Rejeição deve delegar ao service canônico.');
 assert(admin.includes("service.startReview(verificationId)"), 'Início da análise deve delegar ao service canônico.');
 assert(service.includes('function listForReview'), 'Service deve expor fila administrativa autorizada.');
-assert(service.includes("role: 'professional'"), 'Aprovação deve ativar o papel profissional.');
-assert(service.includes("profiles.transition(verification.professionalProfileId, 'active')"), 'Aprovação deve ativar o perfil profissional.');
+// A promoção é do servidor; a tela só aceita a aprovação quando ele confirma o papel.
+assert(service.includes("data.status !== 'verified' || data.role !== 'professional'"), 'Aprovação sem papel confirmado pelo servidor deve falhar.');
 console.log(JSON.stringify({ adminQueue: true, reviewerActions: true, professionalActivation: true }, null, 2));

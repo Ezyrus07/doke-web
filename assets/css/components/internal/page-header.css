@@ -19,7 +19,7 @@
   --doke-context-action-hover-shadow: var(--shadow-control-hover, 0 4px 12px rgba(15, 45, 75, 0.055));
   --doke-context-action-active-bg: var(--color-primary, #245f96);
   --doke-context-action-active-border: transparent;
-  --doke-context-action-active-text: #fff;
+  --doke-context-action-active-text: var(--k-on-accent);
   --doke-context-action-active-shadow: 0 6px 16px rgba(36, 95, 150, 0.16);
 
   display: inline-flex;
@@ -69,7 +69,6 @@
 .doke-context-pill:hover {
   border-color: var(--doke-context-action-hover-border);
   background: var(--doke-context-action-hover-bg);
-  box-shadow: var(--doke-context-action-hover-shadow);
 }
 
 .page-header-context__action:focus-visible,
@@ -88,7 +87,7 @@
 :is(.page-header-context__action, .doke-context-pill).doke-context-pill--success {
   border-color: transparent;
   background: var(--color-secondary, #168c7d);
-  color: #fff;
+  color: var(--k-on-accent);
   box-shadow: 0 6px 16px rgba(22, 140, 125, 0.16);
 }
 

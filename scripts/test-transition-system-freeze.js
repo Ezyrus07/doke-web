@@ -16,6 +16,7 @@ function read(file) {
 }
 
 const checks = [
+  ['navigation lifecycle and history restore', 'scripts/test-navigation-lifecycle-core-contract.js'],
   ['first paint', 'scripts/test-first-paint-loading-contract.js'],
   ['document preloader contract', 'scripts/test-global-document-preloader-contract.js'],
   ['document preloader visual', 'scripts/test-global-document-preloader-visual.js'],
@@ -45,7 +46,7 @@ function runCheck(label, file) {
 function verifyRouterContract() {
   const router = read('assets/js/core/stable-shell-router.js');
   const priorityRoutes = [
-    '/index.html',
+    '/inicio.html',
     '/meu-perfil.html',
     '/perfil-cliente.html',
     '/configuracoes.html',
@@ -61,10 +62,14 @@ function verifyRouterContract() {
   });
 
   assert(
-    /window\.addEventListener\('popstate',[\s\S]*?navigate\(window\.location\.href,\s*\{\s*replace:\s*true\s*\}\)/.test(router),
-    'stable shell does not rehydrate on browser history navigation'
+    /lifecycle\.navigation\.registerAdapter\('stable-shell',\s*\{\s*navigate:\s*navigate\b/.test(router),
+    'stable shell must delegate browser history navigation to the lifecycle adapter'
   );
-  assert(router.includes("'/index.html': ['DokeInitHome']"), 'home initializer is not registered');
+  assert(
+    /if \(!lifecycle\) \{\s*window\.addEventListener\('popstate',[\s\S]*?navigate\(window\.location\.href,\s*\{\s*replace:\s*true,\s*skipHistory:\s*true,\s*restoreScroll:\s*true,\s*source:\s*'popstate'\s*\}\)/.test(router),
+    'stable shell fallback must restore the selected history entry and its scroll'
+  );
+  assert(router.includes("'/inicio.html': ['DokeInitHome']"), 'home initializer is not registered');
   assert(router.includes("'/meu-perfil.html': ['DokeInitOwnerProfile']"), 'owner profile initializer is not registered');
   assert(router.includes("'/configuracoes.html': ['DokeInitSettings']"), 'settings initializer is not registered');
   assert(router.includes("'/tornar-profissional.html': ['DokeInitBecomePro']"), 'become-professional initializer is not registered');
@@ -73,7 +78,7 @@ function verifyRouterContract() {
 
 function verifyPageBoundaries() {
   const pages = [
-    ['index.html', 'data-state-boundary="index"', 'data-home-hydration-skeleton'],
+    ['inicio.html', 'data-state-boundary="index"', 'data-home-hydration-skeleton'],
     ['meu-perfil.html', 'data-state-boundary="meu-perfil"', 'data-profile-hydration-skeleton'],
     ['perfil-cliente.html', 'data-state-boundary="perfil-cliente"', 'data-profile-hydration-skeleton'],
     ['configuracoes.html', 'data-state-boundary="configuracoes"', 'data-settings-hydration-pending'],

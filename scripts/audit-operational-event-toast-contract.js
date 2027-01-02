@@ -6,10 +6,11 @@ const path = require('path');
 
 const root = process.cwd();
 const fail = [];
-const jsVersion = '20260702-sidebar-quick-alert-flow-v1';
-const cssVersion = '20260716-semantic-state-contract-v1';
+const { currentVersion } = require('./lib/asset-versions');
 const componentPath = 'assets/js/components/operational-event-toast.js';
 const cssPath = 'assets/css/components/feedback/notification-event-toast.css';
+const jsVersion = currentVersion(componentPath);
+const cssVersion = currentVersion(cssPath);
 const appPath = 'assets/js/core/app.js';
 
 function read(rel) {

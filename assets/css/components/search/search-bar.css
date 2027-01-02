@@ -8,19 +8,18 @@
   --doke-search-pill-padding-left: 24px;
   --doke-search-pill-padding-right: 82px;
   --doke-search-pill-radius: 999px;
-  --doke-search-pill-bg: #ffffff;
+  --doke-search-pill-bg: var(--color-search-bg);
   --doke-search-pill-border: transparent;
-  --doke-search-pill-border-focus: rgba(31, 101, 173, 0.26);
-  --doke-search-pill-shadow: var(--doke-white-control-shadow);
-  --doke-search-pill-shadow-focus: var(--doke-white-control-shadow-focus);
+  --doke-search-pill-border-focus: transparent;
+  --doke-search-pill-shadow: none;
+  --doke-search-pill-shadow-focus: none;
+  --doke-search-pill-focus-outline: 1px solid var(--color-text-muted);
   --doke-search-pill-text: #64748b;
-  --doke-search-pill-placeholder: #7d848f;
+  --doke-search-pill-placeholder: var(--color-text-muted);
   --doke-search-pill-button-size: 48px;
   --doke-search-pill-button-offset: 14px;
-  --doke-search-pill-button-bg: linear-gradient(135deg, #2b5f94 0%, #137d74 100%);
-  --doke-search-pill-button-bg-hover: linear-gradient(135deg, #2a5888 0%, #106961 100%);
-  --doke-search-pill-button-shadow: 0 10px 20px rgba(29, 104, 122, 0.14);
-  --doke-search-pill-button-shadow-hover: 0 14px 28px rgba(29, 104, 122, 0.2);
+  --doke-search-pill-button-bg: var(--color-primary, #1f5d92);
+  --doke-search-pill-button-bg-hover: var(--color-primary-strong, #164771);
 
   /* Shared control pills used by search-adjacent actions across pages.
      Page CSS owns placement only; these tokens own the visual anatomy. */
@@ -28,7 +27,7 @@
   --doke-control-pill-padding-x: 16px;
   --doke-control-pill-gap: 9px;
   --doke-control-pill-radius: var(--radius-pill);
-  --doke-control-pill-bg: rgba(255, 255, 255, 0.92);
+  --doke-control-pill-bg: rgba(var(--k-surface-rgb), 0.92);
   --doke-control-pill-border: var(--border-muted);
   --doke-control-pill-text: #21598f;
   --doke-control-pill-shadow: var(--doke-elevation-surface);
@@ -36,7 +35,7 @@
   --doke-control-pill-font-weight: 900;
   --doke-control-pill-active-bg: #2a73b8;
   --doke-control-pill-active-border: transparent;
-  --doke-control-pill-active-text: #ffffff;
+  --doke-control-pill-active-text: var(--k-on-accent);
   --doke-control-pill-active-shadow: 0 10px 20px rgba(42, 115, 184, 0.16);
   --doke-control-pill-focus-shadow: 0 0 0 3px rgba(31, 101, 173, 0.14), 0 10px 20px rgba(42, 115, 184, 0.12);
   --doke-control-pill-hover-border: rgba(31, 101, 173, 0.22);
@@ -52,9 +51,9 @@
   --doke-hero-cta-line-height: 1.15;
   --doke-hero-cta-shadow: 0 12px 24px rgba(31, 71, 110, 0.14);
   --doke-hero-cta-shadow-hover: 0 16px 30px rgba(31, 71, 110, 0.18);
-  --doke-hero-cta-primary-bg: var(--gradient-button-primary, linear-gradient(135deg, #2f73b1 0%, #173f67 100%));
-  --doke-hero-cta-success-bg: var(--gradient-button-secondary, linear-gradient(135deg, #149b8a 0%, #0f6f64 100%));
-  --doke-hero-cta-success-bg-hover: linear-gradient(135deg, #108b7d 0%, #0b5f56 100%);
+  --doke-hero-cta-primary-bg: var(--gradient-button-primary, var(--color-primary, #1f5d92));
+  --doke-hero-cta-success-bg: var(--gradient-button-secondary, var(--color-secondary, #168c7d));
+  --doke-hero-cta-success-bg-hover: var(--color-secondary-strong, #0f6f64);
 }
 
 .doke-search-pill {
@@ -102,6 +101,15 @@
   box-shadow: var(--doke-search-pill-shadow-focus);
 }
 
+:where(html[data-doke-input-modality="keyboard"]) .doke-search-pill__field:focus-within {
+  --doke-search-pill-focus-outline: 2px solid var(--color-primary);
+}
+
+.doke-search-pill__field:focus-within {
+  outline: var(--doke-search-pill-focus-outline);
+  outline-offset: -1px;
+}
+
 .doke-search-pill__input,
 .doke-results-search__field .doke-search-pill__input,
 .doke-search-panel__input.doke-search-pill__input {
@@ -122,7 +130,7 @@
   box-shadow: none;
   color: var(--doke-search-pill-text);
   font: inherit;
-  font-size: clamp(0.98rem, 1.25vw, 1.14rem);
+  font-size: clamp(1rem, 1.25vw, 1.14rem);
   font-weight: 500;
   line-height: 1.35;
   text-overflow: ellipsis;
@@ -167,18 +175,23 @@
   border: 0;
   border-radius: var(--radius-pill, var(--radius-pill));
   background: var(--doke-search-pill-button-bg);
-  color: #fff;
-  box-shadow: var(--doke-search-pill-button-shadow);
+  color: var(--k-on-accent);
+  box-shadow: none;
   cursor: pointer;
   transform: translateY(-50%);
   transition: transform var(--transition-fast, 160ms ease), box-shadow var(--transition-fast, 160ms ease), filter var(--transition-fast, 160ms ease), background var(--transition-fast, 160ms ease);
 }
 
-.doke-search-pill__button:hover,
+.doke-search-pill__button:hover {
+  background: var(--doke-search-pill-button-bg-hover);
+  outline: 0;
+  transform: translateY(-50%) var(--doke-interaction-media-scale);
+}
+
 .doke-search-pill__button:focus-visible {
   background: var(--doke-search-pill-button-bg-hover);
-  box-shadow: var(--doke-search-pill-button-shadow-hover);
-  outline: 0;
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
   transform: translateY(-50%) var(--doke-interaction-media-scale);
 }
 
@@ -207,12 +220,8 @@
     --doke-search-pill-padding-left: 20px;
     --doke-search-pill-padding-right: 62px;
     --doke-search-pill-border: transparent;
-    --doke-search-pill-shadow: var(--doke-white-control-shadow);
-    --doke-search-pill-shadow-focus: var(--doke-white-control-shadow-focus);
     --doke-search-pill-button-size: 40px;
     --doke-search-pill-button-offset: 6px;
-    --doke-search-pill-button-shadow: 0 10px 20px rgba(29, 104, 122, 0.14);
-    --doke-search-pill-button-shadow-hover: 0 14px 28px rgba(29, 104, 122, 0.2);
   }
 
   .doke-search-pill--toolbar .doke-search-pill__field,
@@ -223,6 +232,17 @@
     box-shadow: var(--doke-search-pill-shadow);
     transform: none;
   }
+}
+
+/* Embedded fields share the parent surface and keep a keyboard focus ring. */
+.doke-search-pill.doke-search-pill--embedded .doke-search-pill__field {
+  box-shadow: none;
+}
+
+/* Num campo de texto o clique também conta como foco visível; o contorno é só para quem navega pelo teclado. */
+html[data-doke-input-modality="keyboard"] .doke-search-pill--embedded .doke-search-pill__field:has(input:focus-visible) {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
 }
 
 /* Shared CTA used by the index search hero and any equivalent search surface.
@@ -236,12 +256,12 @@
   padding-inline: var(--doke-hero-cta-padding-x);
   border: 0;
   border-radius: var(--doke-hero-cta-radius);
-  color: #fff;
+  color: var(--k-on-accent);
   font-size: var(--doke-hero-cta-font-size);
   font-weight: 800;
   line-height: var(--doke-hero-cta-line-height);
   text-decoration: none;
-  box-shadow: var(--doke-hero-cta-shadow);
+  box-shadow: none;
   white-space: nowrap;
   transition: transform var(--transition-fast, 160ms ease), box-shadow var(--transition-fast, 160ms ease), background var(--transition-fast, 160ms ease);
 }
@@ -254,19 +274,38 @@
   padding-block: 0;
 }
 
+/* Botão de anunciar ao lado da busca (Início e Resultados). No celular fica só a busca. */
+.doke-search-cta.doke-search-cta--beside {
+  --doke-hero-cta-height: 52px;
+  --doke-hero-cta-shadow: none;
+  --doke-hero-cta-shadow-hover: none;
+  flex: none;
+  white-space: nowrap;
+}
+
+body.doke-mobile-shell-mounted .doke-search-cta.doke-search-cta--beside {
+  display: none;
+}
+
 .doke-search-cta.doke-search-cta--primary {
   background: var(--doke-hero-cta-primary-bg);
-  color: #fff;
+  color: var(--k-on-accent);
 }
 
 .doke-search-cta.doke-search-cta--success {
   background: var(--doke-hero-cta-success-bg);
-  color: #fff;
+  color: var(--k-on-accent);
 }
 
-.doke-search-cta:hover,
+.doke-search-cta:hover {
+  color: var(--k-on-accent);
+  text-decoration: none;
+  transform: translateY(-1px);
+  outline: 0;
+}
+
 .doke-search-cta:focus-visible {
-  color: #fff;
+  color: var(--k-on-accent);
   text-decoration: none;
   box-shadow: var(--doke-hero-cta-shadow-hover);
   transform: translateY(-1px);
@@ -316,7 +355,27 @@
     --doke-search-pill-button-offset: 8px;
   }
 
+  .doke-search-pill--compact {
+    --doke-search-pill-radius: var(--radius-md);
+  }
+
   .search-results-body .doke-results-search__form.doke-search-pill {
     display: none;
+  }
+}
+
+/* No celular, a busca que envia fica como as outras: lupa à esquerda e sem bolinha. */
+@media (max-width: 760px) {
+  .doke-search-pill.doke-search-pill--leading {
+    --doke-search-pill-padding-left: 52px;
+    --doke-search-pill-padding-right: 16px;
+  }
+
+  .doke-search-pill--leading .doke-search-pill__button {
+    right: auto;
+    left: var(--doke-search-pill-button-offset);
+    background: transparent;
+    color: var(--color-primary);
+    box-shadow: none;
   }
 }

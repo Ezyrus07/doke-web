@@ -3,23 +3,25 @@
    It runs after the legacy pedidos scripts and forces the real hidden state. */
 (function () {
   const SELECTORS = {
-    controls: '#orders-action-controls',
-    filtersPanel: '[data-orders-filters-popover]',
-    selectPanel: '[data-orders-select-panel]',
-    filterToggle: '[data-orders-filter-toggle]',
+    bar: '[data-orders-selection-bar]',
     selectToggle: '[data-orders-select-toggle]',
   };
+
+  let activeBar = null;
+  let bindings = null;
 
   const bind = () => {
     if (!document.body?.classList.contains('orders-page-shell')) return;
 
-    const controls = document.querySelector(SELECTORS.controls);
-    const filtersPanel = document.querySelector(SELECTORS.filtersPanel);
-    const selectPanel = document.querySelector(SELECTORS.selectPanel);
+    const bar = document.querySelector(SELECTORS.bar);
 
-    if (!controls || !filtersPanel || !selectPanel) return;
+    if (!bar) return;
+    if (activeBar === bar && bindings && !bindings.signal.aborted) return;
+    bindings?.abort();
+    bindings = new AbortController();
+    const { signal } = bindings;
+    activeBar = bar;
 
-    const filterToggles = Array.from(document.querySelectorAll(SELECTORS.filterToggle));
     const selectToggles = Array.from(document.querySelectorAll(SELECTORS.selectToggle));
 
     const setButtons = (buttons, active) => {
@@ -30,7 +32,7 @@
     };
 
     const syncBodyState = () => {
-      document.body.classList.toggle('has-orders-action-panel-open', !controls.hidden);
+      document.body.classList.toggle('has-orders-action-panel-open', !bar.hidden);
     };
 
     const syncSelectionMode = (active) => {
@@ -40,90 +42,75 @@
       }));
     };
 
+    let returnFocus = null;
+
     const hide = () => {
-      controls.hidden = true;
-      filtersPanel.hidden = true;
-      selectPanel.hidden = true;
-      controls.dataset.activePanel = '';
-      setButtons(filterToggles, false);
+      const restoreFocus = !bar.hidden && bar.contains(document.activeElement);
+      bar.hidden = true;
       setButtons(selectToggles, false);
       syncBodyState();
       syncSelectionMode(false);
+      if (restoreFocus && returnFocus?.isConnected && returnFocus.getClientRects().length) {
+        returnFocus.focus({ preventScroll: true });
+      }
     };
 
-    const show = (type) => {
-      const isFilters = type === 'filters';
-      const targetPanel = isFilters ? filtersPanel : selectPanel;
-      const otherPanel = isFilters ? selectPanel : filtersPanel;
-      const targetButtons = isFilters ? filterToggles : selectToggles;
-      const otherButtons = isFilters ? selectToggles : filterToggles;
-
-      const alreadyOpen = !controls.hidden && !targetPanel.hidden;
-
-      if (alreadyOpen) {
+    const show = () => {
+      if (!bar.hidden) {
         hide();
         return;
       }
 
-      controls.hidden = false;
-      targetPanel.hidden = false;
-      otherPanel.hidden = true;
-      controls.dataset.activePanel = type;
+      const focused = document.activeElement;
+      returnFocus = focused instanceof HTMLElement && (selectToggles.includes(focused) || focused.matches('[data-shell-select]'))
+        ? focused : selectToggles.find((button) => button.getClientRects().length) || null;
+      bar.hidden = false;
 
-      setButtons(targetButtons, true);
-      setButtons(otherButtons, false);
+      setButtons(selectToggles, true);
       syncBodyState();
-      syncSelectionMode(type === 'select');
-
-      if (!document.body.classList.contains('doke-mobile-shell-mounted')) {
-        targetPanel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-      }
+      syncSelectionMode(true);
     };
 
     window.DokeOrdersActionPanels = {
       close: hide,
-      toggleFilters: () => show('filters'),
-      toggleSelect: () => show('select'),
-      openFilters: () => {
-        if (controls.hidden || filtersPanel.hidden) show('filters');
-      },
+      toggleSelect: show,
       openSelect: () => {
-        if (controls.hidden || selectPanel.hidden) show('select');
+        if (bar.hidden) show();
       }
     };
 
-    const bindToggle = (button, type) => {
+    selectToggles.forEach((button) => {
       button.addEventListener('click', (event) => {
         event.preventDefault();
         event.stopPropagation();
         event.stopImmediatePropagation();
-        show(type);
-      }, true);
-    };
+        show();
+      }, { capture: true, signal });
+    });
 
-    filterToggles.forEach((button) => bindToggle(button, 'filters'));
-    selectToggles.forEach((button) => bindToggle(button, 'select'));
-
-    controls.addEventListener('click', (event) => {
+    bar.addEventListener('click', (event) => {
       const close = event.target.closest('[data-doke-panel-close]');
-      if (close && controls.contains(close)) {
+      if (close && bar.contains(close)) {
         event.preventDefault();
         hide();
       }
-    });
+    }, { signal });
 
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && !controls.hidden) hide();
-    });
+      if (bar.isConnected && event.key === 'Escape' && !bar.hidden) hide();
+    }, { capture: true, signal });
 
     document.addEventListener('click', (event) => {
-      if (controls.hidden) return;
-      if (event.target.closest(SELECTORS.filterToggle + ', [data-shell-filter]')) return;
+      if (!bar.isConnected || bar.hidden) return;
       if (event.target.closest(SELECTORS.selectToggle + ', [data-shell-select]')) return;
-      if (event.target.closest(SELECTORS.controls)) return;
+      if (event.target.closest(SELECTORS.bar)) return;
+      // Marcar um pedido não é clicar fora: a seleção continua.
+      if (event.target.closest('.orders-list .order-card')) return;
       hide();
-    });
+    }, { signal });
   };
+
+  window.DokeInitOrdersActionPanels = bind;
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', bind, { once: true });

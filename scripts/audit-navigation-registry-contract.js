@@ -22,7 +22,7 @@ const sandbox = {
   window: {
     location: {
       origin: 'https://doke.local',
-      pathname: '/index.html'
+      pathname: '/inicio.html'
     }
   }
 };
@@ -33,13 +33,12 @@ const registry = sandbox.window.DokeNavigationRegistry;
 assert(Boolean(registry), 'DokeNavigationRegistry não foi exposto no window.');
 
 const expectedRoutes = new Map([
-  ['/index.html', 'home'],
+  ['/inicio.html', 'home'],
   ['/resultados.html', 'home'],
   ['/detalhe-anuncio.html', 'home'],
   ['/pedidos.html', 'orders'],
   ['/orcamento.html', 'orders'],
   ['/pagamento-profissional.html', 'orders'],
-  ['/avaliacao-profissional.html', 'orders'],
   ['/mensagens.html', 'messages'],
   ['/notificacoes.html', 'notifications'],
   ['/novidades.html', 'notifications'],
@@ -54,7 +53,7 @@ const expectedRoutes = new Map([
   ['/anunciar-servico.html', 'profile'],
   ['/carteira.html', 'wallet'],
   ['/configuracoes.html', 'settings'],
-  ['/ajuda.html', 'settings']
+  ['/ajuda.html', '']
 ]);
 
 if (registry) {
@@ -64,10 +63,14 @@ if (registry) {
 
   const drawerIds = registry.getItemsForSurface('mobile-drawer').map((item) => item.id);
   const bottomIds = registry.getItemsForSurface('mobile-bottom').map((item) => item.id);
-  ['home', 'orders', 'messages', 'notifications', 'communities', 'profile', 'wallet', 'settings'].forEach((id) => {
+  ['home', 'orders', 'messages', 'notifications', 'communities', 'profile', 'settings'].forEach((id) => {
     assert(drawerIds.includes(id), `mobile-drawer não inclui ${id}.`);
   });
-  ['home', 'orders', 'messages', 'communities', 'profile'].forEach((id) => {
+  // Me pediram e Eu pedi ficam num item só; a Carteira entra por dentro dele e por Configurações.
+  assert(!drawerIds.includes('sales') && !bottomIds.includes('sales'), 'menu não deveria ter um item separado de vendas.');
+  assert(registry.getActiveId('/pedidos.html?aba=vendas') === 'orders', 'o lado de recebidos deveria ativar Pedidos.');
+  assert(!drawerIds.includes('wallet'), 'mobile-drawer não deveria incluir wallet.');
+  ['home', 'products', 'orders', 'messages', 'profile'].forEach((id) => {
     assert(bottomIds.includes(id), `mobile-bottom não inclui ${id}.`);
   });
   ['notifications', 'wallet', 'settings'].forEach((id) => {

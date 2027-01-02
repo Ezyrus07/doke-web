@@ -6,7 +6,7 @@ const path = require('path');
 
 const root = process.cwd();
 const requiredFiles = [
-  'index.html',
+  'inicio.html',
   'assets/js/services/mock-data-boundary.js',
   'assets/js/services/repository-boundary.js',
   'assets/js/services/mock-repository-provider.js',
@@ -37,16 +37,16 @@ function read(relativePath) {
 const findings = [];
 for (const file of requiredFiles) read(file);
 
-const html = read('index.html');
+const html = read('inicio.html');
 let cursor = -1;
 for (const scriptPath of requiredScriptsInOrder) {
   const index = html.indexOf(scriptPath);
   if (index === -1) {
-    findings.push({ severity: 'error', message: `index.html does not load ${scriptPath}` });
+    findings.push({ severity: 'error', message: `inicio.html does not load ${scriptPath}` });
     continue;
   }
   if (index < cursor) {
-    findings.push({ severity: 'error', message: `${scriptPath} is loaded out of order in index.html` });
+    findings.push({ severity: 'error', message: `${scriptPath} is loaded out of order in inicio.html` });
   }
   cursor = index;
 }
@@ -55,8 +55,6 @@ const requiredHtmlTokens = [
   'data-page-key="index"',
   'data-home-list-region="featured-services"',
   'data-home-list="featured-services"',
-  'data-home-list-region="recommended-services"',
-  'data-home-list="recommended-services"',
   'data-home-list-region="workers"',
   'data-home-list="workers"',
   'data-home-list-region="publications"',
@@ -66,14 +64,14 @@ const requiredHtmlTokens = [
 ];
 for (const token of requiredHtmlTokens) {
   if (!html.includes(token)) {
-    findings.push({ severity: 'error', message: `index.html is missing data-ready token: ${token}` });
+    findings.push({ severity: 'error', message: `inicio.html is missing data-ready token: ${token}` });
   }
 }
 
 const controller = read('assets/js/pages/index-data-controller.js');
 const controllerRequiredTokens = [
   'Doke.indexDataController',
-  'Doke.pageDataOrchestrator.getPageData',
+  'Doke.services.services.list',
   'dataState',
   'doke:index-data-ready',
   'doke:index-data-error',
@@ -88,10 +86,21 @@ for (const token of controllerRequiredTokens) {
   }
 }
 
-const forbiddenControllerTokens = ['fetch(', 'localStorage', 'sessionStorage', 'supabase', 'firebase', '.innerHTML'];
-for (const token of forbiddenControllerTokens) {
-  if (controller.toLowerCase().includes(token.toLowerCase())) {
-    findings.push({ severity: 'error', message: `index-data-controller.js must not use ${token}` });
+// The controller may observe Supabase bootstrap readiness, but domain data must
+// continue to flow through pageDataOrchestrator/services/repositories. Validate
+// direct data access instead of rejecting the provider name as plain text.
+const forbiddenControllerPatterns = [
+  { pattern: /\bfetch\s*\(/, label: 'fetch()' },
+  { pattern: /\blocalStorage\b/, label: 'localStorage' },
+  { pattern: /\bsessionStorage\b/, label: 'sessionStorage' },
+  { pattern: /\bcreateClient\s*\(/, label: 'createClient()' },
+  { pattern: /\.from\s*\(/, label: 'direct Supabase table access' },
+  { pattern: /\bfirebase\b/i, label: 'Firebase' },
+  { pattern: /\.innerHTML\b/, label: 'innerHTML' }
+];
+for (const entry of forbiddenControllerPatterns) {
+  if (entry.pattern.test(controller)) {
+    findings.push({ severity: 'error', message: `index-data-controller.js must not use ${entry.label}` });
   }
 }
 

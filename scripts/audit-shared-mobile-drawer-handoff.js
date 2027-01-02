@@ -61,7 +61,7 @@ const report = {
     handoffDocExists: fs.existsSync(path.join(ROOT, HANDOFF_DOC)),
     drawerHasConsumers: usages.length > 0,
     allUsagesDefer: usages.every((usage) => usage.hasDefer),
-    crossPageSharedRuntimeConfirmed: usages.some((usage) => usage.page !== 'index.html'),
+    crossPageSharedRuntimeConfirmed: usages.some((usage) => usage.page !== 'inicio.html'),
   },
   summary: {
     usageCount: usages.length,

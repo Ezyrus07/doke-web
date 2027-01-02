@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-const comparablePages = ['index.html', 'resultados.html', 'pedidos.html', 'mensagens.html'];
+const comparablePages = ['inicio.html', 'resultados.html', 'pedidos.html', 'mensagens.html'];
 
 test.describe('Visual guardrails: header/search/bottom nav', () => {
   for (const pagePath of comparablePages) {

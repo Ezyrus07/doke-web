@@ -42,14 +42,14 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"])
   border-color: var(--chat-sidebar-control-border, rgba(31, 95, 174, 0.14));
   outline: 0;
   box-shadow: none;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(var(--k-surface-rgb), 0.92);
 }
 
 body:is([data-page="mensagens"], [data-page="comunidade-interna"])
   :is(.messages-composer, .community-room-composer) {
   z-index: 12;
   border-bottom: 0;
-  background: #fff;
+  background: var(--k-surface);
 }
 
 body:is([data-page="mensagens"], [data-page="comunidade-interna"])
@@ -58,7 +58,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"])
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: #fff;
+  background: var(--k-surface);
   pointer-events: none;
 }
 
@@ -68,7 +68,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"])
 }
 
 body:is([data-page="mensagens"], [data-page="comunidade-interna"])
-  :is(.messages-composer, .community-room-composer) > * {
+  :is(.messages-composer, .community-room-composer) > :where(:not(.chat-typing-indicator)) {
   position: relative;
   z-index: 1;
 }
@@ -80,7 +80,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"])
  */
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
   --chat-sidebar-search-height: 44px;
-  --chat-sidebar-search-control-size: 34px;
+  --chat-sidebar-search-control-size: var(--k-touch);
   --chat-sidebar-search-icon-size: 17px;
 }
 
@@ -101,7 +101,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"])
 }
 
 body:is([data-page="mensagens"], [data-page="comunidade-interna"])
-  :is(.messages-sidebar-search__icon, .messages-sidebar-search__close, .community-room-search__icon, .community-room-search__close, .community-room-search__clear) {
+  :is(.messages-sidebar-search__icon, .messages-sidebar-search__close:where(:not([hidden])), .community-room-search__icon, .community-room-search__close, .community-room-search__clear) {
   box-sizing: border-box;
   display: grid;
   place-items: center;
@@ -160,7 +160,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"])
 @media (max-width: 760px) {
   body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
     --chat-sidebar-search-height: 42px;
-    --chat-sidebar-search-control-size: 32px;
+    --chat-sidebar-search-control-size: var(--k-touch);
     --chat-sidebar-search-icon-size: 16px;
   }
 }

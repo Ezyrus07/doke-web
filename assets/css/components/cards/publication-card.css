@@ -2,7 +2,6 @@
    Responsibility: reusable publication cards for photo, video and before/after media.
    Page/rail placement is owned by patterns/home-media-rails.css or page-specific patterns. */
 
-
 .publication-card {
   --publication-radius: var(--card-radius-lg);
   position: relative;
@@ -28,7 +27,11 @@
   transition: var(--card-transition);
 }
 
-.publication-card:hover,
+.publication-card:hover {
+  border-color: transparent;
+  transform: translateY(-1px);
+}
+
 .publication-card:focus-within {
   border-color: transparent;
   box-shadow: var(--shadow-surface);
@@ -61,7 +64,6 @@
   background: linear-gradient(180deg, rgba(9, 22, 36, 0.02) 0%, rgba(9, 22, 36, 0.01) 52%, rgba(5, 16, 29, 0.22) 100%);
 }
 
-
 .publication-card__poster,
 .publication-card__preview {
   position: absolute;
@@ -69,7 +71,7 @@
   z-index: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: var(--doke-media-object-fit);
   transition: opacity 180ms ease, transform 260ms ease;
 }
 
@@ -110,9 +112,9 @@
   padding: 0 10px;
   border-radius: var(--radius-pill);
   background: rgba(18, 31, 44, 0.74);
-  color: #fff;
+  color: var(--k-on-accent);
   backdrop-filter: blur(12px);
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   font-weight: 900;
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -143,7 +145,7 @@
   height: 52px;
   border-radius: var(--radius-pill);
   transform: translate(-50%, -50%);
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(var(--k-surface-rgb), 0.94);
   color: #12385e;
   box-shadow: 0 12px 26px rgba(10, 25, 42, 0.18);
 }
@@ -188,10 +190,10 @@
   z-index: 3;
   padding: 6px 10px;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(var(--k-surface-rgb), 0.94);
   color: #6c4426;
   box-shadow: var(--doke-elevation-control);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 900;
   transform: translateY(-50%);
 }
@@ -223,7 +225,7 @@
 .publication-card__author {
   margin: 0;
   min-width: 0;
-  color: #6f8198;
+  color: var(--color-text-soft);
   font-size: 0.82rem;
   font-weight: 750;
 }
@@ -262,19 +264,15 @@
   flex: 0 0 13px;
 }
 
-
-
 @media (max-width: 760px) {
   .publication-card {
     min-height: 310px;
   }
 
   .publication-card__media {
-    min-height: 162px;
   }
 
   .publication-card__content {
-    padding: 12px 13px 13px;
   }
 }
 
@@ -297,7 +295,7 @@
     left: 8px;
     min-height: 24px;
     padding-inline: 9px;
-    font-size: 0.58rem;
+    font-size: 0.75rem;
   }
 
   .publication-card__play {
@@ -322,7 +320,7 @@
   }
 
   .publication-card__author {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     line-height: 1.1;
   }
 
@@ -334,7 +332,7 @@
 
   .publication-card__action {
     gap: 4px;
-    font-size: 0.68rem;
+    font-size: 0.75rem;
   }
 
   .publication-card__action svg {
@@ -343,7 +341,6 @@
     flex-basis: 11px;
   }
 }
-
 
 /* Publication card interaction parity.
    Ownership: reusable publication-card hover/focus contract.
@@ -390,8 +387,6 @@
   }
 }
 
-
-
 /* Mobile publication card compact profile.
    Component owns density only; page owns rail/grid placement. */
 @media (max-width: 760px) {
@@ -400,7 +395,6 @@
   }
 
   .publication-card__media {
-    border-radius: var(--radius-md);
   }
 }
 
@@ -438,7 +432,6 @@
   }
 }
 
-
 /* Mobile publication card frame contract v19.
    Component-level rule: the media must not create a thick white inner frame. */
 @media (max-width: 760px) {
@@ -465,20 +458,18 @@
   }
 }
 
-
-
 /* 2026-06-07 - Stage 03A canonical publication-card anatomy.
    Owner: components/cards/publication-card.css.
    Pages may control only wrapper grid/gap/rail/overflow, not card internals. */
 :root {
   --doke-publication-card-radius: var(--doke-card-radius, 18px);
   --doke-publication-card-radius-sm: var(--doke-card-radius-sm, 16px);
-  --doke-publication-card-border: var(--doke-card-border-line, var(--card-border-transparent));
+  --doke-publication-card-border: 0;
   --doke-publication-card-shadow: none;
   --doke-publication-card-shadow-hover: none;
-  --doke-publication-card-bg: var(--doke-card-bg, #fff);
+  --doke-publication-card-bg: var(--doke-card-bg, var(--k-surface));
   --doke-publication-card-ink: var(--doke-card-ink, #082747);
-  --doke-publication-card-muted: var(--doke-card-muted, #667b95);
+  --doke-publication-card-muted: var(--doke-card-muted, var(--color-text-soft));
   --doke-publication-media-height: auto;
   --doke-publication-media-aspect: 16 / 9;
   --doke-publication-media-height-mobile: 164px;
@@ -534,7 +525,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: var(--doke-media-object-fit);
   border-radius: 0;
 }
 
@@ -549,6 +540,7 @@
 }
 
 .publication-card.publication-card .publication-card__title {
+  min-block-size: 2lh;
   display: -webkit-box;
   margin: 0;
   overflow: hidden;
@@ -588,7 +580,7 @@
   min-width: 0;
   overflow: hidden;
   color: #6f839c;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 800;
   line-height: 1;
   white-space: nowrap;
@@ -599,6 +591,8 @@
   align-items: center;
   gap: 5px;
   min-width: 0;
+  border: 0;
+  box-shadow: none;
 }
 
 .publication-card.publication-card .publication-card__action svg {
@@ -622,11 +616,13 @@
   padding: 0 10px;
   border-radius: var(--radius-pill);
   background: rgba(38, 41, 47, 0.88);
-  color: #fff;
-  font-size: 0.68rem;
+  color: var(--k-on-accent);
+  font-size: 0.75rem;
   font-weight: 850;
   line-height: 1;
   text-transform: uppercase;
+  border: 0;
+  box-shadow: none;
 }
 
 .publication-card.publication-card :is(.publication-card__type, .publication-card__badge) svg {
@@ -648,7 +644,7 @@
   height: 44px;
   border-radius: var(--radius-pill);
   transform: none;
-  background: rgba(255,255,255,.96);
+  background: rgba(var(--k-surface-rgb), .96);
   color: #145fa5;
   box-shadow: var(--doke-elevation-control);
 }
@@ -659,7 +655,12 @@
   }
 
   .publication-card.publication-card:is(:hover, :focus-within) {
-    transform: translateY(-1px);
+    transform: var(--doke-interaction-lift-card);
+    border-color: transparent;
+  }
+
+  .publication-card.publication-card:is(:focus-within) {
+    transform: var(--doke-interaction-lift-card);
     border-color: transparent;
     box-shadow: var(--doke-publication-card-shadow-hover);
   }

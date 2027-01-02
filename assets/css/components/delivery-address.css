@@ -1,0 +1,30 @@
+/* Endereço de entrega, no carrinho e em Configurações. */
+.delivery-address { display: grid; gap: 8px; padding: 20px; border-radius: var(--doke-radius-card, 16px); background: var(--color-surface, var(--k-surface)); }
+.delivery-address--flat { padding: 0; background: none; }
+.delivery-address--flat > .doke-btn { justify-self: start; }
+.delivery-address__saved { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; max-width: 640px; padding: 16px; border-radius: var(--doke-radius-card, 16px); background: var(--k-surface-soft); }
+.delivery-address__pin { display: grid; place-items: center; align-self: start; width: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--color-surface, var(--k-surface)); color: var(--color-heading); }
+.delivery-address__pin svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.delivery-address__lines { display: grid; gap: 2px; min-width: 0; }
+.delivery-address__name { color: var(--color-heading); font-weight: 700; }
+.delivery-address__tag { color: var(--color-text-muted); font-size: 0.8rem; font-weight: 700; }
+.delivery-address__others { display: grid; gap: 8px; }
+.delivery-address__others:empty { display: none; }
+.delivery-address__choices { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.delivery-address__add { justify-self: start; }
+@media (max-width: 520px) {
+  .delivery-address__saved { grid-template-columns: auto minmax(0, 1fr); }
+  .delivery-address__choices { grid-column: 2; justify-content: flex-start; }
+}
+.delivery-address--next { margin-top: 24px; }
+.delivery-address h2 { margin: 0 0 4px; color: var(--color-heading); font-size: 1.05rem; }
+.delivery-address p { margin: 0; overflow-wrap: anywhere; }
+.delivery-address__muted { color: var(--color-text-muted); }
+.delivery-address__form { display: grid; align-items: end; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.delivery-address__field { min-width: 0; }
+.delivery-address__field--recipient, .delivery-address__field--postal_code, .delivery-address__field--street, .delivery-address__error, .delivery-address__actions { grid-column: 1 / -1; }
+.delivery-address__error { margin: 0; color: var(--color-danger, #c8102e); }
+.delivery-address__error[hidden] { display: none; }
+.delivery-address__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.delivery-address__actions > * { flex: 1 1 130px; }
+.delivery-address__loading { display: grid; gap: 12px; }

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rascunho: entrar</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../../assets/css/core/tokens.css">
+<link rel="stylesheet" href="../../assets/css/components/forms/form-controls.css">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100dvh; display: grid; justify-content: center; align-content: center; background: #dbe6f1; font-family: Poppins, system-ui, sans-serif; color: var(--color-heading); }
+  main { width: min(100vw, 400px); min-height: 100dvh; display: flex; flex-direction: column; background: var(--color-primary); overflow: hidden; }
+  @media (min-width: 561px) { main { min-height: 0; border-radius: 40px; box-shadow: 0 24px 60px rgba(27, 75, 121, 0.25); } }
+  header { position: relative; flex: none; height: 190px; display: grid; place-items: center; padding-bottom: 28px; color: var(--color-white); }
+  header::before, header::after { content: ''; position: absolute; border-radius: 50%; }
+  header::before { width: 190px; height: 190px; left: -80px; top: 56px; background: var(--color-secondary); }
+  header::after { width: 220px; height: 220px; right: -110px; bottom: -96px; background: #4b93cc; }
+  h1 { position: relative; font-size: 1.9rem; font-weight: 700; }
+  form { position: relative; z-index: 1; flex: 1; margin-top: -40px; display: flex; flex-direction: column; gap: 12px; padding: 32px 24px 28px; background: var(--color-white); border-radius: 40px 40px 0 0; }
+  @media (min-width: 561px) { form { border-radius: 40px; } }
+  button, input { min-height: 54px; width: 100%; border: 0; border-radius: var(--k-radius-pill); font: 400 var(--k-text-body) Poppins, system-ui, sans-serif; }
+  input { padding: 0 22px; background: #f2f4f8; color: var(--color-heading); }
+  .pass { position: relative; }
+  .pass input { padding-right: 56px; }
+  .pass span { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); display: flex; color: var(--color-text-muted); }
+  .social { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .social button { display: grid; place-content: center; background: var(--color-white); border: 1px solid rgba(24, 75, 118, 0.18); color: var(--color-text-muted); font-weight: 600; line-height: 1.2; }
+  small { font-size: var(--k-text-caption); font-weight: 400; }
+  .or { text-align: center; font-size: var(--k-text-small); color: var(--color-text-muted); padding: 4px 0; }
+  .row { display: flex; justify-content: space-between; align-items: center; font-size: var(--k-text-small); padding: 0 6px; color: var(--color-text-muted); }
+  .row label { display: flex; align-items: center; gap: 8px; min-height: var(--k-touch); }
+  .row .doke-checkbox { width: var(--doke-choice-size); min-height: 0; padding: 0; border-radius: var(--doke-choice-radius); background-color: var(--color-white); }
+  .row .doke-checkbox:checked { background-color: var(--doke-choice-active); }
+  .enter { margin-top: 8px; background: var(--color-primary-strong); color: var(--color-white); font-weight: 600; }
+  .new { text-align: center; font-size: var(--k-text-small); padding-top: 12px; }
+  a { color: var(--color-primary-strong); font-weight: 600; text-underline-offset: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Entrar</h1></header>
+  <form onsubmit="return false">
+    <div class="social">
+      <button type="button" disabled>Apple <small>em breve</small></button>
+      <button type="button" disabled>Google <small>em breve</small></button>
+    </div>
+    <p class="or">ou</p>
+    <input type="email" placeholder="E-mail" aria-label="E-mail">
+    <div class="pass"><input type="password" placeholder="Senha" aria-label="Senha"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></span></div>
+    <div class="row">
+      <label><input class="doke-checkbox" type="checkbox" checked>Lembrar de mim</label>
+      <a href="#">Esqueci a senha</a>
+    </div>
+    <button class="enter" type="submit">Entrar</button>
+    <p class="new">Novo por aqui? <a href="#">Criar conta</a></p>
+  </form>
+</main>
+</body>
+</html>

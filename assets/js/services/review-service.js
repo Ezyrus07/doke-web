@@ -180,8 +180,8 @@
     var professionalId = getProfessionalId(order, conversation);
     var reviewedAt = normalizeText(payload.reviewedAt || '') || nowIso();
     var eventKey = ['order_review', order.id || '', actor.id || '', professionalId].filter(Boolean).join(':');
-    var professionalName = normalizeText(order.professionalName || order.providerName || conversation.peerName || conversation.name || 'Profissional Doke');
-    var comment = payload.comment || (payload.tags.length ? payload.tags.join(', ') : 'Atendimento concluído pelo Doke.');
+    var professionalName = normalizeText(order.professionalName || order.providerName || conversation.peerName || conversation.name || 'Profissional Kontrat');
+    var comment = payload.comment || (payload.tags.length ? payload.tags.join(', ') : 'Atendimento concluído pelo Kontrat.');
 
     return {
       eventKey: eventKey,
@@ -198,7 +198,7 @@
       professionalName: professionalName,
       providerName: professionalName,
       clientId: actor.id,
-      clientName: actor.name || order.clientName || 'Cliente Doke',
+      clientName: actor.name || order.clientName || 'Cliente Kontrat',
       avatarText: actor.initials || actor.avatarInitials || order.clientInitials || 'CL',
       rating: payload.rating,
       tags: payload.tags,

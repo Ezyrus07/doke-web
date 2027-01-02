@@ -14,7 +14,7 @@
    Authority: this file owns only the home slot, card shell and dropdown placement.
    Search input/button and CTA anatomy live in components/search/search-bar.css. */
 body.home-index-shell .home-search-hero {
-  --home-search-hero-card-bg: rgba(255, 255, 255, 0.96);
+  --home-search-hero-card-bg: rgba(var(--k-surface-rgb), 0.96);
   --home-search-hero-card-border: var(--doke-card-border, rgba(24, 75, 118, 0.10));
   --home-search-hero-card-radius: 26px;
   --home-search-hero-card-shadow: var(--doke-elevation-surface-hover);
@@ -29,7 +29,6 @@ body.home-index-shell .home-search-hero {
   position: relative;
   z-index: 20;
   width: 100%;
-  margin: 0 0 clamp(18px, 2.6vw, 30px);
   padding-block-start: clamp(8px, 1.6vw, 16px);
 }
 
@@ -202,7 +201,6 @@ body.home-index-shell .home-search-hero [data-search-dropdown]:not([hidden]) {
     --doke-search-pill-button-size: 46px;
     --doke-search-pill-button-offset: 8px;
     padding-block-start: 12px;
-    margin-block-end: 18px;
   }
 
   .home-search-hero .doke-search-panel__form {

@@ -4,78 +4,35 @@
  */
 
 body[data-page="configuracoes"].doke-settings-redesign {
-  --settings-workspace-height: clamp(620px, calc(100dvh - 80px), 700px);
-  --settings-muted-bg: #f5f9fd;
-  --settings-muted-bg-hover: #edf5fb;
-}
-
-/* Structural workspace: one elevation for the whole desktop application plane. */
-@media (min-width: 1181px) {
-  body[data-page="configuracoes"].doke-settings-redesign .settings-main {
-    padding: 30px 20px;
-  }
-
-  body[data-page="configuracoes"].doke-settings-redesign .settings-layout {
-    height: var(--settings-workspace-height);
-    border: 0;
-    background: #fff;
-    box-shadow: var(--doke-surface-shadow);
-  }
-}
-
-body[data-page="configuracoes"].doke-settings-redesign :is(
-  .settings-sidebar,
-  .settings-content,
-  .settings-card,
-  .settings-card__header,
-  .settings-card__body,
-  .settings-content-section
-) {
-  border: 0;
-  background: #fff;
-  box-shadow: none;
+  --settings-muted-bg: var(--k-surface-soft);
+  --settings-muted-bg-hover: var(--k-tint);
 }
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-card__footer {
   border: 0;
-  background: rgba(255, 255, 255, 0.97);
+  background: rgba(var(--k-surface-rgb), 0.97);
   box-shadow: none;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign :is(
-  .settings-profile-section,
-  .settings-content-section + .settings-content-section
-) {
-  border: 0;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section + .settings-profile-section {
-  margin-top: 6px;
-  padding-top: 30px;
 }
 
 /* Standalone fields: the outer control owns elevation. */
 body[data-page="configuracoes"].doke-settings-redesign :is(
-  .settings-sidebar-search,
   .settings-card .doke-input,
   .settings-card .doke-select,
   .settings-card .doke-textarea,
   .settings-card .ui-select__trigger
 ) {
   border: 0;
-  background: var(--doke-clean-input-bg, #f8fbfe);
+  background: var(--doke-clean-input-bg, var(--k-surface-soft));
   box-shadow: var(--doke-clean-control-shadow);
 }
 
 body[data-page="configuracoes"].doke-settings-redesign :is(
-  .settings-sidebar-search,
   .settings-card .doke-input,
   .settings-card .doke-select,
   .settings-card .doke-textarea,
   .settings-card .ui-select__trigger
-):not(:disabled):hover {
-  background: #fff;
-  box-shadow: var(--doke-clean-control-shadow-hover);
+):where(:not(:disabled, [aria-disabled="true"])):hover {
+  background: var(--k-surface);
 }
 
 body[data-page="configuracoes"].doke-settings-redesign :is(
@@ -84,23 +41,10 @@ body[data-page="configuracoes"].doke-settings-redesign :is(
   .settings-card .doke-textarea,
   .settings-card .ui-select__trigger
 ):is(:focus, :focus-visible),
-body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar-search:focus-within,
-body[data-page="configuracoes"].doke-settings-redesign .settings-card .ui-select.is-open .ui-select__trigger {
-  border: 0;
-  outline: 0;
-  background: #fff;
-  box-shadow: var(--doke-clean-control-shadow-focus);
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar-search__input {
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-card .ui-select__menu {
   border: 0;
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: var(--doke-overlay-shadow);
 }
 
@@ -138,38 +82,6 @@ body[data-page="configuracoes"].doke-settings-redesign :is(
 }
 
 /* Upload affordances are selectable/drop targets: border is semantic. */
-body[data-page="configuracoes"].doke-settings-redesign :is(
-  .settings-avatar-upload,
-  .settings-cover-upload
-) {
-  border: 0;
-  background: var(--settings-muted-bg);
-  box-shadow: var(--doke-shadow-nested-soft);
-}
-
-body[data-page="configuracoes"].doke-settings-redesign :is(
-  .settings-avatar-upload,
-  .settings-cover-upload
-):hover {
-  border: 0;
-  background: var(--settings-muted-bg-hover);
-  box-shadow: var(--doke-shadow-nested-soft);
-}
-
-body[data-page="configuracoes"].doke-settings-redesign :is(
-  .settings-avatar-upload,
-  .settings-cover-upload
-):focus-within {
-  border: 0;
-  background: var(--settings-muted-bg-hover);
-  box-shadow: var(--doke-white-control-shadow-focus);
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-cover-preview {
-  border: 0;
-  background: var(--settings-muted-bg);
-  box-shadow: none;
-}
 
 /* Informational regions are static and do not react to pointer hover. */
 body[data-page="configuracoes"].doke-settings-redesign :is(
@@ -196,15 +108,14 @@ body[data-page="configuracoes"].doke-settings-redesign :is(.doke-btn--ghost, .do
   box-shadow: var(--doke-clean-control-shadow);
 }
 
-body[data-page="configuracoes"].doke-settings-redesign :is(.doke-btn--ghost, .doke-btn--danger):not(:disabled):hover {
-  box-shadow: var(--doke-clean-control-shadow-hover);
-  transform: translateY(-1px);
+body[data-page="configuracoes"].doke-settings-redesign :is(.doke-btn--ghost, .doke-btn--danger):not(:disabled, [aria-disabled="true"]):hover {
+  box-shadow: none;
+  transform: none;
 }
 
 body[data-page="configuracoes"].doke-settings-redesign :is(.doke-btn--ghost, .doke-btn--danger):is(:focus, :focus-visible) {
   border: 0;
-  outline: 0;
-  box-shadow: var(--doke-clean-control-shadow-focus);
+  box-shadow: none;
 }
 
 body[data-page="configuracoes"].doke-settings-redesign .doke-btn--danger {

@@ -1,6 +1,11 @@
 const { defineConfig } = require('@playwright/test');
 
 const executablePath = process.env.DOKE_PLAYWRIGHT_EXECUTABLE_PATH || '';
+const liveSearch = process.env.DOKE_PLAYWRIGHT_LIVE_SEARCH === '1';
+const webServerEnv = {
+  ...process.env,
+  DOKE_E2E_DISABLE_REMOTE_SERVICES: liveSearch ? '0' : '1',
+};
 
 module.exports = defineConfig({
   testDir: './tests',
@@ -26,8 +31,9 @@ module.exports = defineConfig({
   },
   webServer: {
     command: 'node scripts/serve-static-site.js --host=127.0.0.1 --port=5500',
-    url: 'http://127.0.0.1:5500/index.html',
+    url: 'http://127.0.0.1:5500/inicio.html',
     reuseExistingServer: !process.env.CI,
     timeout: 10_000,
+    env: webServerEnv,
   },
 });

@@ -16,7 +16,7 @@ const ordersCss = read('assets/css/pages/pedidos/orders-command-center.css');
 [
   'messages-hydration-skeleton__brand',
   'messages-hydration-skeleton__tools',
-  'messages-hydration-skeleton__filter-strip',
+  'messages-hydration-skeleton__order-toggle',
   'messages-hydration-skeleton__line-row',
   'messages-hydration-skeleton__order-card',
   'messages-hydration-skeleton__message-row--incoming',
@@ -24,6 +24,10 @@ const ordersCss = read('assets/css/pages/pedidos/orders-command-center.css');
   'messages-hydration-skeleton__composer-send'
 ].forEach((token) => assert(messagesHtml.includes(token), `Mensagens deve materializar ${token}.`));
 
+['filter-strip', 'order-facts', 'order-actions', 'action--charge', 'counter'].forEach((part) => assert(
+  !messagesHtml.includes(`messages-hydration-skeleton__${part}`),
+  `O carregamento não deve desenhar ${part}, que a tela não mostra.`
+));
 assert(!messagesHtml.includes('messages-hydration-skeleton__context'), 'Mensagens não deve manter o placeholder genérico antigo de contexto.');
 assert(!messagesHtml.includes('messages-hydration-skeleton__badge'), 'Mensagens não deve manter o badge antigo sem contrato CSS.');
 assert(!messagesCss.includes('__item--compact {\nbody.messages-page-shell .messages-hydration-skeleton__item--compact'), 'CSS de Mensagens não deve conter seletor duplicado/malformado.');

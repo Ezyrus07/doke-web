@@ -10,6 +10,10 @@ const vm = require('vm');
 
 const projectRoot = path.resolve(__dirname, '..');
 const storage = Object.create(null);
+// Each VM has an in-memory conversation repository. Preserve only synthetic
+// fixture snapshots when simulating navigation/reload into another VM.
+let previousRuntime = null;
+let conversationFixtures = [];
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -22,6 +26,9 @@ async function assertRejects(task, message) {
 }
 
 function createRuntime(user) {
+  if (previousRuntime) {
+    conversationFixtures = previousRuntime.repositories.messages.readLocal();
+  }
   const listeners = Object.create(null);
   const context = {
     console, Date, Intl, Math, JSON, Promise, setTimeout, clearTimeout,
@@ -47,6 +54,8 @@ function createRuntime(user) {
     },
     location: { search: '', href: 'http://localhost:4173/mensagens.html' },
     Doke: {
+      // Explicit synthetic local authority; production/staging must remain fail-closed.
+      runtimeConfig: { environment: 'local', ordersReadProvider: 'mock', ordersMockDevelopment: true },
       mockData: { load: () => Promise.resolve([]) },
       session: { getCurrentUser: () => user }
     }
@@ -65,6 +74,11 @@ function createRuntime(user) {
     const filename = path.join(projectRoot, relativePath);
     vm.runInContext(fs.readFileSync(filename, 'utf8'), sandbox, { filename: relativePath });
   });
+  // Rehydrate the synthetic fixture-memory repository for a new VM instance.
+  conversationFixtures.forEach((conversation) => {
+    sandbox.Doke.repositories.messages.save(conversation);
+  });
+  previousRuntime = sandbox.Doke;
   return sandbox.Doke;
 }
 
@@ -96,7 +110,9 @@ function assertPageContracts() {
   assert(messagesSource.includes("service.approveProposal(orderId, options)"), 'Chat deve chamar o comando canônico de aprovação.');
   assert(!messagesSource.includes("const paid = completed || message?.paid === true || orderStatus === 'in_progress';"), 'Chat não pode inferir pagamento confirmado a partir de in_progress.');
   assert(messagesSource.includes('A aprovação não confirma pagamento'), 'Chat deve comunicar separação entre aprovação e pagamento.');
-  assert(ordersSource.includes('data-order-approve-proposal'), 'Pedidos deve expor ação explícita de aprovação.');
+  assert(ordersSource.includes('<span>Pagar proposta</span>') && !ordersSource.includes('approveProposal('), 'Pedidos deve levar ao pagamento, sem aprovar sem pagar.');
+  assert(messagesSource.includes('openPaymentDialog(message, "quote")'), 'O fluxo fora do piloto local deve manter o pagamento existente.');
+  assert(messagesSource.includes('orders.approveProposal(orderId, { budgetId: quote.budgetId })'), 'O piloto local deve decidir pela versão exibida.');
   assert(ordersSource.includes('data-order-reject-proposal'), 'Pedidos deve expor ação explícita de recusa.');
 }
 

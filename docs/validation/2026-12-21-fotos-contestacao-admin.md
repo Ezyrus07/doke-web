@@ -1,0 +1,9 @@
+# Fotos da contestação no Admin
+
+A contestação já guardava as referências das fotos, mas o painel não oferecia ações para abri-las. Os botões **Abrir foto do cliente** e **Abrir foto do profissional** usam o serviço existente de URLs temporárias. No primeiro teste, o Storage recusou a leitura administrativa porque a política consultava Pedidos, cuja leitura estava restrita aos participantes. A migration 20261221031500 autoriza a equipe a ler apenas objetos vinculados à contestação, na pasta do pedido e do autor. O bucket continua privado.
+
+No Edge local, o profissional pediu a conclusão de um pedido com PIX simulado. O cliente abriu a contestação e anexou um PNG sintético. O profissional respondeu e anexou um segundo PNG. Confirmei dois objetos no Storage local, cada um vinculado ao campo correspondente da mesma contestação. Na sessão do administrador, cliquei nos dois botões. Ambas as imagens abriram no navegador e a decodificação confirmou as larguras distintas dos arquivos enviados.
+
+A regressão SQL conferiu que o administrador lê as duas fotos vinculadas e que um objeto solto na mesma pasta e uma conta alheia ao pedido não recebem esse acesso. Passaram o teste dos caminhos dos botões, as regressões de contestação, os testes de autoridade administrativa, a sintaxe JS, o diff e as auditorias de assets. A auditoria de governança parou na matriz de domínios desatualizada.
+
+Alterado o controlador do Admin. Adicionados a migration, os testes e este relatório. Nenhum arquivo removido ou ajuste de CSS. A migration foi aplicada somente na cópia local. JPEG, WEBP, limite de tamanho e staging ficaram sem teste. Para reverter após uma futura aplicação, retirar os botões junto com a política `order_evidence_dispute_staff_select` em uma migration de reversão. Preservar as fotos e seus vínculos.

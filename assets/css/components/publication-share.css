@@ -1,0 +1,133 @@
+/* Janela de compartilhar: busca, grade de fotos e atalhos para fora. */
+.doke-share__search {
+  background: var(--color-search-bg);
+}
+
+.doke-share__people {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  align-content: start;
+  gap: var(--space-3) var(--space-2);
+  block-size: min(320px, 42dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.doke-share__person,
+.doke-share__outside > * {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-1);
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--k-text-small);
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.doke-share__photo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 64px;
+  block-size: 64px;
+  border-radius: 50%;
+  background: var(--color-bg);
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+/* Medida fixa: foto em pé ou deitada é recortada no círculo, nunca esticada. */
+.doke-share__photo img {
+  inline-size: 64px;
+  block-size: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.doke-share__person[aria-pressed="true"] {
+  font-weight: 700;
+}
+
+.doke-share__person[aria-pressed="true"] .doke-share__photo::after {
+  content: "✓";
+  position: absolute;
+  inset: auto -2px -2px auto;
+  display: grid;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 14px;
+}
+
+.doke-share__chats:empty {
+  display: none;
+}
+
+.doke-share__chat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.doke-share__chat > span {
+  flex-basis: 100%;
+  font-size: var(--k-text-small);
+  font-weight: 700;
+}
+
+.doke-share__outside {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-5);
+}
+
+.doke-share__outside[hidden],
+.doke-share__outside > [hidden] {
+  display: none;
+}
+
+.doke-share__outside svg {
+  box-sizing: content-box;
+  inline-size: 22px;
+  block-size: 22px;
+  padding: 13px;
+  border-radius: 50%;
+  background: var(--color-bg);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* No computador a janela é maior e as fotos também. */
+@media (min-width: 768px) {
+  .doke-share {
+    --doke-system-dialog-width: 640px;
+  }
+
+  .doke-share__people {
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    min-block-size: 260px;
+    block-size: auto;
+    max-block-size: min(440px, 52dvh);
+  }
+
+  .doke-share__photo,
+  .doke-share__photo img {
+    inline-size: 84px;
+    block-size: 84px;
+  }
+}

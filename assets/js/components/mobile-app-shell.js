@@ -10,12 +10,14 @@
   }
 
   var PAGE_CONFIG = {
-    'index.html': { key: 'home', active: 'home', search: true, title: 'Início' },
+    'inicio.html': { key: 'home', active: 'home', search: true, title: 'Início' },
     '': { key: 'home', active: 'home', search: true, title: 'Início' },
     'resultados.html': { key: 'resultados', active: 'home', search: true, title: 'Resultados' },
     'detalhe-anuncio.html': { key: 'detalhe-anuncio', active: 'home', search: false, title: 'Anúncio', compactSearchButton: true, hideSearchBar: true, hideLocation: true },
     'pedidos.html': { key: 'pedidos', active: 'orders', search: false, title: 'Pedidos', hideSearchBar: true },
     'mensagens.html': { key: 'mensagens', active: 'messages', search: false, title: 'Mensagens' },
+    'produtos.html': { key: 'produtos', active: 'products', search: false, title: 'Produtos' },
+    'produto.html': { key: 'produto', active: 'products', search: false, title: 'Produto' },
     'comunidade.html': { key: 'comunidade', active: 'communities', search: false, title: 'Comunidade' },
     'comunidade-interna.html': { key: 'comunidade-interna', active: 'communities', search: false, title: 'Comunidade' },
     'perfil.html': { key: 'perfil', active: 'profile', search: false, title: 'Perfil' },
@@ -25,20 +27,38 @@
     'admin-verificacao.html': { key: 'admin-verificacao', active: '', search: false, title: 'Análise de identidade', compactSearchButton: true, hideSearchBar: true, hideLocation: true, bottomNav: false },
     'admin-anuncio-revisao.html': { key: 'admin-anuncio-revisao', active: '', search: false, title: 'Revisão de anúncio', compactSearchButton: true, hideSearchBar: true, hideLocation: true, bottomNav: false },
     'admin-pedidos-operacao.html': { key: 'admin-pedidos-operacao', active: '', search: false, title: 'Operação de pedidos', compactSearchButton: true, hideSearchBar: true, hideLocation: true, bottomNav: false },
-    'notificacoes.html': { key: 'notificacoes', active: '', search: false, title: 'Notificações', bottomNav: false },
+    'notificacoes.html': { key: 'notificacoes', active: '', search: false, title: 'Notificações', compactSearchButton: true, hideSearchBar: true, bottomNav: false },
     'novidades.html': { key: 'novidades', active: 'notifications', search: false, title: 'Novidades', bottomNav: false },
-    'ajuda.html': { key: 'ajuda', active: 'settings', search: false, title: 'Ajuda', compactSearchButton: true, hideSearchBar: true, hideLocation: true },
+    'ajuda.html': { key: 'ajuda', active: '', search: false, title: 'Ajuda', compactSearchButton: true, hideSearchBar: true, hideLocation: true },
     'configuracoes.html': { key: 'configuracoes', active: 'profile', search: false, title: 'Configurações', compactSearchButton: true, hideSearchBar: true, hideLocation: true },
     'tornar-profissional.html': { key: 'tornar-profissional', active: 'profile', search: false, title: 'Tornar-se profissional', compactSearchButton: true, hideSearchBar: true, hideLocation: true },
     'verificacao-profissional.html': { key: 'verificacao-profissional', active: 'profile', search: false, title: 'Verificação profissional', compactSearchButton: true, hideSearchBar: true, hideLocation: true },
     'orcamento.html': { key: 'orcamento', active: 'orders', search: false, title: 'Orçamento' },
     'anunciar-servico.html': { key: 'anunciar-servico', active: 'profile', search: false, title: 'Anunciar serviço', compactSearchButton: true, hideSearchBar: true, hideLocation: true },
     'pagamento-profissional.html': { key: 'pagamento-profissional', active: 'orders', search: false, title: 'Pagamento', compactSearchButton: true, hideSearchBar: true, hideLocation: true },
-    'avaliacao-profissional.html': { key: 'avaliacao-profissional', active: 'orders', search: false, title: 'Avaliação', compactSearchButton: true, hideSearchBar: true, hideLocation: true }
+  };
+
+  /* Fallback-only presentation map. The navigation registry is the canonical runtime owner. */
+  var FALLBACK_SHELL_PRESENTATION = {
+    pedidos: { leading: 'profile', actions: ['search', 'agenda'], inlineSearch: 'orders' },
+    mensagens: { leading: 'profile', actions: ['search', 'notifications'] },
+    notificacoes: { leading: 'profile', actions: ['search', 'filters'], inlineSearch: 'notifications' },
+    comunidade: { leading: 'profile', actions: ['search', 'community-code', 'community-create'] },
+    'comunidade-interna': { leading: 'back', backHref: 'comunidade.html', actions: ['search'] },
+    carteira: { leading: 'profile', actions: ['wallet-search', 'wallet-withdraw'] },
+    perfil: { leading: 'profile', actions: ['search-link', 'notifications'] },
+    'meu-perfil': { leading: 'profile', actions: ['search-link', 'notifications'] },
+    'detalhe-anuncio': { leading: 'back', backHref: 'resultados.html', actions: [] },
+    orcamento: { leading: 'back', backHref: 'pedidos.html', actions: [] },
+    configuracoes: { leading: 'profile', actions: [] },
+    'anunciar-servico': { leading: 'back', backHref: 'owner-profile', actions: [] },
+    'pagamento-profissional': { leading: 'back', backHref: 'pedidos.html', actions: [] },
+    'tornar-profissional': { leading: 'back', backHref: 'owner-profile', actions: [] },
+    'verificacao-profissional': { leading: 'back', backHref: 'owner-profile', actions: [] }
   };
 
   var ICONS = {
-    bell: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.75a4 4 0 0 0-4 4v2.1c0 .7-.24 1.38-.68 1.92L5.9 14.5h12.2l-1.42-1.73a3 3 0 0 1-.68-1.92v-2.1a4 4 0 0 0-4-4Z"></path><path d="M10 17.2a2.3 2.3 0 0 0 4 0"></path></svg>',
+    bell: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"></path></svg>',
     back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"></path></svg>',
     search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="m20 20-4.2-4.2"></path></svg>',
     mic: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a2.8 2.8 0 0 0-2.8 2.8v4.2a2.8 2.8 0 1 0 5.6 0V7.8A2.8 2.8 0 0 0 12 5Z"></path><path d="M7.8 11.4a4.2 4.2 0 1 0 8.4 0"></path><path d="M12 17v2.2"></path><path d="M9.6 19.2h4.8"></path></svg>',
@@ -49,11 +69,12 @@
     calendar: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="5.5" width="15" height="14" rx="3"></rect><path d="M8 3.75v3.5M16 3.75v3.5M5 10h14"></path></svg>',
     withdraw: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12"></path><path d="m7 9 5-5 5 5"></path><path d="M5 19h14"></path></svg>',
     chart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V9"></path><path d="M12 19V5"></path><path d="M19 19v-7"></path></svg>',
-    home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5.5 9.5V20h13V9.5"></path></svg>',
-    orders: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5h10"></path><path d="M7 9.5h10"></path><path d="M7 13.5h6"></path><path d="M5 4h14v16H5z"></path></svg>',
-    messages: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v10H8l-4 4V6z"></path><path d="M8 10h8"></path><path d="M8 13h5"></path></svg>',
-    communities: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="10" r="2.5"></circle><circle cx="16" cy="9" r="2.5"></circle><path d="M3.5 18c.8-2.4 2.8-3.8 5.5-3.8S13.7 15.6 14.5 18"></path><path d="M12.5 18c.6-1.9 2.1-3.1 4.3-3.1 2 0 3.6 1.1 4.2 3.1"></path></svg>',
-    profile: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 19c1.2-3.2 3.7-4.8 7-4.8s5.8 1.6 7 4.8"></path></svg>'
+    home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path></svg>',
+    orders: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg>',
+    messages: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"></path><path d="M8 12h.01"></path><path d="M12 12h.01"></path><path d="M16 12h.01"></path></svg>',
+    products: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg>',
+    communities: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4"></circle><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M22 21v-2a4 4 0 0 0-3-3.9"></path><path d="M16 3.1a4 4 0 0 1 0 7.8"></path></svg>',
+    profile: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"></circle><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path></svg>'
   };
 
   var SESSION_KEY = 'doke.auth.session.v1';
@@ -82,14 +103,14 @@
   function navigateTo(href, options) {
     var navigation = Doke.navigation && Doke.navigation.go || window.DokeNavigate;
     if (typeof navigation !== 'function') {
-      throw new Error('Doke navigation lifecycle is unavailable.');
+      throw new Error('Kontrat navigation lifecycle is unavailable.');
     }
     return navigation(href, Object.assign({ source: 'mobile-app-shell' }, options || {}));
   }
 
   function getInitials(value) {
-    var parts = normalizeText(value || 'Doke').split(/\s+/).filter(Boolean).slice(0, 2);
-    if (!parts.length) return 'DK';
+    var parts = normalizeText(value).split(/\s+/).filter(Boolean).slice(0, 2);
+    if (!parts.length) return 'K';
     return parts.map(function (part) { return part.charAt(0).toUpperCase(); }).join('');
   }
 
@@ -123,15 +144,31 @@
     return user.role === 'professional' ? 'perfil-profissional.html' : 'meu-perfil.html';
   }
 
+  // Nome e endereço são escritos por quem usa: entram como texto, nunca como código.
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, function (char) { return '&#' + char.charCodeAt(0) + ';'; });
+  }
+
   function accountState() {
     var user = currentUser();
     var logged = Boolean(user && user.id);
-    var fullName = logged ? normalizeText(user.name || user.fullName || user.email || 'Usuário Doke') : 'Entrar na Doke';
+    var displayName = logged ? normalizeText(user.name || user.fullName || user.email) : '';
     return {
       logged: logged,
-      firstName: logged ? firstName(fullName) : 'Entrar',
-      initials: logged ? truncateText(user.initials || user.avatarInitials || getInitials(fullName), 3) : 'DK'
+      firstName: logged ? firstName(displayName || 'Usuário Kontrat') : 'Entrar',
+      initials: logged ? truncateText(user.initials || user.avatarInitials || getInitials(displayName), 3) : 'K',
+      photo: logged ? (user.profile && user.profile.avatarUrl) || user.avatarUrl || user.avatar || '' : ''
     };
+  }
+
+  function paintAvatar(node, account) {
+    node.textContent = account.initials;
+    if (!account.photo) return;
+    var image = document.createElement('img');
+    image.alt = '';
+    image.addEventListener('error', function () { node.textContent = account.initials; }, { once: true });
+    image.src = account.photo;
+    node.replaceChildren(image);
   }
 
   function shellProfileTitle(cfg) {
@@ -141,7 +178,7 @@
   }
 
   function pageName() {
-    var name = window.location.pathname.split('/').pop() || 'index.html';
+    var name = window.location.pathname.split('/').pop() || 'inicio.html';
     return name.indexOf('.') === -1 ? name + '.html' : name;
   }
 
@@ -169,6 +206,34 @@
     return Boolean(cfg && !cfg.search && ['pedidos', 'mensagens', 'comunidade', 'comunidade-interna', 'carteira', 'notificacoes', 'perfil'].indexOf(cfg.key) !== -1);
   }
 
+  function shellPresentation(cfg) {
+    if (!cfg) return null;
+    if (cfg.mobileShell && typeof cfg.mobileShell === 'object') return cfg.mobileShell;
+    return FALLBACK_SHELL_PRESENTATION[cfg.key] || null;
+  }
+
+  function shellBackHref(presentation) {
+    if (!presentation || !presentation.backHref) return 'inicio.html';
+    return presentation.backHref === 'owner-profile' ? ownerProfileHref() : presentation.backHref;
+  }
+
+  function createShellLeading(cfg) {
+    var presentation = shellPresentation(cfg);
+    // Aba principal mostra a foto; o que se abre dentro dela mostra voltar, no mesmo lugar.
+    if (cfg && cfg.key === 'configuracoes' && document.body.classList.contains('settings-narrow-panel-mode')) {
+      return '<button class="doke-mobile-shell__leading doke-mobile-shell__back" type="button" data-shell-settings-back aria-label="Voltar">' + ICONS.back + '</button>';
+    }
+    if (cfg && cfg.key === 'produtos' && new URLSearchParams(window.location.search).get('ver') === 'carrinho') presentation = { leading: 'back', backHref: 'produtos.html' };
+    if (presentation && presentation.leading === 'back') {
+      return '<a class="doke-mobile-shell__leading doke-mobile-shell__back" href="' + shellBackHref(presentation) + '" aria-label="Voltar">' + ICONS.back + '</a>';
+    }
+    return [
+      '<button class="doke-mobile-shell__leading doke-mobile-shell__profile" type="button" data-shell-profile aria-label="Abrir menu da conta" aria-expanded="false">',
+      '  <span class="doke-mobile-shell__avatar">' + escapeHtml(accountState().initials) + '</span>',
+      '</button>'
+    ].join('');
+  }
+
   function queryValue() {
     var params = new URLSearchParams(window.location.search);
     var q = params.get('q') || params.get('query') || '';
@@ -182,7 +247,45 @@
   function locationLabel() {
     var el = document.querySelector('[data-topbar-location-value], .app-mobile-location-pill__label, .mobile-header-location__value');
     var text = el ? (el.textContent || '').trim() : '';
-    return text || 'Salvador, BA';
+    // No topo do celular "Adicionar endereço" não cabe inteiro.
+    return !text || text === 'Adicionar endereço' ? 'Endereço' : text;
+  }
+
+  // Sem reconhecimento de fala no navegador o microfone nem aparece.
+  function speechRecognition() {
+    return window.SpeechRecognition || window.webkitSpeechRecognition;
+  }
+
+  function wireVoiceSearch(shell) {
+    var button = shell.querySelector('[data-shell-voice]');
+    if (!button) return;
+    var input = shell.querySelector('.doke-mobile-shell__input');
+    var listening = null;
+    button.addEventListener('click', function () {
+      if (listening) {
+        listening.stop();
+        return;
+      }
+      var Recognition = speechRecognition();
+      listening = new Recognition();
+      listening.lang = 'pt-BR';
+      listening.onresult = function (event) {
+        input.value = event.results[0][0].transcript.replace(/[.]$/, '');
+        input.form.requestSubmit();
+      };
+      listening.onerror = function (event) {
+        if (event.error === 'aborted') return;
+        window.DokeToast?.error?.(event.error === 'not-allowed' || event.error === 'service-not-allowed'
+          ? 'Permita o uso do microfone para buscar por voz.'
+          : 'Não entendi. Tente de novo.');
+      };
+      listening.onend = function () {
+        listening = null;
+        button.setAttribute('aria-pressed', 'false');
+      };
+      button.setAttribute('aria-pressed', 'true');
+      listening.start();
+    });
   }
 
   function clickFirst(selector) {
@@ -205,9 +308,9 @@
     return true;
   }
 
-  function dispatchShellAction(name) {
+  function dispatchShellAction(name, trigger) {
     document.dispatchEvent(new CustomEvent('doke:mobile-shell-action', {
-      detail: { action: name }
+      detail: { action: name, trigger: trigger }
     }));
   }
 
@@ -215,29 +318,8 @@
     document.body.classList.toggle(className);
   }
 
-  function openHomeFiltersDirect() {
-    if (window.DokeHomeFiltersApi && typeof window.DokeHomeFiltersApi.open === 'function') {
-      window.DokeHomeFiltersApi.open('tabs');
-      return true;
-    }
-
-    var panel = document.querySelector('[data-more-filters-panel]');
-    var toggle = document.querySelector('[data-more-filters-toggle]');
-    if (!panel) return false;
-
-    panel.hidden = false;
-    panel.removeAttribute('hidden');
-    panel.classList.add('is-open');
-    panel.setAttribute('aria-hidden', 'false');
-    document.body.classList.remove('home-search-overlay-active', 'mobile-search-active');
-    document.body.classList.add('home-filter-sheet-open');
-    if (toggle) toggle.setAttribute('aria-expanded', 'true');
-    dispatchShellAction('filters');
-    return true;
-  }
-
   function openResultsFiltersDirect() {
-    var panel = document.querySelector('[data-results-filters]');
+    var panel = document.querySelector('[data-results-pane="filters"]');
     var backdrop = document.querySelector('[data-results-filters-backdrop]');
     if (!panel) return false;
 
@@ -322,12 +404,20 @@
   }
 
   function createShellSearchDisclosure() {
+    return '<button class="doke-mobile-shell__quick-action" type="button" data-shell-search-trigger aria-expanded="false" aria-controls="doke-shell-inline-search" aria-label="Abrir busca">' + ICONS.search + '</button>';
+  }
+
+  function createShellInlineSearch(cfg) {
+    var presentation = shellPresentation(cfg);
+    var inlineSearchMode = presentation && presentation.inlineSearch ? presentation.inlineSearch : '';
+    if (!inlineSearchMode && (!cfg || !cfg.compactSearchButton || presentation)) return '';
+    var modeAttr = inlineSearchMode ? ' data-shell-inline-search-mode="' + inlineSearchMode + '"' : '';
+    var placeholder = { notifications: 'Buscar notificação', orders: 'Buscar pedido' }[inlineSearchMode] || 'Buscar';
     return [
-      '<button class="doke-mobile-shell__quick-action" type="button" data-shell-search-trigger aria-expanded="false" aria-controls="doke-shell-inline-search-input" aria-label="Abrir busca">' + ICONS.search + '</button>',
-      '<form class="doke-mobile-shell__inline-search" action="resultados.html" role="search" data-shell-inline-search autocomplete="off">',
+      '<form id="doke-shell-inline-search" class="doke-mobile-shell__inline-search" action="resultados.html" role="search" data-shell-inline-search' + modeAttr + ' autocomplete="off" hidden>',
       '  <label class="doke-mobile-shell__inline-field" for="doke-shell-inline-search-input">',
       '    <span class="doke-mobile-shell__inline-label">Buscar</span>',
-      '    <input id="doke-shell-inline-search-input" class="doke-mobile-shell__inline-input" type="search" name="q" placeholder="Buscar" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">',
+      '    <input id="doke-shell-inline-search-input" class="doke-mobile-shell__inline-input" type="search" name="q" placeholder="' + placeholder + '" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">',
       '  </label>',
       '</form>'
     ].join('');
@@ -337,7 +427,31 @@
     return '<button class="doke-mobile-shell__quick-action" type="button" data-shell-search-trigger aria-label="Focar busca">' + ICONS.search + '</button>';
   }
 
+  function createShellAction(name, cfg) {
+    if (name === 'search') return shellPresentation(cfg) && shellPresentation(cfg).inlineSearch ? createShellSearchDisclosure() : createShellSearchButton();
+    if (name === 'search-link') return '<a class="doke-mobile-shell__quick-action" href="resultados.html" aria-label="Buscar">' + ICONS.search + '</a>';
+    if (name === 'notifications') return '<a class="doke-mobile-shell__quick-action" href="notificacoes.html" aria-label="Notificações">' + ICONS.bell + '</a>';
+    if (name === 'filters') return '<button class="doke-mobile-shell__quick-action" type="button" data-shell-filter aria-label="Abrir filtros">' + ICONS.sliders + '</button>';
+    if (name === 'community-code') return '<button class="doke-mobile-shell__quick-action" type="button" data-community-code-shell aria-controls="community-code-modal" aria-expanded="false" aria-haspopup="dialog" aria-label="Entrar por código">' + ICONS.communityCode + '</button>';
+    if (name === 'community-create') return '<button class="doke-mobile-shell__quick-action" type="button" data-community-create-shell aria-controls="community-create-view" aria-expanded="false" aria-haspopup="dialog" aria-label="Criar comunidade">' + ICONS.plus + '</button>';
+    // Item alugado não vai para o carrinho, e lá o anúncio já começa como aluguel.
+    var renting = new URLSearchParams(window.location.search).get('ver') === 'aluguel';
+    if (name === 'store-cart') return renting ? '' : '<a class="doke-mobile-shell__quick-action" href="produtos.html?ver=carrinho" aria-label="Carrinho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6"></path><circle cx="9.5" cy="19.5" r="1.3"></circle><circle cx="17" cy="19.5" r="1.3"></circle></svg></a>';
+    if (name === 'store-sell') return '<a class="doke-mobile-shell__sell doke-btn doke-btn--success" href="vender-produto.html' + (renting ? '?tipo=aluguel' : '') + '">Anunciar</a>';
+    if (name === 'agenda') return '<button class="doke-mobile-shell__quick-action" type="button" data-shell-agenda aria-label="Agenda">' + ICONS.calendar + '</button>';
+    if (name === 'wallet-search') return '<button class="doke-mobile-shell__quick-action" type="button" data-wallet-shell-search aria-label="Buscar no extrato">' + ICONS.search + '</button>';
+    if (name === 'wallet-withdraw') return '<button class="doke-mobile-shell__quick-action" type="button" data-wallet-shell-withdraw aria-label="Sacar saldo">' + ICONS.withdraw + '</button>';
+    return '';
+  }
+
   function createQuickActions(cfg) {
+    var presentation = shellPresentation(cfg);
+    if (presentation) {
+      return presentation.actions.map(function (name) {
+        return createShellAction(name, cfg);
+      }).join('');
+    }
+
     if (!usesContextActions(cfg)) {
       var baseActions = [];
 
@@ -349,88 +463,65 @@
         baseActions.push(
           '    <button class="doke-mobile-shell__location" type="button" data-shell-location aria-label="Selecionar localização">',
           '      <span class="doke-mobile-shell__location-dot" aria-hidden="true"></span>',
-          '      <span class="doke-mobile-shell__location-label">' + locationLabel() + '</span>',
+          '      <span class="doke-mobile-shell__location-label" data-topbar-location-value data-location-fallback="Endereço">' + escapeHtml(locationLabel()) + '</span>',
           '    </button>'
         );
       }
 
-      baseActions.push(
-        '    <a class="doke-mobile-shell__notification" href="notificacoes.html" aria-label="Abrir notificações">' + ICONS.bell + '</a>'
-      );
+      if (!isAdminPage(cfg)) {
+        baseActions.push(
+          '    <a class="doke-mobile-shell__notification" href="notificacoes.html" aria-label="Abrir notificações">' + ICONS.bell + '</a>'
+        );
+      }
 
       return baseActions.join('');
     }
 
-    if (cfg.key === 'comunidade') {
-      return [
-        createShellSearchDisclosure(),
-        '<button class="doke-mobile-shell__quick-action" type="button" data-community-code-shell aria-label="Entrar por código">' + ICONS.communityCode + '</button>',
-        '<button class="doke-mobile-shell__quick-action" type="button" data-community-create-shell aria-label="Criar comunidade">' + ICONS.plus + '</button>',
-        '<a class="doke-mobile-shell__quick-action" href="notificacoes.html" aria-label="Notificações">' + ICONS.bell + '</a>'
-      ].join('');
-    }
-
-    if (cfg.key === 'comunidade-interna') {
-      return [
-        '<a class="doke-mobile-shell__quick-action doke-mobile-shell__quick-action--back" href="comunidade.html" aria-label="Voltar para comunidades">' + ICONS.back + '</a>',
-        createShellSearchButton(),
-        '<button class="doke-mobile-shell__quick-action" type="button" data-shell-select aria-label="Selecionar canais">' + ICONS.check + '</button>',
-        '<button class="doke-mobile-shell__quick-action" type="button" data-shell-filter aria-label="Filtrar canais">' + ICONS.sliders + '</button>'
-      ].join('');
-    }
-
-    if (cfg.key === 'carteira') {
-      return [
-        '<button class="doke-mobile-shell__quick-action" type="button" data-wallet-shell-search aria-label="Buscar no extrato">' + ICONS.search + '</button>',
-        '<button class="doke-mobile-shell__quick-action" type="button" data-wallet-shell-withdraw aria-label="Sacar saldo">' + ICONS.withdraw + '</button>',
-        '<button class="doke-mobile-shell__quick-action doke-mobile-shell__quick-action--active" type="button" data-wallet-shell-view="overview" data-wallet-mobile-view="overview" aria-label="Ver extrato">' + ICONS.orders + '</button>',
-        '<button class="doke-mobile-shell__quick-action" type="button" data-wallet-shell-view="statistics" data-wallet-mobile-view="statistics" aria-label="Ver estatísticas">' + ICONS.chart + '</button>'
-      ].join('');
-    }
-
-    var buttons = [
-      ((cfg.key === 'pedidos' || cfg.key === 'notificacoes' || cfg.key === 'mensagens')
-        ? createShellSearchDisclosure()
-        : '<a class="doke-mobile-shell__quick-action" href="resultados.html" aria-label="Buscar">' + ICONS.search + '</a>'),
-      '<button class="doke-mobile-shell__quick-action" type="button" data-shell-filter aria-label="Abrir filtros">' + ICONS.sliders + '</button>',
-      '<button class="doke-mobile-shell__quick-action" type="button" data-shell-select aria-label="Selecionar">' + ICONS.check + '</button>'
-    ];
-
-    if (cfg.key === 'pedidos') {
-      buttons.push('<button class="doke-mobile-shell__quick-action doke-mobile-shell__quick-action--active" type="button" data-shell-agenda aria-label="Abrir agenda">' + ICONS.calendar + '</button>');
-    } else {
-      buttons.push('<a class="doke-mobile-shell__quick-action" href="notificacoes.html" aria-label="Notificações">' + ICONS.bell + '</a>');
-    }
-
-    return buttons.join('');
+    return '';
   }
 
-  function hasCompactHeaderActions(cfg) {
-    return Boolean(cfg && cfg.compactSearchButton && cfg.hideLocation && !usesContextActions(cfg));
+  function isAdminPage(cfg) {
+    return Boolean(cfg && String(cfg.key).indexOf('admin') === 0);
+  }
+
+  function shellActionCount(cfg) {
+    var presentation = shellPresentation(cfg);
+    if (presentation) return presentation.actions.length;
+    if (cfg && cfg.compactSearchButton && cfg.hideLocation && !usesContextActions(cfg)) return isAdminPage(cfg) ? 1 : 2;
+    return null;
+  }
+
+  function shellActionsClass(cfg) {
+    var count = shellActionCount(cfg);
+    var className = 'doke-mobile-shell__actions';
+    if (count === 0) return className + ' doke-mobile-shell__actions--empty';
+    if (count === 1) return className + ' doke-mobile-shell__actions--single';
+    if (count === 2) return className + ' doke-mobile-shell__actions--compact';
+    if (count === 3) return className + ' doke-mobile-shell__actions--triple';
+    return className;
   }
 
   function createShell(cfg) {
     var shell = document.createElement('div');
-    var actionsClass = 'doke-mobile-shell__actions' + (hasCompactHeaderActions(cfg) ? ' doke-mobile-shell__actions--compact' : '');
+    var actionsClass = shellActionsClass(cfg);
     shell.className = 'doke-mobile-shell';
     shell.setAttribute('data-doke-mobile-shell', '');
     shell.innerHTML = [
       '<header class="doke-mobile-shell__topbar" aria-label="Cabeçalho mobile global">',
-      '  <button class="doke-mobile-shell__profile" type="button" data-shell-profile aria-label="Abrir menu da conta">',
-      '    <span class="doke-mobile-shell__avatar">' + accountState().initials + '</span>',
-      '    <span class="doke-mobile-shell__hello">' + shellProfileTitle(cfg) + '</span>',
-      '  </button>',
+      createShellLeading(cfg),
+      '  <span class="doke-mobile-shell__title doke-mobile-shell__hello" data-shell-title>' + escapeHtml(shellProfileTitle(cfg)) + '</span>',
       '  <div class="' + actionsClass + '" data-shell-context-actions>',
       createQuickActions(cfg),
       '  </div>',
       '</header>',
+      createShellInlineSearch(cfg),
       (cfg.hideSearchBar ? '' : [
         '<form class="doke-mobile-shell__search" action="resultados.html" role="search" data-shell-search autocomplete="off">',
         '  <button class="doke-mobile-shell__search-button" type="submit" aria-label="Buscar serviço">' + ICONS.search + '</button>',
         '  <label class="doke-mobile-shell__field" for="doke-shell-search-input">',
-        '    <input id="doke-shell-search-input" class="doke-mobile-shell__input" type="search" name="q" placeholder="Ex: Pintor, Encanador..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">',
+        '    <input id="doke-shell-search-input" class="doke-mobile-shell__input" type="search" name="q" aria-label="Buscar serviços" placeholder="Ex: pintor" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">',
         '  </label>',
-        '  <button class="doke-mobile-shell__voice" type="button" aria-label="Buscar por voz">' + ICONS.mic + '</button>',
+        (speechRecognition() ? '  <button class="doke-mobile-shell__voice" type="button" data-shell-voice aria-label="Buscar por voz" aria-pressed="false">' + ICONS.mic + '</button>' : ''),
         '  <button class="doke-mobile-shell__filter" type="button" data-shell-filter aria-label="Abrir filtros">' + ICONS.sliders + '</button>',
         '</form>'
       ].join(''))
@@ -443,7 +534,7 @@
       var account = accountState();
       var avatar = shell.querySelector('.doke-mobile-shell__avatar');
       var hello = shell.querySelector('.doke-mobile-shell__hello');
-      if (avatar) avatar.textContent = account.initials;
+      if (avatar) paintAvatar(avatar, account);
       if (hello) hello.textContent = shellProfileTitle(cfg);
     }
 
@@ -455,12 +546,18 @@
       if (!event || event.key === SESSION_KEY) syncAccountSurface();
     });
 
-    shell.querySelector('[data-shell-profile]').addEventListener('click', function (event) {
-      if (openMobileDrawerDirect()) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
-    });
+    var profileTrigger = shell.querySelector('[data-shell-profile]');
+    if (profileTrigger) {
+      profileTrigger.addEventListener('click', function (event) {
+        if (openMobileDrawerDirect()) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      });
+    }
+    window.Doke?.syncHeaderLocation?.();
+    wireVoiceSearch(shell);
+
     var locationButton = shell.querySelector('[data-shell-location]');
     if (locationButton) {
       locationButton.addEventListener('click', function () {
@@ -476,7 +573,12 @@
       }
 
       if (pageCfg.key === 'notificacoes') {
-        return clickFirst('[data-notifications-mobile-search-toggle], .notifications-mobile-header .orders-page-header__search-toggle');
+        var notificationsSearch = document.querySelector('[data-notifications-search]');
+        if (notificationsSearch && typeof notificationsSearch.focus === 'function') {
+          notificationsSearch.focus();
+          return true;
+        }
+        return false;
       }
 
       if (pageCfg.key === 'mensagens') {
@@ -506,27 +608,13 @@
     function triggerPageFilters() {
       var pageCfg = config();
 
-      if (pageCfg.key === 'home') {
-        if (openHomeFiltersDirect()) return true;
-        if (window.DokeMoreServicesRepair && typeof window.DokeMoreServicesRepair.open === 'function') {
-          window.DokeMoreServicesRepair.open();
-          return true;
-        }
-        if (clickFirst('[data-more-filters-toggle]')) return true;
-      }
+      if (pageCfg.key === 'home') return Boolean(window.KontratHomeFilterWindow?.open());
 
       if (pageCfg.key === 'resultados') {
         if (clickFirst('[data-results-filters-open]')) return true;
         if (openResultsFiltersDirect()) return true;
       }
 
-      if (pageCfg.key === 'pedidos') {
-        if (window.DokeOrdersActionPanels && typeof window.DokeOrdersActionPanels.toggleFilters === 'function') {
-          window.DokeOrdersActionPanels.toggleFilters();
-          return true;
-        }
-        if (clickFirst('[data-orders-filter-toggle]')) return true;
-      }
       if (pageCfg.key === 'notificacoes') {
         if (window.DokeNotificationsPanels && typeof window.DokeNotificationsPanels.toggleFilters === 'function') {
           window.DokeNotificationsPanels.toggleFilters();
@@ -568,15 +656,34 @@
     var shellInlineSearch = shell.querySelector('[data-shell-inline-search]');
     var shellInlineSearchInput = shell.querySelector('.doke-mobile-shell__inline-input');
     var shellSearchButton = shell.querySelector('[data-shell-search-trigger]');
+    var shellInlineSearchMode = shellInlineSearch ? (shellInlineSearch.getAttribute('data-shell-inline-search-mode') || '') : '';
 
-    function setShellInlineSearchExpanded(expanded) {
+    // Notificações e Pedidos filtram a própria lista: o campo do topo repete o texto no campo da página.
+    var pageSearchSelector = { notifications: '[data-notifications-search]', orders: '#orders-mobile-search' }[shellInlineSearchMode];
+
+    function syncPageInlineSearch() {
+      if (!pageSearchSelector || !shellInlineSearchInput) return false;
+      var target = document.querySelector(pageSearchSelector);
+      if (!target) return false;
+      if (target.value !== shellInlineSearchInput.value) target.value = shellInlineSearchInput.value;
+      try {
+        target.dispatchEvent(new Event('input', { bubbles: true }));
+      } catch (error) {}
+      return true;
+    }
+
+    function setShellInlineSearchExpanded(expanded, restoreFocus) {
       if (!shellInlineSearch || !shellSearchButton) return;
       shell.classList.toggle('is-search-expanded', expanded);
       shellInlineSearch.classList.toggle('is-expanded', expanded);
-      shellInlineSearch.hidden = false;
+      shellInlineSearch.hidden = !expanded;
       shellSearchButton.setAttribute('aria-expanded', expanded ? 'true' : 'false');
       if (expanded) {
+        document.body.setAttribute('data-shell-inline-search-expanded', 'true');
         window.setTimeout(function () { shellInlineSearchInput && shellInlineSearchInput.focus(); }, 0);
+      } else {
+        document.body.removeAttribute('data-shell-inline-search-expanded');
+        if (restoreFocus && typeof shellSearchButton.focus === 'function') shellSearchButton.focus();
       }
     }
 
@@ -591,6 +698,11 @@
         }
         var isOpen = shellInlineSearch.classList.contains('is-expanded');
         var value = shellInlineSearchInput.value.trim();
+        if (pageSearchSelector) {
+          if (!isOpen) setShellInlineSearchExpanded(true);
+          else syncPageInlineSearch();
+          return;
+        }
         if (isOpen && value) {
           navigateTo('resultados.html?q=' + encodeURIComponent(value));
           return;
@@ -600,12 +712,27 @@
     }
 
     if (shellInlineSearch && shellInlineSearchInput) {
-      shellInlineSearchInput.value = queryValue();
+      if (pageSearchSelector) {
+        var pageSearchInput = document.querySelector(pageSearchSelector);
+        shellInlineSearchInput.value = pageSearchInput ? pageSearchInput.value : '';
+        shellInlineSearchInput.addEventListener('input', syncPageInlineSearch);
+      } else {
+        shellInlineSearchInput.value = queryValue();
+      }
       shellInlineSearch.addEventListener('submit', function (event) {
         event.preventDefault();
+        if (pageSearchSelector) {
+          syncPageInlineSearch();
+          return;
+        }
         var value = shellInlineSearchInput.value.trim();
         if (!value) return;
         navigateTo('resultados.html?q=' + encodeURIComponent(value));
+      });
+      shellInlineSearchInput.addEventListener('keydown', function (event) {
+        if (event.key !== 'Escape') return;
+        event.preventDefault();
+        setShellInlineSearchExpanded(false, true);
       });
       document.addEventListener('click', function (event) {
         if (!shell.contains(event.target)) return;
@@ -618,13 +745,9 @@
       var filterTarget = event.target.closest('[data-shell-filter]');
       if (!filterTarget || !shell.contains(filterTarget)) return;
       event.preventDefault();
-      if (config().key === 'home') {
-        event.stopPropagation();
-        event.stopImmediatePropagation && event.stopImmediatePropagation();
-        if (openHomeFiltersDirect()) return;
-      } else if (triggerPageFilters()) {
-        return;
-      }
+      // Nenhum outro ouvinte da página abre um segundo painel.
+      event.stopImmediatePropagation();
+      if (triggerPageFilters()) return;
       dispatchShellAction('filters');
     });
 
@@ -643,16 +766,14 @@
     var communityCodeButton = shell.querySelector('[data-community-code-shell]');
     if (communityCodeButton) {
       communityCodeButton.addEventListener('click', function () {
-        if (clickFirst('[data-community-code-trigger]')) return;
-        dispatchShellAction('community-code');
+        dispatchShellAction('community-code', communityCodeButton);
       });
     }
 
     var communityCreateButton = shell.querySelector('[data-community-create-shell]');
     if (communityCreateButton) {
       communityCreateButton.addEventListener('click', function () {
-        if (clickFirst('[data-community-create]')) return;
-        dispatchShellAction('community-create');
+        dispatchShellAction('community-create', communityCreateButton);
       });
     }
 
@@ -663,6 +784,8 @@
         if (clickFirst('[data-wallet-view-toggle="overview"]')) {
           window.setTimeout(function () {
             var input = document.querySelector('[data-wallet-statement-search]');
+            var filters = input && input.closest('details');
+            if (filters) filters.open = true;
             input && input.focus && input.focus({ preventScroll: true });
             document.getElementById('wallet-statement-title')?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
           }, 0);
@@ -690,9 +813,15 @@
       });
     });
 
+    var settingsBack = shell.querySelector('[data-shell-settings-back]');
+    // O cabeçalho assumiu o voltar: a linha de voltar da página sai.
+    document.body.toggleAttribute('data-shell-back', Boolean(settingsBack));
+    if (settingsBack) settingsBack.addEventListener('click', function () { clickFirst('[data-settings-mobile-back]'); });
+
     var agendaButton = shell.querySelector('[data-shell-agenda]');
     if (agendaButton) {
       agendaButton.addEventListener('click', function () {
+        if (clickFirst('.orders-head button[data-kind="agenda"]')) return;
         if (document.body && document.body.dataset.page === 'pedidos' && window.DokeOrdersAgenda && typeof window.DokeOrdersAgenda.toggle === 'function') {
           window.DokeOrdersAgenda.toggle();
           return;
@@ -730,10 +859,10 @@
     }
 
     return [
-      ['home', 'index.html', 'Início', ICONS.home],
+      ['home', 'inicio.html', 'Início', ICONS.home],
+      ['products', 'produtos.html', 'Produtos', ICONS.products],
       ['orders', 'pedidos.html', 'Pedidos', ICONS.orders],
       ['messages', 'mensagens.html', 'Mensagens', ICONS.messages],
-      ['communities', 'comunidade.html', 'Comun.', ICONS.communities],
       ['profile', ownerProfileHref(), 'Perfil', ICONS.profile]
     ];
   }
@@ -777,11 +906,21 @@
     document.body.removeAttribute('data-shell-page');
     document.body.removeAttribute('data-shell-search');
     document.body.removeAttribute('data-shell-bottom-nav');
+    document.body.removeAttribute('data-shell-inline-search-expanded');
     document.documentElement.classList.remove('doke-mobile-shell-pending', 'doke-mobile-shell-ready');
     document.documentElement.setAttribute('data-doke-mobile-shell', 'viewport-disabled');
   }
 
+  var renderedWidth = window.innerWidth;
+
+  // No celular, o teclado e a barra do navegador mudam só a altura. Refazer o cabeçalho aí apagava o que se digitava.
+  function renderOnResize() {
+    if (window.innerWidth === renderedWidth && document.querySelector('[data-doke-mobile-shell]')) return;
+    render();
+  }
+
   function render() {
+    renderedWidth = window.innerWidth;
     if (!isMobileShellViewport()) {
       teardownForNonMobileViewport();
       return;
@@ -790,16 +929,19 @@
     var cfg = config();
     removeExistingShell();
     document.body.setAttribute('data-shell-page', cfg.key);
-    document.body.setAttribute('data-shell-search', cfg.search ? 'true' : 'false');
+    document.body.setAttribute('data-shell-search', cfg.search && !cfg.hideSearchBar ? 'true' : 'false');
     document.body.setAttribute('data-shell-bottom-nav', hasBottomNav(cfg) ? 'true' : 'false');
+    document.body.removeAttribute('data-shell-inline-search-expanded');
     document.body.classList.add('doke-mobile-shell-mounted');
     document.documentElement.removeAttribute('data-doke-mobile-shell');
     document.body.prepend(createShell(cfg));
+    window.Doke?.syncOperationalBadges?.();
     if (hasBottomNav(cfg)) {
       document.body.appendChild(createNav(cfg));
     }
     document.documentElement.classList.remove('doke-mobile-shell-pending');
     document.documentElement.classList.add('doke-mobile-shell-ready');
+    document.dispatchEvent(new CustomEvent('doke:mobile-shell-rendered'));
   }
 
   function mount() {
@@ -810,8 +952,13 @@
   window.DokeMobileAppShell.refresh = render;
 
   document.addEventListener('doke:route-ready', render);
-  window.addEventListener('resize', render, { passive: true });
-  window.addEventListener('orientationchange', render, { passive: true });
+  // Entrar ou sair de uma área das configurações troca o voltar do cabeçalho.
+  document.addEventListener('doke:settings-mode', function () {
+    var inside = document.body.classList.contains('settings-narrow-panel-mode');
+    if (inside !== document.body.hasAttribute('data-shell-back')) render();
+  });
+  window.addEventListener('resize', renderOnResize, { passive: true });
+  window.addEventListener('orientationchange', renderOnResize, { passive: true });
 
   if (document.body) {
     mount();

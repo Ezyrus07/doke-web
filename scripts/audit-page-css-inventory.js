@@ -10,7 +10,7 @@ fs.mkdirSync(VALIDATION_DIR, { recursive: true });
 const HTML_EXCLUDE_DIRS = new Set(['node_modules', '.git', 'test-results', 'archive']);
 const SUSPICIOUS_RE = /(hotfix|fix|final|stage|novo|ajuste|redesign|refinement|parity|contract|legacy|backup)/i;
 const CRITICAL_HTML = new Set([
-  'index.html',
+  'inicio.html',
   'resultados.html',
   'perfil.html',
   'pedidos.html',

@@ -6,14 +6,13 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
   --chat-layout-rail: min(var(--doke-page-rail, 1360px), calc(100vw - 72px));
   --chat-layout-height: clamp(640px, calc(100dvh - 72px), 820px);
   --chat-sidebar-width-direct: clamp(370px, 28vw, 420px);
-  --chat-sidebar-width-community: clamp(350px, 26vw, 400px);
   --chat-panel-radius: 26px;
   --chat-panel-shadow: var(--doke-elevation-surface-hover);
   --chat-column-divider: rgba(31, 95, 174, 0.12);
 }
 
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .page__content {
-  min-block-size: 100dvh;
+  min-block-size: var(--doke-shell-min-height, 100dvh);
   padding-block: clamp(18px, 2vw, 28px);
   overflow: visible;
 }
@@ -40,12 +39,8 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .messages-app
   overflow: hidden;
   border: 1px solid rgba(31, 95, 174, 0.14);
   border-radius: var(--chat-panel-radius);
-  background: #fff;
+  background: var(--k-surface);
   box-shadow: var(--chat-panel-shadow);
-}
-
-body[data-page="comunidade-interna"] .community-room-layout {
-  grid-template-columns: var(--chat-sidebar-width-community) minmax(0, 1fr);
 }
 
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .messages-app > .messages-sidebar,
@@ -76,7 +71,7 @@ body[data-page="comunidade-interna"] .community-room-layout > .community-room-th
   block-size: 100%;
   height: 100%;
   overflow: hidden;
-  background: linear-gradient(180deg, #f8fbff 0%, #edf6fd 100%);
+  background: linear-gradient(180deg, var(--k-surface-soft) 0%, var(--k-tint) 100%);
 }
 
 body[data-page="mensagens"] .messages-thread {
@@ -94,7 +89,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages
 
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-sidebar-brand h1, .community-room-sidebar__header h1) {
   color: #2164a5;
-  font-size: clamp(1.35rem, 1.45vw, 1.62rem);
+  font-size: var(--k-text-title);
   line-height: 1.05;
   letter-spacing: -0.035em;
 }
@@ -120,7 +115,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages
   min-block-size: 72px;
   min-height: 72px;
   padding: 15px clamp(18px, 1.7vw, 24px);
-  background: rgba(255, 255, 255, 0.95);
+  background: rgba(var(--k-surface-rgb), 0.95);
   border-bottom: 1px solid var(--chat-column-divider);
   backdrop-filter: blur(12px);
 }
@@ -132,8 +127,8 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .messages-order-card {
   margin: 16px clamp(18px, 1.7vw, 24px) 0;
   padding: 16px 18px;
-  border-radius: var(--radius-surface);
-  background: rgba(255, 255, 255, 0.96);
+  border-radius: var(--k-radius-card);
+  background: rgba(var(--k-surface-rgb), 0.96);
   box-shadow: var(--doke-elevation-surface);
 }
 
@@ -150,7 +145,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages
   padding: clamp(20px, 2.2vw, 30px);
   background:
     radial-gradient(circle at 18% 8%, rgba(33, 103, 174, 0.075), transparent 28%),
-    linear-gradient(180deg, #f7fbff 0%, #eef7fd 100%);
+    linear-gradient(180deg, var(--k-surface-soft) 0%, var(--k-tint) 100%);
   scrollbar-gutter: stable;
   scrollbar-width: thin;
 }
@@ -160,7 +155,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages
   min-height: 72px;
   padding: 12px clamp(16px, 1.7vw, 24px);
   border-top: 1px solid var(--chat-column-divider);
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(var(--k-surface-rgb), 0.96);
 }
 
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .messages-app > [data-state-region] {
@@ -183,7 +178,6 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .messages-app
     --chat-layout-rail: min(var(--doke-page-rail, 1040px), calc(100vw - 44px));
     --chat-layout-height: clamp(620px, calc(100dvh - 72px), 790px);
     --chat-sidebar-width-direct: clamp(330px, 32vw, 390px);
-    --chat-sidebar-width-community: clamp(320px, 31vw, 380px);
   }
 }
 
@@ -200,8 +194,8 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .messages-app
     grid-template-columns: 1fr;
     block-size: auto;
     height: auto;
-    min-block-size: calc(100dvh - 112px);
-    min-height: calc(100dvh - 112px);
+    min-block-size: var(--doke-shell-min-height, calc(100dvh - 112px));
+    min-height: var(--doke-shell-min-height, calc(100dvh - 112px));
     max-block-size: none;
     max-height: none;
   }
@@ -224,6 +218,6 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .messages-app
   }
 
   body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .messages-app {
-    border-radius: var(--radius-lg);
+    border-radius: var(--k-radius-card);
   }
 }

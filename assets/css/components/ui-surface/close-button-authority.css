@@ -4,51 +4,52 @@
  * redefine its dimensions, shape, icon or interaction surface.
  */
 
-button.doke-close-button.doke-icon-btn.doke-icon-btn--flat {
+/* O botão escondido continua escondido: o display abaixo não vale para ele. */
+button.doke-close-button.doke-icon-btn.doke-icon-btn--flat:not([hidden]) {
+  --doke-close-button-effective-size: max(var(--k-touch), var(--doke-close-button-size, var(--k-touch)));
   box-sizing: border-box;
   appearance: none;
   -webkit-appearance: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex: 0 0 var(--doke-close-button-size, 42px);
-  width: var(--doke-close-button-size, 42px);
-  height: var(--doke-close-button-size, 42px);
-  min-width: var(--doke-close-button-size, 42px);
-  min-height: var(--doke-close-button-size, 42px);
-  max-width: var(--doke-close-button-size, 42px);
-  max-height: var(--doke-close-button-size, 42px);
+  flex: 0 0 var(--doke-close-button-effective-size);
+  width: var(--doke-close-button-effective-size);
+  height: var(--doke-close-button-effective-size);
+  min-width: var(--doke-close-button-effective-size);
+  min-height: var(--doke-close-button-effective-size);
+  max-width: var(--doke-close-button-effective-size);
+  max-height: var(--doke-close-button-effective-size);
   padding: 0;
   border: 1px solid transparent;
-  border-radius: var(--radius-exact-14, 14px);
-  background: var(--doke-close-button-bg, #f3f7fb);
+  border-radius: var(--doke-close-button-radius, var(--k-radius-control));
+  background: var(--doke-close-button-bg, var(--k-surface-soft));
   color: var(--doke-close-button-color, #174f82);
   box-shadow: none;
   font: inherit;
   line-height: 1;
-  cursor: pointer;
   transition:
     background-color var(--transition-fast, 160ms ease),
     color var(--transition-fast, 160ms ease),
     transform var(--transition-fast, 160ms ease);
 }
 
-button.doke-close-button.doke-icon-btn.doke-icon-btn--flat:hover {
+button.doke-close-button.doke-icon-btn.doke-icon-btn--flat:where(:not(:disabled, [aria-disabled="true"])):hover {
   border-color: transparent;
-  background: var(--doke-close-button-hover-bg, #e8f1f9);
+  background: var(--doke-close-button-hover-bg, var(--k-tint-strong));
   color: var(--doke-close-button-color, #174f82);
-  transform: translateY(-1px);
+  transform: none;
 }
 
 button.doke-close-button.doke-icon-btn.doke-icon-btn--flat:focus-visible {
   border-color: transparent;
-  background: var(--doke-close-button-hover-bg, #e8f1f9);
+  background: var(--doke-close-button-hover-bg, var(--k-tint-strong));
   color: var(--doke-close-button-color, #174f82);
-  outline: 3px solid rgba(42, 95, 144, 0.18);
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 
-button.doke-close-button.doke-icon-btn.doke-icon-btn--flat:active {
+button.doke-close-button.doke-icon-btn.doke-icon-btn--flat:where(:not(:disabled, [aria-disabled="true"])):active {
   transform: translateY(0);
 }
 
@@ -66,15 +67,8 @@ button.doke-close-button.doke-icon-btn.doke-icon-btn--flat > svg {
 }
 
 @media (max-width: 560px) {
-  button.doke-close-button.doke-icon-btn.doke-icon-btn--flat {
-    flex-basis: var(--doke-close-button-size-mobile, 38px);
-    width: var(--doke-close-button-size-mobile, 38px);
-    height: var(--doke-close-button-size-mobile, 38px);
-    min-width: var(--doke-close-button-size-mobile, 38px);
-    min-height: var(--doke-close-button-size-mobile, 38px);
-    max-width: var(--doke-close-button-size-mobile, 38px);
-    max-height: var(--doke-close-button-size-mobile, 38px);
-    border-radius: var(--radius-exact-13, 13px);
+  button.doke-close-button.doke-icon-btn.doke-icon-btn--flat:not([hidden]) {
+    --doke-close-button-effective-size: max(var(--k-touch), var(--doke-close-button-size-mobile, var(--k-touch)));
   }
 }
 

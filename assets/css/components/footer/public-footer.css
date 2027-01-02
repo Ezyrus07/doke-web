@@ -23,7 +23,7 @@ body.has-public-footer .doke-public-footer {
   background:
     radial-gradient(circle at 15% 8%, rgba(42, 95, 144, 0.34), transparent 34%),
     linear-gradient(135deg, #10273d 0%, #1d3f5d 100%);
-  color: #fff;
+  color: var(--k-on-accent);
   box-sizing: border-box;
 }
 
@@ -61,17 +61,17 @@ body.has-public-footer .doke-public-footer__cta {
   min-block-size: 44px;
   padding-inline: 18px;
   border-radius: var(--radius-pill);
-  background: linear-gradient(135deg, #2c75b9 0%, #0f4d86 100%);
-  color: #fff;
+  background: var(--color-primary, #1f5d92);
+  color: var(--k-on-accent);
   font-weight: 850;
   text-decoration: none;
-  box-shadow: 0 14px 28px rgba(10, 42, 72, 0.22);
+  box-shadow: none;
 }
 
 body.has-public-footer .doke-public-footer__title {
   margin: 0 0 12px;
   color: rgba(195, 211, 229, 0.74);
-  font-size: 0.82rem;
+  font-size: var(--k-text-small);
   font-weight: 850;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -95,6 +95,12 @@ body.has-public-footer .doke-public-footer__link:focus-visible {
   color: #cceff0;
 }
 
+/* Ainda não existe: aparece, mas sem parecer clicável. */
+body.has-public-footer .doke-public-footer__link[aria-disabled="true"] {
+  color: rgba(255, 255, 255, 0.45);
+  cursor: default;
+}
+
 body.has-public-footer .doke-public-footer__bottom {
   max-inline-size: var(--doke-shared-page-width, 1180px);
   margin: clamp(22px, 3vw, 30px) auto 0;
@@ -112,6 +118,12 @@ body.has-public-footer .doke-public-footer__bottom-links {
   display: inline-flex;
   flex-wrap: wrap;
   gap: 16px;
+}
+
+body.has-public-footer .doke-public-footer__bottom-links a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
 }
 
 @media (max-width: 1100px) {
@@ -151,13 +163,8 @@ body.has-public-footer .doke-public-footer__bottom-links {
   }
 
   body.has-public-footer .doke-public-footer__cta {
-    min-block-size: 38px;
     padding-inline: 15px;
     font-size: 0.9rem;
-  }
-
-  body.has-public-footer .doke-public-footer__title {
-    font-size: 0.76rem;
   }
 
   body.has-public-footer .doke-public-footer__list {

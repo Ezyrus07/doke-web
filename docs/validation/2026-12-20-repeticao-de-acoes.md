@@ -1,0 +1,9 @@
+# Meta 5 — Repetição de pagamento, aprovação e avaliação
+
+**Concluída em cópias locais descartáveis.** Nenhum dos cenários duplicou o efeito no banco.
+
+- **Clique duplo na interface.** O Playwright fez dois cliques nos botões de confirmar PIX, aprovar a conclusão e enviar avaliação, numa jornada com duas contas autenticadas. O mesmo pedido terminou com um único pagamento, uma única aprovação da conclusão e uma única avaliação publicada.
+- **Comandos simultâneos.** Quatro pares de chamadas em conexões independentes disputaram bloqueios observados no PostgreSQL. Foram testadas a aprovação da versão da proposta, a cobrança via PIX, a aprovação da conclusão e a avaliação.
+- **Reenvio após timeout.** O transporte de teste reteve a resposta da primeira chamada e simulou timeout no cliente. O reenvio repetiu a ação após a primeira transação ter sido confirmada. O mesmo conjunto também passou com duas chamadas em sequência.
+- **Efeitos conferidos.** Cada um dos três pedidos do teste de comandos produziu uma aprovação de versão e um evento de aprovação, um pagamento de R$ 125,00, uma transação, um recebível, uma aprovação da conclusão, uma avaliação e um aviso de liberação. O segundo PIX e a segunda aprovação da conclusão retornaram `updated=false`; a segunda aprovação da versão devolveu a mesma decisão. A escrita duplicada da avaliação foi recusada com `23505`. A Carteira totalizou R$ 356,25 disponíveis, com zero pendente.
+- **Limites e entrega.** O timeout foi simulado na entrega da resposta. O teste usou PIX sandbox e um transporte financeiro local. A aprovação de versão separada foi testada por comando SQL. Função hospedada e provedor externo ficaram fora da rodada. Os contratos do ciclo, as regressões da Meta 2 e `git diff --check` passaram. As cópias e serviços locais foram descartados. Somente este relatório foi alterado, sem remoções ou impacto visual. Para desfazer o registro, reverta o commit.

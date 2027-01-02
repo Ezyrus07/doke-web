@@ -1,0 +1,85 @@
+// Pedidos tem dois lados, Me pediram (?aba=vendas) e Eu pedi; nos dois, produto e aluguel têm aba própria.
+(function (root) {
+  'use strict';
+  if (root.KontratOrdersProducts) return;
+
+  async function render() {
+    const section = document.querySelector('[data-orders-products]');
+    if (!section) return;
+    const page = section.closest('.orders-page');
+    const sales = root.DokeNavigationRegistry?.isSalesView() === true;
+    root.DokeNavigationRegistry?.applyOrdersHead(document);
+    const sides = page.querySelector('[data-orders-side]');
+    // Serviço tem aba própria; produto e aluguel dividem a outra, como em Compras e aluguéis da página de Produtos.
+    const rentals = page.querySelector('[data-orders-rentals]');
+    const bar = page.querySelector('[data-orders-kind]');
+    const head = page.querySelector('.orders-head');
+    const agenda = page.querySelector('[data-orders-agenda]');
+    // O botão da agenda vira a saída dela e devolve a pessoa à aba de onde veio.
+    const agendaButton = head.querySelector('button[data-kind="agenda"]');
+    let last = 'services';
+    const show = (kind) => {
+      if (kind !== 'agenda') last = kind;
+      agendaButton.textContent = kind === 'agenda' ? 'Voltar aos pedidos' : 'Agenda';
+      page.dataset.kind = kind;
+      section.hidden = rentals.hidden = kind !== 'items';
+      agenda.hidden = kind !== 'agenda';
+      const client = root.DokeSupabase?.getClient();
+      if (kind === 'agenda' && client) root.KontratOrdersAgenda?.render(agenda, client);
+      // Trocar de lado mantém a aba em que a pessoa está.
+      sides.querySelectorAll('a').forEach((link) => {
+        const query = [link.dataset.side === 'sales' ? 'aba=vendas' : '', kind === 'services' ? '' : 'tipo=' + (kind === 'items' ? 'itens' : 'agenda')].filter(Boolean).join('&');
+        link.setAttribute('href', 'pedidos.html' + (query ? '?' + query : ''));
+      });
+      bar.querySelectorAll('button[data-kind]').forEach((button) => {
+        const active = button.dataset.kind === kind;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+    };
+    head.onclick = (event) => { const button = event.target.closest('button[data-kind]'); if (button) show(button === agendaButton && page.dataset.kind === 'agenda' ? last : button.dataset.kind); };
+    // Os avisos antigos pedem produtos ou aluguéis pelo nome.
+    const asked = new URLSearchParams(root.location.search).get('tipo');
+    show(asked === 'agenda' ? 'agenda' : ['itens', 'produtos', 'alugueis'].includes(asked) ? 'items' : 'services');
+    const api = root.DokeSupabase?.getClient();
+    if (!api || !root.KontratProductOrders) return;
+    const list = section.querySelector('[data-orders-products-list]');
+    const rentalsList = rentals.querySelector('[data-orders-rentals-list]');
+    const empty = section.querySelector('[data-orders-products-empty]');
+    empty.textContent = sales ? 'Você ainda não vendeu nem alugou nada.' : 'Você ainda não comprou nem alugou nada.';
+    // Um número e um aviso de vazio para as duas listas, só depois que as duas chegaram.
+    const totals = {};
+    const changed = (name) => (total) => {
+      totals[name] = total;
+      empty.hidden = !('products' in totals && 'rentals' in totals) || totals.products + totals.rentals > 0;
+      const waiting = [list, rentalsList].reduce((sum, box) => sum + box.querySelectorAll('.orders-product__card--action').length, 0);
+      const count = bar.querySelector('[data-orders-kind-waiting]');
+      count.textContent = String(waiting);
+      count.hidden = !waiting;
+    };
+    // Cada lista tenta de novo sozinha: a que já chegou fica como está.
+    const fill = async (box, name, text, task) => {
+      try { await task(); } catch (error) {
+        console.warn('[KontratOrdersProducts:' + name + ']', error);
+        root.KontratLoadFailed.show(box, text, () => fill(box, name, text, task));
+      }
+    };
+    await Promise.all([
+      fill(rentalsList, 'rentals', 'Não foi possível carregar os aluguéis.', () => renderRentals(api, rentalsList, sales, changed('rentals'))),
+      fill(list, 'products', 'Não foi possível carregar os pedidos de produtos.', () => root.KontratProductOrders.render(list, api, { sales, changed: changed('products') }))
+    ]);
+  }
+
+  async function renderRentals(api, list, sales, changed) {
+    if (!root.KontratRentalBox) { changed(0); return; }
+    const viewer = (await api.auth.getSession()).data?.session?.user?.id;
+    if (!viewer) { list.replaceChildren(); changed(0); return; }
+    await root.KontratRentalBox.renderList(list, api, viewer, { sides: [sales ? 'received' : 'asked'], changed });
+  }
+
+  root.KontratOrdersProducts = Object.freeze({ render });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render, { once: true });
+  else render();
+  document.addEventListener('doke:route-ready', render);
+  document.addEventListener('doke:auth-session-change', render);
+})(window);

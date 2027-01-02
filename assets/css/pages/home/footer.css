@@ -2,6 +2,13 @@
    This file is the final source of truth for footer layout/bleed on the landing page.
    It intentionally loads after sections.css to override legacy footer drift without touching markup. */
 
+/* Full-bleed footer is the final surface, not a padded content block. */
+@media (min-width: 761px) {
+  body.home-index-shell .page__content:has(> .home-footer) {
+    --doke-page-bottom-gap: 0px;
+  }
+}
+
 body.home-index-shell .page__content-inner.shell-home__workspace--clean {
   padding-bottom: 0;
 }
@@ -56,20 +63,19 @@ body.home-index-shell .page__content-inner.shell-home__workspace--clean {
   padding: 0 18px;
   border-radius: var(--radius-pill);
   background: var(--gradient-button-primary);
-  color: #fff;
+  color: var(--k-on-accent);
   font-weight: 800;
   text-decoration: none;
   transition: filter var(--transition-base), box-shadow var(--transition-base);
 }
 
-.home-footer__cta:hover,
 .home-footer__cta:focus-visible {
   box-shadow: 0 10px 18px rgba(26, 123, 155, 0.16);
 }
 
 .home-footer__title {
   margin: 0 0 12px;
-  font-size: 0.82rem;
+  font-size: var(--k-text-small);
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -94,6 +100,12 @@ body.home-index-shell .page__content-inner.shell-home__workspace--clean {
   color: #cceff0;
 }
 
+/* Ainda não existe: aparece, mas sem parecer clicável. */
+.home-footer__link[aria-disabled="true"] {
+  color: rgba(255, 255, 255, 0.45);
+  cursor: default;
+}
+
 .home-footer__bottom {
   margin-top: 26px;
   padding-top: 18px;
@@ -111,6 +123,12 @@ body.home-index-shell .page__content-inner.shell-home__workspace--clean {
   display: inline-flex;
   flex-wrap: wrap;
   gap: 16px;
+}
+
+.home-footer__bottom-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 @media (max-width: 1100px) {
@@ -161,12 +179,7 @@ body.home-index-shell .page__content-inner.shell-home__workspace--clean {
   }
 
   .home-footer__cta {
-    min-height: var(--control-height-sm);
     padding-inline: 15px;
-  }
-
-  .home-footer__title {
-    font-size: 0.8rem;
   }
 
   .home-footer__list {

@@ -8,7 +8,7 @@ const validationDir = path.join(root, 'docs', 'validation');
 fs.mkdirSync(docsDir, { recursive: true });
 fs.mkdirSync(validationDir, { recursive: true });
 
-const CRITICAL_PAGES = ['index.html', 'resultados.html', 'perfil.html'];
+const CRITICAL_PAGES = ['inicio.html', 'resultados.html', 'perfil.html'];
 const sensitiveCssPattern = /(stage|final|hotfix|fix|refinement|parity|normalization|redesign|reference|legacy|override|mobile|desktop)/i;
 
 function rel(file) {
@@ -80,7 +80,7 @@ function unique(list) {
 }
 
 function pageAreas(page) {
-  if (page === 'index.html') {
+  if (page === 'inicio.html') {
     return [
       'shell/sidebar/topbar',
       'hero/search area',
@@ -193,7 +193,7 @@ function table(page) {
   return `| Métrica | Valor |\n|---|---:|\n| CSS carregados direta/indiretamente | ${page.loadedCssCount} |\n| JS diretos | ${page.jsCount} |\n| !important carregados | ${page.totalImportant} |\n| CSS sensíveis | ${page.sensitiveCssCount} |\n| CSS ausentes | ${page.missingCss.length} |\n| JS ausentes | ${page.missingJs.length} |`;
 }
 
-const md = `# Ciclo Global 52 — Baseline técnico das páginas críticas\n\nEste ciclo protege as páginas mais importantes antes de qualquer remoção real de CSS sensível. Não altera visual.\n\n## Resumo\n\n- Páginas auditadas: **${report.summary.pages}**\n- CSS carregados somados: **${report.summary.totalLoadedCss}**\n- JS carregados somados: **${report.summary.totalJs}**\n- \`!important\` carregados somados: **${report.summary.totalImportant}**\n- CSS ausentes: **${report.summary.missingCss}**\n- JS ausentes: **${report.summary.missingJs}**\n\n${pages.map(page => `## ${page.page}\n\n${table(page)}\n\n### Áreas protegidas\n\n${page.protectedAreas.map(area => `- ${area}`).join('\n')}\n\n### CSS sensíveis principais\n\n${page.topSensitiveCss.slice(0, 12).map(css => `- \`${css.file}\` — ${css.important} !important, ${Math.round(css.sizeBytes / 1024)} KB`).join('\n') || '- Nenhum CSS sensível identificado.'}\n\n### Contratos observados\n\n${Object.entries(page.contracts).map(([key, value]) => `- ${key}: **${value ? 'sim' : 'não'}**`).join('\n')}\n`).join('\n')}\n\n## Decisão\n\n1. Não remover CSS sensível destas páginas sem checklist visual.\n2. Priorizar snapshots de \`index.html\`, \`resultados.html\` e \`perfil.html\` antes da próxima limpeza pesada.\n3. Validar desktop e mobile antes/depois em toda alteração que mexer em cards, grid, shell, topbar, filtros ou perfil.\n`;
+const md = `# Ciclo Global 52 — Baseline técnico das páginas críticas\n\nEste ciclo protege as páginas mais importantes antes de qualquer remoção real de CSS sensível. Não altera visual.\n\n## Resumo\n\n- Páginas auditadas: **${report.summary.pages}**\n- CSS carregados somados: **${report.summary.totalLoadedCss}**\n- JS carregados somados: **${report.summary.totalJs}**\n- \`!important\` carregados somados: **${report.summary.totalImportant}**\n- CSS ausentes: **${report.summary.missingCss}**\n- JS ausentes: **${report.summary.missingJs}**\n\n${pages.map(page => `## ${page.page}\n\n${table(page)}\n\n### Áreas protegidas\n\n${page.protectedAreas.map(area => `- ${area}`).join('\n')}\n\n### CSS sensíveis principais\n\n${page.topSensitiveCss.slice(0, 12).map(css => `- \`${css.file}\` — ${css.important} !important, ${Math.round(css.sizeBytes / 1024)} KB`).join('\n') || '- Nenhum CSS sensível identificado.'}\n\n### Contratos observados\n\n${Object.entries(page.contracts).map(([key, value]) => `- ${key}: **${value ? 'sim' : 'não'}**`).join('\n')}\n`).join('\n')}\n\n## Decisão\n\n1. Não remover CSS sensível destas páginas sem checklist visual.\n2. Priorizar snapshots de \`inicio.html\`, \`resultados.html\` e \`perfil.html\` antes da próxima limpeza pesada.\n3. Validar desktop e mobile antes/depois em toda alteração que mexer em cards, grid, shell, topbar, filtros ou perfil.\n`;
 fs.writeFileSync(path.join(docsDir, 'GLOBAL-CYCLE-52-CRITICAL-PAGE-BASELINE.md'), md);
 
 console.log(`Critical page baseline audit complete: ${pages.length} pages.`);

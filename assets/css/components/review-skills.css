@@ -1,0 +1,32 @@
+/* Cor e símbolo de cada habilidade, usados na janela de avaliar e nas avaliações. */
+[data-skill="qualidade"] {
+  --review-skill: #e0567a;
+  --review-skill-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='9' r='6'/%3E%3Cpath d='M8.5 14 7 22l5-3 5 3-1.5-8'/%3E%3C/svg%3E");
+}
+
+[data-skill="pontualidade"] {
+  --review-skill: #2475bd;
+  --review-skill-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");
+}
+
+[data-skill="comunicacao"] {
+  --review-skill: #0f9d78;
+  --review-skill-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.6A8 8 0 1 1 21 12Z'/%3E%3C/svg%3E");
+}
+
+[data-skill="organizacao"] {
+  --review-skill: #7c5bd6;
+  --review-skill-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 6h10M11 12h10M11 18h10M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17'/%3E%3C/svg%3E");
+}
+
+.doke-skill-icon {
+  display: inline-block;
+  flex: none;
+  inline-size: 1.15em;
+  block-size: 1.15em;
+  margin-inline-end: 6px;
+  vertical-align: -0.2em;
+  background: var(--review-skill);
+  -webkit-mask: var(--review-skill-icon) center / contain no-repeat;
+  mask: var(--review-skill-icon) center / contain no-repeat;
+}

@@ -104,9 +104,6 @@
   }
 
   .topbar__right {
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
   }
 
   .topbar__center {
@@ -126,11 +123,9 @@
   }
 
   .topbar-action--notifications {
-    order: 3;
   }
 
   .topbar-profile {
-    order: 4;
     margin-left: auto;
   }
 
@@ -143,24 +138,18 @@ body.theme-dark .theme-switch__option {
   color: #94a3b8;
 }
 body.theme-dark .theme-switch__option.is-active {
-  color: #fff;
+  color: var(--k-on-accent);
 }
 
 .sidebar__group--footer .nav-link--icononly {
-  min-height: 44px;
-  padding: 0;
 }
 
 .sidebar__group--footer .nav-link--icononly .nav-link__icon {
-  background: transparent;
   border: none;
-  width: 28px;
-  height: 28px;
 }
 
 /* Sidebar footer + brand refinements */
 .sidebar__group--footer {
-  gap: 6px;
 }
 
 .sidebar__group--footer .nav-link--theme {
@@ -174,8 +163,7 @@ body.theme-dark .theme-switch__option.is-active {
 }
 
 .sidebar__group--footer .nav-link--theme:hover {
-  background: rgba(255, 255, 255, 0.9);
-  box-shadow: var(--shadow-xs);
+  background: rgba(var(--k-surface-rgb), 0.9);
 }
 
 .sidebar__group--footer .nav-link--theme .nav-link__start {
@@ -190,7 +178,7 @@ body.theme-dark .theme-switch__option.is-active {
   padding: 3px;
   border-radius: var(--radius-pill);
   border: var(--border-soft);
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(var(--k-surface-rgb), 0.82);
   gap: 3px;
 }
 
@@ -218,8 +206,7 @@ body.theme-dark .theme-switch__option.is-active {
 }
 
 .sidebar__group--footer .nav-link--icononly:hover {
-  background: rgba(255, 255, 255, 0.9);
-  box-shadow: var(--shadow-xs);
+  background: rgba(var(--k-surface-rgb), 0.9);
 }
 
 .sidebar__group--footer .nav-link--icononly .nav-link__icon {
@@ -263,7 +250,6 @@ body.sidebar-collapsed .brand-logo img {
 
 .brand-logo img {
   display: block;
-  width: min(168px, 74%);
   height: auto;
   object-fit: contain;
 }
@@ -299,7 +285,6 @@ body.sidebar-collapsed .brand-logo img {
 
 .sidebar-utility:hover {
   transform: none;
-  box-shadow: 0 12px 24px rgba(22, 34, 58, 0.08);
 }
 
 .sidebar-utility__icon {
@@ -322,13 +307,12 @@ body.sidebar-collapsed .brand-logo img {
 
 .sidebar-utility--theme {
   background: var(--gradient-button-primary);
-  color: #fff;
+  color: var(--k-on-accent);
   box-shadow: 0 14px 28px var(--border-color-interactive);
 }
 
 .sidebar-utility--theme:hover {
   filter: saturate(1.05);
-  box-shadow: 0 18px 34px var(--border-color-interactive);
 }
 
 body.theme-dark .sidebar-utility:not(.sidebar-utility--theme) {
@@ -367,13 +351,13 @@ body:not(.theme-dark)
   .nav-link--footer-action[data-theme-toggle]
   .nav-link__icon {
   background: var(--gradient-button-primary);
-  color: #fff;
+  color: var(--k-on-accent);
   box-shadow: 0 10px 18px var(--border-color-interactive);
 }
 
 body.theme-dark .nav-link--footer-action[data-theme-toggle] .nav-link__icon {
   background: var(--gradient-button-primary);
-  color: #fff;
+  color: var(--k-on-accent);
   box-shadow: 0 10px 18px rgba(42, 95, 144, 0.24);
 }
 
@@ -410,7 +394,7 @@ body.sidebar-collapsed .sidebar__group--footer .nav-link__start {
   height: 30px;
   border: 0;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(var(--k-surface-rgb), 0.96);
   color: #93a2b3;
   display: inline-flex;
   align-items: center;
@@ -427,7 +411,6 @@ body.sidebar-collapsed .sidebar__group--footer .nav-link__start {
 
 .sidebar__collapse-button:hover {
   color: var(--color-primary);
-  box-shadow: var(--doke-elevation-surface);
   transform: none;
 }
 
@@ -618,16 +601,12 @@ body,
 }
 
 .topbar-search-wrap {
-  width: min(100%, 680px);
 }
 
 .topbar-search {
   width: min(100%, 680px);
   max-width: 680px;
   min-height: 52px;
-  border-color: rgba(176, 197, 220, 0.96);
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: var(--doke-elevation-surface);
 }
 
 .topbar-search:focus-within {
@@ -675,7 +654,7 @@ body {
 
 .topbar-search {
   border-color: rgba(159, 180, 204, 0.9);
-  background: rgba(255, 255, 255, 0.95);
+  background: rgba(var(--k-surface-rgb), 0.95);
   box-shadow: var(--doke-white-control-shadow, var(--doke-elevation-control));
 }
 

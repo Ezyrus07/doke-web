@@ -2,18 +2,7 @@ const fs = require('fs');
 const vm = require('vm');
 const assert = require('assert');
 
-function createStorage() {
-  const data = new Map();
-  return {
-    getItem: (key) => data.has(key) ? data.get(key) : null,
-    setItem: (key, value) => data.set(key, String(value)),
-    removeItem: (key) => data.delete(key),
-    dump: () => new Map(data)
-  };
-}
-
-
-function installSelfServiceHarness(targetWindow, getSessionUser) {
+function installSelfServiceHarness(targetWindow, getSessionUser, backendRepository) {
   const toRemoteRow = (profile) => profile ? {
     id: profile.id,
     user_id: profile.userId,
@@ -27,7 +16,6 @@ function installSelfServiceHarness(targetWindow, getSessionUser) {
     setup_completed_at: profile.completedAt || null
   } : null;
 
-  const getRepository = () => targetWindow.Doke.repositories.professionalProfiles;
   const client = {
     from(table) {
       assert.strictEqual(table, 'professional_profiles');
@@ -40,7 +28,7 @@ function installSelfServiceHarness(targetWindow, getSessionUser) {
           return this;
         },
         maybeSingle() {
-          return getRepository().getByUserId(requestedUserId).then((profile) => ({ data: toRemoteRow(profile), error: null }));
+          return backendRepository.getByUserId(requestedUserId).then((profile) => ({ data: toRemoteRow(profile), error: null }));
         }
       };
     }
@@ -53,15 +41,14 @@ function installSelfServiceHarness(targetWindow, getSessionUser) {
       const user = getSessionUser();
       const setup = { currentStep: args.p_current_step, payload: args.p_payload };
       const request = args.p_complete
-        ? getRepository().completeSetup(user.id, setup)
-        : getRepository().saveDraft(user.id, setup);
+        ? backendRepository.completeSetup(user.id, setup)
+        : backendRepository.saveDraft(user.id, setup);
       return Promise.resolve(request);
     }
   };
 }
 
 (async () => {
-  const storage = createStorage();
   const events = [];
   let sessionUser = { id: 'client_profile_setup', name: 'Cliente Perfil', role: 'client', type: 'client' };
 
@@ -71,11 +58,9 @@ function installSelfServiceHarness(targetWindow, getSessionUser) {
       services: {},
       session: { getCurrentUser: () => sessionUser }
     },
-    localStorage: storage,
     dispatchEvent: (event) => events.push(event)
   };
   window.window = window;
-  installSelfServiceHarness(window, () => sessionUser);
 
   const context = {
     window,
@@ -94,34 +79,10 @@ function installSelfServiceHarness(targetWindow, getSessionUser) {
   ];
   files.forEach((file) => vm.runInNewContext(fs.readFileSync(file, 'utf8'), context, { filename: file }));
 
+  // Keep the fixture backend alive independently of each page runtime.
   const repository = window.Doke.repositories.professionalProfiles;
+  installSelfServiceHarness(window, () => sessionUser, repository);
   const service = window.Doke.services.professionalProfileSetup;
-
-  storage.setItem(repository.legacyApplicationKey, JSON.stringify([{
-    id: 'legacy_application',
-    userId: 'legacy_user',
-    status: 'under_review',
-    currentStep: 2,
-    payload: {
-      mainCategory: 'Reformas',
-      specialty: 'Pintura e acabamento',
-      shortBio: 'Experiência antiga preservada durante a migração do fluxo incorreto de candidatura.',
-      serviceRegion: 'Salvador, BA',
-      experienceYears: '3 a 5 anos',
-      taxId: '12345678901',
-      identityDocument: { fileName: 'documento.pdf' },
-      truthConfirmed: true,
-      termsAccepted: true
-    },
-    submittedAt: '2026-07-10T10:00:00.000Z'
-  }]));
-
-  const migrated = await repository.getByUserId('legacy_user');
-  assert.strictEqual(migrated.status, 'pending_verification', 'Fluxos já enviados devem migrar para perfil criado e pendente de verificação.');
-  assert.strictEqual(migrated.payload.specialties, 'Pintura e acabamento');
-  assert.strictEqual(Object.prototype.hasOwnProperty.call(migrated.payload, 'taxId'), false);
-  assert.strictEqual(Object.prototype.hasOwnProperty.call(migrated.payload, 'identityDocument'), false);
-  assert.strictEqual(storage.getItem(repository.legacyApplicationKey), null, 'A autoridade legada deve ser removida após migração.');
 
   const payload = {
     mainCategory: 'Pintura',
@@ -147,8 +108,12 @@ function installSelfServiceHarness(targetWindow, getSessionUser) {
     ageConfirmed: true,
     conductAccepted: true,
     taxId: '12345678901',
-    identityDocument: { fileName: 'documento.pdf' }
+    identityDocument: { fileName: 'documento.pdf' },
+    specialties: undefined,
+    specialty: 'Pintura e acabamento'
   });
+  assert.strictEqual(normalized.specialties, 'Pintura e acabamento', 'A normalização deve ler o campo anterior quando necessário.');
+  assert.strictEqual(Object.prototype.hasOwnProperty.call(normalized, 'identityDocument'), false);
   assert.strictEqual(Object.prototype.hasOwnProperty.call(normalized, 'ageConfirmed'), false);
   assert.strictEqual(Object.prototype.hasOwnProperty.call(normalized, 'conductAccepted'), false);
   assert.strictEqual(Object.prototype.hasOwnProperty.call(normalized, 'taxId'), false);
@@ -160,15 +125,16 @@ function installSelfServiceHarness(targetWindow, getSessionUser) {
 
   const reloadWindow = {
     Doke: { repositories: {}, services: {}, session: { getCurrentUser: () => sessionUser } },
-    localStorage: storage,
     dispatchEvent: () => {}
   };
   reloadWindow.window = reloadWindow;
-  installSelfServiceHarness(reloadWindow, () => sessionUser);
+  installSelfServiceHarness(reloadWindow, () => sessionUser, repository);
   const reloadContext = { window: reloadWindow, console, Date, Map, CustomEvent: context.CustomEvent };
   files.forEach((file) => vm.runInNewContext(fs.readFileSync(file, 'utf8'), reloadContext, { filename: `reload:${file}` }));
   const reloaded = await reloadWindow.Doke.services.professionalProfileSetup.getCurrentProfileSetup();
-  assert.strictEqual(reloaded.id, draft.id, 'Rascunho deve sobreviver ao reload.');
+  assert.strictEqual(reloaded.id, draft.id, 'O novo runtime deve recuperar o rascunho da autoridade self-service.');
+  assert.strictEqual(reloaded.currentStep, 2);
+  assert.strictEqual(reloaded.payload.specialties, payload.specialties);
 
   await assert.rejects(async () => service.complete({ currentStep: 2, payload: { ...payload, termsAccepted: false } }), /Termos para Profissionais/);
 
@@ -179,6 +145,8 @@ function installSelfServiceHarness(targetWindow, getSessionUser) {
   ]);
   assert.strictEqual(created.status, 'pending_verification');
   assert.strictEqual(created.verificationStatus, 'not_started');
+  assert(events.some(({ type, detail }) => type === 'doke:professional-profile-created'
+    && detail.remote === true && detail.profile.id === created.id));
   assert.strictEqual(duplicate.id, created.id, 'Chamadas concorrentes devem convergir para o mesmo perfil.');
   assert.strictEqual((await repository.list({ userId: sessionUser.id })).length, 1, 'Não pode existir mais de um perfil profissional por usuário.');
   assert.strictEqual(sessionUser.role, 'client', 'Criar perfil não pode ativar o papel profissional.');
@@ -203,16 +171,15 @@ function installSelfServiceHarness(targetWindow, getSessionUser) {
   const setupService = fs.readFileSync('assets/js/services/professional-profile-setup-service.js', 'utf8');
   const legacyService = fs.readFileSync('assets/js/services/professional-application-service.js', 'utf8');
 
-  assert(html.includes('Revise seu perfil profissional'));
+  assert(!html.includes('data-step-panel="2"'), 'O perfil profissional é criado em uma tela só.');
   assert(html.includes('Criar perfil profissional') || page.includes('Criar perfil profissional'));
   assert(html.includes('Perfil profissional criado'));
-  assert(/<dialog[^>]+become-pro-submit-state[^>]+doke-native-overlay/.test(html), 'O sucesso deve usar dialog nativo para cobrir todo o shell.');
-  assert(html.includes('doke-modal-surface--feedback'));
+  assert(/<dialog[^>]+doke-system-dialog[^>]+data-submit-state/.test(html), 'O sucesso deve usar a janela do sistema, em dialog nativo.');
   assert(html.includes('data-submit-verification'));
   assert(html.includes('Iniciar verificação'));
   assert(page.includes('submitState.showModal()'));
   assert(page.includes("submitState?.addEventListener('close', finalizeSubmitState)"));
-  assert(html.includes('pendente de verificação'));
+  assert(html.includes('Falta confirmar sua identidade para liberar os recursos profissionais.'));
   assert(!html.includes('Enviar para análise'));
   assert(!html.includes('Candidatura enviada'));
   assert(!html.includes('autorizo a análise'));
@@ -243,7 +210,6 @@ function installSelfServiceHarness(targetWindow, getSessionUser) {
     applicationReviewRemoved: true,
     draftPersistence: true,
     reloadPersistence: true,
-    legacyApplicationMigration: true,
     concurrentSingleProfile: true,
     completionIdempotency: true,
     pendingVerificationCreated: true,

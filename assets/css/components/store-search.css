@@ -1,0 +1,41 @@
+/* Busca da Loja: a lista embaixo do campo no computador e a tela inteira no celular. */
+.store__search { position: relative; z-index: 31; }
+.store-find { position: absolute; inset: calc(100% + 8px) 0 auto 0; z-index: 30; box-sizing: border-box; padding: var(--space-3) var(--space-4) 0; border: 1px solid var(--color-border-soft, #e3eaf2); border-radius: var(--radius-surface); background: var(--k-surface); cursor: default; }
+.store-find__back { display: none; }
+.store-find button.search-categories__item { align-content: start; padding: 0; border: 0; background: none; cursor: pointer; }
+.store-find .search-categories__grid { grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); }
+.store-find .search-categories__item { font-size: 0.8125rem; }
+.store-find .search-categories__item img { inline-size: 56px; block-size: 56px; padding: 4px; background: var(--color-bg, #ecedf2); }
+.store-find .search-panel__recent { cursor: pointer; }
+.store-find.is-typing .search-panel__section:not([data-search-complete]) { display: none; }
+
+@media (max-width: 760px) {
+  html:has(body.kontrat-store-search-open),
+  body.kontrat-store-search-open { overflow: hidden; }
+  body.kontrat-store-search-open .store__search { position: fixed; inset: 10px 16px auto 16px; z-index: 1301; width: auto; }
+  /* A área da página cria uma camada própria; aberta a busca, o campo precisa ficar acima da tela. */
+  body.kontrat-store-search-open :is(.page__content, .page__content-inner) { z-index: auto; }
+  body.kontrat-store-search-open .store-find.search-panel { position: fixed; inset: 0; z-index: 1300; padding: 82px var(--space-4) calc(var(--space-6, 32px) * 4); border: 0; border-radius: 0; background: var(--color-bg-page, var(--k-tint)); }
+  body.kontrat-store-search-open .store-find__back { display: grid; place-items: center; flex: none; order: -2; inline-size: 36px; block-size: 56px; min-inline-size: 36px; padding: 0; border: 0; background: transparent; color: var(--color-primary); box-shadow: none; }
+  body.kontrat-store-search-open .store-find__back svg { inline-size: 20px; block-size: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  body.kontrat-store-search-open .store__search-button { display: none; }
+  .store-find.search-panel .search-categories__item { font-size: 0.9375rem; }
+  .store-find.search-panel .search-categories__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .store-find.search-panel .search-categories__item img { inline-size: 64px; block-size: 64px; padding: 10px; background: var(--k-surface); }
+}
+
+/* Microfone e filtro dentro do campo, só no celular; lá a lupa da esquerda é o botão de buscar. */
+/* No computador ficam o microfone e a estrela; o filtro é só do celular. */
+.store__search-tool { display: grid; place-items: center; flex: none; inline-size: 40px; block-size: 40px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--color-primary); box-shadow: none; cursor: pointer; }
+.store__search-tool svg { inline-size: 22px; block-size: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.store__search-tool[aria-pressed="true"]:not(.store__search-guide) { background: var(--k-surface); }
+.store__search-guide svg { inline-size: 30px; block-size: 30px; stroke: none; }
+.store__search-filter { display: none; }
+@media (max-width: 760px) {
+  .store__search-tool { display: grid; place-items: center; flex: none; order: 2; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--color-primary); box-shadow: none; cursor: pointer; }
+  /* O filtro é o mesmo botão verde do campo do Início. */
+  .store__search-tool.store__search-filter { inline-size: 46px; block-size: var(--control-height-lg); border-radius: var(--radius-exact-15); background: var(--doke-mobile-chrome-secondary-bg); color: var(--doke-mobile-chrome-secondary-text); }
+  /* Com filtro ligado, o verde fica cheio. */
+  .store__search-tool.store__search-filter[aria-pressed="true"] { background: var(--doke-mobile-chrome-secondary-text); color: var(--k-surface); }
+  .store__search-filter svg { inline-size: 20px; block-size: 20px; stroke-width: 2.2; }
+}

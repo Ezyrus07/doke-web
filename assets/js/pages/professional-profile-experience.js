@@ -9,6 +9,7 @@
   var professionalInitializationBoundary = null;
   var professionalReadyBoundary = null;
   var professionalLastPayload = null;
+  var preparedProfessionalMedia = new WeakMap();
   var professionalEditorState = { avatarUrl: "", coverUrl: "" };
 
 
@@ -28,26 +29,47 @@
 
   function renderProfessionalProfile(payload) {
     payload = payload || {};
+    var prepared = preparedProfessionalMedia.get(payload);
+    preparedProfessionalMedia.delete(payload);
     var userProfile = payload.profile || {};
     var professionalProfile = payload.professionalProfile || {};
     var fields = professionalProfile.payload || {};
     var sessionUser = payload.user || {};
+    var reviewsSection = document.getElementById('profile-reviews');
+    if (reviewsSection) {
+      reviewsSection.dataset.professionalId = userProfile.id || professionalProfile.userId || sessionUser.id || '';
+      window.DokeProfileReviews?.show();
+    }
     var name = clean(userProfile.name || sessionUser.name || sessionUser.displayName) || 'Perfil profissional';
     var handle = clean(userProfile.handle || sessionUser.handle || sessionUser.username);
     var city = clean(userProfile.city || sessionUser.city);
     var state = clean(userProfile.state || sessionUser.state);
     var location = [city, state].filter(Boolean).join(', ');
-    var meta = (handle ? '@' + handle.replace(/^@+/, '') : '') + (location ? (handle ? ' · ' : '') + location : '');
+    Doke.setHeaderProfileLocation?.(sessionUser.id, { city: city, state: state });
 
-    if (Doke.profilePresentation && typeof Doke.profilePresentation.setDisplayName === 'function') {
+    var username = handle.replace(/^@+/, '');
+    window.DokeFollowList?.bind(sessionUser.id);
+    window.KontratProfileQuestions?.mount(sessionUser.id);
+    window.KontratProfileCertificates?.mount(sessionUser.id);
+    window.KontratProfileProducts?.mount(sessionUser.id);
+    window.DokeProfessionalPortfolio?.setProfile(sessionUser.id, {
+      canPublish: professionalProfile.status === 'active' && professionalProfile.verificationStatus === 'verified',
+      author: username ? '@' + username : name
+    });
+    if (username) setText('[data-professional-name]', '@' + username);
+    else if (Doke.profilePresentation && typeof Doke.profilePresentation.setDisplayName === 'function') {
       Doke.profilePresentation.setDisplayName('[data-professional-name]', name, 'Perfil profissional');
     } else {
       setText('[data-professional-name]', name);
     }
+    var meta = [username ? Doke.profilePresentation.shortName(name) : '', location].filter(Boolean).join(' · ');
     setText('[data-professional-meta]', meta || 'Perfil profissional ativo');
     setText('[data-professional-avatar]', clean(userProfile.initials || sessionUser.initials) || initialsFromName(name));
     setText('[data-professional-bio]', clean(fields.shortBio || userProfile.bio) || 'Complete sua apresentação profissional para contar aos clientes o que você faz.');
     setText('[data-professional-about-title]', 'Sobre ' + name);
+    setText('[data-professional-followers]', payload.followCounts?.followers ?? '—');
+    setText('[data-professional-following]', payload.followCounts?.following ?? '—');
+    setText('[data-professional-jobs]', professionalProfile.stats?.completedOrders ?? '—');
     setText('[data-professional-category]', clean(fields.mainCategory || fields.otherCategory) || 'Não informada');
     setText('[data-professional-specialties]', clean(fields.specialties) || 'Não informadas');
     setText('[data-professional-experience]', clean(fields.experienceYears) || 'Não informada');
@@ -61,6 +83,7 @@
     var coverMark = document.querySelector('.profile-hero__cover-mark');
     var mediaReady = Doke.profileMediaReadiness && typeof Doke.profileMediaReadiness.commit === 'function'
       ? Doke.profileMediaReadiness.commit({
+          prepared: prepared,
           avatarUrl: userProfile.avatarUrl,
           coverUrl: userProfile.coverUrl,
           avatarImage: avatarImage,
@@ -73,11 +96,18 @@
       : Promise.resolve();
     professionalEditorState.avatarUrl = clean(userProfile.avatarUrl);
     professionalEditorState.coverUrl = clean(userProfile.coverUrl);
-    var verifiedBadge = document.querySelector('[data-professional-verified-badge]');
-    if (verifiedBadge) verifiedBadge.hidden = professionalProfile.verificationStatus !== 'verified';
-
-    var publicLink = document.querySelector('[data-professional-public-profile-link]');
-    if (publicLink && sessionUser.id) publicLink.href = 'perfil.html?id=' + encodeURIComponent(sessionUser.id);
+    window.Doke.profilePresentation?.showCategory?.(fields, payload.services);
+    window.KontratProfileCompletion?.render(document.querySelector('[data-profile-completion]'), {
+      photo: userProfile.avatarUrl,
+      cover: userProfile.coverUrl,
+      about: clean(fields.shortBio || userProfile.bio),
+      category: clean(fields.mainCategory || fields.otherCategory),
+      city: city,
+      ads: (payload.services || []).some(function (service) { return service.status === 'active'; })
+    });
+    // Mesma linha e mesma cor de borda que os visitantes veem.
+    // A tela só aparece com ela, para o anel da foto não surgir depois.
+    var trustReady = window.KontratTrustLine?.show(document.querySelector('[data-trust-line]'), userProfile.id || professionalProfile.userId || sessionUser.id, ['rating', 'since']);
 
     if (Doke.professionalServicesSection && typeof Doke.professionalServicesSection.render === 'function') {
       Doke.professionalServicesSection.render({
@@ -86,15 +116,26 @@
         countSelector: '[data-professional-services-count]'
       });
     }
-    return mediaReady;
+    window.DokeInitProfileQuoteTemplateMetrics?.((payload.services || []).filter(function (service) {
+      return service.status !== 'draft';
+    }));
+    return Promise.all([mediaReady, trustReady]);
   }
 
   function loadProfessionalContext(profileId) {
+    // A leitura da reputação sai junto com as outras; o desenho reaproveita a resposta.
+    window.KontratTrustLine?.load(profileId);
     var profilePromise = Doke.services && Doke.services.profile && typeof Doke.services.profile.getById === 'function'
       ? Promise.resolve(Doke.services.profile.getById(profileId))
       : Promise.resolve((Doke.session && Doke.session.getCurrentUser && Doke.session.getCurrentUser()) || null).then(function (user) {
           return user ? (user.profile || user) : null;
         });
+    var prepared = null;
+    profilePromise = profilePromise.then(function (profile) {
+      var media = Doke.profileMediaReadiness;
+      if (profile && media && typeof media.prepare === 'function') prepared = media.prepare(profile);
+      return profile;
+    });
     var repository = Doke.repositories && Doke.repositories.professionalProfiles;
     var professionalPromise = repository && typeof repository.getByUserId === 'function'
       ? Promise.resolve(repository.getByUserId(profileId))
@@ -102,11 +143,20 @@
     var user = Doke.session && typeof Doke.session.getCurrentUser === 'function' ? Doke.session.getCurrentUser() : null;
     var servicesApi = Doke.services && Doke.services.services;
     var servicesPromise = servicesApi && typeof servicesApi.listByProfessional === 'function'
-      ? Promise.resolve(servicesApi.listByProfessional(profileId, { status: ['active', 'inactive', 'archived'], sort: 'updated_desc' }))
+      ? Promise.resolve(servicesApi.listByProfessional(profileId, { status: ['active', 'inactive', 'draft', 'archived'], sort: 'updated_desc' }))
       : Promise.resolve([]);
 
-    return Promise.all([profilePromise, professionalPromise, servicesPromise]).then(function (results) {
-      return { profile: results[0] || null, professionalProfile: results[1] || null, services: results[2] || [], user: user || null };
+    var follows = window.DokeFollowsRepository;
+    var followCountsPromise = follows && user && String(user.id) === String(profileId)
+      ? follows.counts(profileId).catch(function (error) {
+          console.warn('[Doke][perfil-profissional] Contadores sociais indisponíveis', error);
+          return null;
+        })
+      : Promise.resolve(null);
+    return Promise.all([profilePromise, professionalPromise, servicesPromise, followCountsPromise]).then(function (results) {
+      var payload = { profile: results[0] || null, professionalProfile: results[1] || null, services: results[2] || [], user: user || null, followCounts: results[3] };
+      if (prepared) preparedProfessionalMedia.set(payload, prepared);
+      return payload;
     });
   }
 
@@ -114,8 +164,10 @@
     var boundary = document.querySelector('[data-state-boundary="perfil-profissional"]');
     bindProfessionalServicesActions();
     if (!boundary || !window.DokePageHydration || typeof window.DokePageHydration.create !== 'function') return null;
-    if (professionalHydrationBoundary === boundary && professionalHydration) return professionalHydration;
+    if (professionalHydrationBoundary === boundary && professionalHydration &&
+        professionalHydration.getState() !== 'error') return professionalHydration;
 
+    var retry = professionalHydrationBoundary === boundary && professionalHydration?.getState() === 'error';
     professionalHydrationBoundary = boundary;
     professionalHydration = window.DokePageHydration.create({
       page: 'perfil-profissional',
@@ -123,10 +175,10 @@
       skeletonSelectors: '[data-professional-profile-hydration-skeleton]',
       readySelectors: '[data-professional-profile-hydration-ready]',
       errorSelectors: '[data-state-error]',
-      skeletonMode: 'route-and-document',
+      skeletonMode: retry ? 'always' : 'hard-load',
       readyPolicy: 'after-skeleton',
-      preserveReadyDuringHydration: false,
-      minDuration: 220,
+      preserveReadyDuringHydration: true,
+      minDuration: 0,
       maxDuration: 9000,
       hasItems: function () { return true; },
       onRetry: function () { window.DokeInitProfessionalProfile(); }
@@ -192,7 +244,6 @@
     var user = payload.user || {};
     var values = {
       name: profile.name || user.name || user.displayName || '',
-      handle: profile.handle || user.handle || user.username || '',
       city: profile.city || user.city || '',
       state: profile.state || user.state || '',
       mainCategory: fields.mainCategory || fields.otherCategory || '',
@@ -201,6 +252,7 @@
       serviceRegion: fields.serviceRegion || '',
       experienceYears: fields.experienceYears || ''
     };
+    professionalEditorState.handle = profile.handle || user.handle || user.username || '';
     Object.keys(values).forEach(function (name) {
       var input = editorField(name);
       if (input) input.value = values[name];
@@ -208,21 +260,19 @@
     professionalEditorState.avatarUrl = clean(profile.avatarUrl);
     professionalEditorState.coverUrl = clean(profile.coverUrl);
     setEditorStatus('', '');
+    professionalEditorState.saved = JSON.stringify(collectEditorPayload());
   }
 
-  function openEditor(focusTarget) {
+  function openEditor() {
     var dialog = editorDialog();
     if (!dialog) return;
     populateEditor();
+    window.KontratSpecialtySuggestions?.render(dialog.querySelector('[data-specialty-suggestions]'), editorField('specialties'))
+      .catch(function (error) { console.warn('[KontratSpecialtySuggestions]', error); });
     if (typeof dialog.showModal === 'function') dialog.showModal();
     else dialog.setAttribute('open', '');
-    var selector = focusTarget === 'avatar'
-      ? '[data-professional-editor-file="avatar"]'
-      : focusTarget === 'cover'
-        ? '[data-professional-editor-file="cover"]'
-        : '[data-professional-editor-field="name"]';
     window.setTimeout(function () {
-      var target = dialog.querySelector(selector);
+      var target = dialog.querySelector('[data-professional-editor-field="name"]');
       if (target) target.focus();
     }, 0);
   }
@@ -234,16 +284,16 @@
     else dialog.removeAttribute('open');
   }
 
-  function prepareEditorImage(file, key) {
-    var service = Doke.services && Doke.services.profile;
-    if (!file || !service || typeof service.prepareLocalImage !== 'function') return Promise.resolve();
-    setEditorStatus('Processando imagem…', 'loading');
-    return service.prepareLocalImage(file).then(function (url) {
-      professionalEditorState[key] = url;
-      setEditorStatus('Imagem pronta para salvar.', 'success');
-    }).catch(function (error) {
-      setEditorStatus(error && error.message || 'Não foi possível processar a imagem.', 'error');
-      throw error;
+  // Como em Configurações: sair com algo digitado e não salvo pede confirmação.
+  function requestCloseEditor() {
+    var changed = JSON.stringify(collectEditorPayload()) !== professionalEditorState.saved;
+    if (!changed || !window.DokeDialog) return Promise.resolve(closeEditor());
+    return Promise.resolve(window.DokeDialog.confirm('As alterações do perfil ainda não foram salvas.', {
+      title: 'Sair sem salvar?', confirmText: 'Sair sem salvar', cancelText: 'Voltar'
+    })).then(function (leave) {
+      if (!leave) return;
+      window.DokeFormAutosave?.clear(document.querySelector('[data-professional-profile-editor-form]'));
+      closeEditor();
     });
   }
 
@@ -254,9 +304,10 @@
     }
     return {
       name: value('name'),
-      handle: value('handle'),
+      // O @ só muda em Configurações, onde vale o limite de um mês.
+      handle: professionalEditorState.handle,
       city: value('city'),
-      state: value('state'),
+      state: value('state').trim().toUpperCase(),
       mainCategory: value('mainCategory'),
       specialties: value('specialties'),
       shortBio: value('shortBio'),
@@ -303,10 +354,9 @@
     }
 
     var trigger = document.querySelector('[data-professional-edit-focus="' + kind + '"]');
-    var originalText = trigger ? trigger.textContent : '';
     if (trigger) {
       trigger.disabled = true;
-      trigger.textContent = 'Salvando…';
+      trigger.setAttribute('aria-busy', 'true');
     }
 
     return Promise.resolve(profileService.prepareLocalImage(file)).then(function (url) {
@@ -321,12 +371,12 @@
         detail: { kind: kind, userId: payload && payload.user && payload.user.id }
       }));
     }).catch(function (error) {
-      window.alert(error && error.message ? error.message : 'Não foi possível atualizar a ' + label + '.');
+      window.DokeDialog.alert(window.KontratErrorText(error, 'Não foi possível atualizar a ' + label + '.'));
       throw error;
     }).finally(function () {
       if (trigger) {
         trigger.disabled = false;
-        trigger.textContent = originalText;
+        trigger.removeAttribute('aria-busy');
       }
       var input = quickFileInput(kind);
       if (input) input.value = '';
@@ -351,10 +401,11 @@
     }).then(function (payload) {
       professionalLastPayload = payload;
       renderProfessionalProfile(payload);
+      window.DokeFormAutosave?.clear(document.querySelector('[data-professional-profile-editor-form]'));
       setEditorStatus('Perfil atualizado com sucesso.', 'success');
       window.setTimeout(closeEditor, 450);
     }).catch(function (error) {
-      setEditorStatus(error && error.message || 'Não foi possível salvar o perfil.', 'error');
+      setEditorStatus(window.KontratErrorText(error, 'Não foi possível salvar o perfil.'), 'error');
     }).finally(function () {
       if (saveButton) {
         saveButton.disabled = false;
@@ -399,22 +450,23 @@
     if (!dialog || dialog.dataset.bound === 'true') return;
     dialog.dataset.bound = 'true';
     dialog.querySelectorAll('[data-professional-profile-editor-close]').forEach(function (button) {
-      button.addEventListener('click', closeEditor);
+      button.addEventListener('click', function (event) {
+        // O link para Configurações espera a confirmação antes de sair da página.
+        var href = button.getAttribute('href');
+        if (href) { event.preventDefault(); event.stopPropagation(); }
+        requestCloseEditor().then(function () {
+          if (!href || dialog.open) return;
+          if (window.DokeNavigate) window.DokeNavigate(href);
+          else window.location.href = href;
+        });
+      });
     });
     dialog.addEventListener('cancel', function (event) {
       event.preventDefault();
-      closeEditor();
+      requestCloseEditor();
     });
     var form = dialog.querySelector('[data-professional-profile-editor-form]');
     if (form) form.addEventListener('submit', saveEditor);
-    var avatarInput = dialog.querySelector('[data-professional-editor-file="avatar"]');
-    var coverInput = dialog.querySelector('[data-professional-editor-file="cover"]');
-    if (avatarInput) avatarInput.addEventListener('change', function () {
-      prepareEditorImage(avatarInput.files && avatarInput.files[0], 'avatarUrl').catch(function () {});
-    });
-    if (coverInput) coverInput.addEventListener('change', function () {
-      prepareEditorImage(coverInput.files && coverInput.files[0], 'coverUrl').catch(function () {});
-    });
     var quickAvatarInput = quickFileInput('avatar');
     var quickCoverInput = quickFileInput('cover');
     if (quickAvatarInput) quickAvatarInput.addEventListener('change', function () {

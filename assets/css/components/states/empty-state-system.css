@@ -1,10 +1,9 @@
 /* Doke empty-state system.
-   Responsibility: shared visual anatomy for empty/unfound states across pages.
+   Responsibility: shared visual anatomy for empty, error and loading states across pages.
    Page CSS may position the state; this contract owns surface, type rhythm and actions. */
 :root {
-  --doke-empty-surface-bg: var(--doke-visual-surface-raised);
-  --doke-empty-surface-border: var(--state-surface-border-color);
-  --doke-empty-surface-shadow: var(--state-surface-shadow);
+  --doke-empty-surface-bg: var(--color-surface);
+  --doke-empty-surface-shadow: none;
   --doke-empty-title: var(--state-title-color);
   --doke-empty-text: var(--state-description-color);
   --doke-empty-accent-bg: var(--state-accent-bg);
@@ -21,12 +20,20 @@
   justify-items: center;
   gap: var(--doke-empty-gap, var(--state-gap));
   padding: var(--doke-empty-padding, var(--state-surface-padding));
-  border: var(--border-width) var(--border-style) var(--doke-empty-surface-border);
-  border-radius: var(--doke-empty-radius, var(--state-surface-radius));
+  border: 0;
+  border-radius: var(--doke-empty-radius, var(--k-radius-card));
   background: var(--doke-empty-surface-bg);
   box-shadow: var(--doke-empty-surface-shadow);
   color: var(--doke-empty-text);
   text-align: center;
+}
+
+/* Compact empty-state variant.
+   Geometry stays in the canonical owner; mobile defaults may still override these
+   variables through the shared responsive contract. */
+.doke-empty-state--compact {
+  --doke-empty-min-height: 96px;
+  --doke-empty-padding: 20px 22px;
 }
 
 .doke-empty-state:not(.orders-planner__empty) :is(h2, h3, h4, strong, .messages-empty__title, [data-results-empty-title]) {
@@ -68,9 +75,8 @@
 }
 
 .doke-empty-state:not(.orders-planner__empty) :is(.doke-btn, .orders-empty__button, .results-empty__button, .communities-empty-v2__button) {
-  min-height: var(--control-height-md);
-  border-radius: var(--radius-control);
-  font-weight: var(--control-font-weight);
+  min-height: var(--k-touch);
+  border-radius: var(--k-radius-pill);
 }
 
 .orders-empty.doke-empty-state {
@@ -82,8 +88,7 @@
   box-shadow: none;
 }
 
-.orders-empty__card.doke-empty-state,
-.results-inline-empty.doke-empty-state {
+.orders-empty__card.doke-empty-state {
   --doke-empty-padding: clamp(20px, 2.6vw, 28px);
   display: grid;
   grid-template-columns: minmax(0, 1fr) max-content;
@@ -94,14 +99,12 @@
   text-align: left;
 }
 
-.orders-empty__card.doke-empty-state > :is(.orders-empty__badge, h3, p),
-.results-inline-empty.doke-empty-state > :is(strong, span) {
+.orders-empty__card.doke-empty-state > :is(.orders-empty__badge, h3, p) {
   grid-column: 1;
   justify-self: start;
 }
 
-.orders-empty__card.doke-empty-state > .orders-empty__actions,
-.results-inline-empty.doke-empty-state > .results-inline-empty__actions {
+.orders-empty__card.doke-empty-state > .orders-empty__actions {
   grid-column: 2;
   grid-row: 1 / 5;
   align-self: center;
@@ -112,22 +115,12 @@
 
 .communities-empty-v2.doke-empty-state {
   --doke-empty-min-height: 102px;
-  grid-template-columns: 52px minmax(0, 1fr) max-content;
+  grid-template-columns: minmax(0, 1fr) max-content;
   justify-items: start;
   gap: 18px;
   text-align: left;
 }
 
-.communities-empty-v2__icon {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: var(--radius-sm);
-  background: var(--state-icon-bg);
-  color: var(--state-icon-color);
-  font-weight: var(--doke-type-weight-strong);
-}
 
 .communities-empty-v2__copy {
   display: grid;
@@ -150,7 +143,6 @@
   --doke-empty-text-size: clamp(0.84rem, 0.98vw, 0.96rem);
 }
 
-.wallet-empty-state--receivables.doke-empty-state,
 .wallet-empty-state--bank.doke-empty-state {
   --doke-empty-min-height: 118px;
   --doke-empty-padding: 18px;
@@ -169,7 +161,6 @@
   }
 
   .orders-empty__card.doke-empty-state,
-  .results-inline-empty.doke-empty-state,
   .communities-empty-v2.doke-empty-state {
     grid-template-columns: 1fr;
     justify-items: center;
@@ -177,14 +168,12 @@
   }
 
   .orders-empty__card.doke-empty-state > :is(.orders-empty__badge, h3, p),
-  .results-inline-empty.doke-empty-state > :is(strong, span),
   .communities-empty-v2.doke-empty-state > :is(.communities-empty-v2__copy, .communities-empty-v2__actions) {
     grid-column: 1;
     justify-self: center;
   }
 
   .orders-empty__card.doke-empty-state > .orders-empty__actions,
-  .results-inline-empty.doke-empty-state > .results-inline-empty__actions,
   .communities-empty-v2.doke-empty-state > .communities-empty-v2__actions {
     grid-column: 1;
     grid-row: auto;
@@ -206,4 +195,43 @@
 /* Native hidden semantics must win over the component's display contract. */
 .doke-empty-state[hidden] {
   display: none;
+}
+
+/* Shared page feedback surfaces, independent of layout manifests. */
+.doke-loading-state:not([hidden]),
+.doke-error-state:not([hidden]) {
+  box-sizing: border-box;
+  min-height: var(--doke-state-min-height, var(--state-surface-min-height, 180px));
+  display: grid;
+  place-items: center;
+  gap: var(--state-gap, 12px);
+  text-align: center;
+  padding: var(--state-surface-padding, clamp(22px, 6vw, 44px));
+  border: 0;
+  border-radius: var(--k-radius-card);
+  background: var(--doke-empty-surface-bg);
+  box-shadow: none;
+  color: var(--state-description-color, var(--color-muted, #667085));
+}
+
+/* Erro é um cartão como os outros: sem caixa vermelha nem contorno colorido. Dentro de uma grade, ocupa a linha toda. */
+.doke-error-state:not([hidden]) {
+  grid-column: 1 / -1;
+  align-content: center;
+}
+
+.doke-error-state > p {
+  max-width: 48ch;
+  margin: 0;
+  line-height: var(--state-description-line-height);
+}
+
+/* Author-level display rules must not override the native hidden contract. */
+.doke-loading-state[hidden],
+.doke-error-state[hidden] {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  :is(.doke-loading-state, .doke-error-state) { --doke-state-min-height: 220px; }
 }

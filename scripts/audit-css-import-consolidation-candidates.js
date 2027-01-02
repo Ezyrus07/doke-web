@@ -5,7 +5,7 @@ const path = require('path');
 const ROOT = process.cwd();
 const REPORT_PATH = path.join(ROOT, 'docs', 'validation', 'global-cycle-124-css-import-consolidation-candidates-report.json');
 const TARGET_PAGES = [
-  'index.html',
+  'inicio.html',
   'resultados.html',
   'perfil.html',
   'detalhe-anuncio.html',

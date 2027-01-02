@@ -1,0 +1,104 @@
+/* Kontrat IA: a estrela da busca e a conversa da página ia.html. */
+.search-panel__guide { display: flex; align-items: center; gap: var(--space-2); inline-size: 100%; min-block-size: 52px; margin-block-end: var(--space-4); padding: 0 var(--space-3); border: 0; border-radius: 12px; background: #f1ecfd; color: #3f1d8f; font: inherit; font-weight: var(--k-bold); text-align: start; cursor: pointer; }
+.search-panel__guide svg { flex: none; inline-size: 24px; block-size: 24px; }
+[data-search-dropdown] .search-panel__guide, .store-find > .search-panel__guide { margin-block-end: var(--space-3); }
+
+/* Brilho e piscar marcam o que é inteligência artificial. */
+.ai-spark { overflow: visible; filter: drop-shadow(0 0 5px rgb(124 58 237 / 0.55)); }
+.ai-spark__small,
+.ai-spark__tiny { transform-box: fill-box; transform-origin: center; animation: ai-twinkle 2.4s ease-in-out infinite; }
+.ai-spark__tiny { animation-delay: 1.2s; }
+.is-thinking .ai-spark__main { transform-origin: 10px 10px; animation: ai-twinkle 0.9s ease-in-out infinite; }
+
+@keyframes ai-twinkle {
+  50% { opacity: 0.45; transform: scale(0.65); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-spark path { animation: none; }
+}
+
+.ai-chat > * { box-sizing: border-box; }
+.ai-chat__brand { display: flex; align-items: center; gap: var(--space-2); color: #5b21b6; font-weight: var(--k-bold); }
+.ai-chat__brand svg { inline-size: 28px; block-size: 28px; }
+.ai-chat__thread { display: flex; flex-direction: column; gap: var(--space-3); color: var(--color-heading); font-size: 1.125rem; }
+.ai-chat__thread > * { flex: none; margin: 0; animation: ai-arrive 0.35s ease-out both; }
+.ai-chat__me { align-self: flex-end; max-inline-size: 85%; padding: var(--space-3) var(--space-4); border-radius: var(--radius-surface); background: #efe9fd; }
+.ai-chat__verdict { font-size: 1.5rem; font-weight: var(--k-bold); }
+.ai-chat__page { align-self: flex-start; }
+.ai-chat__thinking { color: #5b21b6; }
+.ai-chat__options { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.ai-chat__result { display: grid; gap: var(--space-3); justify-items: center; }
+.ai-chat__note { margin: 0; justify-self: start; }
+.ai-chat__note:empty { display: none; }
+.ai-chat__result > .ai-chat__options { justify-self: start; }
+[data-search-guide] .ai-chat__result .search-guide__option { min-block-size: 44px; padding: var(--space-2) var(--space-3); font-size: 1rem; }
+[data-search-guide] .search-guide__option[aria-pressed="true"] { background: #5b21b6; color: var(--k-on-accent); }
+.ai-chat__ads { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 300px)); gap: var(--space-3); inline-size: 100%; }
+.ai-chat__ads:empty { display: none; }
+/* No celular, dois por linha. */
+@media (max-width: 640px) {
+  .ai-chat__ads { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.ai-chat__ad { display: grid; align-content: start; gap: var(--space-2); min-inline-size: 0; }
+.ai-chat__about { color: var(--color-text); }
+.ai-chat__alternative { align-self: flex-start; }
+.ai-chat.is-empty .ai-chat__thread { display: none; }
+.ai-chat:not(.is-empty) :is(.ai-chat__alternative, .ai-chat__start) { display: none; }
+.ai-chat:not(.is-empty):not(.is-asking) .ai-chat__about { display: none; }
+@keyframes ai-arrive {
+  from { opacity: 0; transform: translateY(10px); }
+}
+@media (min-width: 641px) {
+  .ai-chat__thread { font-size: 1.25rem; }
+  .search-guide__option { font-size: 1.0625rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-chat__thread > * { animation: none; }
+}
+.search-guide__option {
+  box-sizing: border-box;
+  min-block-size: 52px;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-surface);
+  background: var(--k-surface-soft);
+  color: var(--color-heading);
+  font: inherit;
+  text-align: start;
+}
+
+/* Na busca do Início a estrela fica ao lado da lupa; o microfone, ao lado da estrela. */
+.search-guide-open,
+.search-voice { display: none; place-items: center; flex: none; inline-size: 40px; block-size: 44px; margin: 0; padding: 0; border: 0; background: transparent; color: var(--color-primary); cursor: pointer; }
+.search-guide-open svg { inline-size: 32px; block-size: 32px; }
+/* O cabeçalho do celular desenha contorno em todo ícone da busca; o do guia é só preenchido. */
+body.doke-mobile-shell-mounted .doke-mobile-shell__search .search-guide-open svg { inline-size: 32px; block-size: 32px; stroke: none; }
+body.kontrat-search-open .doke-mobile-shell__search .search-guide-open { display: grid; order: 1; }
+:is([data-searchbox], [data-results-search-form]) :is(.search-guide-open, .search-voice) { display: grid; position: absolute; z-index: 2; inset-block-start: 50%; transform: translateY(-50%); }
+:is([data-searchbox], [data-results-search-form]) .search-guide-open { inset-inline-end: 68px; }
+:is([data-searchbox], [data-results-search-form]) .search-voice { inset-inline-end: 112px; }
+/* No celular o campo fechado também tem os três, na ordem de Produtos: microfone e depois a IA. */
+body.doke-mobile-shell-mounted:not(.kontrat-search-open) .doke-mobile-shell__search:has(.search-guide-open) { grid-template-columns: 30px minmax(0, 1fr) 40px 40px 46px; }
+body.doke-mobile-shell-mounted:not(.kontrat-search-open) .doke-mobile-shell__search .search-guide-open { display: grid; order: 1; }
+body.doke-mobile-shell-mounted:not(.kontrat-search-open) .doke-mobile-shell__search .doke-mobile-shell__filter { order: 2; }
+.search-voice svg { inline-size: 24px; block-size: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.search-voice[aria-pressed="true"] { border-radius: 50%; background: var(--k-surface); }
+
+/* A IA ligada no campo de busca: só a borda roxa, sem brilho nem sombra, e nada embaixo até enviar. Vai
+   por animação parada porque cada campo zera borda e sombra com regras próprias. */
+.doke-mobile-shell__search.is-ai,
+.store__search.is-ai,
+.is-ai .home-search-hero__field { animation: ai-ring 0s both; }
+@keyframes ai-ring {
+  from, to { border-color: transparent; outline-color: transparent; box-shadow: inset 0 0 0 2px #7c3aed; }
+}
+/* A lupa envia, sempre na ponta direita do campo; no celular ela só aparece com a IA ligada. */
+body .is-ai :is(.home-search-hero__button, .doke-mobile-shell__search-button, .store__search-button) { background: #5b21b6; color: var(--k-on-accent); }
+body.doke-mobile-shell-mounted .doke-mobile-shell__search.is-ai .doke-mobile-shell__search-button,
+body .store__search.is-ai .store__search-button { display: grid; place-items: center; order: 3; inline-size: 40px; block-size: 40px; min-block-size: 0; max-block-size: 40px; border-radius: 50%; background: #5b21b6; color: var(--k-on-accent); }
+body.kontrat-ai-writing [data-searchbox] [data-search-dropdown],
+body.kontrat-ai-writing [data-store-form] .store-find:not(.search-panel),
+body.kontrat-ai-writing .search-panel > * { display: none; }
+/* O filtro não vale para a IA; sem ele a pergunta cabe no campo. */
+body .is-ai :is([data-shell-filter], .store__search-filter) { display: none; }

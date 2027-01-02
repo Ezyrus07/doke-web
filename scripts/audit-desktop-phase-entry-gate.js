@@ -4,7 +4,7 @@ const path = require('path');
 const ROOT = process.cwd();
 const REPORT = path.join(ROOT, 'docs/validation/global-cycle-104-desktop-phase-entry-gate-report.json');
 const pages = [
-  'index.html','resultados.html','perfil.html','detalhe-anuncio.html','pedidos.html','carteira.html','pagamento-profissional.html','configuracoes.html','notificacoes.html','mensagens.html','comunidade.html','comunidade.html'
+  'inicio.html','resultados.html','perfil.html','detalhe-anuncio.html','pedidos.html','carteira.html','pagamento-profissional.html','configuracoes.html','notificacoes.html','mensagens.html','comunidade.html','comunidade.html'
 ];
 const provisionalPages = new Set(['carteira.html','detalhe-anuncio.html','resultados.html','pagamento-profissional.html','configuracoes.html','comunidade.html',]);
 const pageReports = pages.filter((file) => fs.existsSync(path.join(ROOT, file))).map((file) => {

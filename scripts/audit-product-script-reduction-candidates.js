@@ -13,7 +13,7 @@ function readJson(file) {
 function candidateType(script) {
   if (script.removalRisk === 'page-owned-review-only') return 'page-cycle-candidate';
   if (script.removalRisk === 'medium-component-review') return 'component-presence-review';
-  if (script.src.includes('/pages/home/') && !script.pages.some((page) => page === 'index.html')) return 'cross-page-ownership-review';
+  if (script.src.includes('/pages/home/') && !script.pages.some((page) => page === 'inicio.html')) return 'cross-page-ownership-review';
   if (script.role === 'domain-service' && script.categoryGroup !== 'all-target-pages') return 'service-scope-review';
   if (script.role === 'domain-repository' && script.categoryGroup !== 'all-target-pages') return 'repository-scope-review';
   if (script.role === 'developer-tool') return 'developer-tool-review';

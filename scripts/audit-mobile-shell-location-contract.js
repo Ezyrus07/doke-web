@@ -56,8 +56,8 @@ for (const file of walk('assets/css')) {
 }
 
 const appShellCss = read('assets/css/pages/app-shell.css');
-if (!/mobile-app-shell\.css\?v=20260701-mobile-location-contract-v1/.test(appShellCss)) {
-  problems.push('assets/css/pages/app-shell.css must import mobile-app-shell.css with the mobile location contract version');
+if (!/mobile-app-shell\.css\?v=[\w-]+/.test(appShellCss)) {
+  problems.push('assets/css/pages/app-shell.css must import mobile-app-shell.css with a version');
 }
 
 if (problems.length) fail(problems);

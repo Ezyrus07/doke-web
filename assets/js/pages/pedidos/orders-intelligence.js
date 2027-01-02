@@ -64,6 +64,7 @@
     if (audience === 'client' && order.status === 'pending') {
       return {
         type: 'waiting',
+        waiting: true,
         title: 'Aguardar resposta do profissional',
         note: 'O pedido foi enviado e ainda não exige uma ação sua.',
         cta: 'Ver pedido'
@@ -79,22 +80,39 @@
       };
     }
 
-    if ((order.status === 'accepted' || order.status === 'conversation') || risk.level === 'high') {
+    if (order.status === 'accepted' || order.status === 'conversation') {
       return {
         type: 'priority',
-        title: 'Enviar proposta revisada',
-        note: 'Próxima etapa sensível. Priorize este pedido para não perder ritmo.',
-        cta: 'Ver próxima ação'
+        waiting: audience !== 'professional',
+        title: audience === 'professional' ? 'Envie a proposta ao cliente' : 'Aguarde a proposta do profissional',
+        note: audience === 'professional' ? 'O pedido foi aceito e ainda não tem proposta.' : 'O profissional aceitou o pedido.',
+        cta: 'Ver pedido'
+      };
+    }
+
+    if (risk.level === 'high') {
+      return {
+        type: 'priority',
+        title: 'Prazo próximo',
+        note: 'Priorize este pedido para não perder o prazo.',
+        cta: 'Ver pedido'
       };
     }
 
     if (order.status === 'quoted') {
       return {
         type: 'follow-up',
-        title: 'Aguardar aprovação da proposta',
-        note: 'Proposta enviada. Acompanhe a confirmação do cliente.',
+        waiting: true,
+        title: 'Aguardando o cliente pagar',
+        note: 'Proposta enviada. O serviço começa depois do pagamento.',
         cta: 'Acompanhar proposta'
       };
+    }
+
+    if (order.status === 'in_progress' && order.completionSent) {
+      return audience === 'professional'
+        ? { type: 'follow-up', waiting: true, title: 'Aguardando o cliente aprovar', note: 'Conclusão enviada. O valor é liberado quando o cliente aprovar.', cta: 'Abrir conversa' }
+        : { type: 'priority', title: 'Aprove ou conteste o serviço', note: 'O profissional informou a conclusão.', cta: 'Abrir conversa' };
     }
 
     if (order.status === 'in_progress') {
@@ -117,7 +135,7 @@
 
     return {
       type: 'reply',
-      title: 'Responder ou confirmar proposta',
+      title: 'Aceite ou recuse o pedido',
       note: 'O pedido precisa de retorno para avançar.',
       cta: 'Responder'
     };
@@ -155,8 +173,6 @@
       statusConfig,
       audience,
       requiresAction,
-      awaitingProfessional: audience === 'client' && ['pending', 'accepted', 'conversation'].includes(order.status),
-      active: !['completed', 'cancelled'].includes(order.status),
       openBudget: !['completed', 'cancelled'].includes(order.status),
       atRisk: risk.level === 'high',
       smartStatus: statusConfig.summary,
@@ -164,46 +180,18 @@
     };
   };
 
-  const summarize = (orders, todayEventsCount = 0) => {
-    const classified = orders.map(classifyOrder);
-    return {
-      total: classified.length,
-      action: classified.filter((order) => order.requiresAction).length,
-      today: todayEventsCount,
-      risk: classified.filter((order) => order.atRisk).length,
-      budget: classified.filter((order) => order.openBudget).length,
-      byStatus: classified.reduce((acc, order) => {
-        acc[order.status] = (acc[order.status] || 0) + 1;
-        return acc;
-      }, { all: classified.length })
-    };
-  };
-
-  const getInsights = (orders) => {
-    const classified = orders.map(classifyOrder).sort((a, b) => b.priorityScore - a.priorityScore);
-    const actionOrder = classified.find((order) => order.requiresAction);
-    const riskOrder = classified.find((order) => order.atRisk);
-    const completedOrder = classified.find((order) => order.status === 'completed');
-
-    return {
-      action: actionOrder
-        ? { title: 'Responder cliente', text: `${actionOrder.title} precisa de uma ação para avançar.` }
-        : { title: 'Sem ação pendente', text: 'Nenhum pedido ativo exige resposta imediata agora.' },
-      risk: riskOrder
-        ? { title: 'Prazo em atenção', text: `${riskOrder.title} tem próxima etapa sensível.` }
-        : { title: 'Sem risco crítico', text: 'Nenhum pedido ativo foi classificado como risco alto agora.' },
-      done: completedOrder
-        ? { title: 'Pós-serviço', text: 'Solicite avaliação ou garantia para fechar o ciclo com qualidade.' }
-        : { title: 'Pós-serviço', text: 'Pedidos concluídos aparecerão aqui com ações de fechamento.' }
-    };
-  };
+  const summarize = (orders) => ({
+    byStatus: orders.reduce((acc, order) => {
+      acc[order.status] = (acc[order.status] || 0) + 1;
+      return acc;
+    }, { all: orders.length })
+  });
 
   ns.intelligence = Object.freeze({
     getRisk,
     getNextAction,
     getPriorityScore,
     classifyOrder,
-    summarize,
-    getInsights
+    summarize
   });
 })();

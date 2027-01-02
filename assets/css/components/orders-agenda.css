@@ -1,0 +1,27 @@
+/* Agenda em Pedidos: um compromisso por cartão, agrupados por dia. Na agenda, lados e filtros não se aplicam. */
+.orders-page[data-kind="agenda"] :is(.orders-side, .orders-kind, .orders-filter, .orders-list, .orders-empty, .compare-slot, [data-orders-hydration-skeleton], [data-state-region], .doke-selection-bar) { display: none; }
+.orders-agenda { display: grid; gap: 16px; align-items: start; grid-template-columns: minmax(0, 640px); }
+.orders-agenda__list { display: grid; gap: 10px; }
+.orders-agenda__calendar { padding: 14px 16px; border-radius: 16px; background: var(--color-surface, var(--k-surface)); box-shadow: 0 10px 26px rgba(24, 75, 118, 0.05); }
+.orders-agenda__calendar .has-event { background: #dce9f8; font-weight: 800; }
+.orders-agenda__calendar [aria-pressed="true"] { background: var(--color-primary); color: var(--k-on-accent); }
+.orders-agenda__all { justify-self: start; }
+.orders-agenda__keep { inline-size: 100%; margin-block-start: 12px; }
+@media (min-width: 1100px) {
+  .orders-agenda { grid-template-columns: minmax(0, 640px) 320px; }
+  .orders-agenda__calendar { grid-column: 2; grid-row: 1; }
+  .orders-agenda__list { grid-column: 1; grid-row: 1; }
+}
+.orders-agenda[hidden] { display: none; }
+.orders-agenda__day { margin: 8px 0 0; font-size: 1.0625rem; color: var(--color-heading); }
+.orders-agenda__item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 16px; background: var(--color-surface, var(--k-surface)); box-shadow: 0 10px 26px rgba(24, 75, 118, 0.05); }
+.orders-agenda__info { display: grid; gap: 2px; min-inline-size: 0; overflow-wrap: anywhere; }
+.orders-agenda__info > strong { font-size: 1.0625rem; font-weight: 600; }
+.orders-agenda__when { font-weight: 800; color: var(--color-primary); }
+.orders-agenda__who { color: var(--color-text-muted); }
+.orders-agenda__item > .doke-btn { flex: none; }
+/* Carregamento: barras com a altura do calendário, do dia e dos cartões. */
+.orders-agenda__skeleton { --doke-skeleton-line-width: 100%; --doke-skeleton-line-height: 96px; border-radius: 16px; }
+.orders-agenda__skeleton--calendar { --doke-skeleton-line-height: 285px; }
+.orders-agenda__skeleton--day { --doke-skeleton-line-width: 130px; --doke-skeleton-line-height: 20px; }
+body:has(.orders-page[data-kind="agenda"]) [data-orders-select-toggle] { display: none; }

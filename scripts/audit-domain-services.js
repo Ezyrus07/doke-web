@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 const fs = require('fs');
 const path = require('path');
+const { execFileSync } = require('child_process');
 
 const root = path.resolve(__dirname, '..');
 const pages = [
-  'index.html',
+  'inicio.html',
   'resultados.html',
   'pedidos.html',
   'mensagens.html',
@@ -16,6 +17,7 @@ const pages = [
 ];
 const serviceFiles = [
   'assets/js/services/profile-service.js',
+  'assets/js/services/onboarding-service.js',
   'assets/js/services/search-service.js',
   'assets/js/services/order-service.js',
   'assets/js/services/message-service.js',
@@ -25,7 +27,8 @@ const serviceFiles = [
   'assets/js/services/domain-data-service.js',
 ];
 const contracts = {
-  'assets/js/services/profile-service.js': ['services.profile', 'getCurrentProfile'],
+  'assets/js/services/profile-service.js': ['services.profile', 'getCurrentProfile', 'refreshCurrentProfile', 'refreshCurrentSettings'],
+  'assets/js/services/onboarding-service.js': ['services.onboarding', 'complete_account_onboarding_reconciled', 'get_account_identity_state'],
   'assets/js/services/search-service.js': ['services.search', 'fromLocationSearch'],
   'assets/js/services/order-service.js': ['services.orders', 'summary'],
   'assets/js/services/message-service.js': ['services.messages', 'listConversations'],
@@ -35,7 +38,7 @@ const contracts = {
   'assets/js/services/domain-data-service.js': ['Doke.domainData', 'loadPageData'],
 };
 const optionalServicesByPage = {
-  'index.html': new Set([
+  'inicio.html': new Set([
     'assets/js/services/message-service.js',
     'assets/js/services/wallet-service.js',
   ]),
@@ -108,6 +111,23 @@ if (errors.length) {
   errors.forEach((error) => console.error(`- ${error}`));
   process.exit(1);
 }
+
+execFileSync(process.execPath, [path.join(root, 'scripts/audit-auth-profile-reconciliation-contract.js')], {
+  cwd: root,
+  stdio: 'inherit'
+});
+execFileSync(process.execPath, [path.join(root, 'tests/auth/test-auth-profile-reconciliation-runtime.js')], {
+  cwd: root,
+  stdio: 'inherit'
+});
+execFileSync(process.execPath, [path.join(root, 'tests/auth/test-auth-settings-reconciliation-runtime.js')], {
+  cwd: root,
+  stdio: 'inherit'
+});
+execFileSync(process.execPath, [path.join(root, 'tests/auth/test-auth-onboarding-reconciliation-runtime.js')], {
+  cwd: root,
+  stdio: 'inherit'
+});
 
 console.log('Domain services audit passed.');
 console.log(`Pages checked: ${pages.length}`);

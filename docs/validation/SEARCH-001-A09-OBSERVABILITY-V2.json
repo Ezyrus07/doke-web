@@ -1,0 +1,207 @@
+{
+  "schemaVersion": "1.2.0",
+  "domain": "SEARCH-001",
+  "sublot": "SEARCH-A09",
+  "status": "COMPLETE_STAGING_BACKEND_INACTIVE",
+  "title": "Server-authoritative search RPC v2 observability and staging Edge proxy",
+  "recordedAt": "2026-07-29T07:53:00-03:00",
+  "validatedCandidateHead": "4ce4e67d8501dee83eea7360d2d908e41748ebf3",
+  "matrixSynchronizedHead": "00c59a575b252c97a83dd420038decb63e9520ac",
+  "authority": {
+    "browserRpc": "public.search_public_services_v1(jsonb)",
+    "rankedRpc": "public.search_public_services_v2(jsonb)",
+    "deployedEdgeProxy": "search-public-services-v2",
+    "observationRecorder": "public.record_service_search_observation_v2(jsonb)",
+    "monitoringSnapshot": "public.get_service_search_observability_v2(integer)",
+    "browserCutover": false,
+    "activeRankingExpected": "search-rank-v0",
+    "activeRankingAfterValidation": "search-rank-v0",
+    "existingRpcModified": false
+  },
+  "architecture": {
+    "errorTelemetryBoundary": "edge_proxy_separate_database_transaction",
+    "rpcExecutionRole": "caller_anon_or_authenticated",
+    "telemetryWriteRole": "service_role_only_function_without_direct_table_insert_grant",
+    "telemetryFailureMode": "search_response_fail_open",
+    "rateLimitAuthority": "public.consume_edge_function_rate_limit_internal",
+    "anonymousRateLimitIdentity": "server_hmac_pseudonymous_uuid",
+    "verifyJwt": true,
+    "allowedOriginsEnforced": true,
+    "cronActivated": false
+  },
+  "observability": {
+    "latency": "rpc_execution_milliseconds",
+    "outcomes": [
+      "success",
+      "client_error",
+      "cursor_invalid",
+      "cursor_conflict",
+      "rate_limit",
+      "server_error"
+    ],
+    "latencyPercentiles": [
+      "p50",
+      "p95",
+      "p99"
+    ],
+    "zeroResultScope": "successful_first_pages_only",
+    "zeroResultEnforcement": "informational",
+    "rankingVersionDistribution": true,
+    "errorCodeDistribution": true,
+    "actorClassDistribution": true,
+    "persistedSnapshots": true,
+    "retentionAuthority": "service_role_only_no_cron_activated"
+  },
+  "privacy": {
+    "rawQueryStored": false,
+    "rawCursorStored": false,
+    "rawLocationStored": false,
+    "identityStored": false,
+    "networkAddressStored": false,
+    "rankingScoreStored": false,
+    "requestDimensionsOnly": [
+      "queryPresent",
+      "categoryCount",
+      "locationScope",
+      "serviceMode",
+      "pageSize",
+      "cursorPresent",
+      "firstPage"
+    ]
+  },
+  "ranking": {
+    "observabilitySignalsEnterRanking": false,
+    "viewsEnterRanking": false,
+    "clickThroughRateEntersRanking": false,
+    "contactsEnterRanking": false,
+    "messagesEnterRanking": false,
+    "paidBoostEntersRanking": false
+  },
+  "implementation": {
+    "edgeFunction": "supabase/functions/search-public-services-v2/index.ts",
+    "edgeOperations": "supabase/functions/search-public-services-v2/operations.mjs",
+    "audit": "scripts/audit-search-observability-v2.js",
+    "runtime": "scripts/test-search-observability-v2-runtime.mjs",
+    "httpCanary": "scripts/validate-search-observability-staging-http-canary.mjs",
+    "workflow": ".github/workflows/search-observability-v2.yml",
+    "httpWorkflow": ".github/workflows/search-observability-staging-http-canary.yml",
+    "migrations": [
+      {
+        "file": "supabase/migrations/163_service_search_observability_schema_v2.sql",
+        "version": "20260729103952",
+        "name": "service_search_observability_schema_v2"
+      },
+      {
+        "file": "supabase/migrations/164_service_search_observation_recorder_v2.sql",
+        "version": "20260729104106",
+        "name": "service_search_observation_recorder_v2"
+      },
+      {
+        "file": "supabase/migrations/165_service_search_observability_calculator_v2.sql",
+        "version": "20260729104235",
+        "name": "service_search_observability_calculator_v2"
+      },
+      {
+        "file": "supabase/migrations/166_service_search_observability_operations_v2.sql",
+        "version": "20260729104327",
+        "name": "service_search_observability_operations_v2"
+      }
+    ],
+    "sqlValidations": [
+      "supabase/tests/027_service_search_observability_v2_contract_validation.sql",
+      "supabase/tests/028_service_search_observation_recorder_v2_runtime_validation.sql",
+      "supabase/tests/029_service_search_observability_v2_monitoring_validation.sql"
+    ],
+    "domainMatrixRegeneratedByCanonicalScript": true,
+    "temporaryApplicatorRemaining": false,
+    "temporaryChunksRemaining": false,
+    "temporaryHttpTriggerRemaining": false,
+    "temporaryMatrixSyncWorkflowRemaining": false
+  },
+  "staging": {
+    "project": "doke-web-staging",
+    "projectId": "zwkczgewzbsorbrjuzpb",
+    "migrationsApplied": true,
+    "transactionalCompilePassed": true,
+    "sql027Passed": true,
+    "sql028Passed": true,
+    "sql029Passed": true,
+    "sqlValidationsPassed": true,
+    "edgeFunctionDeployed": true,
+    "edgeFunctionId": "8f4a0b73-4c15-4f4a-9d11-55ca7cc0bee2",
+    "edgeFunctionVersion": 1,
+    "edgeFunctionStatus": "ACTIVE",
+    "edgeFunctionVerifyJwt": true,
+    "edgeFunctionDeploymentHash": "6d8d51441a937d95557f61a0e8eac2a74960be1a12bfe9da815983eedfc1bf96",
+    "httpCanaryPassed": true,
+    "httpCanaryExecutions": 2,
+    "httpCases": {
+      "allowedPreflight": 204,
+      "deniedPreflight": 403,
+      "missingJwt": 401,
+      "validAnonSearch": 200,
+      "unknownRequestField": 400,
+      "invalidCursor": 400,
+      "serverErrors": 0
+    },
+    "observationCanaryPassed": true,
+    "canaryObservationDistributionBeforeCleanup": {
+      "total": 6,
+      "success": 2,
+      "DOKE_SEARCH_REQUEST_UNKNOWN_FIELD": 2,
+      "DOKE_SEARCH_CURSOR_INVALID": 2,
+      "serverErrors": 0
+    },
+    "canaryObservationsCleaned": true,
+    "monitoringSnapshotPassed": true,
+    "activeVersionAfterValidation": "search-rank-v0",
+    "persistentRankingEvents": 0,
+    "persistentSyntheticObservations": 0,
+    "persistentSnapshots": 0,
+    "policyRows": 1,
+    "anonCanExecuteRecorder": false,
+    "authenticatedCanReadMonitoring": false,
+    "serviceRoleHasDirectObservationInsert": false
+  },
+  "advisors": {
+    "newPrivateExposureDetected": false,
+    "newBrowserExecutableObservabilityFunctionDetected": false,
+    "existingPublicSearchSecurityDefinerWarningsExpected": true,
+    "privateRateLimitRlsNoPolicyInfoExpected": true,
+    "newIndexesWithoutUsageHistoryLevel": "INFO",
+    "newIndexesWithoutUsageHistoryExpected": true,
+    "productionAdvisorStateChanged": false
+  },
+  "matrix": {
+    "maturityPreserved": 3,
+    "userFacingAuthorityPreserved": "hybrid",
+    "serverAuthorityPreserved": "partial",
+    "stagingEvidencePreserved": "staging_canary",
+    "securityGatePreserved": "blocked",
+    "productionGatePreserved": "blocked",
+    "searchB03": "preserved",
+    "generatedDocumentSynchronized": true
+  },
+  "safety": {
+    "productionChanged": false,
+    "realAccountsChanged": false,
+    "realServicesChanged": false,
+    "favoritesChanged": false,
+    "serviceMetricsChanged": false,
+    "activeRankingChanged": false,
+    "browserRpcChanged": false,
+    "paidIntegrationActivated": false,
+    "cronActivated": false,
+    "persistentSyntheticRowsCreated": false,
+    "temporaryWorkflowRemaining": false,
+    "prMerged": false,
+    "prReadyForReview": false
+  },
+  "remaining": [
+    "Keep browser traffic on public.search_public_services_v1 until a controlled cutover sublot is approved.",
+    "Cut the browser over to the Edge proxy and RPC v2 under search-rank-v0 with an explicit rollback switch to RPC v1.",
+    "Collect controlled operational evidence from the browser path before considering search-rank-v1 activation.",
+    "Preserve SEARCH-B03 until browser cutover, operational monitoring and rollback evidence are complete."
+  ],
+  "nextControlledStep": "SEARCH-A10 — controlled browser cutover to the staging Edge proxy and RPC v2 under search-rank-v0, with explicit rollback to RPC v1 and no production change."
+}

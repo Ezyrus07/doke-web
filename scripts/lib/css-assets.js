@@ -51,6 +51,17 @@ function getLoadedCssAssets(html, root = process.cwd()) {
   return assets;
 }
 
+// Todo CSS que alguma página ou script do site carrega.
+function reachableCss(root = process.cwd()) {
+  const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((item) => (item.isDirectory() ? walk(path.join(dir, item.name)) : path.join(dir, item.name)));
+  const sources = [...['', 'auth'].flatMap((dir) => fs.readdirSync(path.join(root, dir)).filter((file) => file.endsWith('.html')).map((file) => path.join(root, dir, file))),
+    ...walk(path.join(root, 'assets/js')).filter((file) => file.endsWith('.js'))];
+  const seen = new Set();
+  for (const file of sources) for (const [, link] of fs.readFileSync(file, 'utf8').matchAll(/(assets\/css\/[^"'`?]+\.css)/g)) collectCssImports(link, root, seen);
+  return [...seen].filter((file) => fs.existsSync(path.join(root, file)));
+}
+
 module.exports = {
+  reachableCss,
   getLoadedCssAssets,
 };

@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 const pages = [
-  'index.html',
+  'inicio.html',
   'resultados.html',
   'pedidos.html',
   'mensagens.html',
@@ -36,7 +36,7 @@ test.describe('Stage 28 regression guards', () => {
     test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
 
     test('index keeps desktop search visible', async ({ page }) => {
-      await page.goto('/index.html');
+      await page.goto('/inicio.html');
       await page.waitForLoadState('domcontentloaded');
       await expect(page.locator('.doke-desktop-search-panel, .home-search-hero__desktop-search').first()).toBeVisible();
     });

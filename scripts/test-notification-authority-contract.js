@@ -34,3 +34,29 @@ assert(repository.includes("REMOTE_UPDATE_RPC = 'update_own_notification_state'"
 assert(repository.includes("filter: 'user_id=eq.'"), 'Realtime delivery must remain recipient-scoped.');
 
 console.log('Notification authority contract: PASS');
+
+require('node:test')('marking a notice as read accepts its external reference and checks the owner', async () => {
+  const { markNotificationRead } = require('../backend/modules/notifications/notifications-service');
+  const row = { id: '11111111-1111-4111-8111-111111111111', user_id: 'client-1' };
+  const filters = [];
+  let writes = 0;
+  const supabase = {
+    from(table) {
+      assert.strictEqual(table, 'notifications');
+      let update = null;
+      return {
+        select() { return this; },
+        eq(column, value) { filters.push([column, value]); return this; },
+        update(patch) { update = patch; writes++; return this; },
+        async maybeSingle() { return { data: { ...row, ...update } }; }
+      };
+    }
+  };
+  const context = { supabase, now: '2026-12-21T01:00:00Z' };
+  const externalId = 'notif_aa112233';
+  const result = await markNotificationRead(context, { id: 'client-1', role: 'client' }, externalId);
+  assert.strictEqual(result.notification.read, true);
+  assert.deepStrictEqual(filters, [['external_id', externalId], ['id', row.id]]);
+  await assert.rejects(markNotificationRead(context, { id: 'other-client', role: 'client' }, externalId), { status: 403 });
+  assert.strictEqual(writes, 1);
+});

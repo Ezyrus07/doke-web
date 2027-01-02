@@ -1,0 +1,110 @@
+{
+  "domain": "AUTH-001",
+  "sublot": "AUTH-A11",
+  "status": "done",
+  "scope": "provider-reconciled profile, settings and onboarding mutation authority",
+  "implementationHead": "e5341f5f9063ddf36c1c350971c6568e4625f62b",
+  "canonicalClosureValidationHead": "462f9828002f86a9e082329b88b8f14343246c53",
+  "authorities": {
+    "authentication": "Supabase Auth",
+    "publicProfile": "update_account_profile_reconciled + get_account_identity_state",
+    "settings": "update_account_settings",
+    "onboarding": "complete_account_onboarding_reconciled + get_account_identity_state"
+  },
+  "retiredSurfaces": [
+    "DokeAuth.updateCurrentUser",
+    "DokeAuth.service.updateCurrentUser",
+    "DokeAuth.updateCurrentProfile",
+    "DokeAuth.service.updateCurrentProfile",
+    "onboarding auth.updateCurrentUser",
+    "onboarding supabase.auth.updateUser metadata duplication"
+  ],
+  "runtimeTests": [
+    "tests/auth/test-auth-profile-reconciliation-runtime.js",
+    "tests/auth/test-auth-settings-reconciliation-runtime.js",
+    "tests/auth/test-auth-onboarding-reconciliation-runtime.js"
+  ],
+  "qualityValidation": {
+    "implementationHead": {
+      "sha": "e5341f5f9063ddf36c1c350971c6568e4625f62b",
+      "qualityGatesRunNumber": 544,
+      "blockingE2E": "success",
+      "visualStructuralGuards": "success",
+      "stagingEdgeHttpCanaryRunNumber": 318,
+      "diagnosticE2ERunNumber": 339
+    },
+    "canonicalClosureValidationHead": {
+      "sha": "462f9828002f86a9e082329b88b8f14343246c53",
+      "qualityGatesRunNumber": 568,
+      "staticAudits": "success",
+      "blockingE2E": "success",
+      "visualStructuralGuards": "success",
+      "stagingEdgeHttpCanaryRunNumber": 342,
+      "diagnosticE2ERunNumber": 363,
+      "diagnosticE2EStatusAtEvidenceCapture": "in_progress_non_blocking",
+      "domainMatrix": "success",
+      "governance": "success",
+      "diffCheck": "success"
+    }
+  },
+  "staging": {
+    "projectName": "doke-web-staging",
+    "projectRef": "zwkczgewzbsorbrjuzpb",
+    "migration": {
+      "repositoryFile": "supabase/migrations/147_identity_profile_reconciliation_authority.sql",
+      "name": "identity_profile_reconciliation_authority",
+      "version": "20260726141755",
+      "applied": true
+    },
+    "sqlValidation": {
+      "file": "supabase/tests/016_identity_profile_reconciliation_authority_validation.sql",
+      "transactionRolledBack": true,
+      "result": "success",
+      "syntheticRowsAfterRollback": 0
+    },
+    "edgeFunction": {
+      "name": "self-service-operations",
+      "version": 5,
+      "status": "ACTIVE",
+      "verifyJwt": true,
+      "sourceDigest": "6f7056c907ba6366b6a5dcd4d2e1f33a203d0c3edcbb7562ec05ef628c24bfd8"
+    },
+    "authenticatedCanary": {
+      "workflow": "AUTH-A11 Authenticated Edge Canary",
+      "runId": 30206309047,
+      "finalJobId": 89805250392,
+      "result": "success",
+      "testedActions": [
+        "get_account_identity_state",
+        "update_account_profile_reconciled",
+        "update_account_settings",
+        "complete_account_onboarding_reconciled"
+      ],
+      "authenticatedSubjectMatched": true,
+      "profileReconciled": true,
+      "protectedSettingsFiltered": true,
+      "protectedIdentityPreserved": true,
+      "onboardingReconciled": true,
+      "finalIdentityConsistent": true
+    },
+    "syntheticCleanup": {
+      "authUsersRemaining": 0,
+      "authIdentitiesRemaining": 0,
+      "publicUsersRemaining": 0,
+      "publicProfilesRemaining": 0
+    }
+  },
+  "safety": {
+    "productionChanged": false,
+    "realAccountChanged": false,
+    "persistentSyntheticAccountCreated": false,
+    "providerConfigurationChanged": false,
+    "paidConfigurationChanged": false,
+    "prMerged": false
+  },
+  "blockersPreserved": [
+    "MAIL-001",
+    "PAID-001 / SEC-B05"
+  ],
+  "temporaryWorkflowRemoved": true
+}

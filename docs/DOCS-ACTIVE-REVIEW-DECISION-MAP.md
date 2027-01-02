@@ -6,9 +6,9 @@ Este relatório classifica a documentação atual sem mover nem apagar arquivos.
 
 | Grupo | Quantidade | Ação recomendada |
 |---|---:|---|
-| Promover para contrato ativo | 10 | Manter em `docs/` e consolidar no índice ativo |
-| Manter em revisão | 165 | Revisar antes de mover; pode conter contexto útil de páginas ainda em evolução |
-| Candidato a arquivo histórico | 11 | Mover em lote controlado para `docs/archive/` depois de validação |
+| Promover para contrato ativo | 12 | Manter em `docs/` e consolidar no índice ativo |
+| Manter em revisão | 279 | Revisar antes de mover; pode conter contexto útil de páginas ainda em evolução |
+| Candidato a arquivo histórico | 15 | Mover em lote controlado para `docs/archive/` depois de validação |
 | Relatórios/índices gerados | 1 | Manter como evidência ou mover para `docs/reports/` futuramente |
 
 ## Contratos ativos recomendados
@@ -23,6 +23,8 @@ Este relatório classifica a documentação atual sem mover nem apagar arquivos.
 - `docs/FRONTEND-GOVERNANCE.md`
 - `docs/GLOBAL-LAYOUT-CONTRACT.md`
 - `docs/PAGE-ROUTE-MAP.md`
+- `docs/QUALITY-GATES.md`
+- `docs/STAGE29-CI-QUALITY-GATES.md`
 
 ## Documentos que continuam em revisão
 
@@ -52,6 +54,7 @@ Este relatório classifica a documentação atual sem mover nem apagar arquivos.
 - `docs/CODEX-VISUAL-EXECUTION-GUIDE.md`
 - `docs/CODEX-VISUAL-VALIDATION-HANDOFF.md`
 - `docs/COMMUNITY-CANARY-RUNBOOK.md`
+- `docs/CRITICAL-PAGE-SNAPSHOT-CHECKLIST.md`
 - `docs/CSS-PAGE-MANIFESTS.md`
 - `docs/CSS_AUTHORITY_MAP.md`
 - `docs/DATA-FALLBACK-STRATEGY.md`
@@ -59,13 +62,12 @@ Este relatório classifica a documentação atual sem mover nem apagar arquivos.
 - `docs/DATA-MODEL.md`
 - `docs/DEPRECATED-CSS.md`
 - `docs/DESKTOP-PHASE-ENTRY-CONTRACT.md`
+- `docs/DOKE-ENGINEERING-JOURNAL.md`
 - `docs/DOKE-PLANO-MESTRE-CONCLUSAO-PLATAFORMA.md`
 - `docs/DOKE-UI-STANDARD-v1.md`
 - `docs/DOKE-UI-STANDARD-v2.md`
 - `docs/DOKE-UI-STANDARD-v3.md`
 - `docs/DOKE_AGENT_CONSTITUTION.md`
-- `docs/DOMAIN-COMPLETION-MATRIX.md`
-- `docs/DOMAIN-EXPANSION-E2E-RUNBOOK.md`
 
 ## Candidatos a arquivo histórico
 
@@ -76,8 +78,12 @@ Este relatório classifica a documentação atual sem mover nem apagar arquivos.
 - `docs/DOM_READINESS_STAGE61C.md`
 - `docs/FINAL-HANDOFF-P0-P22.md`
 - `docs/FINAL-LIVE-SERVER-QA-CHECKLIST.md`
+- `docs/GLOBAL-CYCLE-52-CRITICAL-PAGE-BASELINE.md`
+- `docs/GLOBAL-CYCLE-53-CRITICAL-PAGE-SNAPSHOT-CHECKLIST.md`
 - `docs/GLOBAL-PHASE-FINAL-HANDOFF.md`
 - `docs/NAVIGATION-LIFECYCLE-AUDIT-STAGE-01.md`
+- `docs/PAY-001-A17-TRANSPARENCY-RECOVERY-INCIDENT-HANDOFF.md`
+- `docs/SCHED-001-C01E-SYNTHETIC-ORDER-FIXTURE-LIFECYCLE-READINESS.md`
 - `docs/STABILIZATION_STAGE_02_ENTRYPOINT_REDUCTION.md`
 - `docs/STABILIZATION_STAGE_03_RAIL_HEADER_CONTRACT.md`
 

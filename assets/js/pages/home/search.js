@@ -6,19 +6,15 @@
         const searchBox = document.querySelector("[data-searchbox]");
         const searchInput = document.querySelector("[data-search-input]") || document.querySelector("#main-site-search");
         const searchDropdown = document.querySelector("[data-search-dropdown]");
-        const searchRecommendationList = document.querySelector("[data-search-recommendation-list]");
         const searchHistoryList = document.querySelector("[data-search-history-list]");
         const searchResultsList = document.querySelector("[data-search-results-list]");
         const searchResultsSection = document.querySelector("[data-search-results-section]");
         const searchHistorySection = document.querySelector("[data-search-history-section]");
-        const searchRefineSection = document.querySelector("[data-search-refine-section]");
         const searchClearButton = document.querySelector("[data-search-clear]");
         const searchEmptyState = document.querySelector("[data-search-empty]");
         const searchPrimaryCta = document.querySelector(".home-search-hero__cta--primary");
-        const searchRefineChips = [...document.querySelectorAll(".search-refine-chip")];
         const searchField = document.querySelector(".home-search-hero__field");
 
-        const searchRecommendations = searchData.recommendations || [];
         const getSearchHistory = searchData.getSearchHistory || (() => []);
         const saveSearchHistory = searchData.saveSearchHistory || (() => {});
         const addSearchHistory = searchData.addSearchHistory || (() => {});
@@ -44,7 +40,7 @@
           document.body.classList.toggle("home-search-has-query", hasQuery && window.innerWidth > 760);
         };
 
-        const createSuggestionButton = ({ label, meta, badge, value, type = "search" }) => {
+        const createSuggestionButton = ({ label, meta, value, type = "search" }) => {
           const button = document.createElement("button");
           button.type = "button";
           button.className = "search-suggestion";
@@ -53,46 +49,30 @@
             <span class="search-suggestion__main">
               <span class="search-suggestion__icon" aria-hidden="true">${searchItemIcon(type)}</span>
               <span class="search-suggestion__text">
-                <span class="search-suggestion__label">${label}</span>
-                <span class="search-suggestion__meta">${meta}</span>
+                <span class="search-suggestion__label"></span>
+                <span class="search-suggestion__meta"></span>
               </span>
             </span>
-            <span class="search-suggestion__badge">${badge}</span>
           `;
+          // O termo pode vir de um link: entra como texto, nunca como código.
+          button.querySelector(".search-suggestion__label").textContent = label;
+          button.querySelector(".search-suggestion__meta").textContent = meta || "";
           return button;
-        };
-
-        const renderRecommendationChips = () => {
-          if (!searchRecommendationList) return;
-          searchRecommendationList.innerHTML = "";
-          searchRecommendations.forEach((item) => {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = "search-chip";
-            button.dataset.value = item;
-            button.innerHTML = `${searchItemIcon()}<span>${item}</span>`;
-            searchRecommendationList.appendChild(button);
-          });
         };
 
         const syncDropdownSections = (query = "") => {
           const cleanQuery = String(query || "").trim();
-          const hasRecommendations = !!searchRecommendationList?.children.length;
           const hasHistory = !!searchHistoryList?.children.length;
           const hasQuery = cleanQuery.length >= 2;
           const hasVisibleResults = !!searchResultsList?.children.length;
 
-          const recommendationSection = searchRecommendationList?.closest(".search-dropdown__section");
-          if (recommendationSection) {
-            recommendationSection.hidden = !hasRecommendations;
+          const categorySection = searchDropdown?.querySelector("[data-search-categories]");
+          if (categorySection) {
+            categorySection.hidden = hasQuery;
           }
 
           if (searchHistorySection) {
             searchHistorySection.hidden = !hasHistory || hasQuery;
-          }
-
-          if (searchRefineSection) {
-            searchRefineSection.hidden = !hasQuery;
           }
 
           if (searchResultsSection) {
@@ -121,12 +101,10 @@
           searchHistorySection.hidden = false;
           const visibleHistory = isMobileSearchViewport() ? history.slice(0, 2) : history;
           visibleHistory.forEach((item) => {
-            searchHistoryList.appendChild(createSuggestionButton({
-              label: item,
-              meta: "Pesquisa recente",
-              badge: "Histórico",
-              value: item,
-              type: "history"
+            searchHistoryList.appendChild(searchData.recentRow(item, () => {
+              renderSearchHistory();
+              syncDropdownSections(searchInput?.value);
+              searchInput?.focus();
             }));
           });
         };
@@ -215,7 +193,6 @@
           return [...searchDropdown.querySelectorAll(".search-suggestion:not([hidden])")];
         };
 
-        renderRecommendationChips();
         renderSearchHistory();
         renderSearchSuggestions("");
         syncDropdownSections("");
@@ -235,15 +212,17 @@
             }
 
             const query = searchInput.value.trim();
+            // Chegando os títulos publicados, a lista se refaz se a pessoa ainda estiver no campo.
+            if (query.length >= 2) searchData.loadTitles?.(() => { if (document.activeElement === searchInput) syncSearchDropdown(); });
             renderSearchHistory();
             renderSearchSuggestions(query);
             syncDropdownSections(query);
             syncSearchOverlayState(query);
 
             if (!query.length) {
-              const hasRecommendations = !!searchRecommendationList?.children.length;
+              const hasCategories = !!searchDropdown.querySelector("[data-search-categories]");
               const hasHistory = !!searchHistoryList?.children.length;
-              if (hasRecommendations || hasHistory) {
+              if (hasCategories || hasHistory) {
                 openSearchDropdown();
                 return;
               }
@@ -299,16 +278,6 @@
             if (!suggestion) return;
             goToSearchResults(suggestion.dataset.value || suggestion.textContent);
           }, { signal });
-
-          searchRefineChips.forEach((chip) => {
-            chip.addEventListener("click", () => {
-              const label = chip.textContent?.trim();
-              if (!label) return;
-              searchInput.value = label;
-              syncSearchDropdown();
-              goToSearchResults(label);
-            }, { signal });
-          });
 
           const closeSearchDropdownOnOutsidePointer = (event) => {
             if (!event.target.closest("[data-searchbox]")) {

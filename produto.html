@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kontrat | Produto</title>
+    <script src="assets/js/core/header-auth-surface-early.js?v=20261230-inicio-54"></script>
+    <script src="assets/js/core/text-size.js?v=20261225-letras-v1"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
+  <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
+  <script src="assets/js/core/ipad-safari-early-guard.js?v=20261223-conversa-v1"></script>
+
+  <link rel="stylesheet" href="assets/css/pages/produtos-foundation.css?v=20261230-inicio-168">
+  <link rel="stylesheet" href="assets/css/components/chat-dialog.css?v=20261230-cores-1">
+  <link rel="stylesheet" href="assets/css/components/cart.css?v=20261230-inicio-31">
+  <link rel="stylesheet" href="assets/css/components/delivery-address.css?v=20261230-inicio-49">
+  <link rel="stylesheet" href="assets/css/components/rental-box.css?v=20261230-cores-1">
+  <link rel="stylesheet" href="assets/css/components/overlays/test-payment-dialog.css?v=20261230-uma-versao-1">
+  <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261230-cores-2">
+ <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20261230-cores-2">
+  <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
+  <meta name="application-name" content="Kontrat">
+  <meta property="og:site_name" content="Kontrat">
+</head>
+<body data-page="produto" class="doke-app-shell-page app-shell-page internal-shell-page doke-flow has-global-header">
+  <section class="doke-document-preloader" data-doke-document-preloader aria-label="Carregando Kontrat" aria-hidden="false">
+    <div class="doke-document-preloader__mark">
+      <img class="doke-document-preloader__logo" src="assets/img/kontrat-logo-lockup.png" alt="Kontrat" decoding="async">
+    </div>
+  </section>
+
+  <div class="app-shell" data-shell-contract="app-shell">
+    <aside class="sidebar" data-shell-sidebar data-sidebar-contract="global-sidebar"></aside>
+    <div class="page products-page-frame">
+      <header class="app-header home-side-meta" data-app-header data-header-contract="app-header" data-header-variant="standard" data-header-family="standard" aria-label="Atalhos e contexto profissional">
+        <div class="app-header__inner" data-header-inner>
+          <div class="home-side-meta__group home-side-meta__group--primary app-header__group app-header__group--primary" data-header-slot="primary">
+            <button class="home-side-meta__tablet-menu" type="button" data-mobile-home-menu-open aria-label="Abrir menu lateral" aria-expanded="false" aria-haspopup="dialog">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h16"></path>
+                <path d="M4 12h16"></path>
+                <path d="M4 17h16"></path>
+              </svg>
+            </button>
+            <button class="home-side-meta__search" type="button" aria-label="Buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="5.75"></circle><path d="m16 16 4 4"></path></svg></button>
+            <button class="home-side-meta__location" type="button" aria-label="Alterar localização">
+              <span class="home-side-meta__location-dot" aria-hidden="true"></span>
+              <span class="home-side-meta__location-text" data-topbar-location-value data-location-fallback="Adicionar endereço">Adicionar endereço</span>
+              <span class="home-side-meta__caret" aria-hidden="true"></span>
+            </button>
+          </div>
+          <div class="home-side-meta__group home-side-meta__group--secondary app-header__group app-header__group--secondary" data-header-slot="actions">
+            <button class="home-side-meta__alert" type="button" aria-label="Novidades" data-header-nav="novidades.html"><svg viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"></path><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"></path></svg></button>
+            <button class="home-side-meta__alert" type="button" aria-label="Suporte" data-header-nav="ajuda.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"></path><path d="M21 16v2a4 4 0 0 1-4 4h-5"></path></svg></button>
+            <button class="home-side-meta__alert" type="button" aria-label="Notificações" data-header-nav="notificacoes.html"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"></path></svg></button>
+            <div class="home-side-meta__profile-wrap">
+              <button class="home-side-meta__profile" type="button" data-home-profile-menu-toggle aria-label="Abrir menu da conta" aria-expanded="false" aria-haspopup="true">
+                <span class="home-side-meta__avatar doke-avatar">K</span>
+                <span class="home-side-meta__identity"><strong>Entrar</strong><span>Conta</span></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page__content doke-page">
+        <div class="page__content-inner container app-shell-page__workspace app-shell-page__workspace--clean doke-page-shell doke-page-stack">
+          <section class="store" data-product-view>
+            <p class="store__status" data-view-status role="status"></p>
+            <div class="product-skeleton" data-view-skeleton>
+              <span class="sr-only">Carregando produto…</span>
+              <div class="product-skeleton__crumbs" aria-hidden="true"><span class="doke-skeleton-line store-skeleton__way"></span></div>
+              <div class="product-view" aria-hidden="true">
+                <div class="product-view__gallery"><span class="doke-skeleton-line store-skeleton__photo"></span></div>
+                <div class="product-view__info"><span class="doke-skeleton-line product-skeleton__title"></span><span class="doke-skeleton-line product-skeleton__price"></span><span class="doke-skeleton-line store-skeleton__way"></span><span class="doke-skeleton-line product-skeleton__button"></span><div class="product-skeleton__row"><span class="doke-skeleton-line product-skeleton__dot"></span><div class="product-skeleton__copy"><span class="doke-skeleton-line store-skeleton__way"></span><span class="doke-skeleton-line store-skeleton__name"></span></div></div><div class="product-skeleton__row"><span class="doke-skeleton-line product-skeleton__dot"></span><div class="product-skeleton__copy"><span class="doke-skeleton-line store-skeleton__way"></span><span class="doke-skeleton-line store-skeleton__name"></span></div></div><div class="product-skeleton__row"><span class="doke-skeleton-line product-skeleton__dot"></span><div class="product-skeleton__copy"><span class="doke-skeleton-line store-skeleton__way"></span><span class="doke-skeleton-line store-skeleton__name"></span></div></div></div>
+              </div>
+              <div class="product-view__about" aria-hidden="true"><span class="doke-skeleton-line store-skeleton__price"></span><span class="doke-skeleton-line product-skeleton__text"></span><span class="doke-skeleton-line product-skeleton__text"></span><span class="doke-skeleton-line store-skeleton__name"></span></div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+<script src="assets/js/core/runtime-config.js?v=20261230-uma-versao-1" defer></script>
+  <script src="assets/js/core/feature-flags.js?v=20261230-uma-versao-1" defer></script>
+  <script src="assets/js/core/rollout-guard.js?v=20261230-uma-versao-1" defer></script>
+
+  <script src="assets/js/core/navigation-registry.js?v=20261230-inicio-156" defer></script>
+  <script src="assets/js/core/navigation-lifecycle.js?v=20261228-inicio-v1" defer></script>
+  <script src="assets/js/core/app.js?v=20261230-inicio-170" defer></script>
+  <script src="assets/js/core/page-hydration.js?v=20261230-inicio-73" defer></script>
+  <script src="assets/js/components/operational-event-toast.js?v=20261230-inicio-171" defer></script>
+  <script src="assets/js/core/experience-runtime.js?v=20261228-inicio-v1" defer></script>
+  <script src="assets/js/core/stable-shell-router.js?v=20261230-inicio-120" defer></script>
+  <script src="assets/js/ui/mobile-drawer-standard.js?v=20261230-inicio-136" defer></script>
+  <script src="assets/js/ui/mobile-interaction-standard.js?v=20261230-uma-versao-1" defer></script>
+  <script src="assets/js/ui/mobile-overlay-system.js?v=20261230-uma-versao-1" defer></script>
+  <script src="assets/js/core/app-state.js?v=20260501-auth-session-v1" defer></script>
+  <script src="assets/js/state/state-contracts.js?v=20261230-uma-versao-1" defer></script>
+  <script src="assets/js/core/permissions.js?v=20260501-auth-session-v1" defer></script>
+  <script src="assets/js/core/error-text.js?v=20261230-erro-claro-1" defer></script>
+  <script src="assets/js/core/session.js?v=20261224-sessao-v1" defer></script>
+  <script src="assets/js/services/auth-service.js?v=20261230-inicio-54" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="assets/js/core/supabase-config.js?v=20261224-visto-v2" defer></script>
+  <script src="assets/js/ui/system-dialog.js?v=20261230-inicio-73" defer></script>
+  <script src="assets/js/components/cpf-dialog.js?v=20261230-cpf-1" defer></script>
+  <script src="assets/js/components/doke-lite-select.js?v=20261229-topo-1" defer></script>
+  <script src="assets/js/components/media-lightbox.js?v=20261230-texto-seguro-1" defer></script>
+  <script src="assets/js/components/profile-products.js?v=20261230-inicio-153" defer></script>
+  <script src="assets/js/components/store-card.js?v=20261230-inicio-158" defer></script>
+  <script src="assets/js/components/product-view.js?v=20261229-semana-v1" defer></script>
+  <script src="assets/js/components/payment/test-payment-dialog.js?v=20261230-cpf-3" defer></script>
+  <script src="assets/js/components/rental-calendar.js?v=20261230-uma-versao-1" defer></script>
+  <script src="assets/js/pages/profile/portfolio-composer.js?v=20261230-inicio-153" defer></script>
+  <script src="assets/js/components/review-dialog.js?v=20261230-inicio-168" defer></script>
+  <script defer src="assets/js/components/decline-reason-dialog.js?v=20261229-motivo-1"></script>
+  <script defer src="assets/js/components/live-reload.js?v=20261229-motivo-1"></script>
+  <script src="assets/js/components/submit-dialog.js?v=20261229-pedido-v4" defer></script>
+  <script src="assets/js/core/order-turn.js?v=20261229-aviso-3" defer></script>
+  <script src="assets/js/components/rental-box.js?v=20261230-inicio-151" defer></script>
+  <script src="assets/js/components/delivery-address.js?v=20261230-inicio-49" defer></script>
+  <script src="assets/js/components/cart.js?v=20261230-inicio-31" defer></script>
+  <script defer src="assets/js/components/load-failed.js?v=20261230-tentar-1"></script>
+  <script src="assets/js/components/comment-panel.js?v=20261230-respostas-2" defer></script>
+  <script src="assets/js/components/profile-questions.js?v=20261230-erro-claro-1" defer></script>
+  <script src="assets/js/components/chat-dialog.js?v=20261229-pedido-3" defer></script>
+  <script src="assets/js/components/device-share.js?v=20261230-lembrar-1" defer></script>
+  <script src="assets/js/pages/profile-reviews.js?v=20261230-inicio-60" defer></script>
+  <script src="assets/js/pages/produto.js?v=20261230-inicio-73" defer></script>
+  <script src="assets/js/services/profile-service.js?v=20261224-textos-v1" defer></script>
+  <script src="assets/js/core/notification-event.js?v=20261229-aviso-aluguel-1" defer></script>
+  <script src="assets/js/repositories/notifications-repository.js?v=20261229-aviso-venda-v2" defer></script>
+  <script src="assets/js/services/notification-service.js?v=20261230-textos-1" defer></script>
+  <script src="assets/js/core/dom.js?v=20261230-uma-versao-1" defer></script>
+  <script src="assets/js/core/events.js?v=20261230-uma-versao-1" defer></script>
+  <script src="assets/js/core/view-state.js?v=20261230-uma-versao-1" defer></script>
+  <script src="assets/js/core/page-bootstrap.js?v=20261230-copiar-1" defer></script>
+  <script src="assets/js/core/navigation-prefetch.js?v=20261228-inicio-v1" defer></script>
+  <script src="assets/js/components/mobile-app-shell.js?v=20261230-inicio-162" defer></script>
+  <script src="assets/js/core/ipad-safari-scroll-guard.js?v=20261223-conversa-v1" defer></script>
+  <script src="assets/js/core/document-preloader.js?v=20260712-global-document-boot-v1" defer></script>
+</body>
+</html>

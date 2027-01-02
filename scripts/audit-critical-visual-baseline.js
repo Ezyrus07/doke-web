@@ -47,7 +47,7 @@ if (manifest) {
     fail('Critical visual baseline must include exactly index, resultados and perfil.');
   }
 
-  const expectedPages = ['index.html', 'resultados.html', 'perfil.html'];
+  const expectedPages = ['inicio.html', 'resultados.html', 'perfil.html'];
   const actualPages = (manifest.pages || []).map((entry) => entry.path);
   for (const expected of expectedPages) {
     if (!actualPages.includes(expected)) fail(`Manifest missing critical page: ${expected}`);

@@ -4,7 +4,7 @@
   var Doke = window.Doke || (window.Doke = {});
   var DEFAULT_STALE_TIME = 60000;
   var CACHE_PREFIXES = ['profile:', 'profile-client:', 'profile-professional:', 'profile-owner:'];
-  var ROUTES = ['perfil.html', 'perfil-cliente.html', 'perfil-profissional.html', 'meu-perfil.html', 'index.html', 'resultados.html'];
+  var ROUTES = ['perfil.html', 'perfil-cliente.html', 'perfil-profissional.html', 'meu-perfil.html', 'inicio.html', 'resultados.html'];
 
   function currentUser() {
     if (Doke.session && typeof Doke.session.getCurrentUser === 'function') {
@@ -136,8 +136,17 @@
       var cacheKey = getCacheKey(profileId);
       var cache = Doke.experience && Doke.experience.cache;
 
+      // Quem desenha a tela é o load(). Numa tela recém-montada, o dado guardado ainda não
+      // foi desenhado nela: só está pronta quando a busca terminar.
+      var target = getBoundary();
+      var unrendered = !target || target.dataset.renderedProfile !== String(profileId);
+
       function fetcher() {
-        return Promise.resolve(config.load(profileId));
+        return Promise.resolve(config.load(profileId)).then(function (payload) {
+          var boundary = getBoundary();
+          if (boundary) boundary.dataset.renderedProfile = String(profileId);
+          return payload;
+        });
       }
 
       if (!cache || typeof cache.query !== 'function') {
@@ -156,8 +165,8 @@
       return cache.query({
         key: cacheKey,
         staleTime: Number(config.staleTime || DEFAULT_STALE_TIME),
-        keepPreviousData: true,
-        force: Boolean(options.force),
+        keepPreviousData: !unrendered,
+        force: Boolean(options.force) || unrendered,
         fetcher: fetcher
       }).then(function (result) {
         var payload = result && Object.prototype.hasOwnProperty.call(result, 'data') ? result.data : result;
@@ -288,6 +297,30 @@
 
     return api;
   }
+
+  // As áreas do perfil são âncoras (o CSS mostra a escolhida). Trocar de área não move a tela:
+  // o navegador pularia até a seção. E uma área mais curta encolheria a página e puxaria a tela,
+  // inclusive depois, quando o conteúdo termina de carregar: por isso a altura fica reservada antes.
+  var page = document.documentElement;
+  document.addEventListener('click', function (event) {
+    var link = event.target && event.target.closest && event.target.closest('a.profile-tabs__item[href^="#"]');
+    if (!link || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    var left = window.scrollX;
+    var top = window.scrollY;
+    page.style.minBlockSize = Math.ceil(top + window.innerHeight + 2) + 'px';
+    page.style.scrollBehavior = 'auto';
+    window.location.hash = link.getAttribute('href');
+    void page.offsetHeight;
+    // A área ainda estava escondida: o navegador só pularia até ela depois. Voltar para a mesma
+    // posição não conta como movimento; sair 1px e voltar é o que cancela o salto.
+    window.scrollTo(left, top + 1);
+    window.scrollTo(left, top);
+    // A folga só servia para sair 1px: sem ela, um salto atrasado não tem para onde ir.
+    page.style.minBlockSize = Math.ceil(top + window.innerHeight) + 'px';
+    page.style.scrollBehavior = '';
+  });
+  document.addEventListener('doke:stable-route-start', function () { page.style.minBlockSize = ''; });
 
   Doke.profileExperienceCore = Object.freeze({
     createSurface: createSurface,

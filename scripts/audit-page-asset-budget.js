@@ -8,7 +8,7 @@ const STRICT = process.argv.includes('--strict');
 
 const HTML_EXCLUDE_DIRS = new Set(['.git', 'node_modules', 'reports', 'test-results', 'archive']);
 const CRITICAL_PAGES = [
-  'index.html',
+  'inicio.html',
   'perfil.html',
   'pedidos.html',
   'mensagens.html',

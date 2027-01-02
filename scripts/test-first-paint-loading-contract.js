@@ -7,6 +7,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { createHash } = require('crypto');
 
 const ROOT = process.cwd();
 const CSS_ROOTS = ['assets/css'];
@@ -35,6 +36,74 @@ const CSS_ALLOWLIST = new Set([
   'assets/css/components/states/list-states.css'
 ]);
 
+// Exact, out-of-flow overlays and separately rendered skeleton card geometry.
+const PLACEHOLDER_GEOMETRY = [
+  {
+    file: 'assets/css/components/cards/ad-card.css',
+    selector: '.doke-ad-card.is-media-skeleton .doke-ad-card__media::before',
+    values: { position: 'absolute', inset: '0' }
+  },
+  {
+    file: 'assets/css/components/portfolio-post.css',
+    selector: '.doke-worker-card > .video-card__loading',
+    values: { position: 'absolute', inset: '0', 'inline-size': '100%', 'block-size': '100%' }
+  },
+  {
+    file: 'assets/css/components/cards/profile-service-owner-card.css',
+    selector: '.profile-service-card--skeleton :is(.profile-service-card__top, .profile-service-card__command)',
+    values: { 'min-block-size': 'var(--control-height-md)' }
+  },
+  ...[
+    ['', { 'min-block-size': '200px' }],
+    [' .doke-ad-card__footer > .doke-ad-card__cta', { 'inline-size': '92px' }],
+    [' .doke-ad-card__footer > .doke-ad-card__price', { 'inline-size': '72px', 'block-size': '18px', 'min-block-size': '0' }]
+  ].map(([suffix, values]) => ({
+    file: 'assets/css/components/cards/search-results-service-card-contract.css',
+    selector: '.search-results-body .results-layout[data-results-mode="services"] .results-grid > .doke-ad-card--search-result.is-skeleton' + suffix,
+    values
+  })),
+  {
+    file: 'assets/css/components/cards/search-results-service-card-contract.css',
+    selector: '.doke-ad-card--search-result.is-skeleton .doke-ad-card__category',
+    values: { display: 'none' }
+  }
+];
+
+// Moderation modifies an existing card and still requires contextual evidence.
+const CONTEXT_GEOMETRY = [
+  {
+    file: 'assets/css/components/cards/profile-service-owner-card.css',
+    selector: 'body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-card--owner.is-moderation-pending-review',
+    values: { position: 'relative', overflow: 'hidden' }
+  }
+];
+let contextProofCurrent;
+function hasCurrentContextProof() {
+  if (contextProofCurrent !== undefined) return contextProofCurrent;
+  try {
+    const proofText = fs.readFileSync(path.join(__dirname, 'fixtures/first-paint-context-proof.json'));
+    if (createHash('sha256').update(proofText).digest('hex') !== '747aee193bdb3849b422f6d449f76921ce5b9068d91285390c157e06049d021c') {
+      return (contextProofCurrent = false);
+    }
+    const proof = JSON.parse(proofText.toString('utf8'));
+    const inputs = Object.entries(proof.inputs);
+    contextProofCurrent = inputs.length > 0 && inputs.every(([file, hash]) =>
+      createHash('sha256').update(fs.readFileSync(path.join(ROOT, file))).digest('hex') === hash);
+  } catch {
+    contextProofCurrent = false;
+  }
+  return contextProofCurrent;
+}
+
+function isProvenContextDeclaration(file, selector, body, prop) {
+  const matchesRule = (entry) => entry.file === file && entry.selector === selector;
+  const provenContext = CONTEXT_GEOMETRY.find(matchesRule);
+  const context = PLACEHOLDER_GEOMETRY.find(matchesRule) || (provenContext && hasCurrentContextProof() ? provenContext : null);
+  if (!context || !Object.hasOwn(context.values, prop)) return false;
+  const values = [...body.matchAll(new RegExp(`(?:^|;)\\s*${prop}\\s*:\\s*([^;]+)`, 'gi'))];
+  return values.length > 0 && values.every((match) => match[1].trim() === context.values[prop]);
+}
+
 function walk(dir, predicate, out = []) {
   const full = path.join(ROOT, dir);
   if (!fs.existsSync(full)) return out;
@@ -59,19 +128,21 @@ function findCssViolations() {
   const files = CSS_ROOTS.flatMap((root) => walk(root, (file) => file.endsWith('.css')));
 
   for (const file of files) {
-    const text = stripComments(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+    const text = stripComments(fs.readFileSync(path.join(ROOT, file), 'utf8'))
+      .replace(/@(?:import|charset|namespace|layer)\b[^;{}]*;/gi, '');
     const ruleRe = /([^{}]+)\{([^{}]*)\}/g;
     let match;
     while ((match = ruleRe.exec(text))) {
       const selector = match[1].trim().replace(/\s+/g, ' ');
       const body = match[2];
-      if (!STATE_RE.test(selector)) continue;
+      const positiveSelector = selector.replace(/:not\([^()]*\)/g, '');
+      if (!STATE_RE.test(positiveSelector)) continue;
       if (!CARD_SELECTORS.some((token) => selector.includes(token))) continue;
       if (CSS_ALLOWLIST.has(file)) continue;
 
       const props = GEOMETRY_PROPS.filter((prop) => {
         const re = new RegExp(`(?:^|;)\\s*${prop.replace(/-/g, '\\-')}\\s*:`, 'i');
-        return re.test(body);
+        return re.test(body) && !isProvenContextDeclaration(file, selector, body, prop);
       });
 
       if (props.length) {

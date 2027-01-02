@@ -3,23 +3,28 @@
 <head>
  <meta charset="UTF-8">
  <meta name="viewport" content="width=device-width, initial-scale=1.0">
- <title>Doke | Comunidade</title>
+ <title>Kontrat | Comunidade</title>
 <script src="assets/js/features/community/community-reload-state-early.js?v=20260711-reload-only-v1"></script>
-   <script src="assets/js/core/header-auth-surface-early.js?v=20260623-profile-mount-v1"></script>
+   <script src="assets/js/core/header-auth-surface-early.js?v=20261230-inicio-54"></script>
+   <script src="assets/js/core/text-size.js?v=20261225-letras-v1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
  <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
-  <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1">
-  <link rel="stylesheet" href="assets/css/pages/comunidade-interna-foundation.css?v=20260716-navigation-guard-v1">
+  <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261230-cores-2">
+  <link rel="stylesheet" href="assets/css/pages/comunidade-interna-foundation.css?v=20261230-inicio-136">
 <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
-  <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
-  <script src="assets/js/ui/system-dialog.js?v=20260713-v2" defer></script>
+  <script src="assets/js/core/ipad-safari-early-guard.js?v=20261223-conversa-v1"></script>
+  <script src="assets/js/ui/system-dialog.js?v=20261230-inicio-73" defer></script>
+  <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
+  <meta name="application-name" content="Kontrat">
+  <meta property="og:site_name" content="Kontrat">
+  <link rel="stylesheet" href="assets/css/components/publication-link.css?v=20261230-cartao-1">
 </head>
 <body data-page="comunidade-interna" data-page-key="comunidade-interna" data-data-ready="community-room" data-data-state="loading" class="doke-app-shell-page app-shell-page internal-shell-page community-room-page community-room-shell-page messages-page-shell doke-flow doke-message-flow has-global-header">
- <section class="doke-document-preloader" data-community-room-document-preloader aria-label="Carregando Doke" aria-hidden="false" data-doke-document-preloader>
+ <section class="doke-document-preloader" data-community-room-document-preloader aria-label="Carregando Kontrat" aria-hidden="false" data-doke-document-preloader>
  <div class="doke-document-preloader__mark">
-  <img class="doke-document-preloader__logo" src="assets/img/doke-logo-lockup.png" alt="Doke" decoding="async">
+  <img class="doke-document-preloader__logo" src="assets/img/kontrat-logo-lockup.png" alt="Kontrat" decoding="async">
  </div>
 </section>
 <div class="app-shell" data-shell-contract="app-shell">
@@ -46,14 +51,14 @@
      <div class="home-side-meta__group home-side-meta__group--secondary app-header__group app-header__group--secondary" data-header-slot="actions">
       <div class="home-side-meta__profile-wrap">
        <button class="home-side-meta__profile" type="button" data-home-profile-menu-toggle aria-label="Abrir menu da conta" aria-expanded="false" aria-haspopup="true">
-        <span class="home-side-meta__avatar doke-avatar">DK</span>
+        <span class="home-side-meta__avatar doke-avatar">K</span>
         <span class="home-side-meta__identity"><strong>Entrar</strong><span>Conta</span></span>
        </button>
        <div class="profile-dropdown profile-dropdown--home profile-dropdown--home-main doke-popover doke-menu" data-home-profile-menu hidden>
-        <div class="profile-dropdown__header doke-popover">Conta Doke</div>
+        <div class="profile-dropdown__header doke-popover">Conta Kontrat</div>
         <div class="profile-dropdown__body doke-popover">
          <a class="profile-dropdown__item doke-popover" href="meu-perfil.html">
-          <span class="profile-dropdown__icon doke-popover" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 19c1.2-3.2 3.7-4.8 7-4.8s5.8 1.6 7 4.8"></path></svg></span>
+          <span class="profile-dropdown__icon doke-popover" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"></circle><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path></svg></span>
           <span>Perfil</span>
          </a>
         </div>
@@ -81,10 +86,26 @@
     <div class="page__content-inner container app-shell-page__workspace app-shell-page__workspace--clean community-room-shell messages-shell-content shell-home__workspace shell-home__workspace--clean doke-page-shell doke-page-stack">
      <section class="community-room-access-pending doke-state-region--pending" data-community-room-pending role="status" aria-live="polite">
       <div class="community-room-access-pending__surface">
-       <span class="doke-loading-spinner doke-loading-spinner--sm" aria-hidden="true"></span>
+       <span class="community-room-access-pending__placeholder doke-page-hydration-skeleton__block" aria-hidden="true"></span>
        <div class="community-room-access-pending__copy">
         <strong data-community-room-pending-title>Validando acesso à comunidade</strong>
         <span data-community-room-pending-message>Confirmando sua sessão e participação nesta comunidade.</span>
+       </div>
+      </div>
+      <div class="community-room-preparation doke-page-hydration-skeleton" data-community-room-preparation aria-hidden="true" hidden>
+       <div class="community-room-preparation__channels doke-page-hydration-skeleton__surface">
+        <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span>
+        <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__field"></span>
+        <div class="community-room-preparation__row"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__field"></span><div class="community-room-preparation__copy"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span></div></div>
+        <div class="community-room-preparation__row"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__field"></span><div class="community-room-preparation__copy"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span></div></div>
+        <div class="community-room-preparation__row"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__field"></span><div class="community-room-preparation__copy"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span></div></div>
+        <div class="community-room-preparation__row"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__field"></span><div class="community-room-preparation__copy"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span></div></div>
+        <div class="community-room-preparation__row"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__field"></span><div class="community-room-preparation__copy"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span></div></div>
+       </div>
+       <div class="community-room-preparation__thread doke-page-hydration-skeleton__surface">
+        <div class="community-room-preparation__header"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span></div>
+        <div class="community-room-preparation__messages"><div class="community-room-preparation__bubble"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span></div><div class="community-room-preparation__bubble"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span></div><div class="community-room-preparation__bubble"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span></div></div>
+        <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__field"></span>
        </div>
       </div>
      </section>
@@ -99,7 +120,7 @@
         <span class="community-room-sidebar__eyebrow">Comunidade</span>
        </header>
        <div class="community-room-sidebar__tools messages-sidebar-tools" aria-label="Buscar e filtrar canais">
-        <form class="community-room-search messages-sidebar-search messages-sidebar-search--modern doke-search-field" data-community-search-form autocomplete="off" role="search">
+        <form class="community-room-search messages-sidebar-search messages-sidebar-search--modern doke-search-field workspace-search" data-community-search-form autocomplete="off" role="search">
          <button class="community-room-search__icon messages-sidebar-search__icon doke-search-field__icon doke-icon-btn doke-icon-btn--flat" type="submit" data-action-state="idle" data-action-loading-label="Pesquisando" aria-busy="false" aria-label="Pesquisar">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="5.75"></circle><path d="m16 16 4 4"></path></svg>
          </button>
@@ -121,7 +142,7 @@
          <label><span>Autor</span><input class="doke-input" type="search" data-community-message-author-filter placeholder="Nome do autor"></label>
          <label><span>Período</span><select class="doke-select" data-community-message-period-filter><option value="all">Todo período</option><option value="today">Hoje</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option></select></label>
          <label class="community-message-search-filters__check"><input class="doke-checkbox" type="checkbox" data-community-message-attachment-filter><span>Somente com anexo</span></label>
-         <button class="doke-btn doke-btn--ghost" type="button" data-community-message-filter-clear>Limpar filtros de mensagem</button>
+         <button class="doke-btn doke-btn--tonal" type="button" data-community-message-filter-clear>Limpar filtros de mensagem</button>
         </div>
        </div>
 
@@ -131,7 +152,7 @@
        <section class="community-room-empty doke-empty-state doke-empty-state--compact doke-card doke-message-card" data-community-empty hidden>
         <span>Sem resultado</span>
         <strong>Nenhum resultado encontrado.</strong>
-        <button class="doke-btn doke-btn--ghost" type="button" data-community-reset-search>Limpar busca</button>
+        <button class="doke-btn doke-btn--tonal" type="button" data-community-reset-search>Limpar busca</button>
        </section>
 
        </div>
@@ -162,8 +183,8 @@
          </button>
         </div>
         <div class="community-room-actions-menu doke-action-menu" data-community-actions-menu role="menu" aria-label="Mais ações da comunidade" hidden>
-         <button class="doke-btn doke-btn--ghost" type="button" data-community-panel-open="members" role="menuitem">Membros</button>
-         <button class="doke-btn doke-btn--ghost" type="button" data-community-panel-open="events" role="menuitem">Eventos</button>
+         <button class="doke-btn doke-btn--tonal" type="button" data-community-panel-open="members" role="menuitem">Membros</button>
+         <button class="doke-btn doke-btn--tonal" type="button" data-community-panel-open="events" role="menuitem">Eventos</button>
          <button class="doke-btn doke-btn--ghost" type="button" data-community-settings-open role="menuitem">Configurações</button>
         </div>
        </header>
@@ -185,13 +206,16 @@
          <img class="community-room-attachment-draft__preview messages-image-draft__preview doke-composer-draft__image" data-community-attachment-preview-image src="" alt="Preview da imagem anexada">
          <div class="community-room-attachment-draft__meta messages-image-draft__meta doke-composer-draft__meta">
           <strong data-community-attachment-title>Imagem pronta para envio</strong>
-          <span data-community-attachment-meta>Preview do anexo</span>
+          <span data-community-attachment-meta>Anexo</span>
          </div>
          <button class="community-room-attachment-draft__cancel messages-image-draft__cancel doke-composer-draft__cancel doke-btn doke-btn--ghost doke-btn--sm" type="button" data-community-attachment-cancel>Cancelar</button>
         </div>
-        <div class="community-composer-reply" data-community-reply-preview hidden>
-         <div><span>Respondendo a</span><strong data-community-reply-author>Mensagem</strong><p data-community-reply-text></p></div>
-         <button class="doke-icon-btn doke-icon-btn--flat" type="button" data-community-reply-cancel aria-label="Cancelar resposta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg></button>
+        <div class="doke-reply-bar" data-community-reply-preview hidden>
+         <div class="doke-reply-bar__content">
+          <strong class="doke-reply-bar__title" data-community-reply-author>Respondendo</strong>
+          <p class="doke-reply-bar__text" data-community-reply-text></p>
+         </div>
+         <button class="doke-reply-bar__close doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-community-reply-cancel aria-label="Cancelar resposta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg></button>
         </div>
         <div class="community-room-composer__tools messages-composer__tools doke-chat-composer__tools">
          <label class="community-room-composer__tool messages-composer__tool doke-chat-composer__tool doke-icon-btn doke-icon-btn--flat" data-community-attach aria-label="Anexar arquivo">
@@ -203,9 +227,9 @@
          </button>
         </div>
         <div class="community-room-composer__field messages-composer__field doke-chat-composer__field">
-         <textarea rows="1" aria-label="Mensagem" placeholder="Digite sua mensagem..." data-community-composer-input class="doke-chat-composer__input doke-textarea"></textarea>
+         <textarea rows="1" aria-label="Mensagem" placeholder="Mensagem..." data-community-composer-input class="doke-chat-composer__input doke-textarea"></textarea>
          <div class="community-mention-picker doke-popover" data-community-mention-picker hidden role="listbox" aria-label="Sugestões de menção"></div>
-         <button class="community-room-composer__emoji messages-composer__emoji-inside doke-chat-composer__emoji doke-icon-btn doke-icon-btn--flat" type="button" data-community-emoji aria-label="Adicionar emoji">
+         <button class="community-room-composer__emoji messages-composer__emoji-inside doke-chat-composer__emoji doke-icon-btn doke-icon-btn--flat" type="button" data-community-emoji aria-label="Adicionar emoji" disabled title="O seletor de emojis da sala ainda não está disponível.">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M9 10h.01"></path><path d="M15 10h.01"></path><path d="M8.5 14.2c1 1.2 2.3 1.8 3.5 1.8s2.5-.6 3.5-1.8"></path></svg>
          </button>
         </div>
@@ -232,7 +256,7 @@
         <div class="community-settings-nav__section settings-sidebar__section">
          <p class="community-settings-nav__label settings-sidebar__label">Comunidade</p>
          <button class="community-settings-nav__item settings-sidebar__item doke-btn is-active" type="button" data-community-settings-tab="manage" data-community-settings-label="Editar comunidade" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10.5-10.5-4-4L4 16v4Z"></path><path d="m12.8 7.2 4 4"></path></svg><span>Editar comunidade</span></button>
-         <button class="community-settings-nav__item settings-sidebar__item doke-btn" type="button" data-community-settings-tab="members" data-community-settings-label="Membros" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="9" r="3"></circle><circle cx="16.5" cy="8.5" r="2.5"></circle><path d="M3.5 18c.9-2.6 2.7-4 5-4s4.1 1.4 5 4"></path><path d="M13 17.5c.7-1.9 2-2.9 3.8-2.9 1.7 0 3 .9 3.7 2.9"></path></svg><span>Membros</span></button>
+         <button class="community-settings-nav__item settings-sidebar__item doke-btn" type="button" data-community-settings-tab="members" data-community-settings-label="Membros" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4"></circle><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M22 21v-2a4 4 0 0 0-3-3.9"></path><path d="M16 3.1a4 4 0 0 1 0 7.8"></path></svg><span>Membros</span></button>
          <button class="community-settings-nav__item settings-sidebar__item doke-btn" type="button" data-community-settings-tab="requests" data-community-settings-label="Solicitações de entrada" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z"></path><path d="M8 8h8"></path><path d="M8 12h5"></path><path d="m15 16 1.5 1.5L19 15"></path></svg><span>Solicitações</span></button>
          <button class="community-settings-nav__item settings-sidebar__item doke-btn" type="button" data-community-settings-tab="roles" data-community-settings-label="Cargos e permissões" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8 18 6v5.2c0 3.7-2.4 6.9-6 8.1-3.6-1.2-6-4.4-6-8.1V6l6-2.2Z"></path><path d="m9.7 11.9 1.6 1.6 3.4-3.8"></path></svg><span>Cargos e permissões</span></button>
          <button class="community-settings-nav__item settings-sidebar__item doke-btn" type="button" data-community-settings-tab="channels" data-community-settings-label="Canais" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"></path><path d="M4 12h16"></path><path d="M4 17h16"></path></svg><span>Canais</span></button>
@@ -313,7 +337,7 @@
         <div class="community-room-panel__body doke-aux-panel__body">
          <label class="community-room-panel__search"><span>Buscar membro</span><input class="doke-input" type="search" placeholder="Buscar membro..." data-community-member-search></label>
          <div class="community-room-member-tools">
-          <button class="doke-btn doke-btn--secondary" type="button" data-community-member-add-toggle aria-expanded="false" aria-controls="community-member-candidates">Adicionar membro</button>
+          <button class="doke-btn doke-btn--tonal" type="button" data-community-member-add-toggle aria-expanded="false" aria-controls="community-member-candidates">Adicionar membro</button>
          </div>
          <p class="community-room-panel__feedback" data-community-member-feedback role="status" aria-live="polite" hidden></p>
          <div id="community-member-candidates" class="community-room-member-candidates" data-community-member-candidates hidden></div>
@@ -351,9 +375,9 @@
            <div class="community-room-cover-field community-settings-field--full doke-settings-section">
             <span>Capa da comunidade</span>
             <div class="community-room-cover-upload">
-             <button class="doke-btn doke-btn--ghost community-room-cover-upload__button" type="button" data-community-cover-pick>Escolher capa</button>
+             <button class="doke-btn doke-btn--tonal community-room-cover-upload__button" type="button" data-community-cover-pick>Escolher capa</button>
              <span class="community-room-cover-upload__name" data-community-cover-name>Nenhuma imagem selecionada</span>
-             <input class="community-room-cover-upload__input" type="file" accept="image/*" data-community-manage-cover>
+             <input class="community-room-cover-upload__input" type="file" accept="image/*" aria-label="Capa da comunidade" data-community-manage-cover>
             </div>
             <strong class="community-room-cover-preview" data-community-cover-preview>Sem capa selecionada</strong>
            </div>
@@ -366,7 +390,7 @@
            <p>Controle quem encontra a comunidade, como novos membros entram e quais referências públicas serão exibidas.</p>
           </div>
           <div class="community-settings-form-grid">
-           <label class="community-settings-field"><span>Tags</span><input class="doke-input" type="text" data-community-manage-tags maxlength="120" placeholder="Ex.: tecnologia, negócios, Salvador"></label>
+           <label class="community-settings-field"><span>Palavras-chave</span><input class="doke-input" type="text" data-community-manage-tags maxlength="120" placeholder="Ex.: tecnologia, negócios, Salvador"></label>
            <label class="community-settings-field"><span>Privacidade</span><select class="doke-input doke-select community-room-select" data-community-manage-type><option value="public">Pública</option><option value="private">Privada</option><option value="invite">Somente convite</option><option value="hidden">Oculta</option></select></label>
            <label class="community-settings-field"><span>Entrada</span><select class="doke-input doke-select community-room-select" data-community-manage-entry-mode><option value="auto">Automática quando permitido</option><option value="approval">Exigir aprovação</option></select></label>
            <label class="community-settings-field"><span>Links</span><textarea class="doke-textarea" rows="3" data-community-manage-links placeholder="Um link por linha"></textarea></label>
@@ -385,7 +409,7 @@
             <label class="community-room-checkline"><input class="doke-checkbox" type="checkbox" data-community-manage-require-rules><span><strong>Exigir aceite das regras</strong><small>Bloqueia mensagens até o membro aceitar.</small></span></label>
             <label><span>Canal inicial</span><select class="doke-input doke-select" data-community-manage-default-channel><option value="">Primeiro canal disponível</option></select></label>
             <label><span>Mensagem de boas-vindas</span><textarea class="doke-textarea" rows="3" data-community-manage-welcome-message placeholder="Mensagem exibida para novos membros"></textarea></label>
-            <label><span>Checklist do novo membro</span><textarea class="doke-textarea" rows="4" data-community-manage-checklist placeholder="Uma tarefa por linha"></textarea></label>
+            <label><span>Primeiras tarefas do novo membro</span><textarea class="doke-textarea" rows="4" data-community-manage-checklist placeholder="Uma tarefa por linha"></textarea></label>
             <label><span>Onboarding direcionado</span><select class="doke-input doke-select" data-community-manage-onboarding-audience><option value="all">Todos</option><option value="client">Clientes</option><option value="professional">Profissionais</option></select></label>
            </fieldset>
           </div>
@@ -397,7 +421,7 @@
            <p>Escolha a identidade visual e confira como o card será apresentado antes de salvar.</p>
           </div>
           <div class="community-settings-form-grid">
-           <fieldset class="community-room-theme-field community-settings-field--full doke-settings-section"><legend>Cor/tema</legend><input class="doke-input" type="color" data-community-manage-color value="#168f7d"><div class="community-room-theme-presets" aria-label="Temas rápidos"><button class="doke-btn doke-btn--ghost" type="button" data-community-theme-color="#168f7d">Verde</button><button class="doke-btn doke-btn--ghost" type="button" data-community-theme-color="#2167ae">Azul</button><button class="doke-btn doke-btn--ghost" type="button" data-community-theme-color="#7c3aed">Roxo</button><button class="doke-btn doke-btn--ghost" type="button" data-community-theme-color="#f97316">Laranja</button></div></fieldset>
+           <fieldset class="community-room-theme-field community-settings-field--full doke-settings-section"><legend>Cor/tema</legend><input class="doke-input" type="color" aria-label="Cor da comunidade" data-community-manage-color value="#168f7d"><div class="community-room-theme-presets" aria-label="Temas rápidos"><button class="doke-btn doke-btn--ghost" type="button" data-community-theme-color="#168f7d">Verde</button><button class="doke-btn doke-btn--ghost" type="button" data-community-theme-color="#2167ae">Azul</button><button class="doke-btn doke-btn--ghost" type="button" data-community-theme-color="#7c3aed">Roxo</button><button class="doke-btn doke-btn--ghost" type="button" data-community-theme-color="#f97316">Laranja</button></div></fieldset>
            <section class="community-room-profile-preview community-settings-field--full doke-settings-section" data-community-profile-preview aria-label="Prévia pública da comunidade">
             <span class="community-room-panel-kicker">Prévia do card público</span>
             <article class="community-room-profile-preview__card"><span class="community-room-profile-preview__icon" data-community-profile-preview-icon>D</span><div><strong data-community-profile-preview-name>Comunidade</strong><p data-community-profile-preview-description>Descrição da comunidade</p><small data-community-profile-preview-meta>Pública</small></div></article>
@@ -532,7 +556,7 @@
           <button class="community-security-tab doke-segment-button" type="button" role="tab" aria-selected="false" data-community-security-tab="bans">Banidos</button>
           <button class="community-security-tab doke-segment-button" type="button" role="tab" aria-selected="false" data-community-security-tab="violations">Violações</button>
          </div>
-         <section class="community-security-section is-active" data-community-security-panel="discipline"><div class="community-security-section__heading"><div><h3>Punições ativas</h3><p>Silenciamentos e restrições globais ou por canal.</p></div><button class="doke-btn doke-btn--secondary doke-btn--sm" type="button" data-community-security-cleanup>Limpar expiradas</button></div><div class="community-security-list doke-empty-state-host" data-community-security-discipline></div></section>
+         <section class="community-security-section is-active" data-community-security-panel="discipline"><div class="community-security-section__heading"><div><h3>Punições ativas</h3><p>Silenciamentos e restrições globais ou por canal.</p></div><button class="doke-btn doke-btn--tonal doke-btn--sm" type="button" data-community-security-cleanup>Limpar expiradas</button></div><div class="community-security-list doke-empty-state-host" data-community-security-discipline></div></section>
          <section class="community-security-section" data-community-security-panel="bans" hidden><div class="community-security-section__heading"><div><h3>Banidos</h3><p>Contas impedidas de entrar na comunidade.</p></div></div><div class="community-security-list doke-empty-state-host" data-community-security-bans></div></section>
          <section class="community-security-section" data-community-security-panel="violations" hidden><div class="community-security-section__heading"><div><h3>Violações recentes</h3><p>Ocorrências de antispam e segurança.</p></div></div><div class="community-security-list doke-empty-state-host" data-community-security-violations></div></section>
         </section>
@@ -578,11 +602,11 @@
     </div>
    </main>
    <nav class="bottom-nav" aria-label="Navegação principal mobile">
-    <a class="bottom-nav__item bottom-nav__item--home" href="index.html"><span class="bottom-nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5.5 9.5V20h13V9.5"></path></svg></span><span>Início</span></a>
-    <a class="bottom-nav__item bottom-nav__item--orders" href="pedidos.html"><span class="bottom-nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 5.5h10"></path><path d="M7 9.5h10"></path><path d="M7 13.5h6"></path><path d="M5 4h14v16H5z"></path></svg></span><span>Pedidos</span></a>
-    <a class="bottom-nav__item bottom-nav__item--messages" href="mensagens.html"><span class="bottom-nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16v10H8l-4 4V6z"></path><path d="M8 10h8"></path><path d="M8 13h5"></path></svg></span><span>Mensagens</span></a>
-    <a class="bottom-nav__item bottom-nav__item--communities is-active" href="comunidade.html"><span class="bottom-nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="10" r="2.5"></circle><circle cx="16" cy="9" r="2.5"></circle><path d="M3.5 18c.8-2.4 2.8-3.8 5.5-3.8S13.7 15.6 14.5 18"></path><path d="M12.5 18c.6-1.9 2.1-3.1 4.3-3.1 2 0 3.6 1.1 4.2 3.1"></path></svg></span><span>Comun.</span></a>
-    <a class="bottom-nav__item bottom-nav__item--profile" href="meu-perfil.html"><span class="bottom-nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 19c1.2-3.2 3.7-4.8 7-4.8s5.8 1.6 7 4.8"></path></svg></span><span>Perfil</span></a>
+    <a class="bottom-nav__item bottom-nav__item--home" href="inicio.html"><span class="bottom-nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path></svg></span><span>Início</span></a>
+    <a class="bottom-nav__item bottom-nav__item--orders" href="pedidos.html"><span class="bottom-nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg></span><span>Pedidos</span></a>
+    <a class="bottom-nav__item bottom-nav__item--messages" href="mensagens.html"><span class="bottom-nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"></path><path d="M8 12h.01"></path><path d="M12 12h.01"></path><path d="M16 12h.01"></path></svg></span><span>Mensagens</span></a>
+    <a class="bottom-nav__item bottom-nav__item--communities is-active" href="comunidade.html"><span class="bottom-nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"></circle><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M22 21v-2a4 4 0 0 0-3-3.9"></path><path d="M16 3.1a4 4 0 0 1 0 7.8"></path></svg></span><span>Comun.</span></a>
+    <a class="bottom-nav__item bottom-nav__item--profile" href="meu-perfil.html"><span class="bottom-nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"></circle><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path></svg></span><span>Perfil</span></a>
    </nav>
   </div>
  </div>
@@ -608,7 +632,7 @@
      <ol class="community-welcome-modal__list" data-community-welcome-rules></ol>
     </section>
     <section class="community-welcome-modal__section" data-community-welcome-checklist-section>
-     <div class="community-welcome-modal__section-heading"><span aria-hidden="true">02</span><h3>Checklist inicial</h3></div>
+     <div class="community-welcome-modal__section-heading"><span aria-hidden="true">02</span><h3>Primeiras tarefas</h3></div>
      <ul class="community-welcome-modal__list" data-community-welcome-checklist></ul>
     </section>
     <label class="community-room-checkline community-welcome-modal__accept" data-community-rules-accept-row>
@@ -624,35 +648,46 @@
  </div>
 
 
- <script src="assets/js/core/runtime-config.js?v=20260531-stable-smooth-v1" defer></script>
- <script src="assets/js/core/feature-flags.js?v=20260512-cycle77-script-load-v1" defer></script>
- <script src="assets/js/core/rollout-guard.js?v=20260512-cycle77-script-load-v1" defer></script>
+ <script src="assets/js/core/runtime-config.js?v=20261230-uma-versao-1" defer></script>
+ <script src="assets/js/core/feature-flags.js?v=20261230-uma-versao-1" defer></script>
+ <script src="assets/js/core/rollout-guard.js?v=20261230-uma-versao-1" defer></script>
 
- <script src="assets/js/core/navigation-registry.js?v=20260701-navigation-registry-v1" defer></script>
- <script src="assets/js/core/app.js?v=20260719-notification-live-sync-v1" defer></script>
- <script src="assets/js/components/operational-event-toast.js?v=20260702-sidebar-quick-alert-flow-v1" defer></script>
- <script src="assets/js/core/page-hydration.js?v=20260628-stable-transition-v5" defer></script>
- <script src="assets/js/core/stable-shell-router.js?v=20260721-profile-atomic-route-v1" defer></script>
-<script src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture" defer></script>
+ <script src="assets/js/core/navigation-registry.js?v=20261230-inicio-156" defer></script>
+ <script src="assets/js/core/app.js?v=20261230-inicio-170" defer></script>
+ <script src="assets/js/components/support-tickets.js?v=20261230-erro-claro-1" defer></script>
+ <script src="assets/js/components/operational-event-toast.js?v=20261230-inicio-171" defer></script>
+ <script src="assets/js/core/page-hydration.js?v=20261230-inicio-73" defer></script>
+ <script src="assets/js/core/stable-shell-router.js?v=20261230-inicio-120" defer></script>
+<script src="assets/js/ui/responsive-interaction-guard.js?v=20261230-inicio-156" defer></script>
  <script src="assets/js/ui/mobile-drawer.js" defer></script>
- <script src="assets/js/ui/mobile-drawer-standard.js?v=20260701-drawer-detail-contract-v1" defer></script>
- <script src="assets/js/ui/mobile-interaction-standard.js?v=20260428-v1" defer></script>
- <script src="assets/js/ui/mobile-overlay-system.js?v=20260428-v1" defer></script>
- <script src="assets/js/components/mobile-app-shell.js?v=20260701-navigation-registry-v1" defer></script>
+ <script src="assets/js/ui/mobile-drawer-standard.js?v=20261230-inicio-136" defer></script>
+ <script src="assets/js/ui/mobile-interaction-standard.js?v=20261230-uma-versao-1" defer></script>
+ <script src="assets/js/ui/mobile-overlay-system.js?v=20261230-uma-versao-1" defer></script>
+ <script src="assets/js/components/mobile-app-shell.js?v=20261230-inicio-162" defer></script>
  <script src="assets/js/core/app-state.js?v=20260501-auth-session-v1" defer></script>
-  <script src="assets/js/core/session.js?v=20260501-auth-session-v1" defer></script>
- <script src="assets/js/services/auth-service.js?v=20260622-auth-surface-ready-v1" defer></script>
-<script src="assets/js/services/community-service.js?v=20260512-cycle77-script-load-v1" defer></script>
- <script src="assets/js/repositories/notifications-repository.js?v=20260711-notification-dismiss-v2" defer></script>
- <script src="assets/js/services/notification-service.js?v=20260711-community-notifications-v1" defer></script>
- <script src="assets/js/state/state-contracts.js?v=20260512-cycle131-state-contracts" defer></script>
- <script src="assets/js/components/media-lightbox.js?v=20260425-shared-media-lightbox-v1" defer></script>
- <script src="assets/js/features/community/community-domain.js?v=20260711-session-authority-v1" defer></script>
+  <script src="assets/js/core/error-text.js?v=20261230-erro-claro-1" defer></script>
+  <script src="assets/js/core/session.js?v=20261224-sessao-v1" defer></script>
+  <script src="assets/js/core/account-storage.js?v=20260804-ux-priv-001-v1" defer></script>
+  <script src="assets/js/core/notification-delivery.js?v=20260809-ux-notif-007-v1" defer></script>
+  <script src="assets/js/core/notification-center.js?v=20261212-conversation-menu-v1" defer></script>
+ <script src="assets/js/services/auth-service.js?v=20261230-inicio-54" defer></script>
+  <script defer src="assets/js/core/page-bootstrap.js?v=20261230-copiar-1"></script>
+<script src="assets/js/services/community-service.js?v=20261230-uma-versao-1" defer></script>
+ <script src="assets/js/core/notification-event.js?v=20261229-aviso-aluguel-1" defer></script>
+ <script src="assets/js/repositories/notifications-repository.js?v=20261229-aviso-venda-v2" defer></script>
+ <script src="assets/js/services/notification-service.js?v=20261230-textos-1" defer></script>
+ <script src="assets/js/state/state-contracts.js?v=20261230-uma-versao-1" defer></script>
+ <script src="assets/js/components/media-lightbox.js?v=20261230-texto-seguro-1" defer></script>
+ <script src="assets/js/features/community/community-domain.js?v=20261214-marca-v2" defer></script>
  <script src="assets/js/features/community/community-transition.js?v=20260711-shell-atomic-reveal-v1" defer></script>
-  <script src="assets/js/components/message-author.js?v=20260711-message-author-v1" defer></script>
-<script src="assets/js/pages/comunidade-interna.js?v=20260713-calendar-dialog-v1" defer></script>
-  <script src="assets/js/core/ipad-safari-scroll-guard.js?v=20260602-v1" defer></script>
- <script src="assets/js/features/in-app-notifications.js?v=20260719-single-blue-counter-v1" defer></script>
+  <script src="assets/js/components/message-author.js?v=20261220-home-v1" defer></script>
+<script defer src="assets/js/repositories/professional-portfolio-repository.js?v=20261230-inicio-153"></script>
+<script defer src="assets/js/components/publication-link.js?v=20261230-inicio-153"></script>
+<script src="assets/js/pages/comunidade-interna.js?v=20261230-junto-1" defer></script>
+  <script src="assets/js/core/ipad-safari-scroll-guard.js?v=20261223-conversa-v1" defer></script>
+ <script src="assets/js/core/notification-action.js?v=20261008-notification-receipts-v2" defer></script>
+ <script src="assets/js/core/notification-toast.js?v=20261230-copiar-1" defer></script>
+ <script src="assets/js/features/in-app-notifications.js?v=20261223-avisos-v2" defer></script>
   <script src="assets/js/core/document-preloader.js?v=20260712-global-document-boot-v1" defer></script>
 </body>
 </html>

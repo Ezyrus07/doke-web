@@ -4,7 +4,7 @@ const path = require('path');
 const { getLoadedCssAssets } = require('./lib/css-assets');
 
 const root = process.cwd();
-const htmlPath = path.join(root, 'index.html');
+const htmlPath = path.join(root, 'inicio.html');
 const html = fs.readFileSync(htmlPath, 'utf8');
 const cssAssets = getLoadedCssAssets(html, root);
 const scriptPattern = /<script\b[^>]*src=["']([^"']+)["'][^>]*>/gi;
@@ -26,7 +26,7 @@ const cssImportant = cssAssets
   .filter((item) => item.important > 0)
   .sort((a, b) => b.important - a.important);
 const report = {
-  html: 'index.html',
+  html: 'inicio.html',
   directStylesheetLinks: (html.match(/<link\b[^>]*rel=["']stylesheet["'][^>]*>|<link\b(?=[^>]*rel=["']stylesheet["'])(?=[^>]*href=)[^>]*>/gi) || []).length,
   cssAssetsCount: cssAssets.length,
   uniqueCssAssetsCount: new Set(cssAssets).size,

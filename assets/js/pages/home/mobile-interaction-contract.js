@@ -173,7 +173,7 @@
   };
 
   const captureClosers = (event) => {
-    if (!isHome()) return;
+    if (!isHome() || event.target.closest('.doke-system-dialog[open]')) return;
 
     if (event.target.closest('[data-mobile-home-menu-close]')) {
       event.preventDefault();
@@ -212,7 +212,7 @@
     document.addEventListener('click', captureClosers, true);
 
     document.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape') return;
+      if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('.doke-system-dialog[open]')) return;
       closeDrawer();
       closeFilters();
     }, true);

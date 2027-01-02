@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-auth-guard="pending">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kontrat | Vender produto</title>
+  <link rel="stylesheet" href="assets/css/core/auth-prepaint-guard.css?v=20261230-cores-1">
+    <script src="assets/js/core/header-auth-surface-early.js?v=20261230-inicio-54"></script>
+    <script src="assets/js/core/text-size.js?v=20261225-letras-v1"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
+  <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
+  <script src="assets/js/core/ipad-safari-early-guard.js?v=20261223-conversa-v1"></script>
+
+  <link rel="stylesheet" href="assets/css/pages/anunciar-servico-foundation.css?v=20261230-inicio-168">
+  <link rel="stylesheet" href="assets/css/components/profile-products.css?v=20261230-inicio-97">
+  <link rel="stylesheet" href="assets/css/components/product-view.css?v=20261230-inicio-60">
+  <link rel="stylesheet" href="assets/css/pages/vender-produto.css?v=20261229-auditoria-1">
+  <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261230-cores-2">
+ <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20261230-cores-2">
+  <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
+  <meta name="application-name" content="Kontrat">
+  <meta property="og:site_name" content="Kontrat">
+</head>
+<body data-page="vender-produto" class="doke-app-shell-page app-shell-page internal-shell-page post-service-page-shell doke-flow has-global-header">
+  <section class="doke-document-preloader" data-doke-document-preloader aria-label="Carregando Kontrat" aria-hidden="false">
+    <div class="doke-document-preloader__mark">
+      <img class="doke-document-preloader__logo" src="assets/img/kontrat-logo-lockup.png" alt="Kontrat" decoding="async">
+    </div>
+  </section>
+
+  <div class="app-shell" data-shell-contract="app-shell">
+    <aside class="sidebar" data-shell-sidebar data-sidebar-contract="global-sidebar"></aside>
+    <div class="page post-service-page-frame">
+      <header class="app-header app-header--post-service home-side-meta" data-app-header data-header-contract="app-header" data-header-variant="standard" data-header-family="standard" aria-label="Atalhos e contexto profissional">
+        <div class="app-header__inner" data-header-inner>
+          <div class="home-side-meta__group home-side-meta__group--primary app-header__group app-header__group--primary" data-header-slot="primary">
+            <button class="home-side-meta__tablet-menu" type="button" data-mobile-home-menu-open aria-label="Abrir menu lateral" aria-expanded="false" aria-haspopup="dialog">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h16"></path>
+                <path d="M4 12h16"></path>
+                <path d="M4 17h16"></path>
+              </svg>
+            </button>
+            <button class="home-side-meta__search" type="button" aria-label="Buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="5.75"></circle><path d="m16 16 4 4"></path></svg></button>
+            <button class="home-side-meta__location" type="button" aria-label="Alterar localização">
+              <span class="home-side-meta__location-dot" aria-hidden="true"></span>
+              <span class="home-side-meta__location-text" data-topbar-location-value data-location-fallback="Adicionar endereço">Adicionar endereço</span>
+              <span class="home-side-meta__caret" aria-hidden="true"></span>
+            </button>
+          </div>
+          <div class="home-side-meta__group home-side-meta__group--secondary app-header__group app-header__group--secondary" data-header-slot="actions">
+            <button class="home-side-meta__alert" type="button" aria-label="Novidades" data-header-nav="novidades.html"><svg viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"></path><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"></path></svg></button>
+            <button class="home-side-meta__alert" type="button" aria-label="Suporte" data-header-nav="ajuda.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"></path><path d="M21 16v2a4 4 0 0 1-4 4h-5"></path></svg></button>
+            <button class="home-side-meta__alert" type="button" aria-label="Notificações" data-header-nav="notificacoes.html"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"></path></svg></button>
+            <div class="home-side-meta__profile-wrap">
+              <button class="home-side-meta__profile" type="button" data-home-profile-menu-toggle aria-label="Abrir menu da conta" aria-expanded="false" aria-haspopup="true">
+                <span class="home-side-meta__avatar doke-avatar">K</span>
+                <span class="home-side-meta__identity"><strong>Entrar</strong><span>Conta</span></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page__content doke-page">
+        <div class="page__content-inner container app-shell-page__workspace app-shell-page__workspace--clean doke-page-shell doke-page-stack doke-form-page-rail">
+          <section class="post-service-screen doke-form-page-screen" data-product-page>
+            <section class="post-service-guard-error doke-form-page-card" data-product-blocked role="alert" hidden>
+              <h1>Não dá para vender agora</h1>
+              <p data-product-blocked-message></p>
+              <div class="post-service-guard-error__actions">
+                <button class="doke-btn doke-btn--primary" type="button" data-product-retry hidden>Tentar novamente</button>
+                <a class="doke-btn doke-btn--tonal" href="perfil-profissional.html#profile-products">Voltar ao perfil</a>
+              </div>
+            </section>
+
+            <section class="post-service-access-pending doke-page-hydration-skeleton doke-page-hydration-skeleton--form doke-form-skeleton" data-post-service-access-pending data-post-service-guard-hydration-skeleton aria-label="Carregando formulário de produto" aria-hidden="false"><div class="doke-page-hydration-skeleton__intro" aria-hidden="true"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span></div>
+<div class="doke-page-hydration-skeleton__form-layout doke-guided-layout doke-form-page-grid" aria-hidden="true"><div class="doke-page-hydration-skeleton__surface doke-page-hydration-skeleton__form-card doke-guided-content"><div class="doke-form-skeleton__content"><div class="doke-form-skeleton__progress"><span class="doke-page-hydration-skeleton__block "></span><span class="doke-page-hydration-skeleton__block "></span></div><div class="doke-form-skeleton__header"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span></div><div class="doke-form-skeleton__fields"><div class="doke-form-skeleton__field doke-form-skeleton__field--full"><span class="doke-page-hydration-skeleton__block doke-form-skeleton__label"></span><span class="doke-page-hydration-skeleton__block doke-form-skeleton__input"></span></div><div class="doke-form-skeleton__field"><span class="doke-page-hydration-skeleton__block doke-form-skeleton__label"></span><span class="doke-page-hydration-skeleton__block doke-form-skeleton__input"></span></div><div class="doke-form-skeleton__field"><span class="doke-page-hydration-skeleton__block doke-form-skeleton__label"></span><span class="doke-page-hydration-skeleton__block doke-form-skeleton__input"></span></div><div class="doke-form-skeleton__field doke-form-skeleton__field--full"><span class="doke-page-hydration-skeleton__block doke-form-skeleton__label"></span><span class="doke-page-hydration-skeleton__block doke-form-skeleton__textarea"></span></div><div class="doke-form-skeleton__field doke-form-skeleton__field--full"><span class="doke-page-hydration-skeleton__block doke-form-skeleton__label"></span><span class="doke-page-hydration-skeleton__block doke-form-skeleton__textarea doke-form-skeleton__textarea--large"></span></div></div><div class="doke-form-skeleton__actions"><span class="doke-page-hydration-skeleton__block "></span><span class="doke-page-hydration-skeleton__block "></span></div></div></div></div></section>
+
+            <header class="post-service-intro doke-form-page-top" data-post-service-guard-ready hidden>
+              <h1 class="doke-form-page-title" data-product-title>Vender um produto</h1>
+              <p class="doke-form-page-description">Preencha os dados do produto e envie para análise.</p>
+            </header>
+
+            <div class="post-service-layout doke-form-page-grid doke-guided-layout" data-post-service-guard-ready hidden>
+              <section class="post-service-form-card doke-form-page-card doke-guided-content">
+                <div class="doke-guided-progress"><div class="doke-guided-progress__meta"><span data-guided-count>1 de 4</span></div><progress data-guided-progress max="4" value="1" aria-label="Progresso das etapas"></progress></div>
+
+                <form class="post-service-form" data-product-form novalidate autocomplete="off">
+                  <p class="product-form__review" data-product-review role="note" hidden></p>
+                  <div class="post-service-step-panel is-active" data-step-panel="1">
+                    <div class="post-service-section-head">
+                      <h2>Produto</h2>
+                      <p data-sale-only>Diga o que você vende e como o cliente vai encontrar.</p>
+                      <p data-rent-only hidden>Diga o que você aluga e como as pessoas vão encontrar.</p>
+                    </div>
+                    <p class="post-service-step-error" data-step-error="1" role="alert" hidden></p>
+                    <div class="product-form__mode" role="group" aria-label="Tipo de anúncio" data-product-mode>
+                      <input type="hidden" name="mode" value="sale">
+                      <button class="doke-btn doke-filter-chip" type="button" data-mode="sale">Vender</button>
+                      <button class="doke-btn doke-filter-chip" type="button" data-mode="rent">Alugar</button>
+                    </div>
+                    <p class="product-form__hint" data-mode-note hidden>Para vender, seu perfil profissional precisa estar ativo.</p>
+                    <div class="post-service-grid">
+                      <label class="post-service-field post-service-field--full doke-field"><span>Nome do produto</span><input class="doke-input" type="text" name="name" maxlength="120" placeholder="Ex.: Bolo de pote de chocolate"></label>
+                      <label class="post-service-field post-service-field--full doke-field"><span>Categoria</span><select class="doke-select" name="category_id"></select></label>
+                      <label class="post-service-field post-service-field--full doke-field"><span>Descrição</span><textarea class="post-service-textarea--large doke-textarea" name="description" maxlength="4000" placeholder="Do que é feito, tamanho e prazo para ficar pronto"></textarea></label>
+                    </div>
+                  </div>
+
+                  <div class="post-service-step-panel" data-step-panel="2" hidden>
+                    <div class="post-service-section-head">
+                      <h2 data-sale-only>Preço e entrega</h2>
+                      <h2 data-rent-only hidden>Preço e retirada</h2>
+                      <p data-sale-only>Diga quanto custa, quanto você tem e como o cliente recebe.</p>
+                      <p data-rent-only hidden>Diga o preço por dia, a caução e onde é a retirada.</p>
+                    </div>
+                    <p class="post-service-step-error" data-step-error="2" role="alert" hidden></p>
+                    <div class="post-service-grid" data-rent-only hidden>
+                      <label class="post-service-field doke-field"><span>Preço por dia (R$)</span><input class="doke-input" type="text" name="rental_day" inputmode="decimal" maxlength="12" placeholder="Ex.: 35,00"></label>
+                      <label class="post-service-field doke-field"><span>Por semana (R$, opcional)</span><input class="doke-input" type="text" name="rental_week" inputmode="decimal" maxlength="12" placeholder="Ex.: 180,00"></label>
+                      <label class="post-service-field doke-field"><span>Por mês (R$, opcional)</span><input class="doke-input" type="text" name="rental_month" inputmode="decimal" maxlength="12" placeholder="Ex.: 500,00"></label>
+                      <label class="post-service-field doke-field"><span>Caução (R$)</span><input class="doke-input" type="text" name="rental_deposit" inputmode="decimal" maxlength="12" placeholder="Ex.: 150,00"></label>
+                    </div>
+                    <p class="product-form__hint" data-rent-only hidden>A caução volta para quem alugou quando o item é devolvido inteiro. A retirada é no local.</p>
+                    <div class="product-form__variants" data-product-variants data-sale-only></div>
+                    <button class="doke-btn doke-btn--tonal doke-btn--sm product-form__add" type="button" data-sale-only data-product-add-variant>Adicionar tamanho, cor ou sabor</button>
+                    <div class="post-service-grid">
+                      <label class="post-service-field post-service-field--full doke-field" data-sale-only><span>Desconto em % (opcional)</span><input class="doke-input" type="text" name="discount" inputmode="numeric" maxlength="2" placeholder="Ex.: 10"></label>
+                      <label class="post-service-field doke-field"><span>Cidade</span><input class="doke-input" type="text" name="city" maxlength="80"></label>
+                      <label class="post-service-field doke-field"><span>UF</span><input class="doke-input" type="text" name="state" maxlength="2"></label>
+                      <label class="post-service-field post-service-field--full doke-field"><span>Bairro (opcional)</span><input class="doke-input" type="text" name="district" maxlength="100"></label>
+                    </div>
+                    <div class="product-form__ways" data-sale-only>
+                      <label class="product-form__check"><input class="doke-checkbox" type="checkbox" name="offers_pickup" checked><span>O cliente pode retirar</span></label>
+                      <label class="product-form__check"><input class="doke-checkbox" type="checkbox" name="offers_delivery"><span>Eu entrego na minha cidade</span></label>
+                    </div>
+                    <div data-product-shipping hidden>
+                      <label class="post-service-field doke-field"><span>Valor da entrega (R$)</span><input class="doke-input" type="text" name="delivery_fee" inputmode="decimal" maxlength="8" placeholder="Ex.: 8,00"></label>
+                      <p class="product-form__hint">Deixe 0 se a entrega for grátis.</p>
+                    </div>
+                  </div>
+
+                  <div class="post-service-step-panel" data-step-panel="3" hidden>
+                    <div class="post-service-section-head">
+                      <h2>Fotos</h2>
+                      <p>Use fotos reais. A primeira é a que aparece na lista.</p>
+                    </div>
+                    <p class="post-service-step-error" data-step-error="3" role="alert" hidden></p>
+                    <label class="doke-upload-card post-service-upload-card post-service-upload-card--main" data-upload-card><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-product-files><span>Adicionar fotos</span><small>Até 8 fotos</small></label>
+                    <div class="product-form__photos" data-product-photos></div>
+                  </div>
+
+                  <div class="post-service-step-panel" data-step-panel="4" hidden>
+                    <div class="post-service-section-head">
+                      <h2>Revisão e envio para análise</h2>
+                      <p>Confira antes de enviar. O produto só aparece para os outros depois da aprovação.</p>
+                    </div>
+                    <p class="post-service-step-error" data-step-error="4" role="alert" hidden></p>
+                    <div class="product-preview" data-preview-ad></div>
+                  </div>
+
+                  <p class="product-form__status" data-product-status role="status"></p>
+                  <div class="post-service-actions doke-form-actions doke-guided-actions">
+                    <a class="post-service-btn doke-btn doke-btn--tonal" href="perfil-profissional.html#profile-products" data-step-exit>Voltar ao perfil</a>
+                    <button class="post-service-btn doke-btn doke-btn--ghost" type="button" data-step-back hidden>Retornar</button>
+                    <button class="post-service-btn doke-btn doke-btn--primary" type="submit" data-step-next>Continuar</button>
+                  </div>
+                </form>
+              </section>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+<script src="assets/js/core/runtime-config.js?v=20261230-uma-versao-1" defer></script>
+  <script src="assets/js/core/feature-flags.js?v=20261230-uma-versao-1" defer></script>
+  <script src="assets/js/core/rollout-guard.js?v=20261230-uma-versao-1" defer></script>
+
+  <script src="assets/js/core/navigation-registry.js?v=20261230-inicio-156" defer></script>
+  <script src="assets/js/core/navigation-lifecycle.js?v=20261228-inicio-v1" defer></script>
+  <script src="assets/js/core/app.js?v=20261230-inicio-170" defer></script>
+  <script src="assets/js/core/page-hydration.js?v=20261230-inicio-73" defer></script>
+  <script src="assets/js/components/operational-event-toast.js?v=20261230-inicio-171" defer></script>
+  <script src="assets/js/core/experience-runtime.js?v=20261228-inicio-v1" defer></script>
+  <script src="assets/js/core/stable-shell-router.js?v=20261230-inicio-120" defer></script>
+  <script src="assets/js/ui/mobile-drawer-standard.js?v=20261230-inicio-136" defer></script>
+  <script src="assets/js/ui/mobile-interaction-standard.js?v=20261230-uma-versao-1" defer></script>
+  <script src="assets/js/ui/mobile-overlay-system.js?v=20261230-uma-versao-1" defer></script>
+  <script src="assets/js/core/app-state.js?v=20260501-auth-session-v1" defer></script>
+  <script src="assets/js/state/state-contracts.js?v=20261230-uma-versao-1" defer></script>
+  <script src="assets/js/core/permissions.js?v=20260501-auth-session-v1" defer></script>
+  <script src="assets/js/core/error-text.js?v=20261230-erro-claro-1" defer></script>
+  <script src="assets/js/core/session.js?v=20261224-sessao-v1" defer></script>
+  <script src="assets/js/services/auth-service.js?v=20261230-inicio-54" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="assets/js/core/supabase-config.js?v=20261224-visto-v2" defer></script>
+<script src="assets/js/services/postal-code-service.js?v=20261230-inicio-47" defer></script>
+  <script src="assets/js/ui/system-dialog.js?v=20261230-inicio-73" defer></script>
+  <script src="assets/js/components/doke-lite-select.js?v=20261229-topo-1" defer></script>
+  <script src="assets/js/pages/profile/portfolio-composer.js?v=20261230-inicio-153" defer></script>
+  <script src="assets/js/components/profile-products.js?v=20261230-inicio-153" defer></script>
+  <script src="assets/js/components/product-view.js?v=20261229-semana-v1" defer></script>
+  <script src="assets/js/components/submit-dialog.js?v=20261229-pedido-v4" defer></script>
+  <script src="assets/js/pages/vender-produto.js?v=20261230-inicio-47" defer></script>
+  <script defer src="assets/js/components/forms/form-guided-progress.js?v=20261206-guided-forms-r1"></script>
+  <script defer src="assets/js/components/forms/form-flow-comfort.js?v=20261228-produtos-v3"></script>
+  <script src="assets/js/services/profile-service.js?v=20261224-textos-v1" defer></script>
+  <script src="assets/js/core/notification-event.js?v=20261229-aviso-aluguel-1" defer></script>
+  <script src="assets/js/repositories/notifications-repository.js?v=20261229-aviso-venda-v2" defer></script>
+  <script src="assets/js/services/notification-service.js?v=20261230-textos-1" defer></script>
+  <script src="assets/js/core/dom.js?v=20261230-uma-versao-1" defer></script>
+  <script src="assets/js/core/events.js?v=20261230-uma-versao-1" defer></script>
+  <script src="assets/js/core/view-state.js?v=20261230-uma-versao-1" defer></script>
+  <script src="assets/js/core/page-bootstrap.js?v=20261230-copiar-1" defer></script>
+  <script src="assets/js/core/navigation-prefetch.js?v=20261228-inicio-v1" defer></script>
+  <script src="assets/js/components/mobile-app-shell.js?v=20261230-inicio-162" defer></script>
+  <script src="assets/js/core/ipad-safari-scroll-guard.js?v=20261223-conversa-v1" defer></script>
+  <script src="assets/js/core/document-preloader.js?v=20260712-global-document-boot-v1" defer></script>
+</body>
+</html>

@@ -46,19 +46,6 @@ const pages = [
     ready: 'data-budget-hydration-ready',
     pageScript: 'assets/js/pages/orcamento.js',
     waitFor: "waitFor: ['dom', 'auth', 'service-context']"
-  },
-  {
-    name: 'avaliacao-profissional',
-    route: '/avaliacao-profissional.html',
-    html: read('avaliacao-profissional.html'),
-    js: read('assets/js/pages/avaliacao-profissional.js'),
-    boundary: 'avaliacao-profissional',
-    mode: 'pending',
-    surface: 'data-review-hydration-pending',
-    removedSkeleton: 'data-review-hydration-skeleton',
-    ready: 'data-review-hydration-ready',
-    pageScript: 'assets/js/pages/avaliacao-profissional.js',
-    waitFor: "waitFor: ['dom', 'auth', 'review-context']"
   }
 ];
 
@@ -91,7 +78,6 @@ for (const page of pages) {
 const walletJs = pages[0].js;
 const notificationsJs = pages[1].js;
 const budgetJs = pages[2].js;
-const reviewJs = pages[3].js;
 
 assert(/window\.DokeInitWalletPage = initWalletPage/.test(walletJs), 'carteira deve exportar o initializer esperado pelo stable shell.');
 assert(/if \(!walletAccessAllowed\) return;/.test(walletJs), 'carteira não deve consultar saldo antes do guard.');
@@ -100,7 +86,6 @@ assert(/authorizeNotifications/.test(notificationsJs), 'notificações deve poss
 assert(!/window\.location\.href\s*=/.test(notificationsJs), 'notificações não deve navegar por location.href.');
 assert(!/minimumLoadingTime|loadingDelay/.test(budgetJs), 'orçamento não deve impor atraso artificial.');
 assert(!/window\.location\.href\s*=/.test(budgetJs), 'orçamento deve usar a fachada canônica de navegação.');
-assert(/if \(!eligibility\?\.conversation\) throw new Error/.test(reviewJs), 'avaliação deve falhar fechada sem contexto válido.');
 assert(/'\/carteira\.html': \['DokeInitWalletPage'\]/.test(routerJs), 'stable shell deve chamar DokeInitWalletPage na carteira.');
 
 if (failures.length) {

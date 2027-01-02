@@ -16,7 +16,7 @@
   gap: var(--space-4, 16px);
   padding-block: 12px;
   padding-inline: var(--doke-page-inline, clamp(16px, 3vw, 28px));
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(var(--k-surface-rgb), 0.96);
   border-bottom: 1px solid rgba(24, 75, 118, 0.08);
   box-shadow: var(--doke-elevation-surface);
   backdrop-filter: blur(14px);
@@ -65,7 +65,7 @@
 
 .topbar-search:hover,
 .topbar-search:focus-within {
-  background: #fff;
+  background: var(--k-surface);
   border-color: rgba(42, 95, 144, 0.22);
 }
 
@@ -130,7 +130,7 @@
   justify-content: center;
   border-radius: var(--radius-xs, var(--radius-xs));
   border: 1px solid rgba(24, 75, 118, 0.1);
-  background: #fff;
+  background: var(--k-surface);
   color: var(--color-text-muted, #607089);
   font-size: 0.76rem;
   font-weight: 700;
@@ -158,11 +158,6 @@
 .search-dropdown__section {
   display: grid;
   gap: 8px;
-}
-
-.search-dropdown__section + .search-dropdown__section {
-  padding-top: 10px;
-  border-top: 1px solid rgba(24, 75, 118, 0.08);
 }
 
 .search-dropdown__heading-row,
@@ -329,7 +324,7 @@
 .topbar-location__label,
 .topbar-points__label {
   color: var(--color-text-muted, #607089);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -403,24 +398,68 @@
   right: 0;
   width: 248px;
   overflow: hidden;
-  border-radius: var(--radius-exact-20);
-  border: 1px solid rgba(24, 75, 118, 0.1);
-  background: rgba(251, 253, 255, 0.98);
-  box-shadow: 0 24px 44px rgba(19, 34, 56, 0.14);
+  border-radius: var(--dropdown-radius);
+  border: var(--dropdown-border);
+  background: var(--dropdown-bg);
+  box-shadow: var(--dropdown-shadow);
   z-index: 80;
 }
 
 .profile-dropdown__header {
-  padding: 18px 20px 16px;
-  color: var(--color-primary-strong, #234f78);
-  background: rgba(42, 95, 144, 0.08);
-  font-size: 0.95rem;
-  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 6px 12px;
+  color: var(--color-primary-strong);
+  background: transparent;
+  font-size: 0.875rem;
+  font-weight: 700;
+  border-bottom: 1px solid var(--doke-color-line);
+}
+.profile-dropdown__avatar {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--doke-color-primary-soft);
+  color: var(--color-primary-strong);
+}
+.profile-dropdown__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.profile-dropdown__identity {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.profile-dropdown__name {
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+.profile-dropdown__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 5px;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  line-height: 1.35;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.profile-dropdown__handle:not(:empty) + .profile-dropdown__role::before {
+  content: " · ";
+  white-space: pre;
 }
 
 .profile-dropdown__body,
 .profile-dropdown__footer {
-  padding: 8px;
+  padding: 4px 0;
 }
 
 .profile-dropdown__footer {
@@ -431,20 +470,21 @@
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px;
+  gap: 10px;
+  padding: 8px 6px;
+  min-height: 44px;
   border: 0;
-  border-radius: var(--radius-sm, var(--radius-sm));
+  border-radius: var(--dropdown-item-radius);
   background: transparent;
   color: var(--color-heading, #172033);
-  font-size: 0.98rem;
-  font-weight: 700;
+  font-size: 0.875rem;
+  font-weight: 600;
   text-align: left;
   text-decoration: none;
 }
 
 .profile-dropdown__item:hover {
-  background: rgba(42, 95, 144, 0.06);
+  background: var(--dropdown-item-hover-bg);
 }
 
 .profile-dropdown__icon {
@@ -467,7 +507,7 @@
 
 .profile-dropdown__item--danger,
 .profile-dropdown__item--danger .profile-dropdown__icon {
-  color: #d13d5f;
+  color: var(--color-danger-strong);
 }
 
 .home-index-topbar__location,
@@ -479,7 +519,7 @@
   padding-inline: 12px;
   border: 1px solid rgba(24, 75, 118, 0.1);
   border-radius: var(--radius-pill, var(--radius-pill));
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(var(--k-surface-rgb), 0.92);
   color: var(--color-heading, #172033);
   font-weight: 700;
   cursor: pointer;
