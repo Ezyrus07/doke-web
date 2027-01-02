@@ -100,3 +100,5 @@ body .store__search.is-ai .store__search-button { display: grid; place-items: ce
 body.kontrat-ai-writing [data-searchbox] [data-search-dropdown],
 body.kontrat-ai-writing [data-store-form] .store-find:not(.search-panel),
 body.kontrat-ai-writing .search-panel > * { display: none; }
+/* O filtro não vale para a IA; sem ele a pergunta cabe no campo. */
+body .is-ai :is([data-shell-filter], .store__search-filter) { display: none; }

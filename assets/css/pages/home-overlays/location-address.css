@@ -9,7 +9,8 @@ body.home-index-shell .home-location-popover {
   top: var(--home-location-popover-top, 88px);
   left: var(--home-location-popover-left, 24px);
   width: min(var(--home-location-popover-width, 320px), calc(100vw - 32px));
-  z-index: 240;
+  /* Acima do topo do celular (1200), senão o campo de busca cobre a janela. */
+  z-index: 1210;
 }
 
 /* Superfície e linhas vêm do menu padrão (components/chat-message-menu.css). */
