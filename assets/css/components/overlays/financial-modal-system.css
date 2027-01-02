@@ -482,7 +482,10 @@
   max-width: 620px;
   min-height: auto;
   display: grid;
-  grid-template-rows: auto auto auto;
+  /* O meio encolhe e rola; título e botões ficam sempre na tela. */
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  /* A classe de janela genérica centraliza os itens; aqui o meio precisa ocupar só a linha dele. */
+  align-items: stretch;
   padding: 0;
   text-align: left;
 }

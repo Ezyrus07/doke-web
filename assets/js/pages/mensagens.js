@@ -4436,7 +4436,7 @@
       chargeModal.querySelectorAll("[data-charge-description], [data-proposal-included], [data-proposal-days], [data-proposal-excluded]").forEach((input) => { input.value = ""; });
       if (chargeAmountInput) chargeAmountInput.value = "";
       // Na navegação interna o seletor entra depois da varredura inicial; sem isto fica o nativo do navegador.
-      window.DokeLiteSelect?.enhance(chargeInstallments);
+      chargeModal.querySelectorAll("[data-doke-select]").forEach((select) => window.DokeLiteSelect?.enhance(select));
       if (typeof chargeModal.showModal === "function") {
         if (!chargeModal.open) chargeModal.showModal();
       } else {

@@ -1113,7 +1113,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/components/overlays/test-payment-dialog.css?v=20261230-uma-versao-1"
   ],
   "/mensagens.html": [
-    "assets/css/pages/messaging-foundation.css?v=20261230-inicio-168"
+    "assets/css/pages/messaging-foundation.css?v=20261230-inicio-170"
   ],
   "/notificacoes.html": [
     "assets/css/pages/notificacoes-foundation.css?v=20261230-inicio-168"
@@ -1128,7 +1128,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/ajuda-foundation.css?v=20261230-inicio-168"
   ],
   "/carteira.html": [
-    "assets/css/pages/carteira-foundation.css?v=20261230-inicio-168"
+    "assets/css/pages/carteira-foundation.css?v=20261230-inicio-170"
   ],
   "/admin.html": [
     "assets/css/components/profile-products.css?v=20261230-inicio-97",
@@ -1215,7 +1215,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
   ],
   "/mensagens.html": [
     "assets/js/components/chat-composer-tools.js?v=20261219-mais-v1",
-    "assets/js/pages/mensagens.js?v=20261230-inicio-66"
+    "assets/js/pages/mensagens.js?v=20261230-inicio-170"
   ],
   "/notificacoes.html": [
     "assets/js/pages/notificacoes.js?v=20261230-inicio-136"
