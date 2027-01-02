@@ -79,7 +79,8 @@
 
     function openResults(query, chosen) {
       const next = new URLSearchParams({ area: 'produtos', ...query });
-      const carry = { modo: mode, categoria: chosen, uf: filters.state, cidade: filters.city, ordem: filters.order };
+      // Na Loja a busca olha venda e aluguel juntos; o filtro dos resultados separa.
+      const carry = { modo: renting ? 'rent' : '', categoria: chosen, uf: filters.state, cidade: filters.city, ordem: filters.order };
       Object.entries(carry).forEach(([key, value]) => { if (value) next.set(key, value); });
       if (filters.ways) next.set(filters.ways === 'offers_delivery' ? 'entrega' : 'retirada', '1');
       const url = 'resultados.html?' + next;
@@ -210,6 +211,10 @@
         form,
         input: search,
         api: renting ? null : api,
+        names: () => {
+          const all = api.from('products').select('name').eq('review_status', 'approved').eq('paused', false);
+          return renting ? all.eq('mode', 'rent') : all;
+        },
         filters,
         places: () => api.from('products').select('name,state,city,district').eq('review_status', 'approved').eq('paused', false).eq('mode', mode),
         search: () => submit(api),

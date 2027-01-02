@@ -24,6 +24,66 @@
     }));
   }
 
+  const chosenBox = (form) => form.querySelector('[name="productCategory"]:checked');
+
+  // Categorias em botões, como no Início; aqui uma por vez.
+  function categoryButtons(form, list, fromUrl) {
+    const box = form.querySelector('[data-results-product-categories]');
+    const keep = box.children.length ? chosenBox(form)?.value : fromUrl;
+    box.replaceChildren(...list.map(({ id, name }) => {
+      const label = document.createElement('label');
+      label.className = 'results-category-chip';
+      const input = Object.assign(document.createElement('input'), { type: 'checkbox', name: 'productCategory', value: id, checked: id === keep });
+      input.addEventListener('change', () => box.querySelectorAll('input').forEach((other) => { if (other !== input) other.checked = false; }));
+      label.append(input, Object.assign(document.createElement('span'), { textContent: name }));
+      return label;
+    }));
+  }
+
+  // A categoria escolhida fica acima dos itens, com o desenho e o ×, como no Início.
+  function chosenChip(form) {
+    let box = document.querySelector('[data-results-product-chip]');
+    if (!box) {
+      box = Object.assign(document.createElement('div'), { className: 'results-active-chips' });
+      box.dataset.resultsProductChip = '';
+      document.querySelector('[data-results-active-chips]')?.after(box);
+    }
+    const input = chosenBox(form);
+    box.hidden = !input;
+    box.replaceChildren();
+    if (!input) return;
+    const name = input.nextElementSibling.textContent;
+    const chip = Object.assign(document.createElement('button'), { type: 'button', className: 'results-active-chip results-active-chip--removable' });
+    chip.setAttribute('aria-label', 'Remover filtro ' + name);
+    const drawing = Object.assign(document.createElement('img'), { className: 'results-active-chip__drawing', alt: '', src: root.KontratStoreCard.categoryImage(input.value) });
+    const label = Object.assign(document.createElement('span'), { className: 'results-active-chip__label', textContent: name });
+    const cross = Object.assign(document.createElement('span'), { className: 'results-active-chip__remove', textContent: '×' });
+    cross.setAttribute('aria-hidden', 'true');
+    chip.append(drawing, label, cross);
+    chip.addEventListener('click', () => {
+      input.checked = false;
+      const url = new URL(root.location.href);
+      url.searchParams.delete('categoria');
+      root.history.replaceState(root.history.state, '', url);
+      form.requestSubmit();
+    });
+    box.append(chip);
+  }
+
+  // Sem nada e sem filtro escolhido, o texto não fala em filtros.
+  function explainEmpty(form, query) {
+    const filtered = [...new FormData(form).entries()].some(([name, value]) => name.startsWith('product') && name !== 'productOrder' && value);
+    const plain = !filtered && Boolean(query);
+    [['[data-results-empty-title]', 'Nenhum item com essas palavras.'], ['[data-results-empty-text]', 'Tente o nome do item, como bolo ou furadeira.']].forEach(([selector, text]) => {
+      const node = document.querySelector(selector);
+      if (!node) return;
+      node.dataset.defaultText ??= node.textContent;
+      node.textContent = plain ? text : node.dataset.defaultText;
+    });
+    const reset = document.querySelector('[data-results-empty-reset]');
+    if (reset) reset.hidden = !filtered;
+  }
+
   // A tela é a mesma; em Produtos a primeira aba, o botão de anunciar e os filtros mudam.
   function adapt(form) {
     if (!active()) return;
@@ -66,8 +126,9 @@
     const show = (state, found, text) => {
       if (!present?.(found)) setResultsState(state);
       // Sem texto, o título diz a categoria escolhida.
-      const chosen = form.elements.productCategory;
-      title.textContent = query ? 'Resultados para “' + query + '”' : chosen.value ? chosen.selectedOptions[0].textContent : 'Produtos em destaque';
+      title.textContent = query ? 'Resultados para “' + query + '”' : chosenBox(form)?.nextElementSibling.textContent || 'Produtos em destaque';
+      chosenChip(form);
+      if (state === 'empty') explainEmpty(form, query);
       description.textContent = text;
       count.textContent = String(found);
     };
@@ -84,7 +145,7 @@
       if (stale()) return;
       drawCategories(categories.data || []);
       const unique = (key) => [...new Set((places.data || []).map((row) => row[key]).filter(Boolean))].sort((a, b) => a.localeCompare(b)).map((value) => [value, value]);
-      options(form.elements.productCategory, (categories.data || []).map((row) => [row.id, row.name]), params.get('categoria'), refresh);
+      categoryButtons(form, categories.data || [], params.get('categoria'));
       options(form.elements.productState, unique('state'), params.get('uf'), refresh);
       options(form.elements.productCity, unique('city'), params.get('cidade'), refresh);
 

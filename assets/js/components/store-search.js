@@ -103,7 +103,7 @@
 
   /* form e input são o campo da Loja; categories() devolve [{ id, name, image }]; pick(id) filtra a lista, show(id) abre os resultados;
      search(termo) refaz a busca; filters guarda o que a janela de filtros escolheu e places lista onde há anúncios; api só vem quando há o que comprar de novo. */
-  function attach({ form, input, categories, pick, show, search, filters, places, api }) {
+  function attach({ form, input, categories, pick, show, search, filters, places, names: listNames = places, api }) {
     const parts = window.KontratSearchSections;
     let panel = null;
     let turn = 0;
@@ -157,7 +157,7 @@
     // O que há à venda é lido uma vez, quando a pessoa começa a escrever.
     let listed = null;
     const onSale = () => {
-      listed ||= Promise.resolve(places()).then(({ data, error }) => {
+      listed ||= Promise.resolve(listNames()).then(({ data, error }) => {
         if (error) throw error;
         return [...new Set((data || []).map((row) => row.name).filter(Boolean))];
       }).catch((error) => { listed = null; console.warn('[KontratStoreSearch]', error); return []; });

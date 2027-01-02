@@ -396,7 +396,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
         return `
           <label class="results-category-chip">
             <input type="checkbox" name="categories" value="${category}" ${checked ? 'checked' : ''} />
-            <span>${category}</span>
+            <span>${searchData.categoryLabel?.(category) || category}</span>
           </label>
         `;
       })
@@ -825,7 +825,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     const chips = [];
     // The visible search pill already communicates the current query. Keep this
     // rail for secondary filters only to avoid duplicate “Busca: ...” chips.
-    if (filters.categories.length) chips.push(...filters.categories);
+    if (filters.categories.length) chips.push(...filters.categories.map((category) => searchData.categoryLabel?.(category) || category));
     if (filters.state) chips.push(filters.state);
     if (filters.city) chips.push(filters.city);
     if (filters.neighborhood) chips.push(filters.neighborhood);
@@ -856,6 +856,10 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
 
   const renderResults = () => {
     window.KontratResultsMatch?.show([], els.resultsGrid);
+    // O que a busca de produtos mudou volta ao normal antes de cada aba.
+    document.querySelector('[data-results-product-chip]')?.replaceChildren();
+    [els.resultsEmptyTitle, els.resultsEmptyText].forEach((node) => { if (node?.dataset.defaultText) node.textContent = node.dataset.defaultText; });
+    if (els.resultsEmptyReset) els.resultsEmptyReset.hidden = false;
     const query = String(params.get('q') || '').trim();
     const filters = getFilters();
     syncResultsMode(filters.searchType);

@@ -130,6 +130,9 @@ window.DokeSearchData = (() => {
     "Disponível hoje",
     "Perto de mim"
   ];
+  // Na tela, o mesmo nome do desenho do Início; no banco a categoria não muda.
+  const categoryLabel = (name) => ({ 'Elétrica': 'Eletricista', Reformas: 'Reforma' })[name] || name;
+
   const catégories = [
     "Elétrica",
     "Encanador",
@@ -449,6 +452,7 @@ window.DokeSearchData = (() => {
     getSuggestionMatches,
     loadTitles,
     inProducts,
+    categoryLabel,
     getServiceMatches,
     getShortVideoMatches,
     getBeforeAfterMatches,

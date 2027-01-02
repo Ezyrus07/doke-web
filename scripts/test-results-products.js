@@ -43,11 +43,7 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
         await page.locator('[data-store-search]').press('Enter');
         await page.waitForURL(/resultados\.html\?.*area=produtos/);
       }
-      // Quem busca na Loja vê primeiro o que está à venda; o filtro "Tudo" traz o aluguel junto.
-      if (arrive !== 'direto') {
-        await shows(['Bolo barato', 'Bolo caro']);
-        await page.evaluate(() => { const form = document.querySelector('[data-results-filters-form]'); form.elements.productMode.value = ''; form.requestSubmit(); });
-      }
+      // Vindo da Loja ou direto, a busca olha venda e aluguel juntos.
       await shows(['Bolo barato', 'Bolo caro', 'Bolo forma']);
       await page.evaluate(() => document.querySelector('.doke-document-preloader')?.remove());
       // O menu marca Produtos, não Início.
@@ -69,8 +65,10 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
       assert.equal(await page.locator('[name="guaranteed"]').isVisible(), false);
       const apply = async (name, value) => {
         await page.evaluate(([field, next]) => {
-          const control = document.querySelector('[data-results-filters-form] [name="' + field + '"]');
-          if (control.type === 'checkbox') control.checked = next; else control.value = next;
+          const all = [...document.querySelectorAll('[data-results-filters-form] [name="' + field + '"]')];
+          const control = field === 'productCategory' ? all.find((item) => item.value === next) || all.find((item) => item.checked) : all[0];
+          if (field === 'productCategory') control.click();
+          else if (control.type === 'checkbox') control.checked = next; else control.value = next;
           control.dispatchEvent(new Event('change', { bubbles: true }));
           control.form.requestSubmit();
         }, [name, value]);
@@ -78,9 +76,17 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
       await apply('productMode', 'rent');
       await shows(['Bolo forma']);
       await apply('productMode', '');
+      // Categoria em botões, como no Início; uma por vez.
+      assert.equal(await page.locator('[data-results-product-filters] .results-category-chip').count(), 2);
       await apply('productCategory', 'beleza');
       await shows(['Bolo barato']);
+      // A escolhida aparece acima com o desenho e o ×, como no Início.
+      const chosen = page.locator('[data-results-product-chip] .results-active-chip--removable');
+      await chosen.waitFor({ state: 'attached' });
+      assert.match(await chosen.textContent(), /beleza.*×/);
+      assert.match(await chosen.locator('img').getAttribute('src'), /categorias\/produtos\/beleza\.webp/);
       await apply('productCategory', '');
+      assert.equal(await page.locator('[data-results-product-chip] a').count(), 0);
       await apply('productDelivery', true);
       await shows(['Bolo caro']);
       await apply('productDelivery', false);
@@ -115,6 +121,26 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
         await tab.close();
       }
       await tabs.close();
+    }
+
+    // Sem nada e sem filtro, o texto não fala em filtros; com filtro, oferece limpar.
+    {
+      const empty = await browser.newContext({ viewport: { width: 390, height: 800 } });
+      await empty.route('**/*', (route) => route.request().url().startsWith(base) ? route.continue() : route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+      await empty.addInitScript(store, { me: ME, logged: false });
+      const tab = await empty.newPage();
+      const title = () => tab.locator('[data-results-empty-title]').textContent().then((text) => text.trim());
+      await tab.goto(base + '/resultados.html?area=produtos&categoria=limpeza&q=bolo');
+      await tab.locator('[data-results-inline-empty], [data-results-empty-title]').first().waitFor({ state: 'attached' });
+      await tab.goto(base + '/resultados.html?area=produtos&retirada=1&entrega=1&modo=rent');
+      await tab.waitForFunction(() => document.querySelector('[data-results-count]')?.textContent.trim() === '0', null, { timeout: 12000 });
+      assert.equal(await title(), 'Nenhum resultado com estes filtros.');
+      assert.equal(await tab.locator('[data-results-empty-reset]').evaluate((node) => node.hidden), false);
+      await tab.goto(base + '/resultados.html?area=produtos&q=bolo');
+      await tab.evaluate(() => { window.KontratStoreCard.onSale = () => { const q = { eq: () => q, ilike: () => q, order: () => q, limit: async () => ({ data: [], error: null }) }; return q; }; document.querySelector('[data-results-filters-form]').requestSubmit(); });
+      await tab.waitForFunction(() => document.querySelector('[data-results-empty-title]')?.textContent.trim() === 'Nenhum item com essas palavras.', null, { timeout: 12000 });
+      assert.equal(await tab.locator('[data-results-empty-reset]').evaluate((node) => node.hidden), true);
+      await empty.close();
     }
 
     // Enquanto carrega, a busca de Produtos desenha cartão de produto, na abertura e numa nova busca.
@@ -191,7 +217,7 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
       assert.match(await drawings.first().locator('img').getAttribute('src'), /categorias\/produtos\/comidas\.webp/);
       await drawings.nth(1).click();
       await tab.waitForURL((url) => url.searchParams.get('categoria') === 'beleza' && url.searchParams.get('area') === 'produtos', { timeout: 8000 });
-      await tab.waitForFunction(() => document.querySelector('[name="productCategory"]')?.value === 'beleza', null, { timeout: 12000 });
+      await tab.waitForFunction(() => document.querySelector('[name="productCategory"]:checked')?.value === 'beleza', null, { timeout: 12000 });
       // Sem texto digitado, o título diz a categoria.
       await tab.waitForFunction(() => [...document.querySelectorAll('h1, h2')].some((node) => node.textContent === 'beleza'), null, { timeout: 12000 });
       await tab.goto(base + '/resultados.html?area=produtos&q=forma');

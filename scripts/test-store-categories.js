@@ -61,7 +61,7 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
       assert.equal(await page.locator('[data-store-arrow]:visible').count(), width > 760 ? 2 : 0);
       await page.evaluate(() => document.querySelectorAll('.store__category')[1].click());
       // Como no Início: tocar na categoria abre a tela de resultados dela.
-      await page.waitForURL(/resultados\.html\?area=produtos&modo=(sale|rent)&categoria=comidas/);
+      await page.waitForURL(/resultados\.html\?area=produtos&(modo=rent&)?categoria=comidas/);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, 'a página não passa da largura');
       assert.deepEqual(errors, []);
       if (process.argv[2]) await page.screenshot({ path: process.argv[2] + '/loja-' + width + '.png' });

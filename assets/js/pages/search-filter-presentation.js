@@ -83,7 +83,7 @@
     var chips = [];
 
     snapshot.categories.forEach(function (category) {
-      chips.push(createChip('category', 'categories', category, category, category.toLocaleLowerCase('pt-BR')));
+      chips.push(createChip('category', 'categories', category, root.DokeSearchData?.categoryLabel?.(category) || category, category.toLocaleLowerCase('pt-BR')));
     });
     if (snapshot.state) chips.push(createChip('location', 'state', snapshot.state, 'Estado: ' + snapshot.state));
     if (snapshot.city) chips.push(createChip('location', 'city', snapshot.city, 'Cidade: ' + snapshot.city));

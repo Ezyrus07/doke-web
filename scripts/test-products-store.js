@@ -187,7 +187,7 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
 
     // Tocar na categoria abre os resultados dela, como no Início.
     const [asked] = await Promise.all([tab.waitForRequest((r) => r.isNavigationRequest()), tab.getByRole('button', { name: 'Comidas e doces' }).click()]);
-    assert.ok(asked.url().endsWith('/resultados.html?area=produtos&modo=sale&categoria=comidas'), asked.url());
+    assert.ok(asked.url().endsWith('/resultados.html?area=produtos&categoria=comidas'), asked.url());
     await tab.close();
 
     // Página do produto: começa na opção com estoque; dá para pôr no carrinho.

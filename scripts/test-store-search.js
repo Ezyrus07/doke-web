@@ -11,7 +11,7 @@ const settings = fs.readFileSync(path.join(ROOT, 'scripts/test-settings-address.
 const fake = new Function('return (' + settings.slice(settings.indexOf('const fake = ') + 13, settings.indexOf('\nconst saved = ')).trim().replace(/;$/, '') + ')')();
 const ME = '11111111-1111-4111-8111-111111111111';
 const store = new Function('return (' + String(fake).replace('user_profiles:',
-  "product_categories: ['comidas', 'beleza'].map((id) => ({ id, name: id })), products: ['Bolo caro:900:true', 'Bolo barato:100:false'].map((line) => { const [name, price, ships] = line.split(':'); return { id: name, seller_id: me, category_id: 'comidas', name, city: 'Salvador', mode: 'sale', review_status: 'approved', paused: false, offers_pickup: true, offers_delivery: ships === 'true', discount_percent: 0, product_variants: [{ id: name, price_cents: Number(price), stock: 5, sort_order: 0 }], product_media: [] }; }), "
+  "product_categories: ['comidas', 'beleza'].map((id) => ({ id, name: id })), products: ['Bolo caro:900:true', 'Bolo barato:100:false'].map((line) => { const [name, price, ships] = line.split(':'); return { id: name, seller_id: me, category_id: 'comidas', name, city: 'Salvador', mode: 'sale', review_status: 'approved', paused: false, offers_pickup: true, offers_delivery: ships === 'true', discount_percent: 0, product_variants: [{ id: name, price_cents: Number(price), stock: 5, sort_order: 0 }], product_media: [] }; }).concat({ id: 'al', seller_id: me, category_id: 'beleza', name: 'Item para alugar', city: 'Salvador', mode: 'rent', review_status: 'approved', paused: false, rental_day_cents: 100, rental_deposit_cents: 100, product_variants: [], product_media: [] }), "
   + "product_orders: [{ id: 'p1', buyer_id: me, received_at: '2026-01-02', refunded_at: null }], product_order_items: [{ order_id: 'p1', product_id: 'b1', name: 'Bolo de pote' }], user_profiles:") + ')')();
 
 (async () => {
@@ -68,7 +68,7 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
       assert.ok(drawings.every(([w, h, bottom]) => w === h && bottom <= b.y + b.height), JSON.stringify(drawings));
       if (shots && arrive === 'direto') await page.screenshot({ path: shots + '/busca-loja-1366.png' });
       await list(page).locator('.search-categories__item').nth(1).click();
-      await page.waitForURL(/resultados\.html\?area=produtos&modo=sale&categoria=beleza/);
+      await page.waitForURL(/resultados\.html\?area=produtos&categoria=beleza/);
       await page.goto(base + '/produtos.html');
       await ready(page);
       await field(page).click();
@@ -76,11 +76,12 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
       const rows = list(page).locator('[data-search-complete] button');
       await field(page).fill('car');
       await rows.first().waitFor();
+      assert.match(await field(page).getAttribute('placeholder'), /bolo/);
       assert.deepEqual((await rows.allInnerTexts()).map((text) => text.trim()), ['Bolo caro']);
       assert.equal(await list(page).locator('.search-categories').isVisible(), false);
       await field(page).fill('bel');
       await rows.filter({ hasText: 'beleza' }).click();
-      await page.waitForURL(/resultados\.html\?area=produtos&modo=sale&categoria=beleza/);
+      await page.waitForURL(/resultados\.html\?area=produtos&categoria=beleza/);
       await page.goto(base + '/produtos.html');
       await ready(page);
       await field(page).click();
@@ -108,10 +109,20 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
       await found.page.waitForTimeout(700);
       assert.equal(await found.page.locator('[data-store-title]').textContent(), 'Chegaram agora', 'escrever não filtra a loja');
       await field(found.page).press('Enter');
-      await found.page.waitForURL(/resultados\.html\?area=produtos&q=bolo&modo=sale/);
+      await found.page.waitForURL(/resultados\.html\?area=produtos&q=bolo$/);
       assert.deepEqual(found.errors, []);
       await found.context.close();
     }
+
+    // Na Loja, o que é de aluguel também aparece: a busca olha os dois.
+    const both = await open('produtos.html', 1366);
+    await ready(both.page);
+    // No computador, na mesma ordem do Início: microfone, estrela e a lupa no fim.
+    const xs = await both.page.evaluate(() => ['.store__search-tool:not(.store__search-filter)', '.store__search-button'].map((q) => Math.round(document.querySelector('.store__search ' + q).getBoundingClientRect().left)));
+    assert.ok(xs[0] < xs[1], 'lupa no fim: ' + xs);
+    await field(both.page).fill('para alugar');
+    await list(both.page).getByText('Item para alugar').waitFor({ timeout: 8000 });
+    await both.context.close();
 
     // Celular: tela inteira, com o campo no alto e a seta de voltar.
     const { context, page, errors } = await open('produtos.html', 390);
@@ -133,7 +144,7 @@ const store = new Function('return (' + String(fake).replace('user_profiles:',
     assert.equal(await page.locator('.store-find__back').isVisible(), false);
     await field(page).click();
     await list(page).locator('.search-categories__item').first().click();
-    await page.waitForURL(/resultados\.html\?area=produtos&modo=sale&categoria=comidas/);
+    await page.waitForURL(/resultados\.html\?area=produtos&categoria=comidas/);
     await page.goto(base + '/produtos.html');
     await ready(page);
     await field(page).click();

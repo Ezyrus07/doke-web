@@ -3,7 +3,7 @@
 .store__top { display: flex; align-items: center; gap: 12px; }
 .store__search { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; min-height: 52px; padding: 0 6px 0 18px; border-radius: 999px; background: var(--color-search-bg); }
 .store__search-input { flex: 1; color: var(--color-heading); }
-.store__search-button { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--color-primary, #1f5d92); color: var(--k-on-accent); cursor: pointer; }
+.store__search-button { display: grid; order: 3; place-items: center; flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--color-primary, #1f5d92); color: var(--k-on-accent); cursor: pointer; }
 .store__search-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 .store__cart { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--color-surface, var(--k-surface)); color: var(--color-primary, #2a5f90); }
 .store__cart svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }

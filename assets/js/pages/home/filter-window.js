@@ -13,7 +13,7 @@
     window.KontratFilterSheet.open({
       parent,
       multi: true,
-      chips: (data.categories || data.catégories || []).map((name) => ({ id: name, name })),
+      chips: (data.categories || data.catégories || []).map((name) => ({ id: name, name: data.categoryLabel?.(name) || name })),
       selects: [
         { name: 'state', label: 'Estado', options: [...empty('Qualquer estado'), ...pairs(locationOptions.statés || [])] },
         { name: 'city', label: 'Cidade', options: empty('Qualquer cidade') },
