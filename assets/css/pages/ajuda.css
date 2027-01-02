@@ -17,17 +17,16 @@
 
 .help-center {
   display: grid;
-  gap: 18px;
+  gap: var(--space-4);
   padding: 4px 0 34px;
 }
 
 .help-center__intro h1 {
   margin: 0;
-  color: #2470c9;
-  font-size: clamp(2rem, 2.35vw, 2.55rem);
-  line-height: 1;
-  letter-spacing: -0.05em;
-  font-weight: 800;
+  color: var(--color-heading);
+  font-size: var(--doke-section-title-size);
+  line-height: var(--doke-section-title-line);
+  font-weight: var(--doke-section-title-weight);
 }
 
 .help-center__intro p {
@@ -72,10 +71,9 @@
 .help-support-card h2 {
   margin: 0;
   color: var(--color-heading-soft);
-  font-size: 1.28rem;
-  line-height: 1.2;
-  letter-spacing: -0.035em;
-  font-weight: 700;
+  font-size: var(--doke-section-title-size);
+  line-height: var(--doke-section-title-line);
+  font-weight: var(--doke-section-title-weight);
 }
 
 .help-faq {

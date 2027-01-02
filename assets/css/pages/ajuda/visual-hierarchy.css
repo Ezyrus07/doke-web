@@ -45,11 +45,6 @@ body[data-page="ajuda"] :where(
   box-shadow: none;
 }
 
-body[data-page="ajuda"] .help-center__intro h1 {
-  font-size: clamp(var(--font-size-2xl), 2.1vw, 2rem);
-  line-height: 1.2;
-}
-
 body[data-page="ajuda"] :is( .help-faq, .help-support-card) {
   border: 0;
   box-shadow: var(--shadow-surface-xs);

@@ -53,6 +53,7 @@ test('rental cleanup removes only claimed drafts and confirms only successful de
     ['claim_rental_photo_cleanup', { p_limit: 100 }],
     ['rental-photos', 'expired'],
     ['finish_rental_photo_cleanup', { p_path: 'expired' }],
-    ['rental-photos', 'retry']
+    ['rental-photos', 'retry'],
+    ['claim_service_evidence_cleanup', { p_limit: 100 }]
   ]);
 });

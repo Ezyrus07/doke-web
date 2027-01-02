@@ -13,8 +13,6 @@ body.search-results-body {
 }
 
 body.search-results-body :is(
-  .results-summary,
-  .results-inline-empty,
   .results-related
 ) {
   border: 0;
@@ -208,16 +206,6 @@ body.search-results-body :is(
   box-shadow: var(--doke-white-control-shadow-focus);
 }
 
-/* Lote 13 — hierarchy alignment with the Home. */
-body.search-results-body .results-main .results-summary {
-  border: var(--doke-surface-border);
-  box-shadow: var(--doke-surface-shadow);
-}
-
-body.search-results-body .results-main .results-summary:hover {
-  transform: none;
-}
-
 body.search-results-body .results-summary__stats {
   padding-left: 18px;
 }
@@ -238,23 +226,9 @@ body.search-results-body .doke-results-search__scope {
   border-top: 0;
 }
 
-body.search-results-body .results-main .results-summary {
-  border: 0;
-  box-shadow: var(--doke-shadow-nested-soft);
-}
-
 /* Desktop search geometry retired.
  * The canonical field/button dimensions live in components/search/search-bar.css;
  * resultados.html owns only placement in pages/search-results.css. */
-
-/* UX-VISUAL-001 — perceptible Resultados hierarchy pass.
- * This stays inside the page-owned visual authority: no shared card/search anatomy
- * is redefined here. The goal is to make search context, result volume and active
- * filtering read as distinct information layers instead of one flat white field. */
-body.search-results-body .results-summary {
-  background: linear-gradient(135deg, var(--color-surface) 0%, var(--color-bg-soft) 100%);
-  box-shadow: var(--doke-surface-shadow);
-}
 
 body.search-results-body .results-summary__content h2 {
   color: var(--color-heading);
@@ -268,10 +242,8 @@ body.search-results-body .results-summary__content p {
 
 body.search-results-body .results-summary__stats {
   min-width: 112px;
-  padding: 12px 14px;
-  border-radius: var(--radius-lg);
-  background: var(--color-primary-soft);
-  text-align: center;
+  padding: 0;
+  text-align: end;
 }
 
 body.search-results-body .results-summary__stats strong {
@@ -294,14 +266,6 @@ body.search-results-body .results-category-chip input:checked + span {
   background: var(--color-primary-soft);
   color: var(--color-primary-strong);
   font-weight: var(--font-weight-semibold);
-}
-
-@media (max-width: 960px) {
-  body.search-results-body .results-summary__stats {
-    width: 100%;
-    min-width: 0;
-    text-align: left;
-  }
 }
 
 /* PD-RESULTS-001 — mobile discovery hierarchy.
@@ -383,4 +347,9 @@ body.search-results-body .results-category-chip input:checked + span {
     --doke-card-shadow: none;
     transform: translateY(-2px);
   }
+}
+
+@media (max-width: 760px) {
+  body.search-results-body .results-main .results-summary { flex-direction: column; align-items: stretch; }
+  body.search-results-body .results-main .results-summary__stats { text-align: start; }
 }

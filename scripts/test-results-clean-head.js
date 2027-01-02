@@ -33,12 +33,12 @@ const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascrip
       const groups = chips.querySelector('.results-active-chip-groups');
       const chip = chips.querySelector('.results-active-chip--removable');
       return {
-        counterLine: getComputedStyle(document.querySelector('.results-summary__stats')).borderTopWidth,
+        counterLine: getComputedStyle(document.querySelector('[data-results-layout] .results-summary__stats')).borderTopWidth,
         halo: getComputedStyle(groups).backgroundColor,
         offset: Math.round(chip.getBoundingClientRect().left - chips.getBoundingClientRect().left),
         label: chips.querySelector('.results-active-chip-group__label').getBoundingClientRect().width,
         chip: chip.getBoundingClientRect().height,
-        above: Math.round(chip.getBoundingClientRect().top - document.querySelector('.results-summary__stats').getBoundingClientRect().bottom),
+        above: Math.round(chip.getBoundingClientRect().top - document.querySelector('[data-results-layout] .results-summary__stats').getBoundingClientRect().bottom),
         below: parseFloat(getComputedStyle(chips).marginBottom) + parseFloat(getComputedStyle(chips).paddingBottom) + parseFloat(getComputedStyle(chips.parentElement).rowGap)
       };
     });

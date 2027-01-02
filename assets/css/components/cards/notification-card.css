@@ -277,6 +277,16 @@
   }
 }
 
+/* Nesta faixa o cartão ainda tem uma ação embaixo do texto, mas a descrição cabe em uma linha. */
+@media (min-width: 641px) and (max-width: 760px) {
+  .notifications-hydration-state__content > .notifications-hydration-state__open {
+    display: block;
+    --doke-skeleton-line-width: 56px;
+    --doke-skeleton-line-height: 32px;
+    margin-block: 2px;
+  }
+}
+
 /* Keep short notifications compact without reducing the mobile touch target. */
 @media (min-width: 761px) {
   [data-notifications-page] .notification-card {
